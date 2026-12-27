@@ -100,6 +100,10 @@
 | overlay_fire.png | 大規模火災：遠くの炎と煙（赤を使ってよい） |
 | overlay_blockade.png | 道路の封鎖：手前の車止め・バリケード |
 
+### 街の崩壊と「駅前の最後の明かり」の挿絵 512×288 — 19枚（未着、2026-12-27に依頼）
+
+街の崩壊の知らせ7枚（`scene_ev_fall_○○.png`）と、駅の追加12枚（`scene_ev_station_○○.png`）。一覧と頼み方は `docs/fall-station-illustrations.md`。
+
 ### 依頼の挿絵 512×288 — 18枚（組み込み済み、2026-12-23）
 
 物語の要所で、ページに合わせて出す絵。まず「閉ざされたガレージ」の18枚。場面・絵の内容・AIへの頼み方は `docs/garage-illustrations.md`。
