@@ -83,6 +83,7 @@ import { INK, inkify } from './art/ink';
 import { artReady, bustReady, bustUrl, closeFaceUrl, enemySprite, faceUrl, fallenSprite, hasScene, itemIconUrl, materialIconUrl, sceneImage } from './art/images';
 import { type ArtOpts, ART_W, drawArtRain, sceneArt } from './art/sceneArt';
 import { drawShade } from './art/shade';
+import { drawNews } from './art/newsArt';
 import { drawScene, H as SCENE_H, W as SCENE_W } from './art/scenes';
 import { BLOOD_H, BLOOD_W, drawBlood } from './art/blood';
 import { drawSpriteBig, SPRITE_H, SPRITE_W } from './art/sprites';
@@ -91,7 +92,7 @@ import { chooseMusic, chooseRain, isRainy } from './audio/choose';
 import { type Cue, soundCues } from './audio/cues';
 import { easyFinds, whereToFind } from '../core/finds';
 import { applyMusic } from './audio/music';
-import { type ActScreen, actScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
+import { type ActScreen, actScreen, newsArtId, newsScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
 import { areaTiles, choiceTiles, clinicTiles, homeButton, isModRecipe, levelTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
 import { hudHintDone, markHudHint } from './hints';
 import { type CmdIcon, iconSvg } from './art/cmdIcons';
@@ -238,6 +239,8 @@ export function mountGame(
   let room: Room = 'living';
   /** 拠点のコマンドの結果を出している専用の画面（休む・料理・ニュース・仲間と話すなど） */
   let actView: ActScreen | null = null;
+  /** ニュースの、いま開いているページ */
+  let newsAt = 0;
   /** 専用の画面を開いたボタンの名前（戻ったときに、同じボタンを選んでおく） */
   let actFrom: string | null = null;
   /** 作業台・車の改造・物置の画面で、直前の操作の結果 */
@@ -659,6 +662,9 @@ export function mountGame(
     // 装備画面での操作の結果（「包帯を使った・体力 +4」など）は、画面の下の欄に出す
     equipNote = panel === 'equip' && state.lastResult && state.lastResult !== before.lastResult ? state.lastResult : null;
     actView = actScreen(cmd, state, c);
+    newsAt = 0;
+    // めくった瞬間に出せるように、挿絵は先に読んでおく
+    for (const x of actView?.news?.story.pages ?? []) if (x.view?.startsWith('news_')) sceneImage(ILLUST + x.view);
     if (actView) {
       actFrom = from;
       panel = null;
@@ -825,7 +831,8 @@ export function mountGame(
   const artId = (): string => {
     if (screenEl.dataset.view === 'record') return 'city_panorama';
     if (state.phase === 'prologue') return page?.art && !page.art.startsWith('enemy:') ? page.art : 'city_panorama';
-    const special = actView?.art ?? (panel === 'craft' ? 'act_workbench' : panel === 'kitchen' ? 'act_cook' : panel === 'modify' ? 'act_repair' : panel === 'storage' ? 'act_storage' : null);
+    const shown = actView && newsScreen(actView, newsAt);
+    const special = (actView && shown ? newsArtId(actView, shown) : actView?.art) ?? (panel === 'craft' ? 'act_workbench' : panel === 'kitchen' ? 'act_cook' : panel === 'modify' ? 'act_repair' : panel === 'storage' ? 'act_storage' : null);
     if (special && hasScene(special)) return special;
     if (page?.art && !page.art.startsWith('enemy:')) return page.art;
     const id = sceneId();
@@ -881,6 +888,8 @@ export function mountGame(
   /** レベルアップの挿絵（届くまでは、その場所の絵のまま） */
   const levelIllust = (): string | null => (levelShown() && hasScene(ILLUST + 'levelup') ? 'levelup' : null);
 
+  /** 絵の中に字を描くときの書体 */
+  const artFont = getComputedStyle(screenEl).fontFamily;
   let frame = 0;
   const drawFrame = (): void => {
     const s = state;
@@ -907,6 +916,8 @@ export function mountGame(
       return;
     }
     if (screenEl.dataset.view === 'explore' && page?.art?.startsWith('enemy:') && drawCloseUp(page.art.slice(6))) return;
+    const news = actView && screenEl.dataset.view === 'act' ? newsScreen(actView, newsAt) : null;
+    if (news && drawNews(big, news, actView?.news?.story.when !== 'dark', artFont)) return;
     const id = artId();
     const period = shownPeriod();
     const blackout = s.worldChanges.some((x) => byId(c.worldChanges, x).effects.blackout);
@@ -1332,6 +1343,20 @@ export function mountGame(
 
   /** 専用の画面：大きな絵、文章、変わったこと、下に「もどる」 */
   const renderAct = (v: ActScreen): void => {
+    const story = v.news && newsAt < v.news.read ? v.news.story.pages[newsAt] : undefined;
+    if (story) {
+      typeText('', story.text, []);
+      cmdsEl.innerHTML = '';
+      cmdsEl.className = 'cmds list';
+      const run = (): void => {
+        if (readOn()) return;
+        newsAt++;
+        render();
+        focusFirst();
+      };
+      renderFoot([{ label: `${story.next ?? '次へ'} ▶`, primary: true, run }]);
+      return;
+    }
     typeText('', v.result.text, v.result.changes);
     cmdsEl.innerHTML = '';
     cmdsEl.className = 'cmds list';

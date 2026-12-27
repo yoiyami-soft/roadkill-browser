@@ -897,6 +897,8 @@ export interface WorldChangeDef {
   description: string;
   /** 知らせに出す挿絵（scene_ev_（ここ）.png） */
   illust: string;
+  /** 何番目の崩壊から起こりうるか。なければ、最初から */
+  from?: number;
   effects: {
     blackout?: boolean;
     lootWaterHalf?: boolean;
@@ -911,6 +913,35 @@ export interface WorldChangeDef {
     /** 見つかりにくくなる素材・アイテム（探索で出る重みが半分） */
     lootScarce?: string[];
   };
+}
+
+/** 街のニュースの1ページ */
+export interface NewsPage {
+  text: string;
+  /**
+   * 映るもの（書かなければ、前のページのまま）。'news_○○'＝挿絵（assets/scenes/scene_ev_news_○○.png）、'card:字'＝字だけの画面（「|」で改行）、
+   * 'bars'＝色の帯、'city'＝空から見た灰見市、'tv'・'radio'・'static'＝いつもの絵、'room'＝拠点の部屋
+   */
+  view?: string;
+  /** めくるボタンの文字。なければ「次へ」 */
+  next?: string;
+}
+
+/** 街のニュース・ラジオの1本 */
+export interface NewsDef {
+  id: string;
+  /** 1〜6＝街の崩壊の数+1、7＝報道停止のあと */
+  stage: number;
+  title: string;
+  /** lit＝停電の前だけ、dark＝停電のあとだけ。なければ、いつでも */
+  when?: 'lit' | 'dark';
+  /** この話を見た周では出さない */
+  not?: string[];
+  /** 怖がらせない話の印（読む用の文書に出す） */
+  tone?: string;
+  /** 何を感じさせる話か（読む用の文書に出す） */
+  aim: string;
+  pages: NewsPage[];
 }
 
 export interface VehicleDef {
@@ -1158,7 +1189,8 @@ export interface SafehouseText {
   screens: { workbench: string; kitchen: string; modify: string; storage: string };
   cook: { fear: string };
   bath: { done: string; noWater: string };
-  news: { tv: string; radio: string; silent: string; hints: Record<string, string>; noHint: string };
+  /** tvAfter・radioAfter は、ニュースの話を読んだあとに続ける文 */
+  news: { tv: string; radio: string; tvAfter: string; radioAfter: string; silent: string; hints: Record<string, string>; noHint: string };
   barricade: { done: string; max: string; levels: string[] };
   /** nightmare：悪夢の時に休んだ文（1回目・2回目）。bleeding・infected：休めない時に、ボタンに出すわけ */
   rest: { done: string; nightmare: string[]; raided: string; barricaded: string; bleeding: string; infected: string };
@@ -1191,6 +1223,7 @@ export interface Content {
   levelTraits: LevelTraitDef[];
   shop: ShopDef;
   clinic: ClinicDef;
+  news: NewsDef[];
   combatText: CombatText;
   text: {
     prologue: PrologueText;
@@ -1227,6 +1260,8 @@ export interface ResultView {
   fx?: Fx;
   /** 結果を読むあいだの挿絵 */
   illust?: string;
+  /** 先に読む、街のニュースのid */
+  newsId?: string;
 }
 
 export type CheckResult = 'success' | 'partial' | 'failure';
@@ -1563,6 +1598,8 @@ export interface RunState {
   worldChanges: string[];
   /** 次のクエスト解決で起きる崩壊（ニュースのヒントと一致させるため、先に決めておく） */
   nextWorldChange: string | null;
+  /** この周で見たニュースのid（前の版のセーブにはない） */
+  newsSeen?: string[];
   flags: Record<string, boolean>;
   areaNoise: Record<string, number>;
   eventCounts: Record<string, number>;

@@ -207,6 +207,8 @@ function checkRun(r: Record<string, unknown>, c: Content): string | null {
   if (!Array.isArray(r['inventory']) || !r['inventory'].every((e) => isObj(e) && has(c.items, e['itemId']))) return 'inventory';
   if (!isStrArr(r['parts']) || !r['parts'].every((id) => has(c.parts, id))) return 'parts';
   if (!isStrArr(r['worldChanges']) || !r['worldChanges'].every((id) => has(c.worldChanges, id))) return 'worldChanges';
+  const news = r['newsSeen'];
+  if (news !== undefined && !(isStrArr(news) && news.every((id) => has(c.news, id)))) return 'newsSeen';
   if (!isStrArr(r['knownRecipes']) || !r['knownRecipes'].every((id) => has(c.recipes, id))) return 'knownRecipes';
   const qs = r['quests'];
   if (!Array.isArray(qs) || qs.length === 0) return 'quests';

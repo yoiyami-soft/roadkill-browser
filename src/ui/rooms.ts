@@ -5,7 +5,8 @@
 import { companionDef } from '../core/companions';
 import { canRest, REST_MINUTES } from '../core/engine';
 import { restDanger } from '../core/raid';
-import type { Command, Content, ResultView, RunState } from '../core/types';
+import { LAST_NEWS_STAGE, newsView } from '../core/news';
+import type { Command, Content, NewsDef, ResultView, RunState } from '../core/types';
 
 export type Room = 'living' | 'back' | 'garage';
 export const ROOMS: Room[] = ['living', 'back', 'garage'];
@@ -33,12 +34,25 @@ export interface ActScreen {
   /** 話している仲間 */
   companionId: string | null;
   result: ResultView;
+  /** 先に読む街のニュースと、そのページ数（読み終わったら result の文を出す） */
+  news?: { story: NewsDef; read: number };
   /** 閉じたあとに出るもの：部屋・知らせ・拠点の襲撃 */
   next: 'room' | 'notice' | 'raid';
 }
 
 /** 専用の画面の絵のid。絵の一覧（docs/art-list.md）と同じ */
 export const ACT_ART = ['act_rest', 'act_cook', 'act_bath', 'act_news_tv', 'act_news_radio', 'act_news_static', 'act_workbench', 'act_storage', 'act_barricade', 'act_repair'] as const;
+
+/** ニュースのat枚目に映るもの。話のあとの、街の様子を出すあいだは null（いつもの絵） */
+export function newsScreen(v: ActScreen, at: number): string | null {
+  if (!v.news) return null;
+  const { story } = v.news;
+  return at < story.pages.length ? newsView(story, at) : null;
+}
+
+/** 挿絵を使わないページと、挿絵がまだ届いていないページの、いつもの絵のid */
+export const newsArtId = (v: ActScreen, view: string): string =>
+  view === 'room' ? ROOM_ART.living : view === 'static' ? 'act_news_static' : view === 'radio' || v.news?.story.when === 'dark' ? 'act_news_radio' : 'act_news_tv';
 
 /** 操作のあとに出す専用の画面。専用の画面がない操作や、倒れて終わったときは null */
 export function actScreen(cmd: Command, after: RunState, c: Content): ActScreen | null {
@@ -68,8 +82,11 @@ export function actScreen(cmd: Command, after: RunState, c: Content): ActScreen 
         case 'news': {
           // 停電・報道停止は操作の途中でも起きるので、出た文章のほうに合わせる
           const t = c.text.safehouse.news;
-          const art = result.text === t.silent ? 'act_news_static' : result.text === t.radio ? 'act_news_radio' : 'act_news_tv';
-          return make('ニュース', art, 'living');
+          const story = c.news.find((n) => n.id === result.newsId);
+          const art = result.text === t.silent || story?.stage === LAST_NEWS_STAGE ? 'act_news_static' : result.text === t.radio || result.text === t.radioAfter ? 'act_news_radio' : 'act_news_tv';
+          if (!story) return make('ニュース', art, 'living');
+          // 放送が止まったあとの話は、最後のページがそのまま結果の文になる
+          return { ...make('ニュース', art, 'living'), news: { story, read: story.pages.length - (story.stage === LAST_NEWS_STAGE ? 1 : 0) } };
         }
       }
       return null;

@@ -108,6 +108,7 @@ export function validate(root) {
   const levelTraits = get('traits/level_traits.json') ?? [];
   const shop = get('shop/shop.json');
   const clinic = get('clinic/clinic.json');
+  const news = get('news/news.json') ?? [];
   const questFiles = Object.keys(files).filter((k) => k.startsWith('quests/')).map((k) => files[k]);
   const questEventsOf = new Map(questFiles.map((q) => [q.quest?.id, q.events ?? []]));
   const events = [
@@ -854,6 +855,25 @@ export function validate(root) {
     for (const t of [...Object.values(clinic.texts ?? {}), ...(clinic.waiting ?? []), ...(clinic.after ?? []), ...Object.values(clinic.cures ?? {})])
       for (const l of t.split('\n')) if (l.length > 19) errors.push(`${w}: 1行は19文字まで「${l}」`);
   }
+  // 街のニュース：どの段階にも、停電の前とあとの話がある（1段階目は停電の前だけ）。19文字×4行、めくるボタンは10文字まで
+  register(news, 'news');
+  if (!news.length) errors.push('news/news.json がない');
+  for (const n of news) {
+    const w = `news ${n.id}`;
+    if (!(Number.isInteger(n.stage) && n.stage >= 1 && n.stage <= 7) || !n.title || !n.aim) errors.push(`${w}: 段階（1〜7）・題・ねらい`);
+    if (n.when !== undefined && !['lit', 'dark'].includes(n.when)) errors.push(`${w}: when は lit か dark`);
+    for (const id of n.not ?? []) ref('news', id, `${w}/not`);
+    if (!(n.pages?.length >= 1 && n.pages.length <= 9) || !n.pages[0].view) errors.push(`${w}: ページは1〜9枚で、1枚目に view が要る`);
+    for (const p of n.pages ?? []) {
+      const ls = (p.text ?? '').split('\n');
+      if (!p.text || ls.length > 4 || ls.some((l) => l.length > 19)) errors.push(`${w}: 19文字×4行まで：${ls[0]}`);
+      if ((p.next ?? '').length > 10) errors.push(`${w}: ボタンは10文字まで：${p.next}`);
+      if (p.view !== undefined && !/^(news_[a-z]+|card:[^|]{1,8}(\|[^|]{1,8})?|bars|city|tv|radio|static|room)$/.test(p.view)) errors.push(`${w}: 知らない view：${p.view}`);
+    }
+  }
+  for (let st = 1; st <= 7; st++)
+    for (const dark of st === 1 ? ['lit'] : ['lit', 'dark'])
+      if (!news.some((n) => n.stage === st && !n.not && (n.when ?? dark) === dark)) errors.push(`news: 段階${st}に、${dark === 'lit' ? '停電の前' : '停電のあと'}の話がない`);
   if (!shop) errors.push('shop/shop.json がない');
   else {
     const w = 'shop';

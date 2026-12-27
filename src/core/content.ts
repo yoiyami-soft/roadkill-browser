@@ -44,6 +44,7 @@ import qSchool from '../../data/quests/q_school.json';
 import qStation from '../../data/quests/q_station.json';
 import recipes from '../../data/recipes/recipes.json';
 import clinicData from '../../data/clinic/clinic.json';
+import newsData from '../../data/news/news.json';
 import shopData from '../../data/shop/shop.json';
 import combatText from '../../data/text/combat.json';
 import story from '../../data/text/story.json';
@@ -70,6 +71,7 @@ import type {
   RaidDef,
   RecipeDef,
   ClinicDef,
+  NewsDef,
   ShopDef,
   VehicleDef,
   WorldChangeDef,
@@ -126,6 +128,7 @@ export const CONTENT: Content = {
   levelTraits: as<LevelTraitDef[]>(levelTraits),
   shop: as<ShopDef>(shopData),
   clinic: as<ClinicDef>(clinicData),
+  news: as<NewsDef[]>(newsData),
   combatText: as<Content['combatText']>(combatText),
   text: as<Content['text']>({ ...story, prologue }),
 };

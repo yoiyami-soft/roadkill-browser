@@ -34,6 +34,7 @@ import {
 import { clueFlag, hasClue, isKeyClue, keyClueFlag } from './mystery';
 import { Rng } from './rng';
 import { activeLead, assignLeads, callOf, questFound } from './leads';
+import { pickNews } from './news';
 import { rollFinds } from './finds';
 import { checkTarget, forcedRaid, hpHalf, raidChance, raidEvents, raidFight, raidWeights, raidWhen, sleepsAtNight } from './raid';
 import { INDOOR_SCENES } from './scenes';
@@ -323,7 +324,7 @@ export function knownFragments(s: RunState): string[] {
 }
 
 function rollNextWorldChange(ctx: Ctx): string | null {
-  const pool = ctx.c.worldChanges.filter((w) => !ctx.s.worldChanges.includes(w.id));
+  const pool = ctx.c.worldChanges.filter((w) => !ctx.s.worldChanges.includes(w.id) && ctx.s.worldChanges.length + 1 >= (w.from ?? 1));
   return ctx.rng.weighted(pool.map((w) => ({ value: w.id, weight: 1 }))) ?? null;
 }
 
@@ -457,8 +458,8 @@ function expectPhase(s: RunState, phases: RunState['phase'][]): void {
   if (!phases.includes(s.phase)) throw new Error(`今はできない操作です（${s.phase}）`);
 }
 
-function setResult(ctx: Ctx, text: string): void {
-  ctx.s.lastResult = { text, changes: ctx.changes.slice() };
+function setResult(ctx: Ctx, text: string, newsId?: string): void {
+  ctx.s.lastResult = { text, changes: ctx.changes.slice(), ...(newsId ? { newsId } : {}) };
   if (text) ctx.s.log.push(text.split('\n')[0] ?? text);
 }
 
@@ -1826,6 +1827,7 @@ function baseAction(ctx: Ctx, id: BaseActionId): void {
   addTime(ctx, def.minutes);
   if (def.despair) changeDespair(ctx, def.despair);
   let text = '';
+  let newsId: string | undefined;
   switch (id) {
     case 'tend':
       text = cloth ? t.tend.cloth : t.tend.bare;
@@ -1836,12 +1838,16 @@ function baseAction(ctx: Ctx, id: BaseActionId): void {
       text = t.bath.done;
       break;
     case 'news': {
+      const story = pickNews(s, c);
+      if (story) s.newsSeen = [...(s.newsSeen ?? []), story.id];
+      newsId = story?.id;
       if (hasWorldEffect(s, c, 'noNews')) {
-        text = t.news.silent;
+        // 放送が止まったあとの話は、街の様子を足さずに、最後のページで終わる
+        text = story?.pages.at(-1)?.text ?? t.news.silent;
         break;
       }
       if (hasWorldEffect(s, c, 'blackout')) {
-        text = t.news.radio;
+        text = story ? t.news.radioAfter : t.news.radio;
         break;
       }
       const lines = c.locations
@@ -1850,7 +1856,7 @@ function baseAction(ctx: Ctx, id: BaseActionId): void {
       let hint = s.nextWorldChange ? (t.news.hints[s.nextWorldChange] ?? t.news.noHint) : t.news.noHint;
       // ［情報網］：次に起きる崩壊の名前まで分かる
       if (s.nextWorldChange && hasTrait(s, c, 'newsPrecise')) hint += `\n（情報網：次は「${byId(c.worldChanges, s.nextWorldChange).name}」）`;
-      text = `${t.news.tv}\n${lines.join('\n')}\n\n${hint}`;
+      text = `${story ? t.news.tvAfter : t.news.tv}\n${lines.join('\n')}\n\n${hint}`;
       break;
     }
     case 'barricade':
@@ -1860,7 +1866,7 @@ function baseAction(ctx: Ctx, id: BaseActionId): void {
       break;
   }
   if (checkDefeat(ctx)) return;
-  setResult(ctx, text);
+  setResult(ctx, text, newsId);
 }
 
 function storageCommand(ctx: Ctx, cmd: Extract<Command, { type: 'deposit' | 'withdraw' }>): void {
