@@ -45,11 +45,28 @@ describe('ページのデータ', () => {
 
   it('挿絵は、依頼ごとの一覧（docs/（名前）-illustrations.md）に書いたファイル名だけを使う。届いた絵は、どれも使っている', () => {
     // 影の絵は、ページではなくイベントに付く（一覧は docs/encounter-（場所）.md）
-    const ids = [...ALL.flatMap(({ pages }) => pages.map((p) => p.illust)), ...c.events.flatMap((e) => [e.illust, ...Object.values(e.nodes).flatMap((n) => [n.illust, ...n.choices.flatMap((x) => [x.success.illust, x.failure?.illust])])]), ...c.locations.flatMap((l) => (l.arrivals ?? []).map((a) => a.illust)), ...c.endings.flatMap((e) => [e.illust, ...Object.values(e.characterIllust ?? {})]), 'levelup'];
+    const ids = [...ALL.flatMap(({ pages }) => pages.map((p) => p.illust)), ...c.events.flatMap((e) => [e.illust, ...Object.values(e.nodes).flatMap((n) => [n.illust, ...n.choices.flatMap((x) => [x.success.illust, x.failure?.illust])])]), ...c.locations.flatMap((l) => (l.arrivals ?? []).map((a) => a.illust)), ...c.endings.flatMap((e) => [e.illust, ...Object.values(e.characterIllust ?? {})]), ...c.worldChanges.map((w) => w.illust), 'levelup'];
     const used = new Set(ids.flatMap((id) => (id ? [`scene_ev_${id}.png`] : [])));
     const listed = Object.values(import.meta.glob<string>(['../../docs/*-illustrations.md', '../../docs/encounter-*.md', '../../docs/result-screen-plan.md', '../../docs/quest-trigger-plan.md', '../../docs/playtest-fixes-1.md'], { eager: true, query: '?raw', import: 'default' })).join('');
     for (const f of used) expect(listed, f).toContain(f);
     for (const f of FILES) if (f?.startsWith('scene_ev_')) expect(used.has(f), f).toBe(true);
+  });
+  it('街の崩壊の知らせには、その崩壊の挿絵が出る。後日談と次の画面には出ない', () => {
+    for (const w of c.worldChanges) {
+      let s = newRun(c, 'aoi', 'aoi_a', 1);
+      for (let seed = 2; !s.quests.some((q) => q.questId === 'q_station'); seed++) s = newRun(c, 'aoi', 'aoi_a', seed);
+      s = { ...s, phase: 'event', locationId: 'station', currentQuestId: 'q_station', nextWorldChange: w.id, notices: [], inventory: [...s.inventory, { itemId: 'k_tunnel_key', qty: 1 }], event: { eventId: 'ev_q_sta_3', nodeId: 'boss', hidden: {}, revealed: [], result: null, next: null, resolvedChoices: [] } };
+      s = step(s, { type: 'choose', choiceId: 'tunnel' }, c);
+      expect(nodeIllust(s, c)).toBe('station_tunnel');
+      s = step(s, { type: 'continue' }, c);
+      expect(s.phase).toBe('notice');
+      expect(nodeIllust(s, c), '後日談').toBeNull();
+      s = step(s, { type: 'ackNotice' }, c);
+      expect(s.notices[0]?.title).toBe(`街の崩壊：${w.name}`);
+      expect(nodeIllust(s, c)).toBe(w.illust);
+      s = step(s, { type: 'ackNotice' }, c);
+      expect(nodeIllust(s, c)).toBeNull();
+    }
   });
   it('選んだ結果の挿絵は、結果を読むあいだだけ出る（帰らない見張り）', () => {
     const at = (nodeId: string): RunState => {
@@ -83,7 +100,7 @@ describe('ページのデータ', () => {
     const base = newRun(c, 'aoi', 'aoi_a', 1);
     const s: RunState = { ...base, phase: 'event', event: { eventId: 'ev_q_sta_s1', nodeId: 'start', hidden: {}, revealed: [], result: null, next: null, resolvedChoices: [] } };
     expect(nodeIllust(s, c)).toBe('station_fingers');
-    expect(nodeIllust({ ...s, event: { ...s.event!, nodeId: 'found' } }, c)).toBeNull();
+    expect(nodeIllust({ ...s, event: { ...s.event!, nodeId: 'found' } }, c)).toBe('station_key');
     expect(nodeIllust({ ...s, event: { ...s.event!, result: { text: 'x' } as NonNullable<RunState['event']>['result'] } }, c)).toBeNull();
     expect(nodeIllust({ ...s, phase: 'area' }, c)).toBeNull();
   });

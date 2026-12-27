@@ -795,6 +795,7 @@ export function validate(root) {
   // 崩壊で見つかりにくくなる物（lootScarce）は、素材かアイテム
   for (const w of world.worldChanges) {
     if (w.despairDelta !== undefined) errors.push(`${w.id}: 街の崩壊では絶望値を動かさない`);
+    if (!/^fall_[a-z]+$/.test(w.illust ?? '')) errors.push(`${w.id}: 知らせの挿絵（illust）は fall_○○`);
     for (const id of w.effects?.lootScarce ?? []) if (!has('material', id) && !has('item', id)) errors.push(`worldChange ${w.id}: lootScarce "${id}" が見つかりません`);
   }
 

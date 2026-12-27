@@ -138,8 +138,9 @@ export function arrivalIllust(s: RunState, c: Content): string | null {
   return (a && a.text === s.lastResult?.text && a.illust) || null;
 }
 
-/** イベントの、選択肢といっしょの文を出しているあいだの挿絵。選んだ結果を読むときは、結果の挿絵（なければ場所の絵） */
+/** イベントの、選択肢といっしょの文を出しているあいだの挿絵。選んだ結果を読むときは、結果の挿絵（なければ場所の絵）。知らせ（街の崩壊）は、その知らせの挿絵 */
 export function nodeIllust(s: RunState, c: Content): string | null {
+  if (s.phase === 'notice') return s.notices[0]?.illust ?? null;
   const ae = s.phase === 'event' ? s.event : null;
   if (!ae) return null;
   if (ae.result) return ae.result.illust ?? null;

@@ -1280,7 +1280,7 @@ function completeQuest(ctx: Ctx, qs: QuestState, endingId: QuestEndingId): void 
     s.worldChanges.push(wc.id);
     const now = exploreDespair(s);
     const cost = now > was ? `\n探索で上がる絶望値が＋${now}になった。` : '';
-    const notice: Notice = { title: `街の崩壊：${wc.name}`, text: `${wc.noticeText}\n\n${wc.description}${cost}`, changes: ctx.changes };
+    const notice: Notice = { title: `街の崩壊：${wc.name}`, text: `${wc.noticeText}\n\n${wc.description}${cost}`, changes: ctx.changes, illust: wc.illust };
     s.notices.push(notice);
     // 崩壊で仲間が怖がる（変化はこの知らせに載る）。気配の出ていた仲間は、ここで去ることがある
     onWorldChange(ctx);

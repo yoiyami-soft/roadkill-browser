@@ -844,6 +844,8 @@ export interface WorldChangeDef {
   name: string;
   noticeText: string;
   description: string;
+  /** 知らせに出す挿絵（scene_ev_（ここ）.png） */
+  illust: string;
   effects: {
     blackout?: boolean;
     lootWaterHalf?: boolean;
@@ -1364,6 +1366,8 @@ export interface Notice {
   changes: string[];
   /** 手帳：文の下に、まだ見つけていない活路の一覧を出す */
   view?: 'notebook';
+  /** この知らせのあいだ出しておく挿絵（街の崩壊） */
+  illust?: string;
 }
 
 export interface PlayerState {

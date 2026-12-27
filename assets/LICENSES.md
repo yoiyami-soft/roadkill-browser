@@ -43,6 +43,7 @@
 | 調べる場面の挿絵25枚 `assets/scenes/scene_ev_search_○○.png`、書き直した場面の挿絵3枚 `scene_ev_bus_{straps,collar}.png`・`scene_ev_school_far.png` | 物語 | ディレクター提供（2026-12-26） | 本作 | AI生成（ディレクターが作成）。`search_school_script` の赤えんぴつだけ黒に直した |
 | 活路の途中の戦いの挿絵10枚 `assets/scenes/scene_ev_{bus_queue,bus_drawing,delivery_cart,school_shoes,father_back,garage_neighbor,hosp_lift,hosp_flowers,river_angler,river_creel}.png` | 物語 | ディレクター提供（2026-12-26） | 本作 | AI生成（ディレクターが作成）。`hosp_lift` はボタン盤を描き直し、`bus_drawing` は子どもの字（IPAゴシックを崩したもの）、`hosp_flowers` はカードの字を足した |
 | 拠点の襲撃の挿絵22枚と、数字を足した1枚 `assets/scenes/scene_ev_raid_*.png` | 物語 | ディレクター提供（2026-12-26） | 本作 | AI生成（ディレクターが作成）。字・赤い目・窓・地図の線など7枚に、こちらで手を入れた（`docs/raid-illustrations.md`） |
+| 街の崩壊と「駅前の最後の明かり」の挿絵19枚 `assets/scenes/scene_ev_fall_○○.png`（7枚）・`scene_ev_station_○○.png`（12枚） | 街の崩壊の知らせ・活路「駅前の最後の明かり」 | ディレクター提供（2026-12-27） | 本作 | AI生成（ディレクターが作成）。512×288。4枚は、時計の針・字・赤い点を手直し |
 | 寄り道「帰らない見張り」の挿絵5枚 `assets/scenes/scene_ev_gas_{shota,spill,bottles,smile,sleeve}.png`、場面 `scene_convenience.png`、差し替え `assets/enemies/enemy_swarm_gas.png`・`enemy_down_foreman.png` | 物語・戦闘 | ディレクター提供（2026-12-25） | 本作 | AI生成（ディレクターが作成） |
 | アイテムの絵51枚・素材の絵10枚 `assets/items/` | 装備画面 | ディレクター提供（2026-12-22） | 本作 | AI生成（ディレクターが作成）。64×64、透明つきの白黒＋赤 |
 | アイテムの仮の絵（種類ごと12種と素材） | 装備画面 | 本作オリジナル（`src/ui/art/icons.ts` の文字マップ） | 本作 | 装備画面の改修で追加。`assets/items/` の絵が届いたものから差し替わる |

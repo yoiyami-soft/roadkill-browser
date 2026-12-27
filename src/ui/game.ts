@@ -792,6 +792,8 @@ export function mountGame(
     // 後日談のあいだも、どの依頼の話かを帯に出す
     const ep = s.phase === 'notice' ? epilogueOf(s, c) : null;
     if (ep) return `${loc} / ${ep.title}`;
+    // 街の崩壊は、いまいる場所ではなく街の出来事
+    if (s.phase === 'notice' && s.notices[0]?.illust) return '灰見市';
     if (s.phase === 'hub') return c.text.safehouse.rooms[artRoom()].name;
     return byId(c.locations, s.locationId).name;
   };
@@ -1159,6 +1161,9 @@ export function mountGame(
       if (end) sceneImage(ILLUST + end);
       const ask = nodeIllust(state, c);
       if (ask) sceneImage(ILLUST + ask);
+      // 終えた活路の後日談と、そのあとに続く街の崩壊の知らせの分（結果の文を読んでいるあいだに）
+      for (const x of epilogueOf(state, c)?.pages ?? []) if (x.illust) sceneImage(ILLUST + x.illust);
+      for (const n of state.notices) if (n.illust) sceneImage(ILLUST + n.illust);
       // 選んだ結果と、その先の場面の挿絵も
       const node = state.phase === 'event' && state.event ? byId(c.events, state.event.eventId).nodes[state.event.nodeId] : undefined;
       for (const ch of node?.choices ?? []) for (const o of [ch.success, ch.failure]) {
