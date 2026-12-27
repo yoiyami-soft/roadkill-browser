@@ -56,7 +56,7 @@ describe('拠点のタイル', () => {
   it('時間と絶望値、必要な物が書いてある', () => {
     const s = base();
     expect(tile(roomTiles(s, c, 'living'), '休む').sub).toEqual([`6時間・絶望+${restDespair(s)}`, '危なさ：低い']);
-    expect(tile(roomTiles(s, c, 'living'), 'ニュース').sub).toEqual(['30分・絶望+1']);
+    expect(tile(roomTiles(s, c, 'living'), 'ニュース').sub).toEqual(['30分', '新しい放送']);
     s.materials = { wood: 2, nails: 1 };
     const b = tile(roomTiles(s, c, 'back'), '補強');
     expect(b.sub[0]).toBe('60分・絶望+2');
@@ -85,6 +85,14 @@ describe('拠点のタイル', () => {
     expect(roomMark(s, c, 'garage')).toBe(true);
     s.vehicle.repaired = true;
     expect(tile(roomTiles(s, c, 'garage'), '脱出')).toMatchObject({ disabled: false, primary: true });
+  });
+
+  it('ニュース：新しい話がある時は「新しい放送」。もう何も分からない時は押せない', () => {
+    const news = (patch: (s: RunState) => void) => tile(roomTiles(base(patch), c, 'living'), 'ニュース');
+    expect(news(() => {})).toMatchObject({ disabled: false, sub: ['30分', '新しい放送'] });
+    expect(news((s) => (s.newsSeen = ['1A']))).toMatchObject({ disabled: false, sub: ['30分', '街の様子'] });
+    expect(news((s) => ((s.worldChanges = ['WC01']), (s.newsSeen = ['R2'])))).toMatchObject({ disabled: true, sub: ['いまは雑音だけ'] });
+    expect(news((s) => ((s.worldChanges = ['WC02', 'WC07', 'WC04']), (s.newsSeen = ['7A'])))).toMatchObject({ disabled: true, sub: ['もう何も映らない'] });
   });
 
   it('押せる・押せないが、実際にできることと合っている', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT as c } from '../../src/core/content';
-import { newRun, step } from '../../src/core/engine';
+import { canBaseAction, newRun, step } from '../../src/core/engine';
 import { newsStage, newsView, pickNews } from '../../src/core/news';
 import type { RunState } from '../../src/core/types';
 import { barTone, TV_H, TV_W, tvMask } from '../../src/ui/art/newsArt';
@@ -47,7 +47,6 @@ describe('街のニュース', () => {
     const { after } = watch(s);
     expect(after.newsSeen).toHaveLength(1);
     expect(s.newsSeen).toBeUndefined();
-    after.base.used = [];
     const again = watch(after);
     expect(again.after.newsSeen).toEqual(after.newsSeen);
     expect(again.screen.news).toBeUndefined();
@@ -67,16 +66,19 @@ describe('街のニュース', () => {
     const dark = watch(hub((s) => (s.worldChanges = ['WC01'])));
     expect(dark.after.lastResult?.text).toBe(t.radioAfter);
     expect(dark.screen.art).toBe('act_news_radio');
+    expect(canBaseAction(dark.after, c, 'news')).toEqual({ ok: false, reason: 'いまは雑音だけ' });
+    // 次の崩壊が起きれば、また新しい話が聞ける
+    dark.after.worldChanges.push('WC02');
+    expect(canBaseAction(dark.after, c, 'news').ok).toBe(true);
   });
 
-  it('放送が止まったあとの話は、最後のページで終わり、次からは短い文に戻る', () => {
+  it('放送が止まったあとの話は、最後のページで終わり、もう見られない', () => {
     const { after, screen } = watch(hub((s) => (s.worldChanges = ['WC02', 'WC07', 'WC04'])));
     const story = screen.news!.story;
     expect(after.lastResult?.text).toBe(story.pages.at(-1)?.text);
     expect(screen.news?.read).toBe(story.pages.length - 1);
     expect(newsScreen(screen, screen.news!.read)).toBe(newsView(story, story.pages.length - 1));
-    after.base.used = [];
-    expect(watch(after).after.lastResult?.text).toBe(c.text.safehouse.news.silent);
+    expect(canBaseAction(after, c, 'news')).toEqual({ ok: false, reason: 'もう何も映らない' });
   });
 
   it('報道停止は、3つ目の崩壊からしか選ばれない', () => {

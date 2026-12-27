@@ -28,6 +28,7 @@ import {
   vehicleDef,
   visibleChoices,
 } from '../core/engine';
+import { pickNews } from '../core/news';
 import { checkTarget, restDanger } from '../core/raid';
 import { chancePercent, LEVEL_RECOVER, maxHp, STAT_CAP } from '../core/rules';
 import { canEnterClinic } from '../core/clinic';
@@ -66,7 +67,7 @@ export interface Tile {
 export const ROOM_TABS: Record<Room, string> = { living: '居間', back: '奥の部屋', garage: 'ガレージ' };
 
 /** かかる時間と絶望値。長い時間は「6時間」のように書く */
-const cost = (minutes: number, despair: number): string => `${minutes >= 120 ? `${minutes / 60}時間` : `${minutes}分`}・絶望+${despair}`;
+const cost = (minutes: number, despair: number): string => `${minutes >= 120 ? `${minutes / 60}時間` : `${minutes}分`}${despair ? `・絶望+${despair}` : ''}`;
 /** 「部品 2／5」を、タイルに入る短さにする */
 const parts = (s: RunState, c: Content): string => `部品${partsCount(s, c)}`;
 
@@ -116,7 +117,7 @@ export function roomTiles(s: RunState, c: Content, room: Room): Tile[] {
         disabled: !sleep.ok,
         run: { cmd: { type: 'rest' } },
       },
-      baseTile(s, c, 'news', 'radio', 'ニュース', [], USED),
+      baseTile(s, c, 'news', 'radio', 'ニュース', [pickNews(s, c) ? '新しい放送' : '街の様子'], canBaseAction(s, c, 'news').reason ?? ''),
       only
         ? { icon: 'people', label: '仲間', sub: [`${companionDef(c, only.id).name}と話す${only.talked ? '（済）' : ''}`], run: { cmd: { type: 'talk', companionId: only.id } } }
         : { icon: 'people', label: '仲間', sub: [mates.length ? mates.map((x) => companionDef(c, x.id).name).join('・') : '同行者なし'], disabled: !mates.length, run: { panel: 'mates' } },

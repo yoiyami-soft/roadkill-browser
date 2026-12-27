@@ -83,7 +83,7 @@ export function actScreen(cmd: Command, after: RunState, c: Content): ActScreen 
           // 停電・報道停止は操作の途中でも起きるので、出た文章のほうに合わせる
           const t = c.text.safehouse.news;
           const story = c.news.find((n) => n.id === result.newsId);
-          const art = result.text === t.silent || story?.stage === LAST_NEWS_STAGE ? 'act_news_static' : result.text === t.radio || result.text === t.radioAfter ? 'act_news_radio' : 'act_news_tv';
+          const art = result.text === t.silent || story?.stage === LAST_NEWS_STAGE ? 'act_news_static' : result.text === t.radioAfter ? 'act_news_radio' : 'act_news_tv';
           if (!story) return make('ニュース', art, 'living');
           // 放送が止まったあとの話は、最後のページがそのまま結果の文になる
           return { ...make('ニュース', art, 'living'), news: { story, read: story.pages.length - (story.stage === LAST_NEWS_STAGE ? 1 : 0) } };

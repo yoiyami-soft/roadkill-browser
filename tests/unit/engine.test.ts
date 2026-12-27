@@ -680,22 +680,27 @@ describe('経験値とレベル（GDD v0.7 5.4）', () => {
 });
 
 describe('セーフハウス', () => {
-  it('入浴・ニュースは1クエストに1回。絶望値が上がる', () => {
+  it('入浴は1クエストに1回で、絶望値が上がる。ニュースは何回でも見られて、30分だけ進む', () => {
     let s = inHub();
     const d0 = s.despair;
-    s = step(s, { type: 'baseAction', action: 'news' }, c);
-    expect(s.despair).toBe(d0 + 1);
-    expect(canBaseAction(s, c, 'news').ok).toBe(false);
+    for (let i = 1; i <= 3; i++) {
+      const at = s.clock;
+      s = step(s, { type: 'baseAction', action: 'news' }, c);
+      expect(s.clock).toBe(at + 30);
+      expect(s.despair).toBe(d0);
+      expect(s.lastResult?.newsId !== undefined, '新しい話は1回目だけ').toBe(i === 1);
+      expect(canBaseAction(s, c, 'news').ok).toBe(true);
+    }
     // 入浴は絶望値+3。上がる前に水を1つくむ（素材袋の上限まで）
     const water = s.materials['water'] ?? 0;
     s = step(s, { type: 'baseAction', action: 'bath' }, c);
-    expect(s.despair).toBe(d0 + 4);
+    expect(s.despair).toBe(d0 + 3);
     expect(s.materials['water']).toBe(water + 1);
     expect(canBaseAction(s, c, 'bath').ok).toBe(false);
     // クエストを終えると、また使える
     garage(s);
     applyEffect(ctxOf(s), { type: 'quest', action: 'complete', ending: 'normal' });
-    expect(canBaseAction(s, c, 'news').ok).toBe(true);
+    expect(canBaseAction(s, c, 'bath').ok).toBe(true);
   });
 
   it('断水すると入浴できない。ニュースのヒントは次に起きる崩壊と一致する', () => {

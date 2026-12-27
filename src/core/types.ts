@@ -1190,7 +1190,7 @@ export interface SafehouseText {
   cook: { fear: string };
   bath: { done: string; noWater: string };
   /** tvAfter・radioAfter は、ニュースの話を読んだあとに続ける文 */
-  news: { tv: string; radio: string; tvAfter: string; radioAfter: string; silent: string; hints: Record<string, string>; noHint: string };
+  news: { tv: string; tvAfter: string; radioAfter: string; silent: string; hints: Record<string, string>; noHint: string };
   barricade: { done: string; max: string; levels: string[] };
   /** nightmare：悪夢の時に休んだ文（1回目・2回目）。bleeding・infected：休めない時に、ボタンに出すわけ */
   rest: { done: string; nightmare: string[]; raided: string; barricaded: string; bleeding: string; infected: string };

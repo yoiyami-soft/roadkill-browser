@@ -1782,7 +1782,7 @@ function levelUp(ctx: Ctx, choice: Stat | 'hp' | 'mind' | 'trait', traitId?: str
 
 export const BASE_ACTIONS: Record<BaseActionId, { label: string; minutes: number; despair: number; oncePerQuest: boolean }> = {
   bath: { label: '入浴', minutes: 30, despair: 3, oncePerQuest: true },
-  news: { label: 'ニュースを見る', minutes: 30, despair: 1, oncePerQuest: true },
+  news: { label: 'ニュースを見る', minutes: 30, despair: 0, oncePerQuest: false },
   tend: { label: '傷口を縛る', minutes: 30, despair: 0, oncePerQuest: false },
   barricade: { label: 'バリケード補強', minutes: 60, despair: 2, oncePerQuest: false },
 };
@@ -1802,6 +1802,11 @@ export function canBaseAction(s: RunState, c: Content, id: BaseActionId): { ok: 
   if (def.oncePerQuest && s.base.used.includes(id)) return { ok: false, reason: '次の部品を手に入れるまで使えない' };
   if (id === 'tend' && !hasCondition(s, 'bleeding')) return { ok: false, reason: '失血していない' };
   if (id === 'bath' && hasWorldEffect(s, c, 'noWater')) return { ok: false, reason: '断水で使えない' };
+  // 停電・報道停止のあとは、新しい話がなければ何も分からない（時間だけを失わせない）
+  if (id === 'news' && !pickNews(s, c)) {
+    if (hasWorldEffect(s, c, 'noNews')) return { ok: false, reason: 'もう何も映らない' };
+    if (hasWorldEffect(s, c, 'blackout')) return { ok: false, reason: 'いまは雑音だけ' };
+  }
   if (id === 'barricade') {
     if (s.base.barricade >= BARRICADE_MAX) return { ok: false, reason: 'これ以上は補強できない' };
     for (const m of BARRICADE_COST) if ((s.materials[m.materialId] ?? 0) < m.qty) return { ok: false, reason: '木材2・釘1が必要' };
@@ -1847,7 +1852,7 @@ function baseAction(ctx: Ctx, id: BaseActionId): void {
         break;
       }
       if (hasWorldEffect(s, c, 'blackout')) {
-        text = story ? t.news.radioAfter : t.news.radio;
+        text = t.news.radioAfter;
         break;
       }
       const lines = c.locations
