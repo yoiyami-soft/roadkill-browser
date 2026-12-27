@@ -75,13 +75,13 @@ const ready = (url: string | undefined): HTMLImageElement | null => {
   return img?.complete && img.naturalWidth > 0 ? img : null;
 };
 
-/** 顔と敵の絵をすべて読み込む。読み終わったら画面を描き直す */
+/** 顔・胸から上・敵の絵をすべて読み込む。読み終わったら画面を描き直す */
 export const artReady: Promise<void> = Promise.all(
-  [...faceUrls.values(), ...Object.keys(FACE_CROP).flatMap((id) => bustUrls.get(id) ?? []), ...standingUrls, ...itemUrls.values(), ...materialUrls.values(), ...(titleUrl ? [titleUrl] : [])].map(load),
+  [...faceUrls.values(), ...bustUrls.values(), ...standingUrls, ...itemUrls.values(), ...materialUrls.values(), ...(titleUrl ? [titleUrl] : [])].map(load),
 ).then(() => undefined);
 
 // 場面の絵は数が多いので、顔や敵のあとで裏で読んでおく（いま要る場面は sceneImage がすぐに読み始める）
-void artReady.then(() => Promise.all([...fallenUrls, ...sceneUrls.values(), ...overlayUrls.values(), ...bustUrls.values()].map(load)));
+void artReady.then(() => Promise.all([...fallenUrls, ...sceneUrls.values(), ...overlayUrls.values()].map(load)));
 
 function loadNow(url: string | undefined): HTMLImageElement | null {
   if (url && !images.has(url)) void load(url);
