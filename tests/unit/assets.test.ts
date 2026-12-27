@@ -60,6 +60,14 @@ describe('用意された絵（assets/）', () => {
     }
   });
 
+  it('呼ぶ者（去った仲間）は、その仲間の専用の絵で出る', () => {
+    const files = new Set(Object.keys(ENEMIES).map(fileName));
+    for (const m of c.companions) {
+      expect(c.enemies.find((e) => e.id === m.callerEnemyId)?.spriteId).toBe(m.id);
+      for (const kind of ['enemy_', 'enemy_down_']) expect(files, m.id).toContain(`${kind}${m.id}.png`);
+    }
+  });
+
   it('代わりの絵の一覧：左はデータで使っているid、右は用意された絵', () => {
     const sprites = new Set(c.enemies.map((e) => e.spriteId));
     for (const id of Object.keys(ENEMY_STANDIN)) expect(sprites, id).toContain(id);

@@ -24,4 +24,13 @@ export const ENEMY_STANDIN: Readonly<Record<string, string>> = {
   swarm_gas: 'swarm',
   swarm_platform: 'swarm',
   levee: 'swarm',
+  // 呼ぶ者（去った仲間）。専用の絵は2026-12-27に届いた
+  sayuri: 'nurse',
+  gen: 'homecomer',
+  chizuru: 'clerk',
+  otsuka: 'homecomer',
+  makoto: 'courier',
+  mio: 'student',
+  kato: 'guard',
+  ritsu: 'commuter',
 };
