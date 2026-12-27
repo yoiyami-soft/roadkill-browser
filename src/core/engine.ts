@@ -1408,10 +1408,13 @@ function rest(ctx: Ctx): void {
   const slot = sleepsAtNight(s, REST_MINUTES) ? 'night' : 'day';
   addTime(ctx, REST_MINUTES);
   changeDespair(ctx, restDespair(s));
-  const half = s.player.conditions.some((x) => byId(c.conditions, x.id).restMindHalf);
+  const dream = s.player.conditions.find((x) => byId(c.conditions, x.id).restMindHalf);
+  // 1回目と2回目で、夢の文が変わる
+  const night = dream?.rests ?? 0;
   const bonus = traitSum(s, c, 'restBonus');
   changeHp(ctx, REST_HP + bonus);
-  changeMind(ctx, (half ? Math.floor(REST_MIND / 2) : REST_MIND) + bonus);
+  if (dream) ctx.changes.push(`「${byId(c.conditions, dream.id).name}」で、精神力の回復が半分`);
+  changeMind(ctx, (dream ? Math.floor(REST_MIND / 2) : REST_MIND) + bonus);
   // 千鶴の炊き出し
   const soup = activeSkill(s, c, 'soupKitchen');
   if (soup) changeMind(ctx, soup.skill.mind);
@@ -1432,7 +1435,7 @@ function rest(ctx: Ctx): void {
   if (checkDefeat(ctx)) return;
   const t = c.text.safehouse.rest;
   const raided = maybeRaid(ctx, slot);
-  setResult(ctx, raided ? t.raided : s.base.barricade >= 1 ? t.barricaded : t.done);
+  setResult(ctx, raided ? t.raided : dream ? (t.nightmare[Math.min(night, t.nightmare.length - 1)] ?? t.done) : s.base.barricade >= 1 ? t.barricaded : t.done);
 }
 
 /** 拠点の襲撃（GDD C96）が起きるかを引いて、起きるなら場面を始める。始めたら true */

@@ -1358,6 +1358,9 @@
       "calm": [
         "{who}は、音のしたほうを向いている。",
         "{who}の頭が、ゆっくりと同じほうを向く。"
+      ],
+      "nightmare": [
+        "{who}のつぶやきに、{me}の声が混じっていた。\n「一人、足りない」"
       ]
     },
     "drop": [
@@ -1371,7 +1374,8 @@
     "areas": [
       "station"
     ],
-    "xp": 8
+    "xp": 8,
+    "nightmare": 0.2
   },
   {
     "id": "BOSS_BUS",
@@ -1770,6 +1774,9 @@
       ],
       "known": [
         "{me}は、調べて分かったことを思い返す。\n{who}は、寝ている人だけは起こさない。"
+      ],
+      "nightmare": [
+        "{who}の声が、離れた所から{me}の脈を数える。\n手首に、指の感触が残った。"
       ]
     },
     "drop": [
@@ -1782,7 +1789,8 @@
     "spriteId": "director",
     "areas": [],
     "xp": 15,
-    "bossMove": "mending"
+    "bossMove": "mending",
+    "nightmare": 0.2
   },
   {
     "id": "BOSS_MANAGER",
@@ -2169,12 +2177,16 @@
       ],
       "known": [
         "{who}は帽子を、誰かに渡したがっている。\n{me}は、調べたことを思い出した。"
+      ],
+      "nightmare": [
+        "「隣が、空いてるよ」\n{me}の足が一歩、{who}のほうへ出ていた。"
       ]
     },
     "drop": [],
     "spriteId": "oldman",
     "areas": [],
-    "xp": 15
+    "xp": 15,
+    "nightmare": 0.2
   },
   {
     "id": "BOSS_SWARM",
@@ -2365,6 +2377,9 @@
       ],
       "known": [
         "{me}は、翔太の話を思い出した。\n{who}は、車の音のするほうを向く。"
+      ],
+      "nightmare": [
+        "{who}が、順番を数えている。\n次は{me}の番だと、頭の中の声も言った。"
       ]
     },
     "drop": [
@@ -2377,7 +2392,8 @@
     "spriteId": "swarm_gas",
     "areas": [],
     "xp": 15,
-    "bossMove": "growing"
+    "bossMove": "growing",
+    "nightmare": 0.2
   },
   {
     "id": "BOSS_SWARM_HALF",
@@ -2568,6 +2584,9 @@
       ],
       "known": [
         "{me}は、翔太の話を思い出した。\n{who}は、車の音のするほうを向く。"
+      ],
+      "nightmare": [
+        "{who}の声が、{me}の足の下からも聞こえる。\nタンクの中に、まだ誰かが並んでいる。"
       ]
     },
     "drop": [
@@ -2580,7 +2599,8 @@
     "spriteId": "swarm_gas",
     "areas": [],
     "xp": 15,
-    "bossMove": "growing"
+    "bossMove": "growing",
+    "nightmare": 0.2
   },
   {
     "id": "EN15_SAYURI",
@@ -2742,13 +2762,17 @@
       "calm": [
         "{who}は、{me}を見つめたまま立っている。",
         "{who}の口が、{me}の名前の形に動いた。"
+      ],
+      "nightmare": [
+        "{who}の数える声が、{me}の耳から離れない。\n一錠。二錠。……足りない。"
       ]
     },
     "drop": [],
     "spriteId": "nurse",
     "areas": [],
     "xp": 5,
-    "mindPower": 3
+    "mindPower": 3,
+    "nightmare": 0.4
   },
   {
     "id": "EN15_GEN",
@@ -2910,13 +2934,17 @@
       "calm": [
         "{who}は、{me}を見つめたまま立っている。",
         "{who}の口が、{me}の名前の形に動いた。"
+      ],
+      "nightmare": [
+        "{who}の声が、{me}の頭の中で番地を読む。\n一軒ずつ、近づいてくる。"
       ]
     },
     "drop": [],
     "spriteId": "homecomer",
     "areas": [],
     "xp": 5,
-    "mindPower": 3
+    "mindPower": 3,
+    "nightmare": 0.4
   },
   {
     "id": "EN15_CHIZURU",
@@ -3078,13 +3106,17 @@
       "calm": [
         "{who}は、{me}を見つめたまま立っている。",
         "{who}の口が、{me}の名前の形に動いた。"
+      ],
+      "nightmare": [
+        "「食べな」と、{who}の声が{me}の中でくり返す。\n空っぽの鍋の底を、こする音がする。"
       ]
     },
     "drop": [],
     "spriteId": "clerk",
     "areas": [],
     "xp": 5,
-    "mindPower": 3
+    "mindPower": 3,
+    "nightmare": 0.4
   },
   {
     "id": "EN15_OTSUKA",
@@ -3246,13 +3278,17 @@
       "calm": [
         "{who}は、{me}を見つめたまま立っている。",
         "{who}の口が、{me}の名前の形に動いた。"
+      ],
+      "nightmare": [
+        "{who}の声につられて、{me}は振り返った。\n泣いている者はいない。泣き声だけが耳に残った。"
       ]
     },
     "drop": [],
     "spriteId": "homecomer",
     "areas": [],
     "xp": 5,
-    "mindPower": 3
+    "mindPower": 3,
+    "nightmare": 0.4
   },
   {
     "id": "EN15_MAKOTO",
@@ -3414,13 +3450,17 @@
       "calm": [
         "{who}は、{me}を見つめたまま立っている。",
         "{who}の口が、{me}の名前の形に動いた。"
+      ],
+      "nightmare": [
+        "「すみません」と、{who}の声が{me}の耳で回る。\n止める場所が、どこにも見つからない。"
       ]
     },
     "drop": [],
     "spriteId": "courier",
     "areas": [],
     "xp": 5,
-    "mindPower": 3
+    "mindPower": 3,
+    "nightmare": 0.4
   },
   {
     "id": "EN15_MIO",
@@ -3582,13 +3622,17 @@
       "calm": [
         "{who}は、{me}を見つめたまま立っている。",
         "{who}の口が、{me}の名前の形に動いた。"
+      ],
+      "nightmare": [
+        "「置いて行かないで」\n{who}の声が、{me}の服のすそをつかんだ。"
       ]
     },
     "drop": [],
     "spriteId": "student",
     "areas": [],
     "xp": 5,
-    "mindPower": 3
+    "mindPower": 3,
+    "nightmare": 0.4
   },
   {
     "id": "EN15_KATO",
@@ -3750,13 +3794,17 @@
       "calm": [
         "{who}は、{me}を見つめたまま立っている。",
         "{who}の口が、{me}の名前の形に動いた。"
+      ],
+      "nightmare": [
+        "{who}の声が、{me}の名前を読みあげた。\n迷子の届けの、四人目だった。"
       ]
     },
     "drop": [],
     "spriteId": "guard",
     "areas": [],
     "xp": 5,
-    "mindPower": 3
+    "mindPower": 3,
+    "nightmare": 0.4
   },
   {
     "id": "EN15_RITSU",
@@ -3918,13 +3966,17 @@
       "calm": [
         "{who}は、{me}を見つめたまま立っている。",
         "{who}の口が、{me}の名前の形に動いた。"
+      ],
+      "nightmare": [
+        "{who}が読みあげたのは、{me}の今朝の独り言だった。\n誰も、聞いていなかったはずだ。"
       ]
     },
     "drop": [],
     "spriteId": "commuter",
     "areas": [],
     "xp": 5,
-    "mindPower": 3
+    "mindPower": 3,
+    "nightmare": 0.4
   },
   {
     "id": "EN05",
@@ -4494,6 +4546,10 @@
       "calm": [
         "{who}は、{me}のそばで静かに息をしている。",
         "{who}の口は、開いたまま声を出さない。"
+      ],
+      "nightmare": [
+        "{who}の叫びが、{me}の耳の奥で鳴りやまない。\n助けてと言ったのが誰か、もう分からない。",
+        "{me}が耳をふさいでも、{who}の声は小さくならない。\nもう、頭の中から聞こえている。"
       ]
     },
     "drop": [
@@ -4509,7 +4565,8 @@
       "school"
     ],
     "xp": 6,
-    "mindAura": 1
+    "mindAura": 1,
+    "nightmare": 0.15
   },
   {
     "id": "BOSS_PLATFORM",
@@ -4693,6 +4750,9 @@
       ],
       "known": [
         "{me}は、駅員の言葉を思い出した。\n{who}は、ベルが鳴れば扉のほうへ動く。"
+      ],
+      "nightmare": [
+        "{who}の声のうしろで、電話が鳴りだした。\n{me}の家の、電話の音だった。"
       ]
     },
     "drop": [
@@ -4710,7 +4770,8 @@
     "spriteId": "swarm_platform",
     "areas": [],
     "xp": 15,
-    "bossMove": "noisy"
+    "bossMove": "noisy",
+    "nightmare": 0.2
   },
   {
     "id": "BOSS_BROADCAST",
@@ -4897,6 +4958,9 @@
       ],
       "known": [
         "{me}は、あの放送の順番を思い返した。\n{who}は、チャイムを待ってから話しだす。"
+      ],
+      "nightmare": [
+        "{who}の放送が、{me}の名前を読んだ。\n『まだ、校内に残っています』"
       ]
     },
     "drop": [
@@ -4909,7 +4973,8 @@
     "spriteId": "broadcaster",
     "areas": [],
     "xp": 15,
-    "mindPower": 3
+    "mindPower": 3,
+    "nightmare": 0.4
   },
   {
     "id": "EN08",
@@ -5910,6 +5975,9 @@
       ],
       "known": [
         "{me}は、野口の奥さんの話を思い出した。\n{who}は、仕上がったと聞けば手を止める。"
+      ],
+      "nightmare": [
+        "{who}の点検の声が、{me}の体を上から数える。\n「心臓がうるさい」と、胸の上で止まった。"
       ]
     },
     "drop": [
@@ -5922,7 +5990,8 @@
     "spriteId": "foreman",
     "areas": [],
     "xp": 15,
-    "bossMove": "double"
+    "bossMove": "double",
+    "nightmare": 0.2
   },
   {
     "id": "BOSS_LEVEE",
@@ -6103,6 +6172,9 @@
       ],
       "known": [
         "{me}は、火の見櫓を見上げた。\n{who}の全員が、あの半鐘を待っている。"
+      ],
+      "nightmare": [
+        "「いるか」と、{who}の声が{me}に聞いた。\n{me}の口が、勝手に「いる」と答えていた。"
       ]
     },
     "drop": [
@@ -6114,7 +6186,8 @@
     ],
     "spriteId": "levee",
     "areas": [],
-    "xp": 15
+    "xp": 15,
+    "nightmare": 0.2
   },
   {
     "id": "BOSS_LEVEE_HALF",
@@ -6295,6 +6368,9 @@
       ],
       "known": [
         "{me}は、火の見櫓を見上げた。\n{who}の全員が、あの半鐘を待っている。"
+      ],
+      "nightmare": [
+        "{who}の声を聞くうちに、{me}の右手が重くなった。\n見えない誰かと、手をつないでいる。"
       ]
     },
     "drop": [
@@ -6306,7 +6382,8 @@
     ],
     "spriteId": "levee",
     "areas": [],
-    "xp": 15
+    "xp": 15,
+    "nightmare": 0.2
   },
   {
     "id": "BOSS_FATHER",
@@ -6493,6 +6570,9 @@
       ],
       "known": [
         "{me}は、調べて分かったことを思い返す。\n{who}は、自分の名前をまだ覚えている。"
+      ],
+      "nightmare": [
+        "{who}の数える声が、{me}の頭の中で続く。\n十まで数えたら、探しに来る。"
       ]
     },
     "drop": [
@@ -6505,7 +6585,8 @@
     "spriteId": "father",
     "areas": [],
     "xp": 15,
-    "mindPower": 3
+    "mindPower": 3,
+    "nightmare": 0.4
   },
   {
     "id": "HU01",

@@ -96,3 +96,4 @@ calamities/ vehicles/ dialogue/ broadcasts/ schemas/
 - 襲ってこない人を殴ってしまった結果（精神力−2・絶望値+2）には、`struck: true` を書く。リザルトの「手にかけた人間」に数える（付け忘れは `validate:data` が見つける）。
 - 効果 `combat` に足せるもの：`edge`（その戦闘だけの効果。`heard` 声を聞いた・`braced` 身構えた・`sprained` 足をくじいた・`loud` 響いた音・`struck` 先に殴った）、`open`（いつもの代わりの登場文。始まり方ごとに26字×3行まで、`{who}`・`{me}`。不意打ちには、防いだ時の `normal` も書く）、`voice`（最初のターンの敵の台詞）。影の戦闘には `open` が必ず要る。
 - 主（`isBoss`）の `narration` に足す文：`known`（手がかりで応え方が分かっている時、戦いの始まり）、`heavySign`（大きな一撃の前ぶれ）、`guarded`（攻撃が深く入らない時）、`move`（主の動き `bossMove` が mending・double・growing・noisy のとき）。残響のある主は前の3つが、人間の主は `heavySign` だけが必ず要る。1行26字まで。足りない文は `validate:data` が見つける。
+- 精神力を削る敵（`damageType` が `both`・`mind`）には、`nightmare`（声で悪夢になる確率。0〜1）と、`narration.nightmare`（その声が頭から離れなくなる文。26字×3行まで）が必ず要る。ほかの敵には付けない。

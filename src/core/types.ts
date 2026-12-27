@@ -371,6 +371,8 @@ export interface Narration {
   move?: string[];
   /** 主だけ：手がかりがあって、1手目が分かっているとき（戦いの始まりに出す） */
   known?: string[];
+  /** 声で悪夢を付ける敵だけ：その声が、頭から離れなくなる */
+  nightmare?: string[];
 }
 
 export type WeaponStyle = 'fist' | 'light' | 'blunt' | 'heavy' | 'blade' | 'axe' | 'nail' | 'spear';
@@ -451,6 +453,8 @@ export interface EnemyDef {
   mindPower?: number;
   /** 動けるあいだ、毎ターン近くにいるだけで減る精神力（叫び手） */
   mindAura?: number;
+  /** 声で精神力が減ったとき、悪夢になる確率（GDD C98）。語りは narration.nightmare */
+  nightmare?: number;
   /**
    * 主だけの動き（V1.0計画の10）。charge：力をためて大ダメージ、double：1ターンに2回噛む、
    * growing：放っておくと噛みつきが増える、noisy：騒音が高いほど噛みつきが増える、mending：3ターンごとに体力が戻る
@@ -1093,8 +1097,8 @@ export interface SafehouseText {
   bath: { done: string; noWater: string };
   news: { tv: string; radio: string; silent: string; hints: Record<string, string>; noHint: string };
   barricade: { done: string; max: string; levels: string[] };
-  /** bleeding・infected：休めない時に、ボタンに出すわけ */
-  rest: { done: string; raided: string; barricaded: string; bleeding: string; infected: string };
+  /** nightmare：悪夢の時に休んだ文（1回目・2回目）。bleeding・infected：休めない時に、ボタンに出すわけ */
+  rest: { done: string; nightmare: string[]; raided: string; barricaded: string; bleeding: string; infected: string };
   /** 傷口を縛る（布がある時・ない時） */
   tend: { cloth: string; bare: string };
 }

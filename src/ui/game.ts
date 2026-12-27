@@ -1704,6 +1704,7 @@ export function mountGame(
         <div class="cbp-intent"><b>予兆：${esc(intent.sign)}</b><span class="${danger ? 'danger' : ''}">→ ${esc(intent.action)}${sel.intent === 'bite' && biteCount(c, cs, sel) > 1 ? `×${biteCount(c, cs, sel)}` : ''}</span></div>
         ${bossGuarded(c, sel) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}
         ${sel.rage || def.screamNoise ? `<div class="cbp-row">${sel.rage ? `<span class="bad hot">激昂 攻撃+${sel.rage}</span>` : ''}${def.screamNoise ? (sel.silenced ? '<span>叫べない</span>' : `<span class="bad">叫ぶ 騒音+${def.screamNoise}（狙って当てると止まる）</span>`) : ''}</div>` : ''}
+        ${def.nightmare && !sel.silenced && !state.player.conditions.some((x) => x.id === 'nightmare') ? '<div class="cbp-row"><span>声で、悪夢になることがある</span></div>' : ''}
         <div class="cbp-line${def.human ? '' : ' voice'}"></div>
         ${
           def.human

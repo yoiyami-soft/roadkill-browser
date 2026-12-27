@@ -25,11 +25,13 @@ import { asFoe, attackLine, band, meOf, signLine, tell, whoOf } from './narrate'
 import { currentSpeech, mutterLine, type SpeechKind, speechLine } from './speech';
 import {
   addAreaNoise,
+  addCondition,
   addItem,
   infectionDecodeMod,
   infectionStage,
   addMaterial,
   BASE_AP,
+  CONDITION_CAP,
   changeDespair,
   changeHp,
   changeMind,
@@ -1130,6 +1132,7 @@ function enemyAct(ctx: Ctx, cs: CombatState, e: EnemyState, log: string[]): void
         const before = s.player.mind;
         changeMind(ctx, -(def.mindPower ?? BALANCE.mindLoss));
         if (before !== s.player.mind) log.push(asFoe(`（${meOf(s, c)}の精神力−${before - s.player.mind}）`, e));
+        if (before > s.player.mind) haunt(ctx, e, log);
       }
       return;
     }
@@ -1184,7 +1187,24 @@ function auraAct(ctx: Ctx, e: EnemyState, log: string[]): void {
   if (n <= 0 || e.dead || e.gone || e.silenced || e.intent === 'stunned' || e.intent === 'left') return;
   const before = ctx.s.player.mind;
   changeMind(ctx, -n);
-  if (before !== ctx.s.player.mind) log.push(asFoe(`（${meOf(ctx.s, ctx.c)}の精神力−${before - ctx.s.player.mind}）`, e));
+  if (before === ctx.s.player.mind) return;
+  log.push(asFoe(`（${meOf(ctx.s, ctx.c)}の精神力−${before - ctx.s.player.mind}）`, e));
+  haunt(ctx, e, log);
+}
+
+/**
+ * 声で精神力が減ったとき、悪夢になることがある（GDD C98）。
+ * みそ汁などで減らなかった時や、喉を打たれて叫べない時は、ならない。状態が4つある時も、追い打ちはしない
+ */
+function haunt(ctx: Ctx, e: EnemyState, log: string[]): void {
+  const { s, c, rng } = ctx;
+  const def = byId(c.enemies, e.enemyId);
+  if (!def.nightmare || e.silenced || s.player.mind <= 0 || hasCondition(s, 'nightmare') || s.player.conditions.length >= CONDITION_CAP) return;
+  if (rng.next() >= def.nightmare) return;
+  const noted = ctx.changes.length;
+  addCondition(ctx, 'nightmare');
+  ctx.changes.length = noted;
+  log.push(asFoe(tell(ctx, `${e.enemyId}.nightmare`, def.narration.nightmare, { who: enemyName(ctx, e) }), e), asFoe('（悪夢：休んでも、精神力の回復が半分）', e));
 }
 
 /** 叫ぶ敵：動けるあいだ、毎ラウンド騒音が増える（止められている・喉を打たれたときは叫ばない） */

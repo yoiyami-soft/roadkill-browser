@@ -258,6 +258,10 @@ export function validate(root) {
       // 主だけの文：大きな一撃の前ぶれ、深く入らない時、主の動き、手がかり（人間の主は、前ぶれだけ）
       const own = e.isBoss ? ['heavySign', ...(e.echo ? ['guarded', 'known'] : []), ...(['mending', 'double', 'growing', 'noisy'].includes(e.bossMove) ? ['move'] : [])] : [];
       for (const k of own) if (!n[k]?.length) errors.push(`enemy ${e.id} narration: 主には ${k} の文がいる`);
+      // 声で悪夢を付ける敵（GDD C98）は、その語りと、精神力を削る声がいる
+      if (!!e.nightmare !== !!n.nightmare?.length) errors.push(`enemy ${e.id}: 悪夢の確率（nightmare）と語り（narration.nightmare）は、両方いる`);
+      if (e.nightmare && !(e.nightmare > 0 && e.nightmare < 1)) errors.push(`enemy ${e.id}: 悪夢の確率は0〜1の間`);
+      if (!!e.nightmare !== (e.damageType !== 'hp')) errors.push(`enemy ${e.id}: 精神力を削る敵（damageType が mind・both）は、悪夢（nightmare）が必ずいる。ほかの敵には付けない`);
       for (const k of ['heavySign', 'guarded', 'known', 'move']) if (n[k] && !own.includes(k)) errors.push(`enemy ${e.id} narration: ${k} は、この敵では使われない`);
       const ans = e.echo?.answer;
       if (ans) {
