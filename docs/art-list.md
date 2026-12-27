@@ -183,7 +183,7 @@
 | scene_yukiehouse.png | ゆきえの家 | |
 | scene_convenience.png | コンビニ店内（帰らない見張り） | ○ |
 
-- **夜の絵はまだない**（8か所とも。頼み方は `docs/night-places-illustrations.md`）。昼の絵を暗くして使っている。`scene_○○_night.png` を置けば切りかわる（置いたら `tests/unit/assets.test.ts` の待ちの一覧から消す）。
+- 夜の絵 `scene_○○_night.png` も、8か所とも組み込み済み（2026-12-27。頼み方は `docs/night-places-illustrations.md`）。停電の夜も、検問所の作業灯と詰所の警告灯は残す。
 - 前の整備工場の絵（車のある修理場。昼と夜）は `scene_workshop.png`・`scene_workshop_night.png` に名前を変えて、拓也の導入の「仕事場」だけで使う。
 - 挿絵：`scene_ev_school_room.png`（姉と弟の部屋）・`scene_ev_school_swing.png`（公園のブランコ）・`scene_ev_school_sheet.png`（人の形のシーツ）・`scene_ev_school_chindon.png`（ちんどん屋の列）・`scene_ev_levelup.png`（レベルアップ）
 

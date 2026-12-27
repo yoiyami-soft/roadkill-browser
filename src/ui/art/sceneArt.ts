@@ -164,8 +164,8 @@ function fillBox(cells: Cells, w: number, box: Box | undefined, sky: 0 | 1): voi
   for (let y = box[1]; y < box[1] + box[3]; y++) cells.fill(sky, y * w + box[0], y * w + box[0] + box[2]);
 }
 
-/** 停電でも明かりが残る夜の絵（病院の非常灯と、地下の非常用電源室） */
-const OWN_POWER: ReadonlySet<string> = new Set(['hospital_night', 'powerroom_night']);
+/** 停電でも明かりが残る夜の絵（病院の非常灯、地下の非常用電源室、検問所の電池の作業灯、詰所の警告灯＝本文に「赤い灯が回っている」と出る） */
+export const OWN_POWER: ReadonlySet<string> = new Set(['hospital_night', 'powerroom_night', 'checkpoint_night', 'firehouse_night']);
 
 /** 停電でも消さない明かり：駅ビルの、発電機でともる窓（場所の説明文とそろえる） */
 const KEEP_LIT: Record<string, Box> = { station_night: [93, 128, 54, 52] };

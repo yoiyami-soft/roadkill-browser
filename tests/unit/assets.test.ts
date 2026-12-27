@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT as c } from '../../src/core/content';
 import { ENEMY_STANDIN, SCENE_STANDIN } from '../../src/ui/art/standin';
+import { OWN_POWER } from '../../src/ui/art/sceneArt';
 import { ACT_ART } from '../../src/ui/rooms';
 
 // 絵をdata URLとして読み込む（PNGの幅と高さを見るため）
@@ -99,13 +100,9 @@ describe('アイテムの仮の絵', () => {
     used.delete('*');
     used.delete('safehouse');
     for (const id of [...used, 'safehouse_01', 'safehouse_02', 'safehouse_03', ...ACT_ART]) expect(files.has(`scene_${id}.png`), id).toBe(true);
-    // 夜の絵を待っている場面（それまでは、昼の絵を暗くして使う）。届いたら、ここから消す
-    for (const id of ['recordshop', 'firehouse', 'checkpoint', 'factory', 'partsroom', 'tireshop', 'yukiehouse', 'convenience']) {
-      expect(files.has(`scene_${id}_night.png`), id).toBe(false);
-      used.delete(id);
-    }
     // ほかの場面と拠点には昼と夜の2枚がある。夜の絵には、昼の絵もある
     for (const id of [...used, 'safehouse_01', 'safehouse_02', 'safehouse_03']) expect(files.has(`scene_${id}_night.png`), `${id}_night`).toBe(true);
+    for (const id of OWN_POWER) expect(files.has(`scene_${id}.png`), id).toBe(true);
     for (const f of files.keys()) if (f.endsWith('_night.png')) expect(files.has(f.replace('_night', '')), f).toBe(true);
     for (const id of ['fire', 'blockade']) expect(files.has(`overlay_${id}.png`), id).toBe(true);
   });

@@ -46,6 +46,7 @@
 | 街の崩壊と「駅前の最後の明かり」の挿絵19枚 `assets/scenes/scene_ev_fall_○○.png`（7枚）・`scene_ev_station_○○.png`（12枚） | 街の崩壊の知らせ・活路「駅前の最後の明かり」 | ディレクター提供（2026-12-27） | 本作 | AI生成（ディレクターが作成）。512×288。4枚は、時計の針・字・赤い点を手直し |
 | 状態異常が付くイベント8本の挿絵14枚 `assets/scenes/scene_ev_hurt_○○.png` | イベント（GDD C99） | ディレクター提供（2026-12-27） | 本作 | AI生成（ディレクターが作成）。512×288。時計店の1枚は、時計の針を手直し |
 | 夜だけの出来事8本の挿絵9枚 `assets/scenes/scene_ev_night_○○.png` | イベント（GDD C102） | ディレクター提供（2026-12-27） | 本作 | AI生成（ディレクターが作成）。512×288 |
+| 夜の場所の絵8枚 `assets/scenes/scene_○○_night.png`（checkpoint・yukiehouse・recordshop・firehouse・factory・partsroom・tireshop・convenience） | 場面（夜） | ディレクター提供（2026-12-27） | 本作 | AI生成（ディレクターが作成）。512×288 |
 | 寄り道「帰らない見張り」の挿絵5枚 `assets/scenes/scene_ev_gas_{shota,spill,bottles,smile,sleeve}.png`、場面 `scene_convenience.png`、差し替え `assets/enemies/enemy_swarm_gas.png`・`enemy_down_foreman.png` | 物語・戦闘 | ディレクター提供（2026-12-25） | 本作 | AI生成（ディレクターが作成） |
 | アイテムの絵51枚・素材の絵10枚 `assets/items/` | 装備画面 | ディレクター提供（2026-12-22） | 本作 | AI生成（ディレクターが作成）。64×64、透明つきの白黒＋赤 |
 | アイテムの仮の絵（種類ごと12種と素材） | 装備画面 | 本作オリジナル（`src/ui/art/icons.ts` の文字マップ） | 本作 | 装備画面の改修で追加。`assets/items/` の絵が届いたものから差し替わる |
