@@ -3,7 +3,7 @@
  * 体力などの数値をUIが直接書き換えることはない（GDD 15.3）。
  * 見た目は「紙とインクのカード」＋差し色1色（GDD 4.1）。
  */
-import { ACTION_DEFS, actionAp, apMax, canReserve, combatTurns, eatable, EDGE_LABEL, enemyLine, intentLabel, OPENING_LABEL, talkReady, UNARMED, weaponRange, weaponWeightText, biteCount, bossGuarded } from '../core/combat';
+import { ACTION_DEFS, actionAp, apMax, canReserve, combatTurns, eatable, EDGE_LABEL, enemyLine, intentLabel, OPENING_LABEL, talkReady, UNARMED, weaponRange, weaponWeightText, biteCount, bossGuarded, threats } from '../core/combat';
 import { buyCheck, goodsName, isWanted, shopPrice, shopStock, shopWanted, takeInValue, tradeable } from '../core/shop';
 import { ASK_REFUSE_FEAR, askPercent, companionDef, presentCompanions } from '../core/companions';
 import { letterOf, meOf, type Side, splitLog, titleOf, whoOf } from '../core/narrate';
@@ -1704,7 +1704,7 @@ export function mountGame(
         <div class="cbp-intent"><b>予兆：${esc(intent.sign)}</b><span class="${danger ? 'danger' : ''}">→ ${esc(intent.action)}${sel.intent === 'bite' && biteCount(c, cs, sel) > 1 ? `×${biteCount(c, cs, sel)}` : ''}</span></div>
         ${bossGuarded(c, sel) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}
         ${sel.rage || def.screamNoise ? `<div class="cbp-row">${sel.rage ? `<span class="bad hot">激昂 攻撃+${sel.rage}</span>` : ''}${def.screamNoise ? (sel.silenced ? '<span>叫べない</span>' : `<span class="bad">叫ぶ 騒音+${def.screamNoise}（狙って当てると止まる）</span>`) : ''}</div>` : ''}
-        ${def.nightmare && !sel.silenced && !state.player.conditions.some((x) => x.id === 'nightmare') ? '<div class="cbp-row"><span>声で、悪夢になることがある</span></div>' : ''}
+        ${threats(state, c, sel) ? `<div class="cbp-row"><span>おそれ：${esc(threats(state, c, sel))}</span></div>` : ''}
         <div class="cbp-line${def.human ? '' : ' voice'}"></div>
         ${
           def.human

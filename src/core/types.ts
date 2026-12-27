@@ -278,9 +278,11 @@ export interface ConditionDef {
   hpPerHour?: number;
   maxHpMod?: number;
   noStrongAttack?: boolean;
+  /** 攻撃・強攻撃にかかるAPの増え方（指の骨折） */
+  attackAp?: number;
   restMindHalf?: boolean;
-  /** 治し方 */
-  cure: { items?: string[]; rests?: number; afterCombat?: boolean };
+  /** 治し方。治す道具は、道具の use.cures に書く */
+  cure: { rests?: number; afterCombat?: boolean };
 }
 
 // ---------------------------------------------------------------- エコーズ
@@ -373,6 +375,8 @@ export interface Narration {
   known?: string[];
   /** 声で悪夢を付ける敵だけ：その声が、頭から離れなくなる */
   nightmare?: string[];
+  /** けがをさせる敵だけ：けがをした時 */
+  wound?: string[];
 }
 
 export type WeaponStyle = 'fist' | 'light' | 'blunt' | 'heavy' | 'blade' | 'axe' | 'nail' | 'spear';
@@ -426,6 +430,9 @@ export interface CombatText {
   killed: string[];
 }
 
+/** 何をされてけがをするか。hit：攻撃、heavy：大きな一撃、grab：掴まれた、scream：叫び声。hit と heavy は、構えていれば防げる */
+export type WoundBy = 'hit' | 'heavy' | 'grab' | 'scream';
+
 export interface EnemyDef {
   id: string;
   name: string;
@@ -455,6 +462,8 @@ export interface EnemyDef {
   mindAura?: number;
   /** 声で精神力が減ったとき、悪夢になる確率（GDD C98）。語りは narration.nightmare */
   nightmare?: number;
+  /** 戦いで負わせるけが（GDD C99）。語りは narration.wound */
+  wound?: { conditionId: string; on: WoundBy; chance: number };
   /**
    * 主だけの動き（V1.0計画の10）。charge：力をためて大ダメージ、double：1ターンに2回噛む、
    * growing：放っておくと噛みつきが増える、noisy：騒音が高いほど噛みつきが増える、mending：3ターンごとに体力が戻る

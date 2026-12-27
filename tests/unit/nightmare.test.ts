@@ -48,7 +48,7 @@ describe('声で悪夢になる（GDD C98）', () => {
       const s = voiceTurn('EN15_MIO', seed);
       const log = s.combat!.roundLog.join('\n');
       expect(log.includes('服のすそをつかんだ')).toBe(hasCondition(s, 'nightmare'));
-      expect(log.includes('（悪夢：休んでも、精神力の回復が半分）')).toBe(hasCondition(s, 'nightmare'));
+      expect(log.includes('（悪夢：休息での精神力の回復が半分）')).toBe(hasCondition(s, 'nightmare'));
       // 同じ知らせを2回出さない
       expect(log).not.toContain('状態「悪夢」');
     }

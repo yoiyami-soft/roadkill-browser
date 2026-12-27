@@ -1,0 +1,801 @@
+[
+  {
+    "id": "ev_hurt_clock",
+    "title": "時計店",
+    "area": "shopping",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "shopping",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "時計店の戸が、開いたままだ。\n壁じゅうの掛け時計が、\n一秒もずれずに動いている。"
+          },
+          {
+            "text": "ぜんまいの時計は、\n放っておけば、いつか止まる。\n誰かが、まだ巻いているのだ。",
+            "next": "奥をのぞく"
+          },
+          {
+            "text": "作業台に、老人が座っていた。\n感染している。赤い目で、\n自分の胸にねじを当てて、\n少しずつ、回していた。"
+          },
+          {
+            "text": "「…止マルゥ……止マッテシマウゥ…」\n止まるのが、怖いのだ。\n時計も、自分も。"
+          }
+        ],
+        "text": "長い針が、もうすぐ真上に来る。\n時計が、いっせいに鳴るだろう。\n老人のうしろの棚に、\n部品の箱が並んでいる。",
+        "choices": [
+          {
+            "id": "grab",
+            "label": "鳴る前に、箱を取る",
+            "kind": "check",
+            "check": {
+              "stat": "AGI",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "箱を抱えて、外へ出た。\nうしろで、鐘が鳴りはじめる。\n老人の声が、一緒に数えていた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "metal",
+                  "qty": 3
+                },
+                {
+                  "type": "material",
+                  "materialId": "battery",
+                  "qty": 2
+                }
+              ]
+            },
+            "failure": {
+              "text": "箱に手をかけた時、鐘が鳴った。\n何十もの鐘が、耳のすぐ横で鳴る。\n外へ逃げても、\n頭の中で、まだ鳴り続けている。",
+              "effects": [
+                {
+                  "type": "addCondition",
+                  "conditionId": "tinnitus"
+                },
+                {
+                  "type": "material",
+                  "materialId": "metal",
+                  "qty": 1
+                }
+              ],
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "wait",
+            "label": "耳をふさいで、待つ",
+            "kind": "auto",
+            "success": {
+              "text": "鐘が鳴り終わると、老人は立って、\n時計のねじを、一つずつ巻いた。\nその間に、棚の電池をもらった。\n背中は、一度も振り向かなかった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "battery",
+                  "qty": 1
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "戸を閉める",
+            "kind": "auto",
+            "success": {
+              "text": "戸を閉めると、音が消えた。\n少し歩いて、鐘の音が聞こえた。\n数えると、一つ多かった。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_hurt_dog",
+    "title": "つながれた犬",
+    "area": "residential",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "庭の奥で、犬が鳴いている。\n鎖につながれたままだ。\n水の皿は、からからに乾いている。"
+          },
+          {
+            "text": "犬は、家のほうばかり見ている。\n縁側に、散歩のひもが置いてある。\n帰ってきたら、行くはずだったのだ。"
+          }
+        ],
+        "text": "近づくと、犬は低くうなった。\nそれでも、しっぽの先だけが、\n迷うように揺れている。",
+        "choices": [
+          {
+            "id": "free",
+            "label": "鎖を外してやる",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "首をなでると、うなり声がやんだ。\n鎖を外しても、すぐには行かない。\n手を一度なめてから、\n犬は、町のほうへ走っていった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                }
+              ]
+            },
+            "failure": {
+              "text": "鎖に触れた時、犬が噛みついた。\n怖かったのだ。すぐに口を離して、\n鎖が外れると、走って逃げた。\n腕の血が、なかなか止まらない。",
+              "effects": [
+                {
+                  "type": "addCondition",
+                  "conditionId": "bleeding"
+                },
+                {
+                  "type": "despair",
+                  "value": -1
+                }
+              ],
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "feed",
+            "label": "食べ物を分ける",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "food"
+              },
+              "label": "［要：食材］"
+            },
+            "success": {
+              "text": "犬は、夢中で食べた。\nそのあいだに、鎖を外した。\n食べ終わると、足に頭を押しつけ、\nそれから、町のほうへ走りだした。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "通り過ぎる",
+            "kind": "auto",
+            "success": {
+              "text": "角を曲がるまで、\n犬は、一度も吠えなかった。\n吠えてくれたほうが、楽だった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_hurt_blood",
+    "title": "採血室",
+    "area": "hospital",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "ward",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "採血室の椅子に、人が並んでいる。\n誰も、しゃべらない。\n全員が、左の袖をまくっていた。"
+          },
+          {
+            "text": "「…シィィ……チクットォ…シマスゥ…」\nささやくような声がした。\n看護婦が、針を持って歩いている。",
+            "next": "腕を見る"
+          },
+          {
+            "text": "並んだ人の腕は、\n針の跡で、紫色になっていた。\nそれでも、にこにこと笑って、\nもう一度、腕を差し出している。"
+          }
+        ],
+        "text": "看護婦も、並ぶ人も、感染している。\n一つだけ、空いた椅子がある。\n薬の棚は、その向こうだ。",
+        "choices": [
+          {
+            "id": "shelf",
+            "label": "椅子のうしろを通る",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "誰とも、目を合わせなかった。\n棚の薬を、静かに鞄へ入れる。\n「…次ノォ…方ァァ……」\n呼ばれる前に、廊下へ出た。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "medicine",
+                  "qty": 3
+                }
+              ]
+            },
+            "failure": {
+              "text": "看護婦が、空いた椅子を引いた。\n「…オ待タセェ…シマシタァ……」\n腕をつかまれて、振りほどいた。\n外に出ても、手の震えが止まらない。",
+              "effects": [
+                {
+                  "type": "addCondition",
+                  "conditionId": "trembling"
+                },
+                {
+                  "type": "material",
+                  "materialId": "medicine",
+                  "qty": 1
+                }
+              ],
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "hall",
+            "label": "廊下の台車だけ調べる",
+            "kind": "auto",
+            "success": {
+              "text": "台車に、洗った布が積んであった。\nもらって離れるあいだ、\n部屋の中で、誰かが小さく、\n「…アリガトォ…ゴザイマシタァ…」",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "cloth",
+                  "qty": 2
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "引き返す",
+            "kind": "auto",
+            "success": {
+              "text": "廊下を戻りながら、\nいつのまにか、左の袖を、\nしっかりと押さえていた。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_hurt_lift",
+    "title": "エレベーターガール",
+    "area": "station",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "worldChange",
+        "id": "WC01",
+        "value": false
+      }
+    ],
+    "sceneId": "concourse",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "駅ビルの入口で、鈴の音がした。\nエレベーターの扉が開いて、\n制服の女が、深くおじぎをする。"
+          },
+          {
+            "text": "「…上ヘェ……参リマスゥゥ……」\n白い手袋の指が、上を指した。\n感染している。まばたきをしない。\nそして、扉が閉まる。"
+          },
+          {
+            "text": "だが、箱は動かない。\n少しすると、また鈴が鳴って、\n同じ扉が、同じ所で開く。",
+            "next": "中をのぞく"
+          },
+          {
+            "text": "奥に、買い物の袋が積んである。\nどれも、違う人の袋だ。\n乗った客は、どこで降りたのだろう。"
+          }
+        ],
+        "text": "扉は、開いて五つ数えると閉まる。\n女は、おじぎのあいだだけ、\nこちらを見ていない。",
+        "choices": [
+          {
+            "id": "reach",
+            "label": "おじぎの間に、袋を取る",
+            "kind": "check",
+            "check": {
+              "stat": "AGI",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "腕をのばし、袋を引き抜いた。\n扉が、すぐうしろで閉まる。\n「…ゴ利用ォ……アリガトォ……」\n閉まった扉の中から、声がした。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 2
+                },
+                {
+                  "type": "material",
+                  "materialId": "cloth",
+                  "qty": 3
+                }
+              ]
+            },
+            "failure": {
+              "text": "四つめで、扉が閉まりはじめた。\nはさまれた指を、力まかせに抜く。\n扉の向こうで、女が言った。\n「…オ手ヲォ……オ引キクダサイィ…」",
+              "effects": [
+                {
+                  "type": "addCondition",
+                  "conditionId": "finger_fracture"
+                },
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 1
+                }
+              ],
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "stairs",
+            "label": "階段で、上の階へ行く",
+            "kind": "auto",
+            "success": {
+              "text": "売り場で、使えそうな布を集めた。\nエレベーターの前も通ったが、\nどの階でも、扉は閉じたままだった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "cloth",
+                  "qty": 2
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "駅ビルを離れる",
+            "kind": "auto",
+            "success": {
+              "text": "背中で、鈴の音がした。\nもう、次の客を迎えているのだ。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_hurt_photo",
+    "title": "記念写真",
+    "area": "school",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "gym",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "体育館に、生徒が並んでいる。\n三列にそろって、前を向いたまま、\n誰も、動かない。"
+          },
+          {
+            "text": "向かいに、三脚のカメラがあった。\n黒い布の下に、男がもぐっている。\n「…笑ッテェ……ハイィ…笑ッテェ…」"
+          },
+          {
+            "text": "写真を撮っているのだ。\nもう、何枚撮ったのだろう。\n床に、使った電球が転がっている。",
+            "next": "生徒の顔を見る"
+          },
+          {
+            "text": "全員、感染している。\nずっと笑っていたせいで、\n唇の端が、切れて血が出ていた。\nそれでも、まだ笑っている。"
+          }
+        ],
+        "text": "真ん中の列に、一人分の隙間がある。\nカメラの横の箱には、\n新しい電池が入っていた。",
+        "choices": [
+          {
+            "id": "box",
+            "label": "カメラの横まで行く",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "布の下の男は、気づかない。\n電池を抜いて、うしろへ下がる。\n「…一人ィ……足リナイナァ……」\n男の声を聞きながら、外へ出た。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "battery",
+                  "qty": 3
+                }
+              ]
+            },
+            "failure": {
+              "text": "目の前が、真っ白に光った。\n撮られたのだ。目が慣れると、\n全員の笑った顔が、\nカメラではなく、こちらを見ていた。",
+              "effects": [
+                {
+                  "type": "addCondition",
+                  "conditionId": "nightmare"
+                },
+                {
+                  "type": "mind",
+                  "value": -1
+                }
+              ],
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "side",
+            "label": "用具室だけ調べる",
+            "kind": "auto",
+            "success": {
+              "text": "用具室で、テープと布を見つけた。\n戻る時、隙間を数え直した。\nさっきは、一人分だったはずだ。\n今は、二人分あいている。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "tape",
+                  "qty": 1
+                },
+                {
+                  "type": "material",
+                  "materialId": "cloth",
+                  "qty": 1
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "扉を閉める",
+            "kind": "auto",
+            "success": {
+              "text": "扉の向こうで、男が言った。\n「…ハイィ……モウ一枚ィィ……」",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_hurt_truck",
+    "title": "横転したトラック",
+    "area": "highway",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "highway",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "トラックが、横倒しになっている。\n荷台の木箱が崩れて、\n運転席の扉をふさいでいた。"
+          },
+          {
+            "text": "コン、と窓が鳴った。\n中から、誰かが叩いている。\n叩き方に、決まりがない。",
+            "next": "窓をのぞく"
+          },
+          {
+            "text": "若い男が、手を振っていた。\n「噛まれてない。ほんとだ」\n目は澄んで、ちゃんとこちらを見る。\n感染は、していない。"
+          }
+        ],
+        "text": "「足は動く。箱さえ、どけば」\nいちばん下の箱が、\n全部の重みを支えている。\n動かせば、崩れるかもしれない。",
+        "choices": [
+          {
+            "id": "hold",
+            "label": "肩で箱を支える",
+            "kind": "check",
+            "check": {
+              "stat": "STR",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "箱を押し上げ、扉を少し開けた。\n男は、すき間から這い出てくる。\n「信じてくれて、ありがとう」\nそう言って、積み荷を分けてくれた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 3
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ]
+            },
+            "failure": {
+              "text": "男が外へ出た時、箱が崩れた。\n胸に当たり、息ができなくなる。\n「すまん、俺のせいで」\n男は箱をどけて、背中をさすった。",
+              "effects": [
+                {
+                  "type": "addCondition",
+                  "conditionId": "rib_crack"
+                },
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ],
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "slow",
+            "label": "上の箱から、下ろしていく",
+            "kind": "auto",
+            "success": {
+              "text": "一時間かけて、箱を下ろした。\n男は出てくると、先に頭を下げた。\n「みんな、手を振り返すだけだった」\n何人が、ここを通ったのだろう。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 60
+                },
+                {
+                  "type": "despair",
+                  "value": -1
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "立ち去る",
+            "kind": "auto",
+            "success": {
+              "text": "男は、手を振るのをやめた。\n怒りも、叫びもしなかった。\n窓を叩く音だけが、\nしばらく、うしろで続いていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_hurt_boiler",
+    "title": "ボイラー室",
+    "area": "industrial",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "factory",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "工場の奥に、ボイラー室があった。\n熱い空気で、廊下まで曇っている。\n圧力計の針は、赤い所にあった。"
+          },
+          {
+            "text": "このままなら、破裂する。\nだが、針は、それ以上動かない。\n何かが、押さえているのだ。",
+            "next": "中へ入る"
+          },
+          {
+            "text": "作業着の男が、弁を握っていた。\n感染している。焼けた鉄の弁に、\n両手が、くっついてしまっている。\n熱さを、もう感じないのだ。"
+          },
+          {
+            "text": "「…ミンナァ……逃ゲタカァ……」\n男は、弁から手を離さない。\nみんなが逃げるまで、ここを守る。\nその言葉だけが、体に残ったのだ。"
+          }
+        ],
+        "text": "男のうしろに、燃料の缶がある。\n横の管から、蒸気がもれていた。",
+        "choices": [
+          {
+            "id": "fuel",
+            "label": "蒸気の下をくぐる",
+            "kind": "check",
+            "check": {
+              "stat": "AGI",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "身をかがめて、缶を引き寄せた。\n「みんな、逃げたよ」\nそう声をかけて、外へ出る。\n男の肩が、少しだけ下がった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "fuel",
+                  "qty": 3
+                }
+              ]
+            },
+            "failure": {
+              "text": "缶をつかんだ時、管が裂けた。\n蒸気が、腕と背中にかかる。\n男は、弁をさらに強く握った。\n蒸気の勢いが、弱くなった。",
+              "effects": [
+                {
+                  "type": "addCondition",
+                  "conditionId": "burn"
+                },
+                {
+                  "type": "material",
+                  "materialId": "fuel",
+                  "qty": 1
+                }
+              ],
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "locker",
+            "label": "廊下の棚を調べる",
+            "kind": "auto",
+            "success": {
+              "text": "棚に、ゴムの手袋があった。\n名札がついている。\n熱い弁を握る、あの人の物だ。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "rubber",
+                  "qty": 1
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "静かに離れる",
+            "kind": "auto",
+            "success": {
+              "text": "建物を出るまで、\n何も、破裂しなかった。\nまだ、握っているのだ。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_hurt_trap",
+    "title": "わなの畑",
+    "area": "river",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "farm",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "畑の入口に、板が立ててある。\n『ここから先 わなあり』\n筆の字が、まだ新しい。"
+          },
+          {
+            "text": "畑の奥で、鎖の鳴る音がした。\n歩いては止まり、また歩く。\n同じ所を、回っているようだ。",
+            "next": "奥を見る"
+          },
+          {
+            "text": "女が、わなに足をはさまれていた。\n感染している。痛がりもせず、\n杭のまわりを、歩き続けている。"
+          },
+          {
+            "text": "頭には、日よけの笠があった。\n足もとに、握り飯が置いてある。\n誰かが、世話をしているのだ。\n逃がすことも、できないまま。"
+          }
+        ],
+        "text": "わなは、草の中にいくつもある。\nその先の小屋の軒に、\n干した芋と、大根が下がっていた。",
+        "choices": [
+          {
+            "id": "cross",
+            "label": "わなをよけて、小屋へ",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "草の倒れ方で、わなの場所が分かる。\n小屋には、誰もいなかった。\n帳面に、『けさも俺の名を呼んだ』\nそれだけが、書いてあった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 3
+                }
+              ]
+            },
+            "failure": {
+              "text": "足もとで、鉄の歯が閉じた。\n女が、鎖を鳴らして振り向く。\n「…アンタァ……オ帰リィィ……」\n傷ついた足で、畑から逃げた。",
+              "effects": [
+                {
+                  "type": "addCondition",
+                  "conditionId": "leg_cut"
+                },
+                {
+                  "type": "mind",
+                  "value": -1
+                }
+              ],
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "near",
+            "label": "入口のわなを、一つ外す",
+            "kind": "auto",
+            "success": {
+              "text": "棒でわなを閉じ、鉄を外した。\nその一つだけ、向きが逆だった。\n外から来る者ではなく、\n中から出る者を、止めるわなだ。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "metal",
+                  "qty": 2
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "引き返す",
+            "kind": "auto",
+            "success": {
+              "text": "道の途中で、老人とすれ違った。\n手に、握り飯の包みを持っている。\n「板は、読んだかね」\nうなずくと、老人も小さくうなずいた。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  }
+]

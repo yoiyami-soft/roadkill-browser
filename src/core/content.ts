@@ -14,6 +14,7 @@ import enemies from '../../data/enemies/enemies.json';
 import escapeData from '../../data/escape/escape.json';
 import highwayEvents from '../../data/events/highway.json';
 import hospitalEvents from '../../data/events/hospital.json';
+import hurtEvents from '../../data/events/hurt.json';
 import humanEvents from '../../data/events/humans.json';
 import industrialEvents from '../../data/events/industrial.json';
 import rainEvents from '../../data/events/rain.json';
@@ -91,6 +92,7 @@ export const CONTENT: Content = {
     ...as<EventDef[]>(shopEvents),
     ...as<EventDef[]>(stationEvents),
     ...as<EventDef[]>(humanEvents),
+    ...as<EventDef[]>(hurtEvents),
     ...as<EventDef[]>(schoolEvents),
     ...as<EventDef[]>(industrialEvents),
     ...as<EventDef[]>(riverEvents),

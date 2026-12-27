@@ -262,6 +262,14 @@ export function validate(root) {
       if (!!e.nightmare !== !!n.nightmare?.length) errors.push(`enemy ${e.id}: 悪夢の確率（nightmare）と語り（narration.nightmare）は、両方いる`);
       if (e.nightmare && !(e.nightmare > 0 && e.nightmare < 1)) errors.push(`enemy ${e.id}: 悪夢の確率は0〜1の間`);
       if (!!e.nightmare !== (e.damageType !== 'hp')) errors.push(`enemy ${e.id}: 精神力を削る敵（damageType が mind・both）は、悪夢（nightmare）が必ずいる。ほかの敵には付けない`);
+      // 戦いで負わせるけが（GDD C99）
+      if (!!e.wound !== !!n.wound?.length) errors.push(`enemy ${e.id}: けが（wound）と語り（narration.wound）は、両方いる`);
+      if (e.wound) {
+        ref('condition', e.wound.conditionId, `enemy ${e.id} wound`);
+        if (!(e.wound.chance > 0 && e.wound.chance < 1)) errors.push(`enemy ${e.id}: けがの確率は0〜1の間`);
+        const can = { hit: e.contactPool.some((p) => p.intent === 'bite'), grab: e.contactPool.some((p) => p.intent === 'grab'), scream: !!e.screamNoise, heavy: !e.swarm && e.bossMove !== 'double' }[e.wound.on];
+        if (!can) errors.push(`enemy ${e.id}: けがのきっかけ「${e.wound.on}」が、この敵には起きない`);
+      }
       for (const k of ['heavySign', 'guarded', 'known', 'move']) if (n[k] && !own.includes(k)) errors.push(`enemy ${e.id} narration: ${k} は、この敵では使われない`);
       const ans = e.echo?.answer;
       if (ans) {

@@ -240,7 +240,7 @@
     "id": "m_medkit",
     "name": "医療キット",
     "category": "medical",
-    "description": "体力+6。出血・裂傷・やけどを治す。",
+    "description": "体力+6。出血・裂傷・やけど・骨のけがを治す。",
     "stackLimit": 2,
     "value": 60,
     "use": {
@@ -248,7 +248,9 @@
       "cures": [
         "bleeding",
         "leg_cut",
-        "burn"
+        "burn",
+        "rib_crack",
+        "finger_fracture"
       ]
     }
   },

@@ -1980,6 +1980,9 @@
       ],
       "known": [
         "{me}は、西尾の走り書きを思い出した。\n{who}は、あの挨拶で手を止める。"
+      ],
+      "wound": [
+        "{who}は{me}を、箱に入る大きさまで押しつぶした。\n脇腹の奥で、乾いた音がした。"
       ]
     },
     "drop": [
@@ -1992,7 +1995,12 @@
     "spriteId": "manager",
     "areas": [],
     "xp": 15,
-    "bossMove": "charge"
+    "bossMove": "charge",
+    "wound": {
+      "conditionId": "rib_crack",
+      "on": "heavy",
+      "chance": 0.4
+    }
   },
   {
     "id": "BOSS_OLDMAN",
@@ -3797,6 +3805,9 @@
       ],
       "nightmare": [
         "{who}の声が、{me}の名前を読みあげた。\n迷子の届けの、四人目だった。"
+      ],
+      "wound": [
+        "{who}に腕をねじられ、{me}の肩がきしんだ。\nふりほどいても、力が入りそうにない。"
       ]
     },
     "drop": [],
@@ -3804,7 +3815,12 @@
     "areas": [],
     "xp": 5,
     "mindPower": 3,
-    "nightmare": 0.4
+    "nightmare": 0.4,
+    "wound": {
+      "conditionId": "arm_bruise",
+      "on": "grab",
+      "chance": 0.25
+    }
   },
   {
     "id": "EN15_RITSU",
@@ -4360,6 +4376,9 @@
       "calm": [
         "{who}は、出入口の横で敬礼している。",
         "{who}は、だれもいない廊下を見ている。"
+      ],
+      "wound": [
+        "{who}は慣れた手つきで、{me}の指をひねった。\n小さな音がして、指が曲がらなくなった。"
       ]
     },
     "drop": [
@@ -4373,7 +4392,12 @@
     "areas": [
       "station"
     ],
-    "xp": 6
+    "xp": 6,
+    "wound": {
+      "conditionId": "finger_fracture",
+      "on": "grab",
+      "chance": 0.25
+    }
   },
   {
     "id": "EN11",
@@ -4550,6 +4574,9 @@
       "nightmare": [
         "{who}の叫びが、{me}の耳の奥で鳴りやまない。\n助けてと言ったのが誰か、もう分からない。",
         "{me}が耳をふさいでも、{who}の声は小さくならない。\nもう、頭の中から聞こえている。"
+      ],
+      "wound": [
+        "{who}の叫びが、{me}の耳をつらぬいた。\n音が消え、細い耳鳴りだけが残った。"
       ]
     },
     "drop": [
@@ -4566,7 +4593,12 @@
     ],
     "xp": 6,
     "mindAura": 1,
-    "nightmare": 0.15
+    "nightmare": 0.15,
+    "wound": {
+      "conditionId": "tinnitus",
+      "on": "scream",
+      "chance": 0.15
+    }
   },
   {
     "id": "BOSS_PLATFORM",
@@ -5167,6 +5199,9 @@
       "calm": [
         "{who}は、助けた人を数えている。",
         "{who}の指が、一人、二人と折れていく。"
+      ],
+      "wound": [
+        "{who}の防火服は、まだ焼けた熱を持っていた。\n触れた{me}の腕に、水ぶくれが広がる。"
       ]
     },
     "drop": [
@@ -5186,7 +5221,12 @@
       "industrial",
       "river"
     ],
-    "xp": 6
+    "xp": 6,
+    "wound": {
+      "conditionId": "burn",
+      "on": "grab",
+      "chance": 0.25
+    }
   },
   {
     "id": "EN12",
@@ -5367,6 +5407,9 @@
       "calm": [
         "{who}は背中を丸めて、まだ食べている。",
         "{who}の口が、何もないのに動いている。"
+      ],
+      "wound": [
+        "{who}の重い体が、{me}の胸にのしかかった。\n脇腹の奥で、何かがきしんだ。"
       ]
     },
     "drop": [
@@ -5385,7 +5428,12 @@
     "areas": [
       "industrial"
     ],
-    "xp": 7
+    "xp": 7,
+    "wound": {
+      "conditionId": "rib_crack",
+      "on": "heavy",
+      "chance": 0.5
+    }
   },
   {
     "id": "EN16",
@@ -5568,6 +5616,9 @@
       "calm": [
         "{who}は、ウキを見つめている。",
         "{who}は、息をひそめて水面を見ている。"
+      ],
+      "wound": [
+        "{who}の釣り針が、{me}の足に食いこんだ。\nもがくたびに、傷が裂けていく。"
       ]
     },
     "drop": [
@@ -5586,7 +5637,12 @@
     "areas": [
       "river"
     ],
-    "xp": 5
+    "xp": 5,
+    "wound": {
+      "conditionId": "leg_cut",
+      "on": "grab",
+      "chance": 0.25
+    }
   },
   {
     "id": "EN17",
@@ -5978,6 +6034,9 @@
       ],
       "nightmare": [
         "{who}の点検の声が、{me}の体を上から数える。\n「心臓がうるさい」と、胸の上で止まった。"
+      ],
+      "wound": [
+        "{who}は、{me}の指を一本ずつ数えた。\n三本目を逆に曲げて、動きを確かめた。"
       ]
     },
     "drop": [
@@ -5991,7 +6050,12 @@
     "areas": [],
     "xp": 15,
     "bossMove": "double",
-    "nightmare": 0.2
+    "nightmare": 0.2,
+    "wound": {
+      "conditionId": "finger_fracture",
+      "on": "grab",
+      "chance": 0.3
+    }
   },
   {
     "id": "BOSS_LEVEE",
@@ -6700,7 +6764,10 @@
           "{who}が、鉄パイプで{me}を指した。",
           "{who}が、大きく息を吸った。"
         ]
-      }
+      },
+      "wound": [
+        "{who}の一撃が、{me}の腕の骨にひびいた。\n指の先まで、しびれている。"
+      ]
     },
     "drop": [
       {
@@ -6716,7 +6783,12 @@
     ],
     "spriteId": "looter",
     "areas": [],
-    "xp": 6
+    "xp": 6,
+    "wound": {
+      "conditionId": "arm_bruise",
+      "on": "hit",
+      "chance": 0.2
+    }
   },
   {
     "id": "HU02",
@@ -6830,7 +6902,10 @@
           "{who}が、木刀で地面を叩いた。",
           "{who}が、大きく口を開いた。"
         ]
-      }
+      },
+      "wound": [
+        "{who}の木刀のせいで、{me}の腕がしびれた。\n肩より上に、上がらない。"
+      ]
     },
     "drop": [
       {
@@ -6846,7 +6921,12 @@
     ],
     "spriteId": "vigilante",
     "areas": [],
-    "xp": 6
+    "xp": 6,
+    "wound": {
+      "conditionId": "arm_bruise",
+      "on": "hit",
+      "chance": 0.2
+    }
   },
   {
     "id": "HU03",
@@ -6959,7 +7039,10 @@
           "{who}が、来ないでと首を振っている。",
           "{who}が、大きく息を吸った。"
         ]
-      }
+      },
+      "wound": [
+        "{who}の包丁を受けた{me}の腕が、赤く濡れていく。\n押さえても、血が止まらない。"
+      ]
     },
     "drop": [
       {
@@ -6975,7 +7058,12 @@
     ],
     "spriteId": "survivor",
     "areas": [],
-    "xp": 4
+    "xp": 4,
+    "wound": {
+      "conditionId": "bleeding",
+      "on": "hit",
+      "chance": 0.2
+    }
   },
   {
     "id": "BOSS_HU_LEADER",
@@ -7093,6 +7181,9 @@
       "heavySign": [
         "{who}が、鉄の棒を両手で握り直した。\n左の袖がずれても、直さない。",
         "{who}が、小さく「すまん」と言った。\n鉄の棒が、頭の上まで上がる。"
+      ],
+      "wound": [
+        "{who}の鉄の棒が、{me}の脇腹に入った。\n息を吸うと、胸の奥が刺すように痛む。"
       ]
     },
     "drop": [
@@ -7104,6 +7195,11 @@
     ],
     "spriteId": "leader",
     "areas": [],
-    "xp": 15
+    "xp": 15,
+    "wound": {
+      "conditionId": "rib_crack",
+      "on": "heavy",
+      "chance": 0.4
+    }
   }
 ]

@@ -43,6 +43,7 @@ import {
   gainXp,
   individualKnown,
   revealStep,
+  conditionAttackAp,
   conditionDecodeMod,
   conditionFleeMod,
   conditionHitMod,
@@ -77,6 +78,7 @@ import type {
   ItemDef,
   RunState,
   WeaponWeight,
+  WoundBy,
 } from './types';
 
 export const ACTION_DEFS: Record<CombatActionId, { label: string; ap: number; needsTarget: boolean; help: string }> = {
@@ -258,7 +260,7 @@ export function actionAp(s: RunState, c: Content, id: CombatActionId): number {
   let ap = ACTION_DEFS[id].ap;
   if (id === 'attack' || id === 'strong') {
     const w = weaponOf(s, c);
-    ap = WEIGHT_AP[w.weight] + (id === 'strong' ? STRONG_EXTRA_AP - (w.strongApCut ?? 0) : 0);
+    ap = WEIGHT_AP[w.weight] + (id === 'strong' ? STRONG_EXTRA_AP - (w.strongApCut ?? 0) : 0) + conditionAttackAp(s, c);
   }
   for (const x of traitsOf(s, c, 'apCost')) if (x.action === id) ap -= x.value;
   return Math.max(1, ap);
@@ -1105,6 +1107,10 @@ function enemyBite(ctx: Ctx, cs: CombatState, e: EnemyState, log: string[]): voi
   if (fed && !s.player.meal) log.push(tell(ctx, 'endure', c.combatText.endure, { item: byId(c.items, fed.itemId).use?.meal?.label ?? '' }), '（倒れずに、こらえた）');
   // 噛まれると感染することがある（GDD 6.3）。防具があると半分。人間は噛まない
   if (!def.human && def.damageType !== 'mind' && s.player.hp > 0) infectionCheck(ctx, armored ? BITE_INFECT_CHANCE / 2 : BITE_INFECT_CHANCE, log);
+  if (!cs.guard) {
+    wound(ctx, e, 'hit', log);
+    if (e.heavy) wound(ctx, e, 'heavy', log);
+  }
 }
 
 function enemyAct(ctx: Ctx, cs: CombatState, e: EnemyState, log: string[]): void {
@@ -1146,6 +1152,7 @@ function enemyAct(ctx: Ctx, cs: CombatState, e: EnemyState, log: string[]): void
         cs.restrained = true;
         cs.grabber = e.uid;
         log.push(asFoe(tell(ctx, `${e.enemyId}.grab`, n.grab, { who }), e), asFoe('（掴まれた：逃げる・突き飛ばすができない）', e));
+        wound(ctx, e, 'grab', log);
         // 略奪者は、掴んだすきに素材を1つ奪っていく
         if (h?.robs) {
           const owned = Object.keys(s.materials).filter((id) => (s.materials[id] ?? 0) > 0).sort();
@@ -1197,14 +1204,38 @@ function auraAct(ctx: Ctx, e: EnemyState, log: string[]): void {
  * みそ汁などで減らなかった時や、喉を打たれて叫べない時は、ならない。状態が4つある時も、追い打ちはしない
  */
 function haunt(ctx: Ctx, e: EnemyState, log: string[]): void {
+  const def = byId(ctx.c.enemies, e.enemyId);
+  if (def.nightmare && !e.silenced) afflict(ctx, e, 'nightmare', def.nightmare, def.narration.nightmare, log);
+}
+
+/** 敵ごとに決まったけがを、決まった確率で負う（GDD C99） */
+function wound(ctx: Ctx, e: EnemyState, by: WoundBy, log: string[]): void {
+  const def = byId(ctx.c.enemies, e.enemyId);
+  if (def.wound && def.wound.on === by) afflict(ctx, e, def.wound.conditionId, def.wound.chance, def.narration.wound, log);
+}
+
+/** 戦いの中で状態を付ける。もう付いている時・倒れた時・状態が4つある時は、何もしない（追い打ちの体力−5もない） */
+function afflict(ctx: Ctx, e: EnemyState, id: string, chance: number, lines: string[] | undefined, log: string[]): void {
   const { s, c, rng } = ctx;
-  const def = byId(c.enemies, e.enemyId);
-  if (!def.nightmare || e.silenced || s.player.mind <= 0 || hasCondition(s, 'nightmare') || s.player.conditions.length >= CONDITION_CAP) return;
-  if (rng.next() >= def.nightmare) return;
+  if (s.player.hp <= 0 || s.player.mind <= 0 || hasCondition(s, id) || s.player.conditions.length >= CONDITION_CAP) return;
+  if (rng.next() >= chance) return;
   const noted = ctx.changes.length;
-  addCondition(ctx, 'nightmare');
+  addCondition(ctx, id);
   ctx.changes.length = noted;
-  log.push(asFoe(tell(ctx, `${e.enemyId}.nightmare`, def.narration.nightmare, { who: enemyName(ctx, e) }), e), asFoe('（悪夢：休んでも、精神力の回復が半分）', e));
+  const def = byId(c.conditions, id);
+  log.push(asFoe(tell(ctx, `${e.enemyId}.${id}`, lines, { who: enemyName(ctx, e) }), e), asFoe(`（${def.name}：${def.description.replace(/。$/, '')}）`, e));
+}
+
+const WOUND_BY: Record<WoundBy, string> = { hit: '攻撃', heavy: '大きな一撃', grab: '掴み', scream: '叫び' };
+
+/** 敵の欄に出す「受けるおそれのある状態」。もう付いているもの・止めたものは出さない */
+export function threats(s: RunState, c: Content, e: EnemyState): string {
+  const def = byId(c.enemies, e.enemyId);
+  const list = [
+    ...(def.nightmare && !e.silenced ? [{ id: 'nightmare', by: '声' }] : []),
+    ...(def.wound && !(def.wound.on === 'scream' && e.silenced) ? [{ id: def.wound.conditionId, by: WOUND_BY[def.wound.on] }] : []),
+  ];
+  return list.filter((x) => !hasCondition(s, x.id)).map((x) => `${byId(c.conditions, x.id).name}（${x.by}）`).join('・');
 }
 
 /** 叫ぶ敵：動けるあいだ、毎ラウンド騒音が増える（止められている・喉を打たれたときは叫ばない） */
@@ -1214,6 +1245,7 @@ function screamAct(ctx: Ctx, cs: CombatState, e: EnemyState, log: string[]): voi
   const before = cs.noise;
   addNoise(ctx, cs, n);
   log.push(asFoe(`${enemyName(ctx, e)}の叫び声が響きわたる。`, e), asFoe(`（騒音+${cs.noise - before}）`, e));
+  wound(ctx, e, 'scream', log);
 }
 
 /** 戦闘の結末と、見出しに出す敵を決める。主がいればその主、いなければ最後に倒した敵 */

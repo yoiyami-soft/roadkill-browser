@@ -325,7 +325,7 @@ export function removeCondition(ctx: Ctx, id: string): void {
 export function cureText(c: Content, id: string): string {
   const cure = byId(c.conditions, id).cure;
   const ways: string[] = [];
-  for (const it of cure.items ?? []) ways.push(byId(c.items, it).name);
+  for (const it of c.items) if (it.use?.cures?.includes(id)) ways.push(it.name);
   if (cure.rests) ways.push(`休む×${cure.rests}`);
   if (cure.afterCombat) ways.push('戦闘を1回終える');
   if (id === 'bleeding') ways.push('拠点で傷口を縛る');
@@ -347,6 +347,9 @@ export function conditionHitMod(s: RunState, c: Content): number {
 }
 export function conditionFleeMod(s: RunState, c: Content): number {
   return conditionSum(s, c, (d) => d.fleeMod);
+}
+export function conditionAttackAp(s: RunState, c: Content): number {
+  return conditionSum(s, c, (d) => d.attackAp);
 }
 export function conditionDecodeMod(s: RunState, c: Content): number {
   return conditionSum(s, c, (d) => d.decodeMod);
