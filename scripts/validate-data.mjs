@@ -916,7 +916,8 @@ export function validate(root) {
     if (!['biteCare', 'backstreet', 'soupKitchen', 'noAmbush', 'repairBonus', 'humanEventBonus', 'reroll', 'none'].includes(cp.skill?.type)) errors.push(`${w}: 知らない専用コマンド "${cp.skill?.type}"`);
     if (['repairBonus', 'humanEventBonus'].includes(cp.skill?.type) && !(cp.skill.value >= 1 && cp.skill.value <= 3)) errors.push(`${w}: 専用の力の上乗せは1〜3`);
     for (const k of ['startTrust', 'startFear', 'skillTrust']) if (!(cp[k] >= 0 && cp[k] <= 100)) errors.push(`${w}: ${k} は0〜100`);
-    for (const k of ['warning', 'farewell', 'bittenFarewell', 'escapeLine']) if (!cp[k]) errors.push(`${w}: ${k} の台詞がない`);
+    for (const k of ['warning', 'farewell', 'bittenFarewell', 'strayText', 'escapeLine']) if (!cp[k]) errors.push(`${w}: ${k} の台詞がない`);
+    checkNarration(cp.strayText, `${w} strayText`, ['who', 'me'], errors);
     if (!(cp.short?.length >= 1)) errors.push(`${w}: 短い一言（short）がない`);
     // 戦闘で頼めること（P4）
     const rq = cp.request;

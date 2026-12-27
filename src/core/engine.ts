@@ -503,13 +503,13 @@ function startEncounter(ctx: Ctx, exploring: boolean, line: string): void {
     return;
   }
   setResult(ctx, line);
-  const id = caller ?? rng.weighted(loc.encounterPool.map((p) => ({ value: p.enemyId, weight: p.weight })));
+  const id = caller?.enemyId ?? rng.weighted(loc.encounterPool.map((p) => ({ value: p.enemyId, weight: p.weight })));
   if (!id) return;
   // 集団で現れやすい種類は、もう1体いっしょに来ることがある（GDD 8.4）
   const group = byId(c.enemies, id).groupChance ?? 0;
   const enemies = group > 0 && rng.next() < group ? [id, id] : [id];
   // 先制・不意打ちは開始時に抽選する（探索中は、移動中より先手を取りやすい）
-  startCombat(ctx, { enemies, start: 'random', exploring });
+  startCombat(ctx, { enemies, start: 'random', exploring, ...(caller?.text ? { note: caller.text } : {}) });
   s.phase = 'combat';
 }
 

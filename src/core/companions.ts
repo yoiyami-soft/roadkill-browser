@@ -19,6 +19,9 @@ export const FEAR_CALM = 50;
 export const BITTEN_LEAVE_MINUTES = 180;
 /** 去った仲間が「呼ぶ者」として現れる確率（遭遇ごと） */
 export const CALLER_CHANCE = 0.25;
+/** 恐怖で去った仲間が、去ってから時間がたつと「呼ぶ者」として現れる確率（遭遇ごと。GDD C103） */
+export const STRAY_CHANCE = 0.1;
+export const STRAY_MINUTES = 720;
 /** 戦闘で「〇〇に頼む」（P4）：頼むたびに恐怖+10、成功で信頼+3。成功率は信頼+30%（最大90%）。恐怖70以上だと頼めない */
 export const ASK_FEAR = 10;
 export const ASK_TRUST = 3;
@@ -165,6 +168,7 @@ function leave(ctx: Ctx, st: CompanionState, kind: 'left' | 'lost'): void {
   const { s, c } = ctx;
   const def = companionDef(c, st.id);
   st.status = kind;
+  if (kind === 'left') st.leftAt = s.clock;
   if (kind === 'lost') {
     // 去った仲間は「呼ぶ者」として現れることがある。名前は分かっているので、応え方も分かる
     decode({ ...ctx, changes: [] }, def.callerEnemyId);
@@ -311,14 +315,25 @@ export function talk(ctx: Ctx, id: string): string {
 
 // ---------------------------------------------------------------- 呼ぶ者（GDD 12.4）
 
-/** 遭遇のとき、去った仲間が「呼ぶ者」として現れるか（現れるなら、その敵のid） */
-export function rollCaller(ctx: Ctx): string | null {
+/**
+ * 遭遇のとき、去った仲間が「呼ぶ者」として現れるか（現れるなら、その敵のid）。
+ * 噛まれて去った仲間が先。いなければ、恐怖で去った仲間が、外で感染して現れることがある（text はその時の文）。
+ */
+export function rollCaller(ctx: Ctx): { enemyId: string; text?: string } | null {
   const { s, c, rng } = ctx;
-  const lost = s.companions.filter((x) => x.status === 'lost' && !x.callerDone);
-  if (lost.length === 0) return null;
-  if (rng.next() >= CALLER_CHANCE) return null;
-  const st = lost[rng.int(0, lost.length - 1)];
-  return st ? companionDef(c, st.id).callerEnemyId : null;
+  const pick = (list: CompanionState[], chance: number): CompanionState | undefined =>
+    list.length > 0 && rng.next() < chance ? list[rng.int(0, list.length - 1)] : undefined;
+  const lost = pick(s.companions.filter((x) => x.status === 'lost' && !x.callerDone), CALLER_CHANCE);
+  if (lost) return { enemyId: companionDef(c, lost.id).callerEnemyId };
+  // 前の版のセーブには、去った時刻がない（もう時間がたったことにする）
+  const stray = pick(s.companions.filter((x) => x.status === 'left' && s.clock - (x.leftAt ?? -STRAY_MINUTES) >= STRAY_MINUTES), STRAY_CHANCE);
+  if (!stray) return null;
+  const def = companionDef(c, stray.id);
+  // ここからは、感染した仲間として扱う。名前は分かっているので、応え方も分かる
+  stray.status = 'lost';
+  decode({ ...ctx, changes: [] }, def.callerEnemyId);
+  s.log.push(`${def.name}が、感染していた`);
+  return { enemyId: def.callerEnemyId, text: def.strayText };
 }
 
 /** 呼ぶ者を倒した：遺品が手に入り、もう現れない */

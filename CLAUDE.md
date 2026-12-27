@@ -79,6 +79,7 @@
 - **診療所「桐野医院」**（GDD C100、2026-12-27）：公開済み・試遊待ち。病院地区。食材か水を渡して、状態異常を1つずつ治す（絶望値+3）。決まりは `src/core/clinic.ts`、数字と文は `data/clinic/clinic.json`（読む用は `docs/clinic.md`）、画面は `game.ts` の `renderClinic`・`renderCare`。絵2枚（`scene_clinic.png`・`bust_kirino.png`、`docs/clinic-illustrations.md`）も組み込み済み
 - **正式タイトル「ROADKILL-狂人街-」**（2026-12-27）：変更済み・未公開。タブの名前・読み上げ用の題字・GDD・README。URL・リポジトリ・セーブの名前は変えない
 - **仲間の役割と、夜だけの出来事**（GDD C101・C102、2026-12-27）：実装済み・未公開。3回目の探索から仲間に会える（`engine.ts` の `MEET_FROM`）、判定を「〇〇にまかせる」（`companions.ts` の `entrustOptions`、画面は `tiles.ts` の `choiceTiles`。まかせられない判定は選択肢の `alone`）、一言（`data/companions/voices.json`、`mateSpeak`）、上の欄の仲間の顔（`.hud-mates`）、戦闘の「頼む」は恐怖+10。夜の8本は `data/events/night.json`（`nightOnly`、1周2回まで）。読む用は `docs/mates-night.md`（`scripts/mates-doc.py` で作る）、案と理由は `docs/mates-night-plan.md`。挿絵9枚（`scene_ev_night_○○.png`、`docs/night-illustrations.md`）も組み込み済み
+- **恐怖で去った仲間も「呼ぶ者」に**（GDD C103、2026-12-27）：実装済み・未公開。去って12時間たつと、遭遇のたびに10%（`companions.ts` の `rollCaller`・`STRAY_CHANCE`）。去った時の言葉につながる文は、仲間データの `strayText`
 - P4の分（前半の仕組み3つと後半①〜⑤）は版0.4.0として公開済み（2026-12-20、試遊待ち）
 - 次は **ディレクターの試遊**。そのあと、GDDのv1.0の目標数に届いていない分（操作キャラ・災厄の型・崩壊・脱出の車など）を**P4の続き**として作る（P5ではない）。表と順番の案は `docs/p4-plan.md` の「5.」。場面の絵とアイテムの絵は、ディレクターが用意したら随時組み込む
 

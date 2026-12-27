@@ -38,7 +38,7 @@ nights = [e for e in events if e.get('nightOnly')]
 L = ['# 仲間の役割と、夜だけの出来事：全部の文章（読む用）', '',
      '- `scripts/mates-doc.py` で作る。文章を直す時は `data/companions/voices.json`・`data/events/` を直す。ネタバレがあります。',
      '- 決まりは GDD の C101・C102。夜の絵の頼み方は `docs/night-illustrations.md`。', '',
-     '1. 夜だけの出来事（8本）', '2. 仲間の一言（8人×14）', '3. 「まかせる」の、いつもの文（8人×4）', '4. 「まかせる」の、その場面だけの文', '',
+     '1. 夜だけの出来事（8本）', '2. 仲間の一言（8人×14）', '3. 「まかせる」の、いつもの文（8人×4）', '4. 「まかせる」の、その場面だけの文', '5. 恐怖で去った仲間が「呼ぶ者」になった時の文', '',
      '---', '', '# 1. 夜だけの出来事', '', '［　］はページをめくるボタン、▶は選択肢。']
 for i, e in enumerate(nights, 1):
     L += ['', f"## 1.{i} {e['title']}（{locs[e['area']]}）"]
@@ -79,4 +79,8 @@ for e in events:
         for ch in n['choices']:
             if ch.get('mates'):
                 L += ['', f"## {e['title']}（{locs.get(e['area'], 'どこでも')}）", '', f"▶ {ch['label']}（判定：{STAT[ch['check']['stat']]}）"] + entrusted(ch)
+L += ['', '---', '', '# 5. 恐怖で去った仲間が「呼ぶ者」になった時の文', '',
+      '去って12時間たつと、遭遇のたびに10%で現れる（GDD C103）。登場の文のあとに出る。{who} はその仲間、{me} は操作キャラの名前。']
+for x in load('companions/companions.json'):
+    L += ['', f"## {x['name']}", '', '**去った時（今までの文）**', '', quote(x['farewell']), '', '**再会した時（新しい文）**', '', quote(x['strayText'].replace('{who}', x['name']))]
 (ROOT / 'docs/mates-night.md').write_text('\n'.join(L) + '\n', 'utf8')

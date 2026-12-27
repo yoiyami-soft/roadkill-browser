@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { executeRound, startCombat, useItemEffect } from '../../src/core/combat';
-import { BITTEN_LEAVE_MINUTES, FEAR_WARN, nextTalkLine, presentCompanions } from '../../src/core/companions';
+import { BITTEN_LEAVE_MINUTES, CALLER_CHANCE, FEAR_WARN, nextTalkLine, presentCompanions, rollCaller, STRAY_CHANCE, STRAY_MINUTES } from '../../src/core/companions';
 import { applyEffect, escapeEndings, knownFragments, startEvent, step, travelCost, visibleChoices } from '../../src/core/engine';
 import { carryOf, emptyMeta, isUnlocked, mergeRun, parseMeta } from '../../src/core/meta';
 import { Rng } from '../../src/core/rng';
@@ -135,6 +135,43 @@ describe('仲間（GDD 12章）', () => {
     if (x.combat?.over !== 'win') return;
     expect(x.inventory.some((e) => e.itemId === 'w_kitchen_knife') || x.equipment.weapon?.itemId === 'w_kitchen_knife').toBe(true);
     expect(x.companions[0]!.callerDone).toBe(true);
+  });
+
+  it('恐怖で去った仲間も、時間がたつと低い確率で「呼ぶ者」になる。噛まれて去った仲間より少ない', () => {
+    const base = withCompanion(inHub(), 'kato');
+    const st = base.companions[0]!;
+    Object.assign(st, { status: 'left', leftAt: base.clock });
+    const roll = (s: RunState, seed: number): { s: RunState; got: ReturnType<typeof rollCaller> } => {
+      const x = structuredClone(s);
+      return { s: x, got: rollCaller({ s: x, c, rng: new Rng(seed), changes: [] }) };
+    };
+    // 去ってすぐには現れない
+    base.clock = st.leftAt! + STRAY_MINUTES - 1;
+    for (let i = 1; i <= 200; i++) expect(roll(base, i).got).toBeNull();
+    base.clock++;
+    const all = Array.from({ length: 2000 }, (_, i) => roll(base, i + 1));
+    const met = all.filter((x) => x.got);
+    expect(met.length / all.length).toBeCloseTo(STRAY_CHANCE, 1);
+    expect(STRAY_CHANCE).toBeLessThan(CALLER_CHANCE);
+    // 会ってからは、感染した仲間として扱う（応え方も分かる）
+    for (const x of met) {
+      expect(x.got).toEqual({ enemyId: 'EN15_KATO', text: c.companions.find((y) => y.id === 'kato')!.strayText });
+      expect(x.s.companions[0]!.status).toBe('lost');
+      expect(x.s.decoded).toContain('EN15_KATO');
+    }
+    for (const x of all.filter((y) => !y.got)) expect(x.s.companions[0]!.status).toBe('left');
+    // 前の版のセーブ（去った時刻がない）でも、同じように現れる
+    delete st.leftAt;
+    expect(Array.from({ length: 200 }, (_, i) => roll(base, i + 1)).some((x) => x.got)).toBe(true);
+  });
+
+  it('恐怖で去った仲間が現れると、去った時につながる文が、登場の文のあとに出る', () => {
+    const s = withCompanion(inHub(), 'mio');
+    const note = c.companions.find((x) => x.id === 'mio')!.strayText;
+    startCombat(ctxOf(s), { enemies: ['EN15_MIO'], start: 'normal', note });
+    const log = s.combat!.roundLog.join('\n');
+    expect(log).toContain('ミオは、駅へ母親を探しに行ったはずだ。');
+    expect(log).not.toContain('{who}');
   });
 
   it('呼ぶ者の台詞は、操作キャラの名前を呼ぶ', () => {

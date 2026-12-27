@@ -376,7 +376,7 @@ export function combatTurns(cs: CombatState): CombatTurn[] {
 
 export function startCombat(
   ctx: Ctx,
-  opts: { enemies: string[]; start: CombatStart; exploring?: boolean; stunRounds?: number; onWin?: string | null; raid?: boolean; indoor?: boolean; edge?: CombatEdge; open?: CombatOpen; voice?: string; hint?: boolean },
+  opts: { enemies: string[]; start: CombatStart; exploring?: boolean; stunRounds?: number; onWin?: string | null; raid?: boolean; indoor?: boolean; edge?: CombatEdge; open?: CombatOpen; voice?: string; hint?: boolean; note?: string },
 ): void {
   const cs: CombatState = {
     round: 1,
@@ -423,6 +423,7 @@ export function startCombat(
       // 影の場面のあとは、その続きの文にする（いつもの登場文は、はじめて姿を見る文なので話が食い違う）
       const own = i === 0 ? opts.open?.[cs.opening] : undefined;
       log.push(asFoe(own ? tell(ctx, 'open', [own], { who }) : tell(ctx, `${id}.open`, def.narration.open[cs.opening], { who })));
+      if (i === 0 && opts.note) log.push(asFoe(tell(ctx, 'open', [opts.note], { who })));
       // 声は、影の場面でもう聞いている（敵の欄にだけ出す）
       if (!opts.voice) log.push(asFoe(`${who}「${def.human ? (def.human.lines[0] ?? '……') : speechLine(ctx.s, ctx.c, e, 'meet')}」`));
     }

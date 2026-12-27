@@ -1111,6 +1111,8 @@ export interface CompanionDef {
   warning: string;
   /** 恐怖で去るとき */
   farewell: string;
+  /** 恐怖で去ったあと、「呼ぶ者」として現れた時に足す文（GDD C103） */
+  strayText: string;
   /** 噛まれて去るとき */
   bittenFarewell: string;
   /** 一緒に脱出したとき */
@@ -1473,7 +1475,7 @@ export interface PlayerState {
 
 export interface CompanionState {
   id: string;
-  /** with：同行中、bitten：噛まれた（数時間後に去る）、left：恐怖で去った、lost：感染して去った（呼ぶ者になりうる） */
+  /** with：同行中、bitten：噛まれた（数時間後に去る）、left：恐怖で去った（あとで感染して、呼ぶ者になることがある）、lost：感染した（呼ぶ者になりうる） */
   status: 'with' | 'bitten' | 'left' | 'lost';
   trust: number;
   fear: number;
@@ -1486,6 +1488,8 @@ export interface CompanionState {
   shortCount: number;
   /** 噛まれた時刻 */
   bittenAt: number | null;
+  /** 恐怖で去った時刻 */
+  leftAt?: number;
   /** 専用コマンドを使った回数（咬傷の処置は1回まで、源さんは移動の回数） */
   uses: number;
   /** この依頼のあいだに専用の力を使ったか（律の調べもの） */
