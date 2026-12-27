@@ -36,7 +36,7 @@ export function mountTitle(
         <canvas class="scene" aria-hidden="true"></canvas>
         <div class="logo${HAS_TITLE_IMAGE ? ' visually-hidden' : ''}">
           <h1 class="logo-main">ROADKILL</h1>
-          <p class="logo-sub">ESCAPE FROM HAIMI</p>
+          <p class="logo-sub">-狂人街-</p>
         </div>
       </div>
       <div class="window menu-window">

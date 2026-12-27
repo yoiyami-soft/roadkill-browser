@@ -1,7 +1,7 @@
 {
   "name": "roadkill-browser",
   "version": "0.4.2",
-  "description": "ROADKILL : ESCAPE FROM HAIMI — 8bit風サバイバルホラーADV／ローグライト",
+  "description": "ROADKILL-狂人街- 8bit風サバイバルホラーADV／ローグライト",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

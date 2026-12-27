@@ -1,4 +1,4 @@
-# CLAUDE.md — ROADKILL : ESCAPE FROM HAIMI
+# CLAUDE.md — ROADKILL-狂人街-
 
 このリポジトリで作業するAI（Claude Code）への指示書。作業を始める前に必ず読むこと。
 
@@ -77,6 +77,8 @@
 - **呼ぶ者（去った仲間）の専用の絵**（2026-12-27）：8人の立っている絵と倒れた絵を公開済み・試遊待ち。絵に合わせて文も直した。操作キャラ5人と八木さんの感染した絵12枚は `assets/pending/` に置いてあり、使い道は未決定
 - **敵のけがと、状態が付くイベント**（GDD C99、2026-12-27）：公開済み・試遊待ち。敵12種が、決まったけがを負わせることがある（敵データの `wound`、語りは `narration.wound`、決め方は `combat.ts` の `wound`・`afflict`、敵の欄の「おそれ」は `threats`）。状態を治す道具は、道具データの `use.cures` に書く。イベント8本は `data/events/hurt.json`（各エリア1本。挿絵14枚（`scene_ev_hurt_○○.png`、`docs/hurt-illustrations.md`）も公開済み・試遊待ち）。読む用は `docs/wounds.md`
 - **診療所「桐野医院」**（GDD C100、2026-12-27）：公開済み・試遊待ち。病院地区。食材か水を渡して、状態異常を1つずつ治す（絶望値+3）。決まりは `src/core/clinic.ts`、数字と文は `data/clinic/clinic.json`（読む用は `docs/clinic.md`）、画面は `game.ts` の `renderClinic`・`renderCare`。絵2枚（`scene_clinic.png`・`bust_kirino.png`、`docs/clinic-illustrations.md`）も組み込み済み
+- **正式タイトル「ROADKILL-狂人街-」**（2026-12-27）：変更済み・未公開。タブの名前・読み上げ用の題字・GDD・README。URL・リポジトリ・セーブの名前は変えない
+- **仲間の役割と、夜だけの出来事**（2026-12-27）：案と見本だけ（`docs/mates-night-plan.md`）。決まるまで作らない
 - P4の分（前半の仕組み3つと後半①〜⑤）は版0.4.0として公開済み（2026-12-20、試遊待ち）
 - 次は **ディレクターの試遊**。そのあと、GDDのv1.0の目標数に届いていない分（操作キャラ・災厄の型・崩壊・脱出の車など）を**P4の続き**として作る（P5ではない）。表と順番の案は `docs/p4-plan.md` の「5.」。場面の絵とアイテムの絵は、ディレクターが用意したら随時組み込む
 
