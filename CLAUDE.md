@@ -73,10 +73,10 @@
 - **文章の監査の直し**（2026-12-26）：公開済み・試遊待ち。採否・前後の文・残りの予定は `docs/text-audit-1.md`。同じ矛盾が戻らないように `tests/unit/text-audit.test.ts` で見る（「誰も傷つけず」「噛まれていない」と言い切らない、停電後の「商店街の歌」）
 - **料理の見直し**（GDD C97、2026-12-26）：公開済み・試遊待ち。料理は7つ。回復は小さく、雑炊・弁当・みそ汁・カレーは6時間のバフ（`player.meal`、`rules.ts` の `activeMeal`・`mealValue`、画面の文は `src/ui/meal.ts`）。絵2枚（`docs/dish-illustrations.md`）も組み込み済み。いっしょに、作業台・料理・車の改造・物置を「絵・名前・効果・素材」の行の一覧に作り直し、選ぶ物の字を左にそろえた（`game.ts` の `cmdButton` の `img`・`tag`・`lines`、`src/style.css` の最後のまとまり）
 - **街の崩壊と「駅前の最後の明かり」の挿絵**（2026-12-27）：19枚を公開済み・試遊待ち（`docs/fall-station-illustrations.md`）。街の崩壊の知らせの絵は、`world_changes.json` の `illust`（`fall_○○`）→ 知らせ（`Notice` の `illust`）→ `story.ts` の `nodeIllust`。知らせのあいだ、絵の上の帯は「灰見市」
-- **悪夢を付ける敵**（GDD C98、2026-12-27）：実装済み・未公開。精神力を削る敵20種の声で、悪夢になることがある。確率は敵データの `nightmare`、語りは `narration.nightmare`、決め方は `combat.ts` の `haunt`、休んだ時の文は `story.json` の `rest.nightmare`。読む用は `docs/nightmare.md`
-- **呼ぶ者（去った仲間）の専用の絵**（2026-12-27）：8人の立っている絵と倒れた絵を組み込み済み・未公開。絵に合わせて文も直した。操作キャラ5人と八木さんの感染した絵12枚は `assets/pending/` に置いてあり、使い道は未決定
-- **敵のけがと、状態が付くイベント**（GDD C99、2026-12-27）：実装済み・未公開。敵12種が、決まったけがを負わせることがある（敵データの `wound`、語りは `narration.wound`、決め方は `combat.ts` の `wound`・`afflict`、敵の欄の「おそれ」は `threats`）。状態を治す道具は、道具データの `use.cures` に書く。イベント8本は `data/events/hurt.json`（各エリア1本、挿絵はまだない）。読む用は `docs/wounds.md`
-- **診療所「桐野医院」**（GDD C100、2026-12-27）：実装済み・未公開。病院地区。食材か水を渡して、状態異常を1つずつ治す（絶望値+3）。決まりは `src/core/clinic.ts`、数字と文は `data/clinic/clinic.json`（読む用は `docs/clinic.md`）、画面は `game.ts` の `renderClinic`・`renderCare`。絵2枚（`scene_clinic.png`・`bust_kirino.png`、`docs/clinic-illustrations.md`）も組み込み済み
+- **悪夢を付ける敵**（GDD C98、2026-12-27）：公開済み・試遊待ち。精神力を削る敵20種の声で、悪夢になることがある。確率は敵データの `nightmare`、語りは `narration.nightmare`、決め方は `combat.ts` の `haunt`、休んだ時の文は `story.json` の `rest.nightmare`。読む用は `docs/nightmare.md`
+- **呼ぶ者（去った仲間）の専用の絵**（2026-12-27）：8人の立っている絵と倒れた絵を公開済み・試遊待ち。絵に合わせて文も直した。操作キャラ5人と八木さんの感染した絵12枚は `assets/pending/` に置いてあり、使い道は未決定
+- **敵のけがと、状態が付くイベント**（GDD C99、2026-12-27）：公開済み・試遊待ち。敵12種が、決まったけがを負わせることがある（敵データの `wound`、語りは `narration.wound`、決め方は `combat.ts` の `wound`・`afflict`、敵の欄の「おそれ」は `threats`）。状態を治す道具は、道具データの `use.cures` に書く。イベント8本は `data/events/hurt.json`（各エリア1本、挿絵はまだない）。読む用は `docs/wounds.md`
+- **診療所「桐野医院」**（GDD C100、2026-12-27）：公開済み・試遊待ち。病院地区。食材か水を渡して、状態異常を1つずつ治す（絶望値+3）。決まりは `src/core/clinic.ts`、数字と文は `data/clinic/clinic.json`（読む用は `docs/clinic.md`）、画面は `game.ts` の `renderClinic`・`renderCare`。絵2枚（`scene_clinic.png`・`bust_kirino.png`、`docs/clinic-illustrations.md`）も組み込み済み
 - P4の分（前半の仕組み3つと後半①〜⑤）は版0.4.0として公開済み（2026-12-20、試遊待ち）
 - 次は **ディレクターの試遊**。そのあと、GDDのv1.0の目標数に届いていない分（操作キャラ・災厄の型・崩壊・脱出の車など）を**P4の続き**として作る（P5ではない）。表と順番の案は `docs/p4-plan.md` の「5.」。場面の絵とアイテムの絵は、ディレクターが用意したら随時組み込む
 
