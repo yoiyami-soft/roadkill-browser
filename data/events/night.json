@@ -1,0 +1,1006 @@
+[
+  {
+    "id": "ev_night_house",
+    "title": "明かりのついた一軒",
+    "area": "residential",
+    "kind": "random",
+    "nightOnly": true,
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "night",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "どの家も、灯りを消している。\n外から、見つからないためだ。\nそれなのに一軒だけ、\n台所の窓が、明るかった。",
+            "illust": "night_house"
+          },
+          {
+            "text": "カレーの匂いがする。\nすりガラスの向こうで、\n女の影が、鍋をかきまぜていた。",
+            "illust": "night_house",
+            "next": "窓に近づく"
+          },
+          {
+            "text": "影が、手を止めた。\n「おかえり。遅かったね」\nかすれても、のびてもいない。\nふつうの人の、声だった。",
+            "illust": "night_house",
+            "next": "勝手口を開ける"
+          }
+        ],
+        "text": "勝手口の鍵は、\nかかっていなかった。",
+        "illust": "night_house",
+        "choices": [
+          {
+            "id": "open",
+            "label": "中をのぞく",
+            "kind": "auto",
+            "success": {
+              "next": "inside"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "家から離れる",
+            "kind": "auto",
+            "success": {
+              "text": "通りの角で、ふり返った。\n窓は、まだ明るい。\nその灯りの下に、三人、\nじっと立って、中を見ていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "inside": {
+        "pages": [
+          {
+            "text": "食卓に、皿が四枚並んでいた。\n三枚には、カレーが盛ってある。\nどれも、ひからびて、\nひびが入っていた。",
+            "illust": "night_kitchen"
+          },
+          {
+            "text": "女が、四枚目に飯をよそう。\nふり向いた目は、赤くない。\n感染は、していなかった。ただ、\n帰ってきた家族だと思っている。",
+            "illust": "night_kitchen"
+          }
+        ],
+        "text": "「早く座って。冷めちゃうよ」\n四枚目の皿から、\n湯気が上がっていた。",
+        "illust": "night_kitchen",
+        "choices": [
+          {
+            "id": "home",
+            "label": "「ただいま」と言う",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "「ただいま」と言うと、女は笑った。\nそれから、顔をじっと見て、\n「……ちがう人ね。でも、食べて」\n鍋の残りを、包んでくれた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 3
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ]
+            },
+            "failure": {
+              "text": "「ただいま」の声が、ふるえた。\n女の顔から、笑いが消える。\n「あの子は、そんな声じゃない」\n目の前で、戸の鍵がかかった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 3
+                }
+              ]
+            },
+            "mates": {
+              "kato": {
+                "success": "加藤が、制帽を脱いで立った。\n「夜分にすみません。巡回です」\n女は少し考えて、うなずいた。\n「お巡りさんも、食べてって」",
+                "failure": "加藤が「ただいま」と言った。\n女は、首をかしげて笑う。\n「うちの人は、ここにいるよ」\n空の椅子を、手で示していた。"
+              }
+            }
+          },
+          {
+            "id": "tell",
+            "label": "灯りのことを教える",
+            "kind": "auto",
+            "success": {
+              "text": "「外から、丸見えです」と伝えた。\n女は、小さくうなずいた。\n「見えなきゃ、帰れないでしょう」\nそう言って、電池を一つくれた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "battery",
+                  "qty": 1
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "close",
+            "label": "静かに戸を閉める",
+            "kind": "auto",
+            "success": {
+              "text": "通りの角で、ふり返った。\n窓は、まだ明るい。\nその灯りの下に、三人、\nじっと立って、中を見ていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_night_radio",
+    "title": "深夜便の無線",
+    "area": "highway",
+    "kind": "random",
+    "nightOnly": true,
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "night",
+        "value": true
+      }
+    ],
+    "sceneId": "highway",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "乗り捨てられた車の中に、\n灯りのついたトラックがあった。\n光の前を横切った時、\n運転席の無線が、鳴った。",
+            "illust": "night_radio"
+          },
+          {
+            "text": "「……こちら、深夜便。\n　いま、坂の上に停めてる」\n眠そうな、ふつうの男の声だ。",
+            "illust": "night_radio"
+          },
+          {
+            "text": "「灯りの前を、誰か通ったな。\n　……おっ、止まった。\n　あんた、これを聞いてるのか」",
+            "illust": "night_radio",
+            "next": "坂の上を見る"
+          },
+          {
+            "text": "坂の上で、灯りが二つ光った。\n消えて、もう一度つく。\nあいさつのつもりらしい。",
+            "illust": "night_radio"
+          }
+        ],
+        "text": "「そのまま、動くなよ」\n声が、急に低くなった。\n「あんたのうしろの、車のかげに、\n　三人いる。そっちを見てるぞ」",
+        "illust": "night_radio",
+        "choices": [
+          {
+            "id": "run",
+            "label": "声のとおりに走る",
+            "kind": "check",
+            "check": {
+              "stat": "AGI",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "「右だ。もっと右。……よし」\n声のとおりに走ると、\n道ばたに、燃料の缶があった。\n「俺の予備だ。持っていけ」",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "fuel",
+                  "qty": 3
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ]
+            },
+            "failure": {
+              "text": "「右だ」の声に、一歩遅れた。\n暗がりから、手がのびてくる。\n腕を引っかかれながら、\n車の下を、はって逃げた。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -3
+                },
+                {
+                  "type": "material",
+                  "materialId": "fuel",
+                  "qty": 1
+                }
+              ]
+            },
+            "mates": {
+              "makoto": {
+                "success": "「右、左、……いまだ」\n誠は、声のとおりに走った。\n燃料の缶を抱えて戻ると、\n無線が「足、速いな」と笑った。",
+                "failure": "「右だ」の声で、誠は左へ出た。\n「そっちじゃない。戻れ」\n車のかげで、三人が立ち上がる。\n誠の腕を引いて、逃げた。"
+              }
+            }
+          },
+          {
+            "id": "wait",
+            "label": "灯りの外で、伏せて待つ",
+            "kind": "auto",
+            "success": {
+              "text": "地面に伏せて、息を止めた。\n足音が三つ、すぐ横を通っていく。\n「行ったよ」と、声が言った。\n「俺は朝まで、ここで見てる」",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "fuel",
+                  "qty": 1
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "off",
+            "label": "無線を切って、離れる",
+            "kind": "auto",
+            "success": {
+              "text": "つまみを回すと、声が消えた。\n少し歩いて、ふり返る。\n坂の上の灯りが、二回光った。\nまだ、教えてくれているのだ。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_night_soba",
+    "title": "流しのそば屋",
+    "area": "shopping",
+    "kind": "random",
+    "nightOnly": true,
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "night",
+        "value": true
+      }
+    ],
+    "sceneId": "shopping",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "アーケードの奥から、\nチャルメラの音が聞こえた。\n夜の商店街に、屋台の灯りが、\n一つだけ、ついている。"
+          },
+          {
+            "text": "湯気の中で、男がそばを\nゆでていた。目は澄んでいる。\n感染は、していない。",
+            "next": "客のほうを見る"
+          },
+          {
+            "text": "その前に、客が六人並んでいた。\n全員、感染している。\n両手を体につけて、\n静かに、順番を待っている。",
+            "illust": "night_soba"
+          },
+          {
+            "text": "「しっ。大きな声は、なしだ」\n男が、声を落として言った。\n「みんな、毎晩の客でね。\n　列さえ乱さなきゃ、おとなしい」",
+            "illust": "night_soba"
+          }
+        ],
+        "text": "「食べるなら、うしろに並びな。\n　途中で抜けるのは、だめだよ」\n最後の女が、半歩、前へ寄った。\n場所を、空けてくれたのだ。",
+        "illust": "night_soba",
+        "choices": [
+          {
+            "id": "line",
+            "label": "列のうしろに並ぶ",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "前の客が、丼を両手で受け取った。\n「…ゴチソォ……サマデシタァ……」\n空の丼を返して、帰っていく。\n自分の番のそばは、熱かった。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": 3
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ]
+            },
+            "failure": {
+              "text": "うしろに、もう一人並んだ。\n熱い息が首にかかり、逃げ出した。\n六つの顔が、いっせいに向く。\n「次の方」と、男が声を張った。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            },
+            "mates": {
+              "chizuru": {
+                "success": "千鶴は、客に会釈して並んだ。\n丼を二つもらって、つゆをすする。\n「昆布、いいのを使ってるね」\n「分かるかい」と、男が笑った。",
+                "failure": "千鶴が、並びかけてやめた。\n「あの音を聞くとね、店の夜を\n　思い出すんだよ。……ごめん」\n男は、黙ってうなずいた。"
+              }
+            }
+          },
+          {
+            "id": "water",
+            "label": "水くみを手伝う",
+            "kind": "auto",
+            "success": {
+              "text": "裏の井戸から、水を運んだ。\n「助かる。湯がなくなったら、\n　この列が、どうなるか」\n礼に、そばを二玉くれた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 2
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "灯りから離れる",
+            "kind": "auto",
+            "success": {
+              "text": "角を曲がる前に、ふり返った。\n列は、七人になっていた。\n新しい一人も、前の客と、\nきちんと間を空けて立っている。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_night_train",
+    "title": "終電の案内",
+    "area": "station",
+    "kind": "random",
+    "nightOnly": true,
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "night",
+        "value": true
+      }
+    ],
+    "sceneId": "station",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "改札の前に、駅員が立っていた。\nこんな夜中に、帽子も手袋も、\nきちんと、身につけている。"
+          },
+          {
+            "text": "「…最終ゥ……マイリマスゥゥ……」\n感染している。赤い目で、\n一度も、まばたきをしない。\n電車は、もう何日も来ていない。",
+            "illust": "night_train"
+          },
+          {
+            "text": "駅員が、名前を呼びはじめた。\n「…タナカァ……サマァァ……」\n暗い所から、足音が一つ、\nこちらへ近づいてくる。",
+            "illust": "night_train",
+            "next": "足音を待つ"
+          },
+          {
+            "text": "客も、感染していた。\n切符を切ってもらい、頭を下げて、\n真っ暗なホームへ歩いていく。\n来ない電車を、待つのだ。",
+            "illust": "night_train"
+          },
+          {
+            "text": "四人が通ると、駅員は黙った。\nだが、はさみを、しまわない。\nもう一人、残っているのだ。",
+            "illust": "night_train",
+            "next": "駅員の顔を見る"
+          }
+        ],
+        "text": "「…オナマエハァ……」\n手袋の手が、こちらに伸びる。\nその足もとに、忘れ物の箱と、\n切符が何枚か、落ちていた。",
+        "illust": "night_train",
+        "choices": [
+          {
+            "id": "ticket",
+            "label": "切符を拾って渡す",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "日付の合う一枚を選んで渡した。\nはさみが鳴り、駅員が敬礼する。\nホームには行かず、箱を抱えて、\n柱のかげから、外へ出た。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 3
+                },
+                {
+                  "type": "material",
+                  "materialId": "battery",
+                  "qty": 2
+                }
+              ]
+            },
+            "failure": {
+              "text": "切符の日付が、ちがっていた。\n「…ゴ乗車ァ……デキマセンン……」\nつかまれた手首を、ふりほどく。\nホームの四人が、ふり返っていた。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -2
+                },
+                {
+                  "type": "mind",
+                  "value": -1
+                }
+              ]
+            },
+            "mates": {
+              "ritsu": {
+                "success": "「見るのは、行き先より日付です」\n律が、床から一枚を選んだ。\nはさみが鳴り、駅員が敬礼する。\n箱を抱えて、改札を離れた。",
+                "failure": "律が、呼ばれた名前を書いている。\n「タナカさん、さっきも来ました。\n　……同じ四人が、回ってるんです」\n手帳を閉じて、駅を離れた。"
+              },
+              "sayuri": {
+                "success": "小百合が、床の一枚を選んだ。\n「薬の期限を見るのと、同じだよ」\n駅員は、はさみを入れて敬礼した。\n箱を抱えて、改札を離れた。",
+                "failure": "「…モリシタァ……サマァァ……」\n小百合の手から、切符が落ちた。\n「……今の、私の名字だよね」\n腕を引いて、駅を離れた。"
+              }
+            }
+          },
+          {
+            "id": "wait",
+            "label": "電車の出る時刻まで待つ",
+            "kind": "auto",
+            "success": {
+              "text": "駅員は、線路に片手を上げた。\n来ない電車に、合図を送ると、\n一礼して、奥へ帰っていった。\n箱から、乾電池をもらった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "battery",
+                  "qty": 2
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "名乗らずに立ち去る",
+            "kind": "auto",
+            "success": {
+              "text": "背中に、駅員の声が届いた。\n「…アトォ……オ一人デスゥゥ……」\n角を曲がっても、まだ、\n同じ声で、呼び続けていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_night_window",
+    "title": "向かいの病室",
+    "area": "hospital",
+    "kind": "random",
+    "nightOnly": true,
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "night",
+        "value": true
+      }
+    ],
+    "sceneId": "hospital",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "病棟の廊下で、窓の外を見た。\n中庭の向こうに、別の病棟がある。\n暗い窓に、人が一人、\nこちらを向いて立っていた。"
+          },
+          {
+            "text": "足を止めると、向こうも止まる。\n一歩動くと、一歩動く。\nガラスに映った、自分だろうか。",
+            "next": "手を上げてみる"
+          },
+          {
+            "text": "右手を上げると、向こうも上げた。\n下ろすと、同じように下ろした。\nやはり、自分が映っているのだ。"
+          },
+          {
+            "text": "そう思って、歩きだした時だった。\n向こうの人の手が、\n一人だけで、また上がった。",
+            "next": "目をこらす"
+          },
+          {
+            "text": "寝巻きを着た、知らない人だった。\n感染している。赤い目で、\nこちらの動きを、\nずっと、まねしていたのだ。",
+            "illust": "night_window"
+          }
+        ],
+        "text": "あの人のうしろに、\n薬の箱が積んである。\n渡り廊下を通れば、行ける。\n手は、まだ上がったままだ。",
+        "illust": "night_window",
+        "choices": [
+          {
+            "id": "mirror",
+            "label": "動きを見せながら近づく",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "こちらが一歩、右へ動く。\nあの人も、右へ動いて道を空けた。\n薬の箱を取って、手を振ると、\nうれしそうに、振り返してくれた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "medicine",
+                  "qty": 3
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ]
+            },
+            "failure": {
+              "text": "急いだ足が、もつれて転んだ。\nあの人も、同じように転ぶ。\n床に頭を打つ、重い音がした。\n先に起きたのは、向こうだった。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            },
+            "mates": {
+              "gen": {
+                "success": "源さんが、廊下の端で敬礼した。\nあの人も、敬礼を返す。\n「まねっこ遊びの、上手な人だ」\nそのあいだに、薬の箱を取った。",
+                "failure": "源さんが、大きく手を振った。\nあの人は、源さんを見なかった。\n「……あんたしか、見とらんぞ」\n渡り廊下の扉を、閉めて離れた。"
+              }
+            }
+          },
+          {
+            "id": "note",
+            "label": "看護婦の部屋を調べる",
+            "kind": "auto",
+            "success": {
+              "text": "机に、訓練の記録があった。\n『先生のまねをする。笑顔が出た』\n最後の日付に、花丸がついている。\n横にあった布を、もらっていった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "cloth",
+                  "qty": 3
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "カーテンを閉める",
+            "kind": "auto",
+            "success": {
+              "text": "カーテンの、閉まる音がした。\n少しおくれて、中庭の向こうで、\n同じ音が、もう一つした。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_night_taiso",
+    "title": "夜のラジオ体操",
+    "area": "school",
+    "kind": "random",
+    "nightOnly": true,
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "night",
+        "value": true
+      }
+    ],
+    "sceneId": "school",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "暗い校庭から、曲が聞こえた。\nラジオの電池が、切れかけている。\n音がのびて、少し低い。\n夏休みの朝の、体操の曲だった。"
+          },
+          {
+            "text": "夜の校庭で、大勢が動いていた。\n子どもも、年寄りもいる。\n腕を振る音が、ぴたりとそろう。",
+            "illust": "night_taiso",
+            "next": "塀のかげから見る"
+          },
+          {
+            "text": "全員、感染している。\n首から、カードを下げていた。\n判子の欄は、とっくに埋まって、\n裏にも、すき間なく押してある。",
+            "illust": "night_taiso"
+          },
+          {
+            "text": "前の台で、男が号令をかける。\n「…イチィ……ニィィ…サンンン……」\nその足もとに、箱があった。\n『皆勤賞』と、書いてある。",
+            "illust": "night_taiso"
+          }
+        ],
+        "text": "箱は、列のいちばん前だ。\n同じ動きをしていれば、\n目立たずに、近づけるだろう。",
+        "illust": "night_taiso",
+        "choices": [
+          {
+            "id": "join",
+            "label": "列に入って体操する",
+            "kind": "check",
+            "check": {
+              "stat": "AGI",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "腕を回しながら、前へ進んだ。\n曲の終わりは、深呼吸だった。\n全員が息を吸い、そこで止まる。\nその間に、箱を抱えて離れた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 3
+                },
+                {
+                  "type": "material",
+                  "materialId": "battery",
+                  "qty": 2
+                }
+              ]
+            },
+            "failure": {
+              "text": "最後の深呼吸で、息を吐いた。\n吐いたのは、自分だけだった。\n校庭じゅうの顔が、こちらを向く。\n息を止めたまま、走って逃げた。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            },
+            "mates": {
+              "makoto": {
+                "success": "「工場でも、毎朝やるんです」\n誠は、列の端で腕を回した。\n深呼吸で、全員が目を閉じる。\n戻った誠は、箱を抱えていた。",
+                "failure": "誠の腕が、半拍おくれた。\nとなりの子どもが、誠を見上げる。\n「…チガウヨォォ……」\n誠は、頭を下げて列を出た。"
+              },
+              "mio": {
+                "success": "「深呼吸で、みんな目をつぶります。\n　行くなら、そこです」\nミオの言うとおりだった。\n箱を取って、塀のかげに戻った。",
+                "failure": "「次は、深呼吸です。……あれ」\nミオが、曲に耳をすませた。\n「終わらない。また最初からだ」\n箱には、近づけなかった。"
+              }
+            }
+          },
+          {
+            "id": "wait",
+            "label": "終わるまで待つ",
+            "kind": "auto",
+            "success": {
+              "text": "曲が終わると、列ができた。\n男が、一人ずつ判子を押していく。\nみんなが帰ったあと、\n箱の菓子を、少しだけもらった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 2
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "塀から離れる",
+            "kind": "auto",
+            "success": {
+              "text": "男が、大きな声で言った。\n「…マタァ……アシタァァ……」\n子どもたちが、返事をする。\n明日の夜も、集まるのだ。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_night_shift",
+    "title": "夜勤の交代",
+    "area": "industrial",
+    "kind": "random",
+    "nightOnly": true,
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "night",
+        "value": true
+      }
+    ],
+    "sceneId": "industrial",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "工場の門で、鐘が鳴った。\n夜勤の始まる合図らしい。\n暗い道を、大勢が歩いてくる。"
+          },
+          {
+            "text": "みんな、弁当箱を下げていた。\n全員、感染している。\n門の壁の名札を、一枚ずつ\n裏返して、中へ入っていく。"
+          },
+          {
+            "text": "「…オハヨォ……ゴザイマスゥ……」\n夜勤の人は、夜に「おはよう」と\n言う。体が、まだ覚えているのだ。",
+            "next": "昼の組を待つ"
+          },
+          {
+            "text": "三十人ほどが、入っていった。\n入れかわりに、昼の組が\n出てくるはずだった。",
+            "next": "窓の中を見る"
+          },
+          {
+            "text": "だれも、出てこない。\n窓の奥は、人の頭でいっぱいだ。\nきのうの組も、おとといの組も、\nまだ、中で働いているのだ。",
+            "illust": "night_shift"
+          }
+        ],
+        "text": "門のすぐ内側に、\n材料の箱が積んである。\n列は、もうすぐ途切れそうだ。",
+        "illust": "night_shift",
+        "choices": [
+          {
+            "id": "carry",
+            "label": "箱をかついで運び出す",
+            "kind": "check",
+            "check": {
+              "stat": "STR",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "箱をかついで、門を出た。\nすれ違う男が、頭を下げる。\n「…オ疲レェ……サマデスゥゥ……」\n帰る人だと、思ってくれたのだ。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "metal",
+                  "qty": 4
+                },
+                {
+                  "type": "material",
+                  "materialId": "fuel",
+                  "qty": 1
+                }
+              ]
+            },
+            "failure": {
+              "text": "箱の底が抜けて、鉄が落ちた。\n足に当たり、声が出そうになる。\n列の全員が、足を止めていた。\n一つだけ拾って、門を離れた。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -2
+                },
+                {
+                  "type": "material",
+                  "materialId": "metal",
+                  "qty": 1
+                }
+              ]
+            },
+            "mates": {
+              "otsuka": {
+                "success": "大塚は、列に片手を上げた。\n「おう、ご苦労さん」\n箱をかついで、門を出てくる。\n何人かが、深く頭を下げていた。",
+                "failure": "大塚が、門の名札を見ていた。\n「……うちにいた若いのだ。\n　足を洗って、ここで働いてた」\n箱には、さわらずに離れた。"
+              }
+            }
+          },
+          {
+            "id": "cards",
+            "label": "門の名札を調べる",
+            "kind": "auto",
+            "success": {
+              "text": "名札は、全部『出勤』だった。\n一枚だけ、『退勤』がある。\nその人の棚は、空のままだった。\nとなりの棚の、釘をもらった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "metal",
+                  "qty": 2
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "門から離れる",
+            "kind": "auto",
+            "success": {
+              "text": "道の途中で、男とすれ違った。\n弁当箱を鳴らして、走っていく。\n「…遅刻ゥ……スミマセンンン……」\n門の鐘が、もう一度鳴った。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_night_light",
+    "title": "対岸の灯",
+    "area": "river",
+    "kind": "random",
+    "nightOnly": true,
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "night",
+        "value": true
+      }
+    ],
+    "sceneId": "river",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "川の向こうに、灯りが見えた。\nまわりは、真っ暗だ。\n土手の上で、一つだけ、\nじっと、こちらを向いている。",
+            "illust": "night_light"
+          },
+          {
+            "text": "灯りが、消えた。\nついて、消えて、またつく。\n三回くり返して、止まった。",
+            "illust": "night_light",
+            "next": "もう少し見る"
+          },
+          {
+            "text": "少したつと、また三回。\n同じだけ間を空けて、また三回。\n壊れているのでは、ない。\nだれかが、合図をしているのだ。",
+            "illust": "night_light"
+          }
+        ],
+        "text": "懐中電灯なら、向こうに届く。\n返せば、こちらに人がいることも、\nだれかに、知られる。",
+        "illust": "night_light",
+        "choices": [
+          {
+            "id": "answer",
+            "label": "同じ間で三回返す",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "三回返すと、灯りが大きくゆれた。\n両手で、振っているのだろう。\n顔も、名前も分からない。\nそれでも、向こうに人がいる。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": 3
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ]
+            },
+            "failure": {
+              "text": "手がすべって、二回で消えた。\n対岸の灯りも、そこで止まる。\n待っても、もうつかなかった。\n三回でなければ、だめだったのだ。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            },
+            "mates": {
+              "gen": {
+                "success": "源さんが、灯りを三回振った。\n対岸から、五回返ってくる。\n「五回は、『元気か』の合図だ。\n　……いま、わしが決めた」",
+                "failure": "源さんは、灯りを持ったまま、\nしばらく動かなかった。\n「返したら、待たせてしまう。\n　……迎えには、行けんのにな」"
+              }
+            }
+          },
+          {
+            "id": "letter",
+            "label": "瓶に手紙を入れて流す",
+            "kind": "auto",
+            "success": {
+              "text": "『こちらは無事』と書いて、\n瓶に入れ、川へ流した。\n対岸の灯りが、瓶を追って、\n川下へ、ゆっくり動いていった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "土手を下りる",
+            "kind": "auto",
+            "success": {
+              "text": "土手を下りるまで、見えていた。\n三回ついて、間が空いて、また三回。\n返事があるまで、\n続けるつもりなのだ。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+]

@@ -636,6 +636,10 @@ export interface ChoiceDef {
   visibleIf?: Condition[];
   success: OutcomeDef;
   failure?: OutcomeDef;
+  /** 「〇〇にまかせる」：この判定が得意な仲間の、成功・失敗の文（GDD C101）。なければ、その仲間のいつもの文 */
+  mates?: Record<string, { success: string; failure: string }>;
+  /** 仲間にはまかせられない（もうつかまれている、自分にしか分からない、など） */
+  alone?: boolean;
 }
 
 /** ページの演出。決まった名前のものだけを使う（描き方は src/ui/game.ts） */
@@ -731,6 +735,8 @@ export interface EventDef {
   companion?: string;
   /** 人間が相手のイベント（加藤の「顔が利く」が効く） */
   human?: boolean;
+  /** 夜だけの出来事：夜の探索で、ほかの出来事より先に出る（GDD C102） */
+  nightOnly?: boolean;
   /** 条件を満たすと、出やすさが factor 倍になる（人間のイベントと崩壊など） */
   boost?: { condition: Condition; factor: number };
 }
@@ -1111,6 +1117,20 @@ export interface CompanionDef {
   escapeLine: string;
 }
 
+/** できごとのあとの一言の種類 */
+export type MateCue = 'success' | 'failure' | 'hurt' | 'fight' | 'night' | 'blackout';
+
+/** 仲間の得意な能力と、着いた時・できごとのあとの一言（GDD C101） */
+export interface CompanionVoice {
+  /** 得意な能力。「〇〇にまかせる」の成功率が上がる */
+  stat: Stat;
+  /** まかせた時の、いつもの文。success は、ふつうの成功の文の前に付ける書き出し */
+  entrust: { success: string[]; failure: string[] };
+  /** 着いた時の一言（エリアのid → 文） */
+  arrive: Record<string, string>;
+  after: Record<MateCue, string>;
+}
+
 export interface FragmentDef {
   id: string;
   title: string;
@@ -1163,6 +1183,8 @@ export interface Content {
   escapeRoutes: EscapeRouteDef[];
   raid: RaidDef;
   companions: CompanionDef[];
+  /** 仲間のidごとの一言 */
+  voices: Record<string, CompanionVoice>;
   fragments: FragmentDef[];
   levelTraits: LevelTraitDef[];
   shop: ShopDef;
@@ -1414,6 +1436,8 @@ export interface Notice {
   view?: 'notebook';
   /** この知らせのあいだ出しておく挿絵（街の崩壊） */
   illust?: string;
+  /** 仲間の一言：話している仲間（顔と名前の札を出す） */
+  who?: string;
 }
 
 export interface PlayerState {
@@ -1468,6 +1492,10 @@ export interface CompanionState {
   usedThisQuest?: boolean;
   /** 呼ぶ者として、もう現れない（倒した） */
   callerDone: boolean;
+  /** 「〇〇にまかせる」を使ったか（拠点に戻ると、また頼める） */
+  entrusted?: boolean;
+  /** もう言った一言（'arrive:（エリア）' か、できごとの種類） */
+  said?: string[];
 }
 
 /**
@@ -1560,6 +1588,8 @@ export interface RunState {
   revision: number;
   /** 仲間（加わった順） */
   companions: CompanionState[];
+  /** 探索の画面に戻ったら言う、仲間の一言のきっかけ */
+  mateCue?: MateCue | 'arrive';
   /** 物々交換の店（P4） */
   shop: ShopState;
   /** 診療所（GDD C100）。まだ寄っていなければ、ない */
@@ -1581,7 +1611,7 @@ export type Command =
   | { type: 'questDepart'; questId: string; stageId: string }
   | { type: 'repair' }
   | { type: 'escape'; routeId: string }
-  | { type: 'choose'; choiceId: string }
+  | { type: 'choose'; choiceId: string; mateId?: string }
   | { type: 'continue' }
   | { type: 'rest' }
   | { type: 'craft'; recipeId: string }

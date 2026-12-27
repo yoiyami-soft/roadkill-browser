@@ -2,7 +2,7 @@
  * 拠点の部屋と、エリアの行動のタイル（純粋な関数）。
  * 名前は短く、下の行には、選ぶ前に知りたいこと（時間・絶望値・必要な物・できないわけ）だけを書く。
  */
-import { companionDef, presentCompanions } from '../core/companions';
+import { companionDef, entrustOptions, presentCompanions } from '../core/companions';
 import { byId } from '../core/content';
 import {
   availableQuestStages,
@@ -43,6 +43,8 @@ export const STAT_NAME: Record<Stat, string> = { STR: '筋力', AGI: '敏捷', I
 export type TilePanel = 'clues' | 'quest' | 'mates' | 'craft' | 'kitchen' | 'storage' | 'modify' | 'escape' | 'trade' | 'care';
 export interface Tile {
   icon?: CmdIcon;
+  /** アイコンの代わりに出す、仲間の顔 */
+  who?: string;
   /** アイコンの代わりに出す絵（店の品物） */
   img?: string;
   /** 描き直しのあとも同じタイルを選んでおくための名前。なければアイコンの名前 */
@@ -182,14 +184,16 @@ export function areaTiles(s: RunState, c: Content): Tile[] {
   ];
 }
 
-/** 出来事と活路の選択肢のタイル。下の行には、成功率か、いる物だけを書く */
+/** 出来事と活路の選択肢のタイル。下の行には、成功率か、いる物だけを書く。判定のとなりに「〇〇にまかせる」（GDD C101） */
 export function choiceTiles(s: RunState, c: Content): Tile[] {
-  return visibleChoices(s, c).map((ch): Tile => {
+  const shown = visibleChoices(s, c);
+  const entrusts = entrustOptions(s, c, shown);
+  return shown.flatMap((ch): Tile[] => {
     const ok = choiceAvailable(s, c, ch);
     const check = ch.kind === 'check' ? ch.check : undefined;
     // 「［要：〇〇］」のかっこは外す。もう持っていれば「✓」
     const need = ch.kind === 'locked' ? (ch.lock?.label ?? '').replace(/^［|］$/g, '') : '';
-    return {
+    const tile: Tile = {
       icon: check ? 'dice' : ch.kind === 'locked' ? 'key' : /^「|話しかけ|声をかけ|誘う/.test(ch.label) ? 'talk' : 'step',
       key: `choice:${ch.id}`,
       label: ch.label,
@@ -197,6 +201,21 @@ export function choiceTiles(s: RunState, c: Content): Tile[] {
       disabled: !ok,
       run: { cmd: { type: 'choose', choiceId: ch.id } },
     };
+    const mates = entrusts
+      .filter((x) => x.ch.id === ch.id)
+      .map(
+        (x): Tile => ({
+          icon: 'talk',
+          who: x.st.id,
+          key: `choice:${ch.id}:${x.st.id}`,
+          label: `${x.def.name}にまかせる`,
+          // 能力の名前は、左どなりの選択肢と同じ（どちらをまかせるのかが分かる）
+          sub: x.reason ? [x.reason] : [`${ch.check ? `${STAT_NAME[ch.check.stat]}・` : ''}成功率${x.percent}%`, '自分はけがなし'],
+          disabled: !x.ok,
+          run: { cmd: { type: 'choose', choiceId: ch.id, mateId: x.st.id } },
+        }),
+      );
+    return [tile, ...mates];
   });
 }
 

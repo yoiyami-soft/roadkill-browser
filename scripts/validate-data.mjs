@@ -103,6 +103,7 @@ export function validate(root) {
   const endings = get('endings/endings.json') ?? [];
   const escape = get('escape/escape.json') ?? { vehicles: [], routes: [], raid: null, events: [] };
   const companions = get('companions/companions.json') ?? [];
+  const voices = get('companions/voices.json') ?? {};
   const fragments = get('fragments/fragments.json') ?? [];
   const levelTraits = get('traits/level_traits.json') ?? [];
   const shop = get('shop/shop.json');
@@ -452,6 +453,13 @@ export function validate(root) {
       if (ev.kind !== 'random') errors.push(`${where}: boost はランダムイベントだけ`);
     }
     if (!['random', 'quest', 'escape', 'shade', 'call', 'raid'].includes(ev.kind)) errors.push(`${where}: 種類（kind）は random・quest・escape・shade・call・raid`);
+    // 夜だけの出来事：1つの場所に1本、1周に1度（GDD C102）
+    if (ev.nightOnly !== undefined) {
+      if (ev.nightOnly !== true || ev.kind !== 'random') errors.push(`${where}: 夜だけの出来事（nightOnly: true）はランダムイベントだけ`);
+      if (!(ev.conditions ?? []).some((c) => c.type === 'night' && c.value === true)) errors.push(`${where}: 夜だけの出来事には、夜の条件（night: true）が要る`);
+      if (!has('location', ev.area) || events.some((x) => x !== ev && x.nightOnly && x.area === ev.area)) errors.push(`${where}: 夜だけの出来事は、1つの場所に1本`);
+      if (ev.repeatPolicy?.maxPerRun !== 1) errors.push(`${where}: 夜だけの出来事は1周に1度だけ（maxPerRun: 1）`);
+    }
     const isRaid = ev.kind === 'raid';
     if (isRaid !== !!ev.raid) errors.push(`${where}: 拠点の襲撃（kind: raid）には、相手と形（raid）が要る。ほかの種類には書かない`);
     if (ev.raid) {
@@ -560,6 +568,17 @@ export function validate(root) {
           if (!ch.check || !STATS.includes(ch.check.stat)) errors.push(`${cw}: 判定の能力がありません`);
           if (!ch.failure) errors.push(`${cw}: 判定ありの選択肢には失敗の結果が必要`);
           if (ch.check && (ch.check.difficulty < 7 || ch.check.difficulty > 17)) errors.push(`${cw}: 目標値は7〜17（10面サイコロ）`);
+        }
+        // 「〇〇にまかせる」（GDD C101）
+        if (ch.alone !== undefined && (ch.alone !== true || ch.kind !== 'check')) errors.push(`${cw}: alone は、判定のある選択肢に true だけ`);
+        for (const [id, t] of Object.entries(ch.mates ?? {})) {
+          const mw = `${cw} まかせる・${id}`;
+          ref('companion', id, mw);
+          if (ch.kind !== 'check' || voices[id]?.stat !== ch.check?.stat) errors.push(`${mw}: まかせられるのは、その仲間の得意な能力の判定だけ`);
+          if (ev.kind !== 'random' || ev.companion !== undefined) errors.push(`${mw}: まかせられるのは、ふだんの出来事だけ（活路・影・仲間の加入ではまかせない）`);
+          if (ch.alone || ch.success?.next !== undefined || ch.success?.byHidden || (ch.success?.effects ?? []).some((e) => e.type === 'combat')) errors.push(`${mw}: 続きのある選択肢は、まかせられない`);
+          for (const k of ['success', 'failure']) if (typeof t?.[k] !== 'string' || !t[k]) errors.push(`${mw}: 文（${k}）がない`);
+            else checkRows(t[k], mw);
         }
         if (ch.kind === 'locked') {
           if (!ch.lock?.label) errors.push(`${cw}: 鍵付きの選択肢には「［要：〇〇］」の表示が必要`);
@@ -866,7 +885,23 @@ export function validate(root) {
   }
 
   // ---------------------------------------------------------------- 仲間・真相の断片・結末
+  for (const id of Object.keys(voices)) ref('companion', id, `voices ${id}`);
   for (const cp of companions) {
+    // 着いた時と、できごとのあとの一言（GDD C101）
+    const vo = voices[cp.id];
+    if (!STATS.includes(vo?.stat)) errors.push(`voices ${cp.id}: 得意な能力（stat）がない`);
+    for (const k of ['success', 'failure']) {
+      if (!(vo?.entrust?.[k]?.length >= 1)) errors.push(`voices ${cp.id}: まかせた時の文 entrust.${k} がない`);
+      for (const t of vo?.entrust?.[k] ?? []) checkRows(t, `voices ${cp.id} entrust.${k}`);
+    }
+    const spots = locFile.locations.filter((l) => l.kind === 'area').map((l) => l.id);
+    for (const [part, keys] of [['arrive', spots], ['after', ['success', 'failure', 'hurt', 'fight', 'night', 'blackout']]]) {
+      for (const k of keys) if (!vo?.[part]?.[k]) errors.push(`voices ${cp.id}: 一言 ${part}.${k} がない`);
+      for (const [k, t] of Object.entries(vo?.[part] ?? {})) {
+        if (!keys.includes(k)) errors.push(`voices ${cp.id}: 知らない一言 ${part}.${k}`);
+        checkRows(t, `voices ${cp.id} ${part}.${k}`);
+      }
+    }
     if (!Number.isInteger(cp.age) || cp.age < 1) errors.push(`companion ${cp.id}: 年齢（age）は1以上の整数`);
     if (cp.teachRecipe !== undefined) ref('recipe', cp.teachRecipe, `companion ${cp.id}`);
     const w = `companion ${cp.id}`;

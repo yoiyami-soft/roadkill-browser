@@ -4,7 +4,7 @@
  */
 import { ACTION_DEFS, actionAp, apMax, bossGuarded, canReserve, talkReady, weaponRange } from '../core/combat';
 import { byId } from '../core/content';
-import { presentCompanions } from '../core/companions';
+import { entrustOptions, presentCompanions } from '../core/companions';
 import { availableQuestStages, type Carry, canBaseAction, canCraft, canRepair, canRest, choiceAvailable, choiceCheckMod, escapeRoutes, newRun, step, traitOffer, travelCost, visibleChoices } from '../core/engine';
 import { activeLead, openLeads } from '../core/leads';
 import { carryOf, emptyMeta, type MetaState, mergeRun } from '../core/meta';
@@ -114,9 +114,11 @@ export function legalCommands(s: RunState, c: Content, rng: Rng, policy: Policy,
       return [{ type: 'ackNotice' }];
     case 'event': {
       if (s.event?.result) return [{ type: 'continue' }];
-      return visibleChoices(s, c)
-        .filter((ch) => choiceAvailable(s, c, ch))
-        .map((ch) => ({ type: 'choose' as const, choiceId: ch.id }));
+      const shown = visibleChoices(s, c);
+      return [
+        ...shown.filter((ch) => choiceAvailable(s, c, ch)).map((ch) => ({ type: 'choose' as const, choiceId: ch.id })),
+        ...entrustOptions(s, c, shown).filter((x) => x.ok).map((x) => ({ type: 'choose' as const, choiceId: x.ch.id, mateId: x.st.id })),
+      ];
     }
     case 'combat': {
       if (s.combat?.over) return [{ type: 'continue' }];
@@ -191,6 +193,8 @@ export function legalCommands(s: RunState, c: Content, rng: Rng, policy: Policy,
       return out;
     }
     case 'area': {
+      // 着いた時の場面は、読んでから動く（画面と同じ）
+      if (s.arriving && s.player.pendingLevelUps === 0) return [{ type: 'arrive' }];
       if (s.player.pendingLevelUps > 0) return [levelChoice(s, c)];
       if (policy !== 'random') {
         const sup = suppressCommand(s);
@@ -384,7 +388,15 @@ function reachable(s: RunState, c: Content): string[] {
 /** 問題のある方針（選択肢）を除いて、プレイヤーらしく選ぶ */
 export function pickCommand(s: RunState, c: Content, cmds: Command[], rng: Rng, policy: Policy): Command | undefined {
   if (s.phase === 'event' && policy !== 'random') {
-    const choices = cmds.filter((x): x is Extract<Command, { type: 'choose' }> => x.type === 'choose');
+    const all = cmds.filter((x): x is Extract<Command, { type: 'choose' }> => x.type === 'choose');
+    // 仲間にまかせる：自分でやるのと同じくらい成功しやすくて、恐怖に余裕がある時だけ（失敗しても、けがをしない。GDD C101）
+    const opts = entrustOptions(s, c, visibleChoices(s, c));
+    const mate = all.find((x) => {
+      const o = opts.find((y) => y.ch.id === x.choiceId && y.st.id === x.mateId);
+      return !!o && o.st.fear < 55 && o.percent >= chancePercent(choiceCheckMod(s, c, o.ch), checkTarget(s, c, o.ch)) - 10;
+    });
+    if (mate) return mate;
+    const choices = all.filter((x) => x.mateId === undefined);
     const byId = (id: string): ChoiceDef | undefined => visibleChoices(s, c).find((ch) => ch.id === id);
     const qs = s.quests.find((x) => x.questId === s.currentQuestId);
     const ev = s.event ? c.events.find((e) => e.id === s.event?.eventId) : undefined;

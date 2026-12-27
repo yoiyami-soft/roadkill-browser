@@ -70,7 +70,7 @@ describe('仲間に頼む（P4）', () => {
     expect(canReserve(s, c, [], { action: 'ask', companionId: 'sayuri' }).ok).toBe(false);
   });
 
-  it('頼むたびに恐怖+5、成功すれば信頼+3', () => {
+  it('頼むたびに恐怖+10、成功すれば信頼+3', () => {
     let successes = 0;
     let failures = 0;
     for (let seed = 1; seed <= 40; seed++) {

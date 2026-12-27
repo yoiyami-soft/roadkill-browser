@@ -6,7 +6,7 @@
 import { byId } from './content';
 import { meOf } from './narrate';
 import { checkMod, type Ctx, decode, evalCondition, hasTrait, infectionStage, learnRecipe, rollCheck, traitsOf, traitSum } from './rules';
-import type { CompanionBuff, CompanionDef, CompanionSkill, CompanionState, Content, RunState, TalkLine } from './types';
+import type { ChoiceDef, CompanionBuff, CompanionDef, CompanionSkill, CompanionState, Content, MateCue, RunState, TalkLine } from './types';
 
 /** 「仲間と話す」：1依頼に1回、信頼+5・恐怖−5 */
 export const TALK_TRUST = 5;
@@ -19,12 +19,17 @@ export const FEAR_CALM = 50;
 export const BITTEN_LEAVE_MINUTES = 180;
 /** 去った仲間が「呼ぶ者」として現れる確率（遭遇ごと） */
 export const CALLER_CHANCE = 0.25;
-/** 戦闘で「〇〇に頼む」（P4）：頼むたびに恐怖+5、成功で信頼+3。成功率は信頼+30%（最大90%）。恐怖70以上だと頼めない */
-export const ASK_FEAR = 5;
+/** 戦闘で「〇〇に頼む」（P4）：頼むたびに恐怖+10、成功で信頼+3。成功率は信頼+30%（最大90%）。恐怖70以上だと頼めない */
+export const ASK_FEAR = 10;
 export const ASK_TRUST = 3;
 export const ASK_BASE_PERCENT = 30;
 export const ASK_MAX_PERCENT = 90;
 export const ASK_REFUSE_FEAR = 70;
+/** 判定を「〇〇にまかせる」（GDD C101）：成功で恐怖+5・信頼+3、失敗で恐怖+10。得意な判定の成功率は、戦闘で頼む時と同じ */
+export const ENTRUST_FEAR = { success: 5, failure: 10 } as const;
+export const ENTRUST_TRUST = 3;
+/** 得意でない判定をまかせた時の成功率（信頼に足す数と、上限） */
+export const ENTRUST_OTHER = { base: 10, max: 70 } as const;
 /** 記者［聞き込み］：仲間に誘う判定への補正 */
 export const RECRUIT_CHA_BONUS = 2;
 
@@ -211,6 +216,60 @@ export function companionTick(ctx: Ctx, before: number): void {
       s.notices.push({ title: `${def.name}の様子`, text: `${def.warning}\n\n（恐怖が高い。話したり、料理をしたりして落ち着かせないと、次の部品を手に入れるころに去ってしまう）`, changes: [] });
     }
   }
+}
+
+// ---------------------------------------------------------------- まかせる・一言（GDD C101）
+
+export interface EntrustOption {
+  st: CompanionState;
+  def: CompanionDef;
+  ch: ChoiceDef;
+  text: { success: string; failure: string };
+  percent: number;
+  ok: boolean;
+  /** まかせられない理由 */
+  reason?: string;
+}
+
+/** まかせた時の成功率：得意な判定は、戦闘で頼む時と同じ。ほかは信頼+10%（最大70%） */
+export function entrustPercent(st: CompanionState, good: boolean): number {
+  return good ? askPercent(st) : Math.min(ENTRUST_OTHER.max, st.trust + ENTRUST_OTHER.base);
+}
+
+/** この場面で、仲間にまかせられる判定（1人に1つ。得意な判定があれば、それを選ぶ）。傷を負った仲間には頼まない */
+export function entrustOptions(s: RunState, c: Content, choices: readonly ChoiceDef[]): EntrustOption[] {
+  const ev = s.event ? byId(c.events, s.event.eventId) : null;
+  if (!ev || ev.kind !== 'random' || ev.companion) return [];
+  const checks = choices.filter((x) => x.kind === 'check' && x.check && !x.alone);
+  return s.companions.flatMap((st): EntrustOption[] => {
+    const v = c.voices[st.id];
+    if (st.status !== 'with' || !v) return [];
+    const best = checks.find((x) => x.mates?.[st.id]) ?? checks.find((x) => x.check?.stat === v.stat) ?? checks[0];
+    if (!best) return [];
+    // いつもの文は2つ。どちらが出るかは、周回と出来事で決まる（ゲームの乱数は使わない）
+    const pick = (list: string[]): string => list[(s.seed + ev.id.length) % list.length] ?? '';
+    const text = best.mates?.[st.id] ?? { success: [pick(v.entrust.success), best.success.text].filter((x) => x).join('\n'), failure: pick(v.entrust.failure) };
+    const reason = st.entrusted ? '拠点に戻るまで頼めない' : st.fear >= ASK_REFUSE_FEAR ? '怖がって、首を横にふる' : undefined;
+    return [{ st, def: companionDef(c, st.id), ch: best, text, percent: entrustPercent(st, best.check?.stat === v.stat), ok: !reason, ...(reason ? { reason } : {}) }];
+  });
+}
+
+/** 探索の画面に戻った時の、仲間の一言。同じ一言は1周に1回だけ。恐怖が高い仲間は、黙っている */
+export function mateSpeak(ctx: Ctx, cues: readonly (MateCue | 'arrive')[]): boolean {
+  const { s, c } = ctx;
+  for (const cue of cues) {
+    const key = cue === 'arrive' ? `arrive:${s.locationId}` : cue;
+    for (const st of s.companions) {
+      if (st.status !== 'with' || st.fear >= FEAR_WARN || st.said?.includes(key)) continue;
+      const v = c.voices[st.id];
+      const text = cue === 'arrive' ? v?.arrive[s.locationId] : v?.after[cue];
+      if (!text) continue;
+      st.said = [...(st.said ?? []), key];
+      s.notices.push({ title: '', text, changes: [], who: st.id });
+      return true;
+    }
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------- 会話（GDD 12.3）

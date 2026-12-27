@@ -255,6 +255,7 @@ export function mountGame(
         <div class="hud-top"><span class="brand">ROADKILL</span><span class="hud-clock"></span><span class="hud-noise"></span><button type="button" class="menu-btn" aria-label="タイトルに戻る" title="タイトルに戻る">${EXIT_ICON}</button></div>
         <div class="hud-body">
           <img class="portrait" alt="" width="96" height="96">
+          <div class="hud-mates"></div>
           <div class="hud-bars"></div>
           <dl class="hud-stats" aria-label="能力値"></dl>
         </div>
@@ -312,6 +313,7 @@ export function mountGame(
   const screenEl = q<HTMLElement>('.game-screen');
   const clockEl = q<HTMLElement>('.hud-clock');
   const barsEl = q<HTMLElement>('.hud-bars');
+  const hudMatesEl = q<HTMLElement>('.hud-mates');
   const statsEl = q<HTMLElement>('.hud-stats');
   const metaEl = q<HTMLElement>('.hud-meta');
   const alertsEl = q<HTMLElement>('.hud-alerts');
@@ -439,16 +441,15 @@ export function mountGame(
   textWin.addEventListener('scroll', markOverflow);
   window.addEventListener('resize', markOverflow, { signal });
   void document.fonts?.ready.then(markOverflow);
-  /** thought＝主人公が心の中で思ったこと。文の上に、小さな顔と名前の札を出す */
-  const typeText = (head: string, text: string, changes: string[], thought = false): void => {
+  /** who＝文の上に、小さな顔と名前の札を出す人（主人公が心の中で思ったことと、仲間の一言） */
+  const typeText = (head: string, text: string, changes: string[], who: string | null = null): void => {
     headEl.textContent = head;
     headEl.hidden = !head;
-    if (thought) {
-      const who = state.player.characterId;
+    if (who) {
       (thinkerEl.firstElementChild as HTMLImageElement).src = closeFaceUrl(who);
-      (thinkerEl.lastElementChild as HTMLElement).textContent = byId(c.characters, who).name;
+      (thinkerEl.lastElementChild as HTMLElement).textContent = (c.companions.find((x) => x.id === who) ?? byId(c.characters, who)).name;
     }
-    thinkerEl.hidden = !thought;
+    thinkerEl.hidden = !who;
     changesEl.innerHTML = '';
     for (const ch of changes) {
       const li = document.createElement('li');
@@ -486,6 +487,8 @@ export function mountGame(
       markOverflow();
     }, 28);
   };
+  /** 心の声のページなら、主人公 */
+  const thinker = (p: PageDef): string | null => (p.thought ? state.player.characterId : null);
   const skipTyping = (): boolean => {
     if (typingTimer === undefined) return false;
     window.clearInterval(typingTimer);
@@ -736,6 +739,8 @@ export function mountGame(
 
   /** 上の欄を縮められる画面か（話を読む・選ぶ画面は全部。導入と結末は、もともと数字を隠している） */
   const canShrink = (): boolean => screenEl.dataset.view === 'explore' && state.phase !== 'prologue' && state.phase !== 'result' && !saveFailed;
+  /** 恐怖がこの値から、上の欄の顔を暗くする */
+  const MATE_AFRAID = 60;
   const renderHud = (): void => {
     const s = state;
     const p = s.player;
@@ -755,6 +760,10 @@ export function mountGame(
     const comps = presentCompanions(s);
     if (comps.length) meta.push(`<span>同行 ${comps.map((x) => esc(companionDef(c, x.id).name) + (x.status === 'bitten' ? '（傷）' : '')).join('・')}</span>`);
     metaEl.innerHTML = meta.join('');
+    // いっしょにいる仲間の顔。恐怖が高い人は、顔を暗くする
+    hudMatesEl.innerHTML = comps
+      .map((x) => `<img src="${closeFaceUrl(x.id)}" alt="${esc(companionDef(c, x.id).name)}${x.fear >= MATE_AFRAID ? '（怖がっている）' : ''}"${x.fear >= MATE_AFRAID ? ' class="afraid"' : ''}>`)
+      .join('');
     hudNoiseEl.textContent = `気配 ${noiseText(noise)}`;
     // 上の欄は2行に縮めておく。押すと、能力値まで開く
     const small = canShrink();
@@ -994,7 +1003,7 @@ export function mountGame(
       if (t.half) b.classList.add('half');
       b.dataset.key = t.key ?? t.icon ?? t.label;
       if (i < 9) b.dataset.num = String(i + 1);
-      b.insertAdjacentHTML('afterbegin', t.img ? `<img class="tile-img" src="${t.img}" alt="">` : t.icon ? iconSvg(t.icon) : '');
+      b.insertAdjacentHTML('afterbegin', t.who ? `<img class="tile-face" src="${closeFaceUrl(t.who)}" alt="">` : t.img ? `<img class="tile-img" src="${t.img}" alt="">` : t.icon ? iconSvg(t.icon) : '');
       if (t.sub.length) b.querySelector('.cmd-body')?.insertAdjacentHTML('beforeend', `<span class="cmd-sub">${t.sub.map((x) => `<span>${esc(x)}</span>`).join('')}</span>`);
       cmdsEl.appendChild(b);
     });
@@ -1097,7 +1106,7 @@ export function mountGame(
     const p = cur?.pages[pageAt];
     if (scene && cur && p) {
       const last = pageAt >= cur.pages.length - 1 && (!scene.ask || pro.pick !== null);
-      typeText('', p.text, [], p.thought);
+      typeText('', p.text, [], thinker(p));
       renderCmds([
         {
           label: `${p.next ?? '次へ'} ▶`,
@@ -1236,7 +1245,7 @@ export function mountGame(
     const cur = currentPages();
     const p = cur?.pages[pageAt];
     if (!cur || !p) return false;
-    typeText('', jumpWait === undefined ? p.text : '', [], p.thought);
+    typeText('', jumpWait === undefined ? p.text : '', [], thinker(p));
     renderCmds([
       {
         label: `${p.next ?? '次へ'} ▶`,
@@ -1260,7 +1269,7 @@ export function mountGame(
   const renderNotice = (): void => {
     const n = state.notices[0];
     if (!n || renderPage()) return;
-    typeText(n.title, n.text, n.changes);
+    typeText(n.title, n.text, n.changes, n.who);
     // 手帳：書き出しの文の下に、まだ見つけていない活路を1画面で並べる
     if (n.view === 'notebook') {
       const box = document.createElement('div');

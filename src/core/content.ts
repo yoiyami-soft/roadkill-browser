@@ -4,6 +4,7 @@
  */
 import characters from '../../data/characters/characters.json';
 import companions from '../../data/companions/companions.json';
+import voices from '../../data/companions/voices.json';
 import companionEvents from '../../data/events/companions.json';
 import truthEvents from '../../data/events/truth.json';
 import fragments from '../../data/fragments/fragments.json';
@@ -15,6 +16,7 @@ import escapeData from '../../data/escape/escape.json';
 import highwayEvents from '../../data/events/highway.json';
 import hospitalEvents from '../../data/events/hospital.json';
 import hurtEvents from '../../data/events/hurt.json';
+import nightEvents from '../../data/events/night.json';
 import humanEvents from '../../data/events/humans.json';
 import industrialEvents from '../../data/events/industrial.json';
 import rainEvents from '../../data/events/rain.json';
@@ -50,6 +52,7 @@ import type {
   CalamityDef,
   CharacterDef,
   CompanionDef,
+  CompanionVoice,
   ConditionDef,
   Content,
   EndingDef,
@@ -95,6 +98,7 @@ export const CONTENT: Content = {
     ...as<EventDef[]>(stationEvents),
     ...as<EventDef[]>(humanEvents),
     ...as<EventDef[]>(hurtEvents),
+    ...as<EventDef[]>(nightEvents),
     ...as<EventDef[]>(schoolEvents),
     ...as<EventDef[]>(industrialEvents),
     ...as<EventDef[]>(riverEvents),
@@ -117,6 +121,7 @@ export const CONTENT: Content = {
   escapeRoutes: as<EscapeRouteDef[]>(escapeData.routes),
   raid: as<RaidDef>(escapeData.raid),
   companions: as<CompanionDef[]>(companions),
+  voices: as<Record<string, CompanionVoice>>(voices),
   fragments: as<FragmentDef[]>(fragments),
   levelTraits: as<LevelTraitDef[]>(levelTraits),
   shop: as<ShopDef>(shopData),

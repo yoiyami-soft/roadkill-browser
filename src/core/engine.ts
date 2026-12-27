@@ -8,15 +8,20 @@ import { executeRound, startCombat, useItemEffect } from './combat';
 import {
   activeSkill,
   biteCompanion,
-  changeFear,
   companionBuffs,
   companionDef,
+  changeFear,
+  changeTrust,
   companionTick,
+  ENTRUST_FEAR,
+  ENTRUST_TRUST,
+  entrustOptions,
   fearAll,
   infectionCheck,
   infectionTick,
   onQuestComplete,
   onWorldChange,
+  mateSpeak,
   onCallerDefeated,
   presentCompanions,
   RECRUIT_CHA_BONUS,
@@ -56,6 +61,7 @@ import {
   LEVEL_RECOVER,
   evalCondition,
   hasTrait,
+  isNight,
   traitsOf,
   traitSum,
   countItem,
@@ -81,6 +87,7 @@ import type {
   LevelTraitDef,
   EscapeRouteDef,
   Find,
+  MateCue,
   NextRef,
   Notice,
   OutcomeDef,
@@ -265,7 +272,7 @@ export function step(state: RunState, cmd: Command, c: Content): RunState {
   const before = s.clock;
   delete s.lastRoll;
   dispatch(ctx, cmd);
-  afterStep(ctx, before);
+  afterStep(ctx, before, cmd);
   s.rng = rng.toState();
   s.revision++;
   if (s.log.length > 60) s.log = s.log.slice(-60);
@@ -276,8 +283,10 @@ export function step(state: RunState, cmd: Command, c: Content): RunState {
  * 毎ステップの終わり：時間の経過で進むもの（感染、噛まれた仲間、末期の信頼）と、
  * 拠点での「去る前の気配」。知らせがあれば、拠点・探索の画面で先に見せる。
  */
-function afterStep(ctx: Ctx, before: number): void {
+function afterStep(ctx: Ctx, before: number, cmd: Command): void {
   const { s } = ctx;
+  // 拠点に戻ったら、また仲間にまかせられる
+  if (s.phase === 'hub') for (const x of s.companions) delete x.entrusted;
   if (s.outcome) return;
   const outer = ctx.changes;
   ctx.changes = [];
@@ -290,8 +299,22 @@ function afterStep(ctx: Ctx, before: number): void {
     showPendingFinds(ctx);
     showPendingOmen(ctx);
     showFollowed(ctx);
+    letMateSpeak(ctx, cmd);
   }
   if (s.notices.length > 0 && (s.phase === 'hub' || s.phase === 'area')) s.phase = 'notice';
+}
+
+/** 探索の画面に戻ったら、仲間が一言だけ話す（GDD C101）。着いた時の場面が残っていれば、そのあとで */
+function letMateSpeak(ctx: Ctx, cmd: Command): void {
+  const { s } = ctx;
+  if (s.phase !== 'area' && s.phase !== 'hub') return;
+  if (s.phase === 'area' && s.arriving) return;
+  const cue = s.mateCue;
+  delete s.mateCue;
+  if (s.phase === 'hub' || s.notices.length > 0) return;
+  const cues: (MateCue | 'arrive')[] = cue ? [cue] : [];
+  if (['travel', 'arrive', 'explore', 'continue'].includes(cmd.type) && isNight(s.clock)) cues.push(...(s.flags['blackout'] ? (['blackout'] as const) : []), 'night');
+  mateSpeak(ctx, cues);
 }
 
 /** これまでに知っている真相の断片（前のランの分を含む） */
@@ -357,7 +380,7 @@ function dispatch(ctx: Ctx, cmd: Command): void {
       return;
     case 'choose':
       expectPhase(s, ['event']);
-      choose(ctx, cmd.choiceId);
+      choose(ctx, cmd.choiceId, cmd.mateId);
       return;
     case 'continue':
       expectPhase(s, ['event', 'combat']);
@@ -574,6 +597,7 @@ function travel(ctx: Ctx, to: string): void {
     if (!met && s.lastResult) s.lastResult.text = '';
   }
   if (met) return;
+  s.mateCue = 'arrive';
   returnToLocation(s, c);
   if (loc.kind === 'base') maybeRaid(ctx, 'back');
 }
@@ -585,6 +609,7 @@ function finishArrival(ctx: Ctx): void {
   s.arriving = null;
   if (!a) return;
   s.arrivals = [...(s.arrivals ?? []), a.id];
+  s.mateCue = 'arrive';
   s.lastResult = { text: a.text, changes: s.lastResult?.changes ?? [] };
 }
 
@@ -641,6 +666,16 @@ function chooseCall(ctx: Ctx, ev: EventDef, go: boolean): void {
   endEvent(ctx);
 }
 
+/** まだだれとも会っていなければ、この回の探索から、その場所の仲間の出来事が先に出る（GDD C101） */
+export const MEET_FROM = 3;
+/** 夜だけの出来事が、1周に出る回数の上限（GDD C102） */
+export const NIGHT_MAX = 2;
+
+/** 夜だけの出来事が、いま出てもよいか */
+export function nightOpen(s: RunState, c: Content): boolean {
+  return isNight(s.clock) && c.events.reduce((n, e) => n + (e.nightOnly ? (s.eventCounts[e.id] ?? 0) : 0), 0) < NIGHT_MAX;
+}
+
 /** 探索にかかる時間（分） */
 export const EXPLORE_MINUTES = 30;
 
@@ -683,6 +718,7 @@ function explore(ctx: Ctx): void {
       // もう知っている真相の断片、もう会った仲間のイベントは出ない
       (!e.fragment || !known.includes(e.fragment)) &&
       (!e.companion || !s.companions.some((x) => x.id === e.companion)) &&
+      (!e.nightOnly || nightOpen(s, c)) &&
       e.conditions.every((cond) => evalCondition(s, c, cond)),
   );
   const sense = !!hasTrait(s, c, 'fragmentSense');
@@ -693,7 +729,10 @@ function explore(ctx: Ctx): void {
     ...candidates.map((ev) => ({ value: { kind: 'event' as const, ev }, weight: eventWeight(s, c, ev, sense) })),
     { value: { kind: 'scavenge' }, weight: candidates.length > 0 ? 6 : 14 },
   ];
-  const pick: Pick = met ? { kind: 'encounter' } : (rng.weighted(table) ?? { kind: 'scavenge' });
+  // 仲間にまだ会っていなければ仲間の出来事、夜なら夜だけの出来事が、ほかの出来事より先に出る
+  const first =
+    (s.companions.length === 0 && s.stats.explores >= MEET_FROM ? candidates.find((e) => e.companion) : undefined) ?? candidates.find((e) => e.nightOnly);
+  const pick: Pick = met ? { kind: 'encounter' } : first ? { kind: 'event', ev: first } : (rng.weighted(table) ?? { kind: 'scavenge' });
   if (pick.kind !== 'scavenge') {
     if (omen) s.pendingOmen = omen;
     keepFinds();
@@ -783,7 +822,19 @@ function resolveNext(s: RunState, c: Content, next: NextRef | undefined): string
   return v ? (next.map[v] ?? null) : null;
 }
 
-function choose(ctx: Ctx, choiceId: string): void {
+/** 判定を仲間にまかせる（GDD C101）：成功すれば自分で成功した時と同じ物、失敗しても自分はけがをしない */
+function entrust(ctx: Ctx, ch: ChoiceDef, mateId: string): { ok: boolean; prefix: string; outcome: OutcomeDef } {
+  const { s, c, rng } = ctx;
+  const x = entrustOptions(s, c, visibleChoices(s, c)).find((o) => o.st.id === mateId && o.ch.id === ch.id);
+  if (!x?.ok) throw new Error(`まかせられない：${mateId}`);
+  x.st.entrusted = true;
+  const ok = rng.int(1, 100) <= x.percent;
+  if (ok) changeTrust(ctx, x.st, ENTRUST_TRUST);
+  changeFear(ctx, x.st, ENTRUST_FEAR[ok ? 'success' : 'failure']);
+  return { ok, prefix: `［${x.def.name}にまかせた：${ok ? '成功' : '失敗'}］\n`, outcome: ok ? { effects: ch.success.effects ?? [], text: x.text.success, ...(ch.success.illust ? { illust: ch.success.illust } : {}), ...(ch.success.next !== undefined ? { next: ch.success.next } : {}) } : { text: x.text.failure } };
+}
+
+function choose(ctx: Ctx, choiceId: string, mateId?: string): void {
   const { s, c } = ctx;
   const ae = s.event;
   if (!ae || ae.result) throw new Error('選択できる場面ではない');
@@ -801,7 +852,14 @@ function choose(ctx: Ctx, choiceId: string): void {
 
   let outcome: OutcomeDef = ch.success;
   let prefix = '';
-  if (ch.kind === 'check' && ch.check) {
+  // 仲間の一言は、ふだんの出来事のあとだけ（影・活路・加入の場面では言わない）
+  const cueing = here.kind === 'random' && !here.companion;
+  if (mateId !== undefined) {
+    const x = entrust(ctx, ch, mateId);
+    ({ prefix, outcome } = x);
+    // まかせた時は、その文の中で話している
+    delete s.mateCue;
+  } else if (ch.kind === 'check' && ch.check) {
     const mod = choiceCheckMod(s, c, ch);
     const target = checkTarget(s, c, ch);
     let r = rollCheck(ctx, mod, target);
@@ -821,6 +879,7 @@ function choose(ctx: Ctx, choiceId: string): void {
     const label = r.result === 'success' ? '成功' : r.result === 'partial' ? 'かろうじて成功' : '失敗';
     prefix = `${helper}［${statName[ch.check.stat]}の判定：${label}］\n`;
     if (r.result === 'failure' && ch.failure) outcome = ch.failure;
+    if (cueing) s.mateCue = r.result === 'failure' ? 'failure' : 'success';
     if (r.result === 'partial') {
       // 代償付き成功：成功の結果に、小さな消耗が加わる
       changeMind(ctx, -1);
@@ -830,6 +889,7 @@ function choose(ctx: Ctx, choiceId: string): void {
   // 正体で結果が変わる選択（影）。正体は、影が出た時に決まっている
   if (outcome.byHidden) outcome = outcome.byHidden.map[ae.hidden[outcome.byHidden.key] ?? ''] ?? {};
 
+  if (cueing && (outcome.effects ?? []).some((e) => e.type === 'addCondition' || (e.type === 'hp' && e.value < 0))) s.mateCue = 'hurt';
   if (outcome.struck) tally(s, 'humans');
   for (const eff of outcome.effects ?? []) applyEffect(ctx, eff);
   const next = resolveNext(s, c, outcome.next);
@@ -904,11 +964,19 @@ function endEvent(ctx: Ctx): void {
   returnToLocation(s, c);
 }
 
+const plainEcho = (c: Content, id: string): boolean => {
+  const e = byId(c.enemies, id);
+  return !e.isBoss && !e.human && !c.companions.some((x) => x.callerEnemyId === id);
+};
+
 function finishCombat(ctx: Ctx): void {
   const { s } = ctx;
   const cs = s.combat;
   if (!cs || !cs.over) throw new Error('戦闘は終わっていない');
   s.combat = null;
+  // 戦いのあとの一言は、名前を知らない感染者に勝った時だけ（主・人間・去った仲間のあとには言わない）
+  delete s.mateCue;
+  if (cs.over === 'win' && !cs.raid && cs.enemies.every((e) => plainEcho(ctx.c, e.enemyId))) s.mateCue = 'fight';
   if (cs.over === 'fled' && s.pendingFinds) s.pendingFinds.fled = true;
   if (cs.over === 'lose') {
     s.phase = 'result';

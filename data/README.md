@@ -11,6 +11,7 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 ```
 
 - `companions/`：仲間（バフ、専用コマンド、信頼・恐怖の初期値、会話、気配・別れ・脱出の台詞、「呼ぶ者」の敵と遺品）。加入は `events/companions.json` のイベントで `{"type":"recruit"}`。
+- `companions/voices.json`：仲間が外で話す一言と、「まかせる」の文（GDD C101）。`stat` は得意な能力、`arrive` は8か所に着いた時、`after` は `success`・`failure`・`hurt`・`fight`・`night`・`blackout`、`entrust` はまかせた時のいつもの文（`success` は書き出し。あとに、その場面の成功の文が続く）。1行19字・4行まで。
 - `characters/`：操作キャラ。`kana` はカタカナ（名前の下の行に出す）、`quote` はひと言を改行してよい所で区切った並び（1つ7文字、全部で30文字まで。「」は画面で付ける）、`profile` は背景（80〜200文字、改行で段落）。
 - `traits/`：レベルアップで選べる特性（`characterId` があればキャラ専用、なければ共通）。効果はエンジンが用意した種類だけ（`src/core/types.ts` の TraitEffect）。
 - `fragments/`：真相の断片。見つかる場所は、イベントの `fragment` 欄か効果 `{"type":"fragment"}`（病院の依頼の結末など）。
@@ -26,6 +27,8 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 - 襲撃の場面の条件：`barricade`（`min`・`max` 段階）、`hidden`（その場面のくじの値）、`eventSeen`（その場面をこの周で見たか）。効果：`loseStored`（物置の物を1つ失う）、`breakBarricade`（1段階こわれる）、`farewell`（去った仲間と別れ、遺品をもらう）、`followed`（略奪者につけられる）。
 - `events/` の `area` と `sceneId` に `"*"` を書くと、どこでも起きるイベント（絵は今いる場所）。
 
+- 「〇〇にまかせる」は、ランダムイベントの判定に自動で出る。選択肢の `mates` に `{ "gen": { "success": "…", "failure": "…" } }` と書くと、その場面だけの文になる（その仲間の得意な判定だけ）。つかまれた時など、自分にしかできない判定には `alone: true` を書く。
+- 夜だけの出来事（GDD C102）は `events/night.json`。`nightOnly: true` と条件 `night`、`maxPerRun: 1` が必ず要る。1つの場所に1本。
 - イベントの選択肢は2〜3個、判定なし（auto）を最低1つ、結果の効果は2つまで（GDD 11.5）。
 - 次の場面は `next`。`"@quest"` はクエストの次の段階へそのまま進む。
 - 鍵付き（locked）の選択肢は、条件を満たしていなくても「［要：〇〇］」と表示される。
