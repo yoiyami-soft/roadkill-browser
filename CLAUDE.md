@@ -76,6 +76,7 @@
 - **悪夢を付ける敵**（GDD C98、2026-12-27）：実装済み・未公開。精神力を削る敵20種の声で、悪夢になることがある。確率は敵データの `nightmare`、語りは `narration.nightmare`、決め方は `combat.ts` の `haunt`、休んだ時の文は `story.json` の `rest.nightmare`。読む用は `docs/nightmare.md`
 - **呼ぶ者（去った仲間）の専用の絵**（2026-12-27）：8人の立っている絵と倒れた絵を組み込み済み・未公開。絵に合わせて文も直した。操作キャラ5人と八木さんの感染した絵12枚は `assets/pending/` に置いてあり、使い道は未決定
 - **敵のけがと、状態が付くイベント**（GDD C99、2026-12-27）：実装済み・未公開。敵12種が、決まったけがを負わせることがある（敵データの `wound`、語りは `narration.wound`、決め方は `combat.ts` の `wound`・`afflict`、敵の欄の「おそれ」は `threats`）。状態を治す道具は、道具データの `use.cures` に書く。イベント8本は `data/events/hurt.json`（各エリア1本、挿絵はまだない）。読む用は `docs/wounds.md`
+- **診療所「桐野医院」**（GDD C100、2026-12-27）：実装済み・未公開。病院地区。食材か水を渡して、状態異常を1つずつ治す（絶望値+3）。決まりは `src/core/clinic.ts`、数字と文は `data/clinic/clinic.json`（読む用は `docs/clinic.md`）、画面は `game.ts` の `renderClinic`・`renderCare`。絵2枚（`scene_clinic.png`・`bust_kirino.png`、`docs/clinic-illustrations.md`）は未着で、いまは病棟の絵が出る
 - P4の分（前半の仕組み3つと後半①〜⑤）は版0.4.0として公開済み（2026-12-20、試遊待ち）
 - 次は **ディレクターの試遊**。そのあと、GDDのv1.0の目標数に届いていない分（操作キャラ・災厄の型・崩壊・脱出の車など）を**P4の続き**として作る（P5ではない）。表と順番の案は `docs/p4-plan.md` の「5.」。場面の絵とアイテムの絵は、ディレクターが用意したら随時組み込む
 
@@ -129,6 +130,7 @@ pushする前に `npm run validate:data && npm test && npm run build` が通る�
 - `src/core/raid.ts`：拠点の襲撃（確率・相手の割合・強制発生・休む時の危なさ・判定の目標・敵の数。純粋な関数）
 - `src/core/scenes.ts`：屋内の場面の一覧（火炎瓶を投げられない場面。絵と共有）
 - `src/core/shop.ts`：物々交換の店（価値・引き取り・値動き、シードから決まる品ぞろえ、渡す・もらう）
+- `src/core/clinic.ts`：診療所（渡す数、治す、待合室の様子。乱数は使わない）
 - `src/core/meta.ts`：周回で持ち越す記録（図鑑・断片・結末・知人・解放）。ランの状態から1回だけ反映する
 - `src/core/types.ts`：データとラン状態の型。`src/core/content.ts`：data/ の読み込み
 - `src/core/save.ts`：セーブの入れ物と検証（純粋な関数）。`src/ui/store.ts`：IndexedDBへの保存（ランと記録は別々）、1つ前の予備、書き出し・読み込み

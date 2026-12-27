@@ -41,6 +41,7 @@ import qRiver from '../../data/quests/q_river.json';
 import qSchool from '../../data/quests/q_school.json';
 import qStation from '../../data/quests/q_station.json';
 import recipes from '../../data/recipes/recipes.json';
+import clinicData from '../../data/clinic/clinic.json';
 import shopData from '../../data/shop/shop.json';
 import combatText from '../../data/text/combat.json';
 import story from '../../data/text/story.json';
@@ -65,6 +66,7 @@ import type {
   QuestDef,
   RaidDef,
   RecipeDef,
+  ClinicDef,
   ShopDef,
   VehicleDef,
   WorldChangeDef,
@@ -118,6 +120,7 @@ export const CONTENT: Content = {
   fragments: as<FragmentDef[]>(fragments),
   levelTraits: as<LevelTraitDef[]>(levelTraits),
   shop: as<ShopDef>(shopData),
+  clinic: as<ClinicDef>(clinicData),
   combatText: as<Content['combatText']>(combatText),
   text: as<Content['text']>({ ...story, prologue }),
 };

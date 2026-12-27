@@ -30,6 +30,7 @@ import {
 } from '../core/engine';
 import { checkTarget, restDanger } from '../core/raid';
 import { chancePercent, LEVEL_RECOVER, maxHp, STAT_CAP } from '../core/rules';
+import { canEnterClinic } from '../core/clinic';
 import { canEnterShop } from '../core/shop';
 import { type BaseActionId, type Command, type Content, type RunState, type Stat, STATS } from '../core/types';
 import type { CmdIcon } from './art/cmdIcons';
@@ -39,7 +40,7 @@ import type { Room } from './rooms';
 export const STAT_NAME: Record<Stat, string> = { STR: '筋力', AGI: '敏捷', INT: '知力', PER: '感覚', WIL: '意志', CHA: '魅力' };
 
 /** タイルから開く画面 */
-export type TilePanel = 'clues' | 'quest' | 'mates' | 'craft' | 'kitchen' | 'storage' | 'modify' | 'escape' | 'trade';
+export type TilePanel = 'clues' | 'quest' | 'mates' | 'craft' | 'kitchen' | 'storage' | 'modify' | 'escape' | 'trade' | 'care';
 export interface Tile {
   icon?: CmdIcon;
   /** アイコンの代わりに出す絵（店の品物） */
@@ -177,6 +178,7 @@ export function areaTiles(s: RunState, c: Content): Tile[] {
     { icon: 'search', label: '探索', sub: [cost(EXPLORE_MINUTES, exploreDespair(s))], primary: here.length === 0, run: { cmd: { type: 'explore' } } },
     path,
     ...(canEnterShop(s, c) ? [{ icon: 'shop', label: c.shop.shopName, sub: ['物々交換', `貸し${s.shop.credit}`], run: { cmd: { type: 'shop', action: 'enter' } } } satisfies Tile] : []),
+    ...(canEnterClinic(s, c) ? [{ icon: 'clinic', label: c.clinic.name, sub: ['状態異常を治す', s.player.conditions.length ? `いま${s.player.conditions.length}つ` : 'いまはなし'], run: { cmd: { type: 'clinic', action: 'enter' } } } satisfies Tile] : []),
   ];
 }
 
@@ -252,5 +254,14 @@ export function shopTiles(s: RunState): Tile[] {
   return [
     { icon: 'trade', label: '取引する', sub: [`帳面の貸し ${s.shop.credit}`], primary: true, run: { panel: 'trade' } },
     { icon: 'step', label: '店を出る', sub: [], run: { cmd: { type: 'shop', action: 'leave' } } },
+  ];
+}
+
+/** 桐野医院に入ったところ。治す所は「診てもらう」で開く専用の画面で選ぶ（GDD C100） */
+export function clinicTiles(s: RunState): Tile[] {
+  const n = s.player.conditions.length;
+  return [
+    { icon: 'bandage', label: '診てもらう', sub: [n ? `状態異常 ${n}つ` : '治す所がない'], primary: n > 0, disabled: n === 0, run: { panel: 'care' } },
+    { icon: 'step', label: '医院を出る', sub: [], primary: n === 0, run: { cmd: { type: 'clinic', action: 'leave' } } },
   ];
 }

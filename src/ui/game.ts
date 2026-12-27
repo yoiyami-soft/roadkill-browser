@@ -4,6 +4,7 @@
  * 見た目は「紙とインクのカード」＋差し色1色（GDD 4.1）。
  */
 import { ACTION_DEFS, actionAp, apMax, canReserve, combatTurns, eatable, EDGE_LABEL, enemyLine, intentLabel, OPENING_LABEL, talkReady, UNARMED, weaponRange, weaponWeightText, biteCount, bossGuarded, threats } from '../core/combat';
+import { clinicCost, cureCheck, inClinic, waitingText } from '../core/clinic';
 import { buyCheck, goodsName, isWanted, shopPrice, shopStock, shopWanted, takeInValue, tradeable } from '../core/shop';
 import { ASK_REFUSE_FEAR, askPercent, companionDef, presentCompanions } from '../core/companions';
 import { letterOf, meOf, type Side, splitLog, titleOf, whoOf } from '../core/narrate';
@@ -91,7 +92,7 @@ import { type Cue, soundCues } from './audio/cues';
 import { easyFinds, whereToFind } from '../core/finds';
 import { applyMusic } from './audio/music';
 import { type ActScreen, actScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
-import { areaTiles, choiceTiles, homeButton, isModRecipe, levelTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
+import { areaTiles, choiceTiles, clinicTiles, homeButton, isModRecipe, levelTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
 import { hudHintDone, markHudHint } from './hints';
 import { type CmdIcon, iconSvg } from './art/cmdIcons';
 import { openDice } from './dice';
@@ -134,7 +135,7 @@ const SLOTS: EquipSlot[] = ['weapon', 'armor', 'accessory'];
 /** 持ち物の枠の数 */
 const INV_SLOTS = 8;
 
-type Panel = null | 'map' | 'equip' | 'person' | 'record' | 'craft' | 'kitchen' | 'modify' | 'storage' | 'mates' | 'quest' | 'escape' | 'clues' | 'trade';
+type Panel = null | 'map' | 'equip' | 'person' | 'record' | 'craft' | 'kitchen' | 'modify' | 'storage' | 'mates' | 'quest' | 'escape' | 'clues' | 'trade' | 'care';
 
 interface Cmd {
   label: string;
@@ -228,6 +229,8 @@ export function mountGame(
   let personTab: 'self' | 'mates' = 'self';
   /** 質店の取引：もらう・渡すのどちらを見ているか */
   let tradeTab: 'buy' | 'sell' = 'sell';
+  /** 診療所で渡す素材 */
+  let carePay = '';
   const personOpen = new Set<string>();
   /** 上の欄を、顔・能力値まで開いているか（ふだんは2行に縮める） */
   let hudOpen = false;
@@ -659,7 +662,7 @@ export function mountGame(
       seenResult = resultKey(state.lastResult);
     }
     panelNote = null;
-    if (panel === 'craft' || panel === 'kitchen' || panel === 'modify' || panel === 'storage' || panel === 'trade') {
+    if (panel === 'craft' || panel === 'kitchen' || panel === 'modify' || panel === 'storage' || panel === 'trade' || panel === 'care') {
       panelNote = state.lastResult;
       seenResult = resultKey(state.lastResult);
     }
@@ -779,6 +782,7 @@ export function mountGame(
       return id === '*' ? here : id;
     }
     if (s.shop.inside && s.phase === 'area') return 'pawnshop';
+    if (inClinic(s)) return c.clinic.sceneId;
     return here;
   };
   /** 絵の上の黒い帯に出す名前。地名と、依頼・出来事・店の名前はここだけに出し、本文の欄ではくり返さない */
@@ -789,6 +793,7 @@ export function mountGame(
     const loc = byId(c.locations, s.locationId).name.replace(/（.*）/, '');
     if (s.event) return `${loc} / ${byId(c.events, s.event.eventId).title}`;
     if (s.shop.inside && s.phase === 'area') return `${loc} / ${c.shop.shopName}`;
+    if (inClinic(s)) return `${loc} / ${c.clinic.name}`;
     // 後日談のあいだも、どの依頼の話かを帯に出す
     const ep = s.phase === 'notice' ? epilogueOf(s, c) : null;
     if (ep) return `${loc} / ${ep.title}`;
@@ -1026,7 +1031,7 @@ export function mountGame(
     else focusFirst();
   };
   /** 拠点の部屋から開くパネル（閉じたら、開いたボタンを選んでおく） */
-  const ROOM_PANELS: Panel[] = ['craft', 'kitchen', 'modify', 'storage', 'mates', 'quest', 'escape', 'trade'];
+  const ROOM_PANELS: Panel[] = ['craft', 'kitchen', 'modify', 'storage', 'mates', 'quest', 'escape', 'trade', 'care'];
   const openPanel = (p: Panel): void => {
     const was = panel;
     if (p && ROOM_PANELS.includes(p)) actFrom = buttonKey(document.activeElement instanceof HTMLButtonElement ? document.activeElement : undefined);
@@ -1034,10 +1039,12 @@ export function mountGame(
     if (panel) sfx.menuOpen();
     // 貸しがあれば品物から、なければ渡す物から見せる
     if (panel === 'trade') tradeTab = state.shop.credit > 0 ? 'buy' : 'sell';
+    // 足りるほう、どちらも足りるなら多いほうを渡す
+    if (panel === 'care') carePay = c.clinic.pay.slice().sort((a, b) => (state.materials[b] ?? 0) - (state.materials[a] ?? 0))[0] ?? '';
     picked = null;
     panelNote = null;
     render();
-    focusKey(panel === 'trade' ? `trade:${tradeTab}` : !panel && was && ROOM_PANELS.includes(was) ? actFrom : null);
+    focusKey(panel === 'care' ? `care:${carePay}` : panel === 'trade' ? `trade:${tradeTab}` : !panel && was && ROOM_PANELS.includes(was) ? actFrom : null);
   };
   /** 専用の画面を閉じて、部屋（知らせ・戦闘があればそちら）へ */
   const closeAct = (): void => {
@@ -1375,14 +1382,18 @@ export function mountGame(
   const mateNow = (): string | null => {
     const view = screenEl.dataset.view;
     if (view === 'act') return actView?.companionId ?? null;
-    return view === 'explore' && !panel && state.phase === 'area' && state.shop.inside ? c.shop.id : null;
+    if (view !== 'explore' || panel || state.phase !== 'area') return null;
+    return state.shop.inside ? c.shop.id : inClinic(state) ? c.clinic.id : null;
   };
   const renderMate = (): void => {
     const id = mateNow();
     mateEl.hidden = id === null;
     if (id === null) return;
     const full = bustUrl(id);
-    mateEl.src = full || faceUrl(id);
+    const src = full || faceUrl(id);
+    // どちらの絵もまだなければ、出さない
+    mateEl.hidden = !src;
+    mateEl.src = src;
     mateEl.classList.toggle('framed', !full);
     if (!full)
       void bustReady(id).then(() => {
@@ -1478,10 +1489,70 @@ export function mountGame(
     renderFoot([{ label: 'もどる', primary: true, run: () => openPanel(null) }]);
   };
 
+  // 診療所（GDD C100）：食材か水を渡して、状態異常を1つずつ治す
+  const renderClinic = (): void => {
+    showResultOr('', waitingText(state, c), resultKey(state.lastResult) === seenResult ? null : state.lastResult);
+    renderTiles(clinicTiles(state), 2);
+  };
+  const setCarePay = (id: string): void => {
+    if (carePay === id) return;
+    sfx.move();
+    carePay = id;
+    render();
+    focusKey(`care:${id}`);
+  };
+  /** 治療の専用の画面：渡す物を切り替えて、治す所を選ぶ */
+  const renderCare = (): void => {
+    const s = state;
+    const def = c.clinic;
+    const n = clinicCost(s, c);
+    typeText('', panelNote?.text || def.texts.care, panelNote?.changes ?? []);
+    skipTyping();
+    const row = document.createElement('div');
+    row.className = 'pv-tabs';
+    row.setAttribute('role', 'tablist');
+    for (const id of def.pay) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `pv-btn pv-tab${carePay === id ? ' on' : ''}`;
+      b.dataset.key = `care:${id}`;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', carePay === id ? 'true' : 'false');
+      b.textContent = `${byId(c.materials, id).name} ×${s.materials[id] ?? 0}`;
+      b.addEventListener('click', () => setCarePay(id));
+      row.appendChild(b);
+    }
+    infoEl.appendChild(row);
+    const notes = [`渡す物を、食材か水から選ぶ。1つ治すごとに${n}つ。体力・精神力・感染は、治らない。`];
+    if (n > def.cost) notes.push('街の崩壊が進んで、渡す数が増えた。');
+    if (s.despair + def.despair >= 100) notes.push('いま治すと、絶望値が100になる。');
+    infoEl.insertAdjacentHTML('beforeend', `<div class="trade-note">${notes.map((x) => `<p>${esc(x)}</p>`).join('')}</div>`);
+    const tiles = s.player.conditions.map((x): Tile => {
+      const cond = byId(c.conditions, x.id);
+      const ck = cureCheck(s, c, x.id, carePay);
+      return {
+        icon: 'bandage',
+        key: `cure:${x.id}`,
+        label: cond.name,
+        sub: [ck.ok ? `${byId(c.materials, carePay).name} −${n}・絶望+${def.despair}` : (ck.reason ?? ''), cond.description],
+        disabled: !ck.ok,
+        wide: true,
+        run: { cmd: { type: 'clinicCure', conditionId: x.id, pay: carePay } },
+      };
+    });
+    renderTiles(tiles, 2);
+    if (!tiles.length) infoEl.insertAdjacentHTML('beforeend', '<p class="trade-none">治す所は、もうない。</p>');
+    renderFoot([{ label: 'もどる', primary: true, run: () => openPanel(null) }]);
+  };
+
   const renderArea = (): void => {
     if (renderPage()) return;
     if (state.shop.inside) {
       renderShop();
+      return;
+    }
+    if (inClinic(state)) {
+      renderClinic();
       return;
     }
     const loc = byId(c.locations, state.locationId);
@@ -3000,7 +3071,7 @@ export function mountGame(
   type View = 'explore' | 'combat' | 'map' | 'equip' | 'person' | 'record' | 'act' | 'after' | 'result';
   const viewOf = (): View => {
     if (saveFailed) return 'explore';
-    if (actView || panel === 'craft' || panel === 'kitchen' || panel === 'modify' || panel === 'storage' || panel === 'mates' || panel === 'trade') return 'act';
+    if (actView || panel === 'craft' || panel === 'kitchen' || panel === 'modify' || panel === 'storage' || panel === 'mates' || panel === 'trade' || panel === 'care') return 'act';
     if (panel === 'record') return 'record';
     if (panel === 'map') return 'map';
     if (panel === 'equip') return 'equip';
@@ -3013,7 +3084,7 @@ export function mountGame(
 
   /** 描き直しても、ページの位置と選んでいたボタンの位置を保つ（GDD v0.7 4.1） */
   let keptKey = '';
-  const screenKey = (): string => `${state.phase}${state.combat?.over ?? ''}|${panel ?? ''}|${state.shop.inside ? 'shop' : ''}|${panel === 'person' ? personTab : panel === 'trade' ? tradeTab : ''}|${room}|${actView?.title ?? ''}|${levelShown()?.to ?? ''}`;
+  const screenKey = (): string => `${state.phase}${state.combat?.over ?? ''}|${panel ?? ''}|${state.shop.inside ? 'shop' : inClinic(state) ? 'clinic' : ''}|${panel === 'person' ? personTab : panel === 'trade' ? tradeTab : panel === 'care' ? carePay : ''}|${room}|${actView?.title ?? ''}|${levelShown()?.to ?? ''}`;
   let keptHeight = 0;
   const render = (): void => {
     const y = window.scrollY;
@@ -3051,6 +3122,7 @@ export function mountGame(
     if ((panel === 'craft' || panel === 'kitchen' || panel === 'modify' || panel === 'storage' || panel === 'mates' || panel === 'escape') && state.phase !== 'hub') panel = null;
     if (panel === 'quest' && !canManage()) panel = null;
     if (panel === 'trade' && !(state.phase === 'area' && state.shop.inside)) panel = null;
+    if (panel === 'care' && !inClinic(state)) panel = null;
     if (panel === 'clues' && !eventClues().length) panel = null;
     if (state.phase !== 'combat') combatMore = false;
     const view = viewOf();
@@ -3090,11 +3162,11 @@ export function mountGame(
     screenEl.classList.toggle('tiled', framed);
     screenEl.classList.toggle('in-story', framed && (!canManage() || currentPages()?.pages[pageAt] !== undefined));
     // 質店の取引：絵をしまって、品物だけを広く並べる
-    screenEl.classList.toggle('in-trade', view === 'act' && panel === 'trade');
+    screenEl.classList.toggle('in-trade', view === 'act' && (panel === 'trade' || panel === 'care'));
     eqHeadEl.innerHTML = '';
     if (view === 'act') {
       const p = state.player;
-      const title = actView?.title ?? (panel === 'trade' ? c.shop.shopName : panel === 'craft' ? '作業台' : panel === 'kitchen' ? '料理' : panel === 'modify' ? '車の改造' : panel === 'storage' ? '物置' : '仲間と話す');
+      const title = actView?.title ?? (panel === 'trade' ? c.shop.shopName : panel === 'care' ? c.clinic.name : panel === 'craft' ? '作業台' : panel === 'kitchen' ? '料理' : panel === 'modify' ? '車の改造' : panel === 'storage' ? '物置' : '仲間と話す');
       eqHeadEl.innerHTML = panel === 'trade' && !actView ? `<span class="eh-title">${esc(title)}</span><span class="eh-credit">帳面の貸し <b>${state.shop.credit}</b></span>` : `<span class="eh-title">${esc(title)}</span><span class="eh-vitals">体力 ${p.hp}/${maxHp(state, c)}　精神 ${p.mind}/${p.mindMax}　絶望 ${state.despair}</span>`;
     }
     renderMate();
@@ -3112,6 +3184,7 @@ export function mountGame(
     else if (panel === 'mates') renderMateSelect();
     else if (panel === 'storage') renderStorage();
     else if (panel === 'trade') renderTrade();
+    else if (panel === 'care') renderCare();
     else if (panel === 'quest') renderQuest();
     else if (panel === 'escape') renderEscape();
     else if (panel === 'clues') renderClues();
@@ -3237,6 +3310,13 @@ export function mountGame(
     if (panel === 'trade' && /^[qe]$/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       setTradeTab(tradeTab === 'buy' ? 'sell' : 'buy');
+      return;
+    }
+    // 診療所：Q・Eで、渡す物を切り替える
+    if (panel === 'care' && /^[qe]$/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      const list = c.clinic.pay;
+      setCarePay(list[(list.indexOf(carePay) + (e.key.toLowerCase() === 'q' ? list.length - 1 : 1)) % list.length] ?? carePay);
       return;
     }
     // 拠点：Q・Eで部屋を切り替える。タイルの画面では、Cで本文の続きを読む

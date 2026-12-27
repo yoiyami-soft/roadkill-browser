@@ -235,6 +235,38 @@ export interface ShopDef {
   priceMods: ShopPriceMod[];
 }
 
+/** 診療所（GDD C100）。文は、治した数の順に並べる */
+export interface ClinicDef {
+  /** 医師の絵のid */
+  id: string;
+  name: string;
+  location: string;
+  sceneId: string;
+  doctor: { name: string; fullName: string; kana: string; profile: string };
+  /** 受け取る素材（どれか1種類を渡す） */
+  pay: string[];
+  /** 1つ治すのに渡す数。街の崩壊が lateChanges 件以上なら lateCost */
+  cost: number;
+  lateCost: number;
+  lateChanges: number;
+  /** 1つ治すたびに上がる絶望値 */
+  despair: number;
+  texts: { enter: string; care: string; infected: string; leave: string; leaveEmpty: string };
+  /** 待合室の様子（治した数 0, 1, 2…。最後の1つは、そのあとずっと） */
+  waiting: string[];
+  /** 治したあとの待合室（1回目、2回目…。最後の1つは、そのあとずっと） */
+  after: string[];
+  /** 状態ごとの治療の文 */
+  cures: Record<string, string>;
+}
+
+export interface ClinicState {
+  inside: boolean;
+  visited: boolean;
+  /** このランで治した数 */
+  treated: number;
+}
+
 /** ランの中の店の状態。品ぞろえはシードと「終えた依頼の数」から決まるので、買った枠だけを覚える */
 export interface ShopState {
   /** 店の中にいる */
@@ -1134,6 +1166,7 @@ export interface Content {
   fragments: FragmentDef[];
   levelTraits: LevelTraitDef[];
   shop: ShopDef;
+  clinic: ClinicDef;
   combatText: CombatText;
   text: {
     prologue: PrologueText;
@@ -1529,6 +1562,8 @@ export interface RunState {
   companions: CompanionState[];
   /** 物々交換の店（P4） */
   shop: ShopState;
+  /** 診療所（GDD C100）。まだ寄っていなければ、ない */
+  clinic?: ClinicState;
   /** このランで見つけた真相の断片 */
   fragments: string[];
   /** 前のランから引き継いだもの（周回の記録、GDD 14.2）。ランの開始時に決まる */
@@ -1565,6 +1600,8 @@ export type Command =
   | { type: 'shop'; action: 'enter' | 'leave' }
   | { type: 'shopSell'; kind: 'item'; index: number }
   | { type: 'shopSell'; kind: 'material'; id: string }
-  | { type: 'shopBuy'; slot: number };
+  | { type: 'shopBuy'; slot: number }
+  | { type: 'clinic'; action: 'enter' | 'leave' }
+  | { type: 'clinicCure'; conditionId: string; pay: string };
 
 export type BaseActionId = 'tend' | 'bath' | 'news' | 'barricade';

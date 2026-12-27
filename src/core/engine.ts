@@ -67,6 +67,7 @@ import {
   learnRecipe,
   tally,
 } from './rules';
+import { cure, enterClinic, leaveClinic } from './clinic';
 import { buy, emptyShop, enterShop, leaveShop, sell } from './shop';
 import { arrivalOf, endingTitle, fillMate, pickArrival } from './story';
 import { CONTENT_VERSION } from './version';
@@ -303,13 +304,16 @@ function rollNextWorldChange(ctx: Ctx): string | null {
   return ctx.rng.weighted(pool.map((w) => ({ value: w.id, weight: 1 }))) ?? null;
 }
 
-/** 店の中でもできる操作（それ以外の操作をすると、店を出たことになる） */
-const SHOP_OK: Command['type'][] = ['shop', 'shopSell', 'shopBuy', 'equip', 'unequip', 'useItem', 'dropItem', 'dropMaterial', 'ackNotice', 'levelUp'];
+/** 店や診療所の中でもできる操作（それ以外の操作をすると、店を出たことになる） */
+const INSIDE_OK: Command['type'][] = ['equip', 'unequip', 'useItem', 'dropItem', 'dropMaterial', 'ackNotice', 'levelUp'];
+const SHOP_OK: Command['type'][] = ['shop', 'shopSell', 'shopBuy', ...INSIDE_OK];
+const CLINIC_OK: Command['type'][] = ['clinic', 'clinicCure', ...INSIDE_OK];
 
 function dispatch(ctx: Ctx, cmd: Command): void {
   const { s } = ctx;
   if (s.phase === 'result') throw new Error('ランは終了している');
   if (s.shop.inside && !SHOP_OK.includes(cmd.type)) s.shop.inside = false;
+  if (s.clinic?.inside && !CLINIC_OK.includes(cmd.type)) s.clinic.inside = false;
   switch (cmd.type) {
     case 'begin':
       expectPhase(s, ['prologue']);
@@ -412,6 +416,16 @@ function dispatch(ctx: Ctx, cmd: Command): void {
       expectPhase(s, ['area']);
       s.lastResult = null;
       setResult(ctx, buy(ctx, cmd.slot));
+      return;
+    case 'clinic':
+      expectPhase(s, ['area']);
+      s.lastResult = null;
+      setResult(ctx, cmd.action === 'enter' ? enterClinic(ctx) : leaveClinic(ctx));
+      return;
+    case 'clinicCure':
+      expectPhase(s, ['area']);
+      s.lastResult = null;
+      setResult(ctx, cure(ctx, cmd.conditionId, cmd.pay));
       return;
   }
 }

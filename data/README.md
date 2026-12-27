@@ -98,3 +98,4 @@ calamities/ vehicles/ dialogue/ broadcasts/ schemas/
 - 主（`isBoss`）の `narration` に足す文：`known`（手がかりで応え方が分かっている時、戦いの始まり）、`heavySign`（大きな一撃の前ぶれ）、`guarded`（攻撃が深く入らない時）、`move`（主の動き `bossMove` が mending・double・growing・noisy のとき）。残響のある主は前の3つが、人間の主は `heavySign` だけが必ず要る。1行26字まで。足りない文は `validate:data` が見つける。
 - 精神力を削る敵（`damageType` が `both`・`mind`）には、`nightmare`（声で悪夢になる確率。0〜1）と、`narration.nightmare`（その声が頭から離れなくなる文。26字×3行まで）が必ず要る。ほかの敵には付けない。
 - 戦いでけがをさせる敵には、`wound`（`conditionId` 状態、`on` きっかけ＝`hit` 攻撃・`heavy` 大きな一撃・`grab` 掴み・`scream` 叫び、`chance` 確率）と、`narration.wound`（けがをした時の文。26字×3行まで）を付ける。片方だけの時や、その敵には起きないきっかけの時は、`validate:data` が見つける。
+- 状態を足すときは、診療所の治療の文（`clinic/clinic.json` の `cures`）も書く。診療所の文は、1行19文字まで。`waiting`（入った時の待合室）と `after`（治したあと）は、治した数の順に並べ、同じ数にする（どちらも `validate:data` が確かめる）。

@@ -248,5 +248,7 @@ function checkRun(r: Record<string, unknown>, c: Content): string | null {
   for (const k of ['decoded', 'notices', 'log']) if (!Array.isArray(r[k])) return k;
   const shop = r['shop'];
   if (!isObj(shop) || typeof shop['inside'] !== 'boolean' || !isNum(shop['credit']) || !isNum(shop['round']) || !Array.isArray(shop['bought'])) return 'shop';
+  const clinic = r['clinic'];
+  if (clinic !== undefined && (!isObj(clinic) || typeof clinic['inside'] !== 'boolean' || typeof clinic['visited'] !== 'boolean' || !isNum(clinic['treated']))) return 'clinic';
   return null;
 }

@@ -14,6 +14,7 @@ export const SCENE_STANDIN: Readonly<Record<string, string>> = {
   yukiehouse: 'residential',
   workshop: 'factory',
   convenience: 'shopping',
+  clinic: 'ward',
 };
 
 export const ENEMY_STANDIN: Readonly<Record<string, string>> = {

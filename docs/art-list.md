@@ -87,6 +87,7 @@
 - 操作キャラ5人（aoi・miho・takuya・nanami・toko）：キャラ選択
 - 仲間8人（sayuri・gen・chizuru・otsuka・makoto・mio・kato・ritsu）：「仲間と話す」で部屋の絵に重ねる
 - 八木 ふさえ（yagi）：八木質店の場面の絵に重ねる
+- 桐野 正一（kirino）：桐野医院の場面の絵に重ねる（**未着**。医院の絵 `scene_clinic.png` も未着。頼み方は `docs/clinic-illustrations.md`）
 
 ### 崩壊の重ね絵 512×288 — 2枚（組み込み済み）
 

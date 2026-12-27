@@ -71,7 +71,7 @@ describe('用意された絵（assets/）', () => {
   it('代わりの絵の一覧：左はデータで使っているid、右は用意された絵', () => {
     const sprites = new Set(c.enemies.map((e) => e.spriteId));
     for (const id of Object.keys(ENEMY_STANDIN)) expect(sprites, id).toContain(id);
-    const used = JSON.stringify([c.events, c.locations, c.text.prologue]);
+    const used = JSON.stringify([c.events, c.locations, c.text.prologue, c.clinic]);
     const scenes = new Set(Object.keys(SCENE_FILES).map(fileName));
     for (const [id, now] of Object.entries(SCENE_STANDIN)) {
       expect(used, id).toContain(`"${id}"`);

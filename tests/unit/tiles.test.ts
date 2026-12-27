@@ -104,6 +104,7 @@ describe('エリアのタイル', () => {
   it('探索と活路だけ。商店街には質店も出る。移動と拠点に戻るは出ない', () => {
     expect(areaTiles(area('residential'), c).map((t) => t.icon)).toEqual(['search', 'flag']);
     expect(areaTiles(area('shopping'), c).map((t) => t.icon)).toEqual(['search', 'flag', 'shop']);
+    expect(areaTiles(area('hospital'), c).map((t) => t.icon)).toEqual(['search', 'flag', 'clinic']);
   });
 
   it('探索には、時間と絶望値が書いてある', () => {

@@ -10,6 +10,7 @@ import { activeLead, openLeads } from '../core/leads';
 import { carryOf, emptyMeta, type MetaState, mergeRun } from '../core/meta';
 import { truthOf } from '../core/mystery';
 import { Rng } from '../core/rng';
+import { canEnterClinic, cureCheck, inClinic } from '../core/clinic';
 import { buyCheck, canEnterShop, shopPrice, shopStock, tradeable } from '../core/shop';
 import { checkTarget } from '../core/raid';
 import { activeMeal, chancePercent, checkMod, countItem, individualKnown, isNight, maxHp } from '../core/rules';
@@ -199,10 +200,18 @@ export function legalCommands(s: RunState, c: Content, rng: Rng, policy: Policy,
         if (policy !== 'random') return [shopPlan(s, c) ?? { type: 'shop', action: 'leave' }];
         return shopCommands(s, c);
       }
+      if (inClinic(s)) {
+        const all = cureCommands(s, c);
+        if (policy !== 'random') return [all[0] ?? { type: 'clinic', action: 'leave' }];
+        return [{ type: 'clinic', action: 'leave' }, ...all];
+      }
       const out: Command[] = [{ type: 'explore' }];
       for (const to of reachable(s, c)) out.push({ type: 'travel', to });
       if (canEnterShop(s, c)) out.push({ type: 'shop', action: 'enter' });
+      if (canEnterClinic(s, c)) out.push({ type: 'clinic', action: 'enter' });
       if (policy !== 'random') {
+        // 診療所：治せる状態異常があって、絶望値に余裕があれば寄る（GDD C100）
+        if (canEnterClinic(s, c) && s.despair < 85 && cureCommands({ ...s, clinic: { inside: true, visited: true, treated: 0 } }, c).length) return [{ type: 'clinic', action: 'enter' }];
         // 店：余った物があるか、欲しい物を買えそうなら寄る（P4）
         if (canEnterShop(s, c) && shopWorthVisit(s, c)) return [{ type: 'shop', action: 'enter' }];
         if (s.player.hp < 12) return [{ type: 'travel', to: 'base' }];
@@ -216,6 +225,12 @@ export function legalCommands(s: RunState, c: Content, rng: Rng, policy: Policy,
     case 'result':
       return [];
   }
+}
+
+/** 診療所で治せるもの（食材と水は、多いほうから渡す） */
+function cureCommands(s: RunState, c: Content): Command[] {
+  const pays = c.clinic.pay.slice().sort((a, b) => (s.materials[b] ?? 0) - (s.materials[a] ?? 0));
+  return s.player.conditions.flatMap((x) => pays.filter((p) => cureCheck(s, c, x.id, p).ok).map((p): Command => ({ type: 'clinicCure', conditionId: x.id, pay: p })));
 }
 
 // ---------------------------------------------------------------- 物々交換の店（P4）

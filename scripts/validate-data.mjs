@@ -106,6 +106,7 @@ export function validate(root) {
   const fragments = get('fragments/fragments.json') ?? [];
   const levelTraits = get('traits/level_traits.json') ?? [];
   const shop = get('shop/shop.json');
+  const clinic = get('clinic/clinic.json');
   const questFiles = Object.keys(files).filter((k) => k.startsWith('quests/')).map((k) => files[k]);
   const questEventsOf = new Map(questFiles.map((q) => [q.quest?.id, q.events ?? []]));
   const events = [
@@ -819,6 +820,21 @@ export function validate(root) {
     if (!tradeable && it.value !== undefined) errors.push(`item ${it.id}: 交換できない物に価値がついている`);
   }
   for (const m of materials) if (!(Number.isInteger(m.value) && m.value >= 5 && m.value <= 100)) errors.push(`material ${m.id}: 交換の価値（value、5〜100の整数）がない`);
+  // 診療所（GDD C100）
+  if (!clinic) errors.push('clinic/clinic.json がない');
+  else {
+    const w = 'clinic';
+    ref('location', clinic.location, w);
+    for (const id of clinic.pay ?? []) ref('material', id, `${w}/pay`);
+    if (!(clinic.pay?.length >= 1)) errors.push(`${w}: 受け取る素材（pay）がない`);
+    if (!(clinic.cost >= 1 && clinic.lateCost >= clinic.cost && clinic.despair >= 1)) errors.push(`${w}: 渡す数・絶望値`);
+    for (const k of ['enter', 'care', 'infected', 'leave', 'leaveEmpty']) if (!clinic.texts?.[k]) errors.push(`${w}: texts.${k} がない`);
+    if (clinic.waiting?.length !== clinic.after?.length) errors.push(`${w}: waiting と after の数が合わない`);
+    for (const x of conditions) if (!clinic.cures?.[x.id]) errors.push(`${w}: 「${x.name}」の治療の文（cures.${x.id}）がない`);
+    for (const id of Object.keys(clinic.cures ?? {})) ref('condition', id, `${w}/cures`);
+    for (const t of [...Object.values(clinic.texts ?? {}), ...(clinic.waiting ?? []), ...(clinic.after ?? []), ...Object.values(clinic.cures ?? {})])
+      for (const l of t.split('\n')) if (l.length > 19) errors.push(`${w}: 1行は19文字まで「${l}」`);
+  }
   if (!shop) errors.push('shop/shop.json がない');
   else {
     const w = 'shop';
