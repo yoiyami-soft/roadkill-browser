@@ -461,6 +461,13 @@ export function validate(root) {
       if (!has('location', ev.area) || events.some((x) => x !== ev && x.nightOnly && x.area === ev.area)) errors.push(`${where}: 夜だけの出来事は、1つの場所に1本`);
       if (ev.repeatPolicy?.maxPerRun !== 1) errors.push(`${where}: 夜だけの出来事は1周に1度だけ（maxPerRun: 1）`);
     }
+    // どこでも起きる街の出来事：場所を移った時に出る。1周に1度（GDD C105）
+    if (ev.onTheWay !== undefined) {
+      if (ev.onTheWay !== true || ev.kind !== 'random' || ev.area !== '*' || ev.sceneId !== '*') errors.push(`${where}: 街の出来事（onTheWay: true）は、area と sceneId が '*' のランダムイベントだけ`);
+      if (ev.repeatPolicy?.maxPerRun !== 1) errors.push(`${where}: 街の出来事は1周に1度だけ（maxPerRun: 1）`);
+      const texts = Object.values(ev.nodes ?? {}).flatMap((n) => [...(n.pages ?? []).map((p) => p.text), n.text, ...n.choices.flatMap((ch) => [ch.success?.text, ch.failure?.text, ...Object.values(ch.mates ?? {}).flatMap((m) => [m.success, m.failure])])]);
+      for (const t of texts.filter((x) => typeof x === 'string')) if (t.split('\n').length > 4 || t.split('\n').some((l) => l.length > 19)) errors.push(`${where}: 19文字×4行まで：${t.split('\n')[0]}`);
+    }
     const isRaid = ev.kind === 'raid';
     if (isRaid !== !!ev.raid) errors.push(`${where}: 拠点の襲撃（kind: raid）には、相手と形（raid）が要る。ほかの種類には書かない`);
     if (ev.raid) {

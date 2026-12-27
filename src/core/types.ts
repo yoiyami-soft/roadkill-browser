@@ -737,6 +737,8 @@ export interface EventDef {
   human?: boolean;
   /** 夜だけの出来事：夜の探索で、ほかの出来事より先に出る（GDD C102） */
   nightOnly?: boolean;
+  /** どこでも起きる街の出来事：探索ではなく、場所を移った時に出る（area は '*'。GDD C105） */
+  onTheWay?: boolean;
   /** 条件を満たすと、出やすさが factor 倍になる（人間のイベントと崩壊など） */
   boost?: { condition: Condition; factor: number };
 }

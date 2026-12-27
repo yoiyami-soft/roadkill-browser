@@ -30,6 +30,7 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 
 - 「〇〇にまかせる」は、ランダムイベントの判定に自動で出る。選択肢の `mates` に `{ "gen": { "success": "…", "failure": "…" } }` と書くと、その場面だけの文になる（その仲間の得意な判定だけ）。つかまれた時など、自分にしかできない判定には `alone: true` を書く。
 - 夜だけの出来事（GDD C102）は `events/night.json`。`nightOnly: true` と条件 `night`、`maxPerRun: 1` が必ず要る。1つの場所に1本。
+- どこでも起きる街の出来事（GDD C105）は `events/street.json`。`onTheWay: true`、`area` と `sceneId` は `"*"`、`maxPerRun: 1`。探索では出ず、場所を移った時に出る（確率と回数は `engine.ts` の `STREET_CHANCE`・`STREET_MAX`）。どの場所でも合う文にする。条件のある話は `weight` を大きくして、出やすくする。読む用の文書 `docs/everywhere.md` は `python3 scripts/street-doc.py` で作り直す。
 - イベントの選択肢は2〜3個、判定なし（auto）を最低1つ、結果の効果は2つまで（GDD 11.5）。
 - 次の場面は `next`。`"@quest"` はクエストの次の段階へそのまま進む。
 - 鍵付き（locked）の選択肢は、条件を満たしていなくても「［要：〇〇］」と表示される。

@@ -1,0 +1,1058 @@
+[
+  {
+    "id": "ev_any_announce",
+    "title": "迷い人のお知らせ",
+    "area": "*",
+    "kind": "random",
+    "onTheWay": true,
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "night",
+        "value": false
+      },
+      {
+        "type": "worldChange",
+        "id": "WC04",
+        "value": false
+      }
+    ],
+    "sceneId": "*",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "電柱のスピーカーが鳴った。\n市役所の、防災無線だ。\n「迷い人の、お知らせをします」\n女の人の、落ちついた声だった。",
+            "sfx": "chime"
+          },
+          {
+            "text": "「八十二歳の、男の方です。\n　紺色の、寝巻きを着ています」\n騒ぎの前にも、よく流れていた。\nたいてい、その日に見つかった。"
+          },
+          {
+            "text": "「つづいて、もう一人。\n　大きな荷物を持った方です。\n　いま、道の左がわを\n　ゆっくりと、歩いています」",
+            "next": "足を止める"
+          },
+          {
+            "text": "道の左がわで、足を止めた。\nほかに、歩いている人はいない。\n「……いま、立ち止まりました」",
+            "next": "上を見る",
+            "music": "stop"
+          },
+          {
+            "text": "遠い建物の屋上に、人がいた。\n顔の所で、何かが二つ光る。\n双眼鏡だ。こちらを見ながら、\n見えたとおりに、読んでいた。",
+            "illust": "any_announce"
+          },
+          {
+            "text": "「お近くの方は、声をかけて\n　お家まで、お連れください」\n助けるつもりなのだろう。だが、\n放送に従うのは、感染者だけだ。",
+            "illust": "any_announce",
+            "music": "scene"
+          }
+        ],
+        "text": "あちこちで、戸の開く音がした。\n放送を聞いて、出てきたのだ。\n足音が、こちらへ集まってくる。",
+        "illust": "any_announce_doors",
+        "choices": [
+          {
+            "id": "wave",
+            "label": "屋上へ手をふる",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "両手で、頭の上に丸を作った。\n「……お家の方と、会えたようです。\n　ご協力、ありがとうございました」\n足音が、一つずつ戻っていく。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "any_announce"
+            },
+            "failure": {
+              "text": "手をふると、声が早口になった。\n「助けを、求めておられます。\n　みなさん、急いでください」\n足音が、いっせいに走りだした。",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN01"
+                  ],
+                  "start": "normal"
+                }
+              ]
+            },
+            "mates": {
+              "kato": {
+                "success": "加藤が、屋上へ敬礼をした。\n「……お巡りさんが、ご一緒です。\n　もう、心配ありません」\n加藤は、しばらく手を下ろさなかった。",
+                "failure": "加藤の敬礼に、返事はなかった。\n「……もう一人、増えました」\n加藤は、制帽を深くかぶり直した。\n足音の来ない道を、選んで離れる。"
+              }
+            }
+          },
+          {
+            "id": "hide",
+            "label": "物陰に隠れる",
+            "kind": "check",
+            "check": {
+              "stat": "AGI",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "止まっていた車の陰に、伏せた。\n「……見えなくなりました」\n少し、間があいた。\n「お家に、帰られたのでしょう」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            },
+            "failure": {
+              "text": "車の陰に、体を押しこんだ。\n「いま、白い車のうしろです」\n足音が、まっすぐこちらへ来る。",
+              "effects": [
+                {
+                  "type": "noise",
+                  "value": 2
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "walk",
+            "label": "そのまま歩く",
+            "kind": "auto",
+            "success": {
+              "text": "聞こえないふりで、歩きだした。\n「つぎの角を、右に曲がりました」\n角までは、まだ十歩ある。\n読まれたのは、別の誰かだ。",
+              "effects": [
+                {
+                  "type": "noise",
+                  "value": 1
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_any_clock117",
+    "title": "時報",
+    "area": "*",
+    "kind": "random",
+    "onTheWay": true,
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "*",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "道ばたに、電話ボックスがある。\n中に、手書きの紙が貼ってあった。\n『どこにも、かかりません。\n　117だけ、かかります』",
+            "illust": "any_clock117"
+          },
+          {
+            "text": "117は、時報の番号だ。\n録音された女の人の声が、\nいまの時刻を教えてくれる。\n時計なら、持っているのに。",
+            "illust": "any_clock117",
+            "next": "受話器を取る"
+          },
+          {
+            "text": "「……三十秒を、お知らせします」\n騒ぎの前と、同じ声だった。\nこの街がどうなっても、\n十秒ごとに、数えつづけている。",
+            "illust": "any_clock117",
+            "next": "そのまま聞く"
+          },
+          {
+            "text": "時報のうしろで、音がした。\n息だ。受話器のずっと奥で、\n誰かが、息をひそめている。\n一人ではない。何人もいる。",
+            "illust": "any_clock117",
+            "next": "耳を押しつける"
+          },
+          {
+            "text": "「……三番さん、まだいる？」\n「いるよ。きょうも、元気」\n時報の声にかくれて、誰かが\n小さな声で、話していた。",
+            "illust": "any_clock117"
+          }
+        ],
+        "text": "線が、こわれているのだろう。\n時報を聞く人どうしの声が、\nまざって、聞こえてしまうのだ。\nみんな、この街で生きている。",
+        "illust": "any_clock117",
+        "choices": [
+          {
+            "id": "speak",
+            "label": "「聞こえます」と言う",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "話し声が、ぴたりと止まった。\n「……新しい人？　うれしい。\n　じゃあ、九番さんって呼ぶね」\n受話器の奥で、みんなが笑った。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                },
+                {
+                  "type": "mind",
+                  "value": 2
+                }
+              ]
+            },
+            "failure": {
+              "text": "のどが渇いて、声がかすれた。\n「ねえ、いまの、感染した人？」\n息が、一つずつ消えていく。\n時報の声だけが、あとに残った。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            },
+            "mates": {
+              "kato": {
+                "success": "加藤が、受話器を両手で持った。\n「こちら、国道の交番です。どうぞ」\n「……お巡りさんだ。まだ、いたんだ」\nみんなの声が、少し大きくなった。",
+                "failure": "加藤が、いつもの声で名乗った。\n「交番です。みなさん、ご無事で」\n息が、ぴたりと止まる。加藤は、\n切れるまで、何も言わずに待った。"
+              }
+            }
+          },
+          {
+            "id": "listen",
+            "label": "黙って聞いている",
+            "kind": "auto",
+            "success": {
+              "text": "飼っている猫と、煮物の話だった。\n怖い話は、誰もしない。\nそういう決まりなのだろう。\n三十分ほど、黙って聞いていた。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ]
+            }
+          },
+          {
+            "id": "hang",
+            "label": "受話器を置く",
+            "kind": "auto",
+            "success": {
+              "text": "受話器を戻して、外へ出た。\n紙のすみに、小さな字がある。\n『夜の九時なら、みんないます』",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_any_searchlight",
+    "title": "空からの灯り",
+    "area": "*",
+    "kind": "random",
+    "onTheWay": true,
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "night",
+        "value": true
+      }
+    ],
+    "sceneId": "*",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "ばらばらと、空で音がした。\nヘリコプターだ。腹の下から、\n白い光が、一本のびている。\n光は、道を端からなでてくる。"
+          },
+          {
+            "text": "道の先が、昼のように光った。\nそこに、人が五人立っていた。\n感染者だ。暗くて、いままで\nいることに気づかなかった。",
+            "illust": "any_searchlight",
+            "next": "光を目で追う"
+          },
+          {
+            "text": "五人は、まぶしそうに空を見た。\n光が通りすぎると、また闇になる。\n目が慣れるまで、何も見えない。\n五人が、どこへ動いたのかも。",
+            "illust": "any_searchlight",
+            "next": "息を止める"
+          },
+          {
+            "text": "足もとが、まっ白になった。\n光が、頭の上で止まっている。\n一歩よけると、光も\n一歩だけ、ついてきた。",
+            "illust": "any_searchlight_me",
+            "music": "stop"
+          },
+          {
+            "text": "生きて動く人間を、見つけたのだ。\n光が、二度またたいた。\n乗っている人は、助けたくて\n合図を送っているらしい。",
+            "illust": "any_searchlight_me",
+            "music": "scene"
+          }
+        ],
+        "text": "だが、光は感染者にも見える。\nまっ暗な街で、ここだけが明るい。\n闇の中で、いくつもの足音が\nこちらへ、向きを変えた。",
+        "illust": "any_searchlight_me",
+        "choices": [
+          {
+            "id": "stay",
+            "label": "光の中で手をふる",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "逃げずに、両手をふりつづけた。\n空から、小さな袋が落ちてくる。\n薬の箱に、走り書きがあった。\n『降りられない。すまない』",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "medicine",
+                  "qty": 2
+                },
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 2
+                }
+              ]
+            },
+            "failure": {
+              "text": "袋が、空から落ちてくる。\n手をのばした先に、人がいた。\n光に目を細めた、感染者だった。\n袋は、その足の下にあった。",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN01"
+                  ],
+                  "start": "normal"
+                }
+              ]
+            },
+            "mates": {
+              "chizuru": {
+                "success": "千鶴が、前かけを外してふった。\n「ここだよ！　ここに、いるよ！」\n空から、小さな袋が落ちてくる。\n『降りられない。すまない』",
+                "failure": "千鶴が、耳をすませた。\n「だめだ。足音のほうが、早いよ」\nうしろで、袋の落ちる音がした。\n取りには、戻れなかった。"
+              }
+            }
+          },
+          {
+            "id": "dodge",
+            "label": "光の外へ飛びだす",
+            "kind": "check",
+            "check": {
+              "stat": "AGI",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "光のふちを、横へとんだ。\n塀の陰で、息をころす。\n足音は、誰もいない光の中を\nしばらく、歩きまわっていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            },
+            "failure": {
+              "text": "横へとんでも、光がついてくる。\n見失うまいと、必死なのだ。\n三度とんで、三度照らされた。\n足音だけが、増えていく。",
+              "effects": [
+                {
+                  "type": "noise",
+                  "value": 2
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "run",
+            "label": "光と一緒に走る",
+            "kind": "auto",
+            "success": {
+              "text": "光に照らされたまま、走った。\n行く先だけは、よく見える。\n屋根の下に入ると、光は迷って、\nとなりの町へ去っていった。",
+              "effects": [
+                {
+                  "type": "noise",
+                  "value": 2
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_any_minute",
+    "title": "一分間の灯り",
+    "area": "*",
+    "kind": "random",
+    "onTheWay": true,
+    "weight": 50,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "night",
+        "value": true
+      },
+      {
+        "type": "worldChange",
+        "id": "WC01",
+        "value": true
+      }
+    ],
+    "sceneId": "*",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "停電した街は、まっ暗だった。\n手さぐりで、壁をたどって歩く。\nどの建物からも、音はしない。\nみんな、空き家なのだと思った。",
+            "next": "壁をたどる"
+          },
+          {
+            "text": "かちり。\n電気が、戻った。\n街灯も、看板も、テレビの音も、\n街じゅうで、いっせいにつく。",
+            "next": "明るい窓を見る",
+            "music": "stop",
+            "sfx": "powerOn"
+          },
+          {
+            "text": "すぐ横の窓に、人が立っていた。\nその上の窓にも、立っている。\n向かいの建物にも、立っている。\n明るい窓の、すべてにいた。",
+            "illust": "any_minute"
+          },
+          {
+            "text": "赤い目が、こちらを見ている。\nみんな、感染していた。\n暗いあいだも、ずっとそうやって\nこちらを、見ていたのだ。",
+            "illust": "any_minute",
+            "next": "一歩、動く"
+          },
+          {
+            "text": "掃除機がうなり、歌番組が流れる。\n誰も、そちらには向かない。\nこちらが一歩進むと、どの顔も\n一歩分だけ、横を向いた。",
+            "illust": "any_minute"
+          }
+        ],
+        "text": "街灯が、ちかちかと揺れだした。\n電気は、もうすぐまた切れる。\n切れてしまえば、どの窓が\n開いたのかも、分からなくなる。",
+        "illust": "any_minute",
+        "choices": [
+          {
+            "id": "count",
+            "label": "窓の場所を覚える",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 12
+            },
+            "success": {
+              "text": "人のいる窓を、端から覚えた。\nかちり。街が、また闇になる。\n覚えたとおりに、窓をよけて歩く。\n歌番組の続きは、もう聞こえない。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ]
+            },
+            "failure": {
+              "text": "七つ目で、電気が切れた。\n八つ目の窓は、どこだったか。\nすぐ横で、ガラス戸が\nゆっくりと、開く音がした。",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN01"
+                  ],
+                  "start": "normal"
+                }
+              ]
+            },
+            "mates": {
+              "gen": {
+                "success": "源さんが、指を折って数えた。\n「左の二階。角の家。……十一軒だ」\nかちり。まっ暗になった道を、\n源さんは、迷わず歩いていった。",
+                "failure": "源さんの指が、途中で止まった。\n「……いかん。数えきれん」\nかちり。源さんの手を引いて、\n来た道を、手さぐりで戻った。"
+              }
+            }
+          },
+          {
+            "id": "vend",
+            "label": "自動販売機で買う",
+            "kind": "auto",
+            "success": {
+              "text": "灯りのついた自動販売機に\n小銭を入れて、ボタンを押した。\nがたん。がたん。缶が二つ落ちる。\n窓の顔が、いっせいに下を向いた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "water",
+                  "qty": 2
+                },
+                {
+                  "type": "noise",
+                  "value": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "run",
+            "label": "明るいうちに走る",
+            "kind": "auto",
+            "success": {
+              "text": "道のまん中を、まっすぐ走った。\nかちり。足もとが、闇になる。\nうしろで、いくつもの窓が\nいっせいに、開く音がした。",
+              "effects": [
+                {
+                  "type": "noise",
+                  "value": 1
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_any_chime",
+    "title": "五時のチャイム",
+    "area": "*",
+    "kind": "random",
+    "onTheWay": true,
+    "weight": 50,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "period",
+        "is": [
+          "夕"
+        ]
+      }
+    ],
+    "sceneId": "*",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "夕方の音楽が、流れてきた。\n子どもに、帰る時刻を知らせる\n市役所の、五時のチャイムだ。\nいまの時刻とは、合っていない。",
+            "sfx": "schoolbell"
+          },
+          {
+            "text": "道にいた感染者が、足を止めた。\n背広の男も、割烹着の女も、\n音楽を聞いて、向きを変える。\nそして、家へ帰りはじめた。",
+            "illust": "any_chime"
+          },
+          {
+            "text": "戸の閉まる音が、つづいた。\n音楽が終わるころには、道に\nもう、誰もいなかった。\nこんなに静かなのは、久しぶりだ。",
+            "next": "歩きだす"
+          },
+          {
+            "text": "十歩ほど歩いたところで、\nまた、同じ音楽が流れだした。\n機械が、こわれているのだ。\n閉まった戸が、いっせいに開いた。",
+            "illust": "any_chime"
+          }
+        ],
+        "text": "出てきた感染者が、道に並んで\nまた、それぞれの家へ帰っていく。\n音楽が鳴るたび、帰り直すのだ。\n帰らずにいるのは、こちらだけだ。",
+        "illust": "any_chime",
+        "choices": [
+          {
+            "id": "mix",
+            "label": "帰る人にまぎれる",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "みんなと同じ足どりで歩いて、\n空いている家に、上がりこんだ。\n棚の缶詰をもらって、耳をすます。\n曲が終わると、道は空だった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 2
+                },
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            },
+            "failure": {
+              "text": "開けた戸の中に、人がいた。\n「…ココハァ……ウチデスゥ……」\n家を、まちがえたのだ。\n男が、上がり口を下りてくる。",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN01"
+                  ],
+                  "start": "normal"
+                }
+              ]
+            },
+            "mates": {
+              "ritsu": {
+                "success": "律が、曲の長さを書きとめた。\n「一分五十秒。間は、十秒です」\n帰る人にまじって、家に入る。\n棚の缶詰も、もらっておいた。",
+                "failure": "律が、手帳から顔を上げた。\n「毎回、少しずつ短いんです」\n数え直すうちに、列が近づく。\n塀の陰づたいに、道を離れた。"
+              }
+            }
+          },
+          {
+            "id": "gap",
+            "label": "曲の切れ目に走る",
+            "kind": "check",
+            "check": {
+              "stat": "AGI",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "最後の音で、全部の戸が閉まった。\n次の曲まで、十秒ある。\nその十秒で、道を走りぬけた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ]
+            },
+            "failure": {
+              "text": "十秒あるはずの間が、短かった。\n目の前で開いた戸に、ぶつかる。\nひざを打って、はうように\nとなりの塀の陰へ、逃げこんだ。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -3
+                },
+                {
+                  "type": "noise",
+                  "value": 1
+                }
+              ]
+            }
+          },
+          {
+            "id": "wait",
+            "label": "鳴りやむのを待つ",
+            "kind": "auto",
+            "success": {
+              "text": "塀の陰で、一時間待った。\n同じ曲を、三十回聞いた。\n三十回とも、みんな帰っていった。\n日が落ちて、やっと鳴りやんだ。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 60
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_any_campaign",
+    "title": "最後のお願い",
+    "area": "*",
+    "kind": "random",
+    "onTheWay": true,
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "night",
+        "value": false
+      }
+    ],
+    "sceneId": "*",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "「ありがとうございます。\n　ご声援、ありがとうございます」\n録音した声が、近づいてくる。\n屋根に看板をのせた、選挙カーだ。"
+          },
+          {
+            "text": "白い手袋の手が、窓から出て\n左右に、ゆれている。\n道の両がわに、人が並んでいた。\nみんな、にこにこと手をふり返す。",
+            "illust": "any_campaign"
+          },
+          {
+            "text": "全員、感染している。\n車に手をふられたら、ふり返す。\n体が、それを覚えているのだ。\n選挙は、先月終わっていた。",
+            "illust": "any_campaign"
+          },
+          {
+            "text": "車は、角を曲がって消えた。\nしばらくすると、また同じ声がして\n同じ角から、同じ車が出てきた。\nさっきより、ずっと遅い。",
+            "next": "窓の中を見る"
+          },
+          {
+            "text": "白い手袋は、棒の先についていた。\n運転席に、若い男が一人いる。\n感染していない。汗だくの顔で、\n口だけを、大きく動かした。",
+            "illust": "any_campaign_driver",
+            "next": "口の形を読む"
+          },
+          {
+            "text": "「と、ま、れ、な、い」\n車が止まれば、手をふる人たちが\nいっせいに、集まってくる。\nそれで、ずっと回っているのだ。",
+            "illust": "any_campaign_driver"
+          }
+        ],
+        "text": "エンジンが、せきこむように鳴る。\n燃料が、もう残っていないのだ。\n列の先頭の人が、手を下ろして\n車のほうへ、一歩ふみ出した。",
+        "illust": "any_campaign",
+        "choices": [
+          {
+            "id": "bow",
+            "label": "列の前で頭を下げる",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "「ご声援、ありがとうございます」\n深く頭を下げると、列の全員が\nていねいに、頭を下げ返した。\nその間に、車は遠くへ走り去った。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ]
+            },
+            "failure": {
+              "text": "お礼の声が、うらがえった。\n頭を下げかけた男が、止まる。\n「…ダレダァ……オマエハァ……」\n列のほかの人も、顔を上げた。",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN01"
+                  ],
+                  "start": "normal"
+                }
+              ]
+            },
+            "mates": {
+              "kato": {
+                "success": "加藤が、道に出て笛を吹いた。\n「はい、下がって。車が通ります」\n列が、きれいに二つに分かれる。\nその間を、車が走りぬけていった。",
+                "failure": "加藤の笛に、誰も動かなかった。\n車は、列に押されながら\nそれでも、角を曲がっていく。\n加藤は、消えるまで見送っていた。"
+              }
+            }
+          },
+          {
+            "id": "side",
+            "label": "車に並んで走る",
+            "kind": "check",
+            "check": {
+              "stat": "AGI",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "窓に並んで走り、道を教えた。\n「次を右！　あとは下り坂です！」\n坂なら、燃料がなくても進む。\n若い男は、食べ物の袋を投げた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 3
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ]
+            },
+            "failure": {
+              "text": "追いつく前に、足がもつれた。\n車は行ってしまい、列だけが残る。\nふられていた手が、下りていく。\nみんなが、こちらを見ていた。",
+              "effects": [
+                {
+                  "type": "noise",
+                  "value": 2
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "see",
+            "label": "車を見送る",
+            "kind": "auto",
+            "success": {
+              "text": "車は、角を曲がっていった。\n「最後の、お願いでございます」\nその声が、遠くで急に止まった。\n次の一周は、もう来なかった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_any_garbage",
+    "title": "ごみの日",
+    "area": "*",
+    "kind": "random",
+    "onTheWay": true,
+    "weight": 50,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "period",
+        "is": [
+          "朝"
+        ]
+      }
+    ],
+    "sceneId": "*",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "オルゴールの曲が、聞こえてきた。\n角を曲がって、大きな車が来る。\nごみの、回収車だった。",
+            "illust": "any_garbage"
+          },
+          {
+            "text": "作業着の人が、車から降りて\n道ばたの袋を、投げこんでいく。\n感染しても、体が朝の仕事を\n覚えているのだろう。",
+            "illust": "any_garbage",
+            "next": "物陰から見る"
+          },
+          {
+            "text": "袋を持った手が、止まった。\n作業着の人が、こちらを向く。\n「おはよう。出す物、あるかい」\n目は、赤くなかった。",
+            "illust": "any_garbage"
+          },
+          {
+            "text": "「役所は、もう閉まってるよ。\n　でも、ためると虫がわくからね」\n軍手をはめ直して、笑った。\nこの街で、まだ働いているのだ。",
+            "illust": "any_garbage"
+          },
+          {
+            "text": "車の横に、木箱が積んである。\n『まだ使える』と書いてあった。\n「いらない物を出してくれたら、\n　代わりに、好きなのをあげるよ」",
+            "illust": "any_garbage"
+          }
+        ],
+        "text": "オルゴールは、鳴りつづけている。\n「この曲が聞こえると、みんな\n　道をあけてくれるんだ。\n　病気になった、あの人たちもね」",
+        "illust": "any_garbage",
+        "choices": [
+          {
+            "id": "bottle",
+            "label": "空き瓶を出す",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "bottle"
+              },
+              "label": "［要：空き瓶］"
+            },
+            "success": {
+              "text": "「瓶は、水曜なんだけどね」\n笑いながら、受けとってくれた。\n代わりに木箱から出したのは、\n封を切っていない、薬の箱だ。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "bottle",
+                  "qty": -1
+                },
+                {
+                  "type": "material",
+                  "materialId": "medicine",
+                  "qty": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "metal",
+            "label": "金属片を出す",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "metal"
+              },
+              "label": "［要：金属片］"
+            },
+            "success": {
+              "text": "「金物は、こっちの箱だ」\n代わりに、ラジオを一台くれた。\n音は出ない。それでも、\n中の電池は、まだ新しかった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "metal",
+                  "qty": -1
+                },
+                {
+                  "type": "material",
+                  "materialId": "battery",
+                  "qty": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "help",
+            "label": "袋を運ぶのを手伝う",
+            "kind": "auto",
+            "success": {
+              "text": "二人がかりで、袋を積んだ。\nどの袋も、口がきちんと結んである。\n「じゃあ、また次のごみの日に」\n次があると、決めている声だった。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_any_ash",
+    "title": "灰の降る日",
+    "area": "*",
+    "kind": "random",
+    "onTheWay": true,
+    "weight": 50,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "worldChange",
+        "id": "WC07",
+        "value": true
+      }
+    ],
+    "sceneId": "*",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "白い物が、空から降ってきた。\n雪には、まだ早い。\n手のひらで受けると、崩れた。\n灰だった。",
+            "illust": "any_ash"
+          },
+          {
+            "text": "火が、市役所まで広がったのだ。\n紙の燃える匂いがする。\n風にのった灰が、街じゅうに\n音もなく、降りつづけている。",
+            "illust": "any_ash"
+          },
+          {
+            "text": "燃え残りの紙が、肩にのった。\nふちが、まだ少し温かい。\n手書きの字が、残っていた。",
+            "illust": "any_ash",
+            "next": "字を読む"
+          },
+          {
+            "text": "『酒井　信夫\n　大正十二年四月二日　生まれ』\nもう一枚は、女の人の名前。\nその次は、赤ん坊の名前だった。",
+            "illust": "any_ash"
+          },
+          {
+            "text": "役所の棚に、しまってあった紙だ。\nこの街で生まれた人の名前が、\nみんな、燃えているのだ。",
+            "illust": "any_ash"
+          },
+          {
+            "text": "道のまん中に、感染者がいた。\n年をとった男だ。降ってくる紙を\nつかんでは、目に近づけて、\nまた、風の中へ放している。",
+            "illust": "any_ash_man"
+          }
+        ],
+        "text": "「…チガウゥ……コレモォ……」\n自分の名前を、さがしているのか。\nこちらの手の中には、さっきの\n『酒井　信夫』の紙がある。",
+        "illust": "any_ash_man",
+        "choices": [
+          {
+            "id": "call",
+            "label": "名前を読みあげる",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "「酒井さん。酒井信夫さん」\n「……はい。私です」\n男は、両手で紙を受けとると、\n役所の窓口のように、頭を下げた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                }
+              ]
+            },
+            "failure": {
+              "text": "灰を吸って、声がかすれた。\n男が、紙に手をのばしてくる。\n「…カエシテェ……ナマエェェッ！」\nつかまれた紙が、二つに裂けた。",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN01"
+                  ],
+                  "start": "normal"
+                }
+              ]
+            },
+            "mates": {
+              "chizuru": {
+                "success": "千鶴が、紙の灰を手ではらった。\n「信夫さん。これ、あんたのだろ」\n「……はい。私です」\n男は、両手で紙を受けとった。",
+                "failure": "千鶴が、名前を呼びかけてやめた。\n「……違う人だったら、酷だね」\n紙を、石の下にはさんで置く。\n男は、まだ空を見あげていた。"
+              }
+            }
+          },
+          {
+            "id": "gather",
+            "label": "紙を拾い集める",
+            "kind": "auto",
+            "success": {
+              "text": "読める紙だけ、三十枚ほど拾った。\n燃えない所をさがして、\n鉄の郵便受けに、入れておいた。\nいつか、誰かが開けるだろう。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ]
+            }
+          },
+          {
+            "id": "pass",
+            "label": "口をおおって進む",
+            "kind": "auto",
+            "success": {
+              "text": "布で口をおおい、先を急いだ。\n肩の灰をはらうと、指が黒い。\n誰かの名前の、墨だった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+]

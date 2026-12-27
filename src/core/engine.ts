@@ -586,6 +586,27 @@ function moveTo(ctx: Ctx, to: string): boolean {
   return false;
 }
 
+/** どこでも起きる街の出来事（GDD C105）：場所を移った時に起きる確率と、1周の回数の上限 */
+export const STREET_CHANCE = 0.5;
+export const STREET_MAX = 2;
+
+/** いま起きてもよい街の出来事。その周の最初の移動（まだどこにも着いていない）と、上限のあとは空 */
+export function streetEvents(s: RunState, c: Content): EventDef[] {
+  const all = c.events.filter((e) => e.onTheWay);
+  if (!s.arrivals?.length || all.reduce((n, e) => n + (s.eventCounts[e.id] ?? 0), 0) >= STREET_MAX) return [];
+  return all.filter((e) => (s.eventCounts[e.id] ?? 0) < e.repeatPolicy.maxPerRun && e.conditions.every((x) => evalCondition(s, c, x)));
+}
+
+/** 場所を移った時、敵に会わなければ、街の出来事が起きることがある。着いた時の場面は、そのあとに読む */
+function maybeStreet(ctx: Ctx): boolean {
+  const list = streetEvents(ctx.s, ctx.c);
+  if (!list.length || ctx.rng.next() >= STREET_CHANCE) return false;
+  const ev = ctx.rng.weighted(list.map((value) => ({ value, weight: value.weight })));
+  if (!ev) return false;
+  startEvent(ctx, ev);
+  return true;
+}
+
 function travel(ctx: Ctx, to: string): void {
   const { s, c } = ctx;
   const met = moveTo(ctx, to);
@@ -598,6 +619,7 @@ function travel(ctx: Ctx, to: string): void {
     if (!met && s.lastResult) s.lastResult.text = '';
   }
   if (met) return;
+  if (loc.kind === 'area' && maybeStreet(ctx)) return;
   s.mateCue = 'arrive';
   returnToLocation(s, c);
   if (loc.kind === 'base') maybeRaid(ctx, 'back');
@@ -714,6 +736,7 @@ function explore(ctx: Ctx): void {
   const candidates = c.events.filter(
     (e) =>
       e.kind === 'random' &&
+      !e.onTheWay &&
       (e.area === s.locationId || e.area === '*') &&
       (s.eventCounts[e.id] ?? 0) < e.repeatPolicy.maxPerRun &&
       // もう知っている真相の断片、もう会った仲間のイベントは出ない
