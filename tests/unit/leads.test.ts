@@ -103,6 +103,8 @@ describe('前ぶれと発生の場面', () => {
     let now = 0;
     for (let seed = 1; seed <= 60; seed++) {
       let s = about('q_garage', 3, seed);
+      // 「バスを待つ女」（GDD C107）は、まだなら必ず先に出る。半分の周は、もう会ったあとにする
+      if (seed % 2) s.eventCounts['ev_doubt_bus'] = 1;
       for (const i of [0, 1] as const) {
         s = explore(standIn(s, 'residential'));
         if (s.phase === 'area') {

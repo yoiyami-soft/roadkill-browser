@@ -19,6 +19,7 @@ import hurtEvents from '../../data/events/hurt.json';
 import nightEvents from '../../data/events/night.json';
 import streetEvents from '../../data/events/street.json';
 import marchEvents from '../../data/events/march.json';
+import doubtEvents from '../../data/events/doubt.json';
 import humanEvents from '../../data/events/humans.json';
 import industrialEvents from '../../data/events/industrial.json';
 import rainEvents from '../../data/events/rain.json';
@@ -105,6 +106,7 @@ export const CONTENT: Content = {
     ...as<EventDef[]>(nightEvents),
     ...as<EventDef[]>(streetEvents),
     ...as<EventDef[]>(marchEvents),
+    ...as<EventDef[]>(doubtEvents),
     ...as<EventDef[]>(schoolEvents),
     ...as<EventDef[]>(industrialEvents),
     ...as<EventDef[]>(riverEvents),

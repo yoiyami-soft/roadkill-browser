@@ -808,8 +808,8 @@ export function mountGame(
     const loc = byId(c.locations, s.locationId).name.replace(/（.*）/, '');
     if (s.event) {
       const ev = byId(c.events, s.event.eventId);
-      // 「行進」は、拠点へ帰る道の途中で会う
-      return `${ev.march ? '帰り道' : loc} / ${ev.title}`;
+      // 「行進」と、拠点に戻った時の「続き」（GDD C107）は、拠点へ帰る道の途中で会う
+      return `${ev.march || (ev.doubt === 2 && s.locationId === 'base') ? '帰り道' : loc} / ${ev.title}`;
     }
     if (s.shop.inside && s.phase === 'area') return `${loc} / ${c.shop.shopName}`;
     if (inClinic(s)) return `${loc} / ${c.clinic.name}`;

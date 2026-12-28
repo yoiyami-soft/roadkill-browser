@@ -3,6 +3,7 @@
  * step(状態, コマンド) → 次の状態。元の状態は書き換えない（純粋な関数）。
  * 同じシード・同じコマンド列なら、必ず同じ結果になる。
  */
+import { doubtOpen, nextDoubt } from './doubt';
 import { marchStep, nextMarch } from './march';
 import { byId } from './content';
 import { executeRound, startCombat, useItemEffect } from './combat';
@@ -621,6 +622,14 @@ function maybeStreet(ctx: Ctx): boolean {
   return true;
 }
 
+/** 「正常か感染者か分からない人」の続き（GDD C107）。ほかに何も起きなかった移動のあとで、必ず会う */
+function maybeDoubt(ctx: Ctx): boolean {
+  const ev = nextDoubt(ctx.s, ctx.c);
+  if (!ev) return false;
+  startEvent(ctx, ev);
+  return true;
+}
+
 function travel(ctx: Ctx, to: string): void {
   const { s, c } = ctx;
   const met = moveTo(ctx, to);
@@ -633,10 +642,10 @@ function travel(ctx: Ctx, to: string): void {
     if (!met && s.lastResult) s.lastResult.text = '';
   }
   if (met) return;
-  if (loc.kind === 'area' && maybeStreet(ctx)) return;
+  if (loc.kind === 'area' && (maybeStreet(ctx) || maybeDoubt(ctx))) return;
   s.mateCue = 'arrive';
   returnToLocation(s, c);
-  if (loc.kind === 'base' && !maybeRaid(ctx, 'back')) maybeMarch(ctx);
+  if (loc.kind === 'base' && !maybeRaid(ctx, 'back') && !maybeMarch(ctx) && s.phase === 'hub') maybeDoubt(ctx);
 }
 
 /** 着いた時の場面を読み終わった：もう出さないようにして、結びの文を出す（時間は進まない） */
@@ -752,6 +761,7 @@ function explore(ctx: Ctx): void {
       e.kind === 'random' &&
       !e.onTheWay &&
       !e.march &&
+      (!e.doubt || (e.doubt === 1 && doubtOpen(s, c))) &&
       (e.area === s.locationId || e.area === '*') &&
       (s.eventCounts[e.id] ?? 0) < e.repeatPolicy.maxPerRun &&
       // もう知っている真相の断片、もう会った仲間のイベントは出ない
@@ -768,9 +778,9 @@ function explore(ctx: Ctx): void {
     ...candidates.map((ev) => ({ value: { kind: 'event' as const, ev }, weight: eventWeight(s, c, ev, sense) })),
     { value: { kind: 'scavenge' }, weight: candidates.length > 0 ? 6 : 14 },
   ];
-  // 仲間にまだ会っていなければ仲間の出来事、夜なら夜だけの出来事が、ほかの出来事より先に出る
+  // 仲間にまだ会っていなければ仲間の出来事、夜なら夜だけの出来事、次に「正常か感染者か分からない人」が、ほかの出来事より先に出る
   const first =
-    (s.companions.length === 0 && s.stats.explores >= MEET_FROM ? candidates.find((e) => e.companion) : undefined) ?? candidates.find((e) => e.nightOnly);
+    (s.companions.length === 0 && s.stats.explores >= MEET_FROM ? candidates.find((e) => e.companion) : undefined) ?? candidates.find((e) => e.nightOnly) ?? candidates.find((e) => e.doubt);
   const pick: Pick = met ? { kind: 'encounter' } : first ? { kind: 'event', ev: first } : (rng.weighted(table) ?? { kind: 'scavenge' });
   if (pick.kind !== 'scavenge') {
     if (omen) s.pendingOmen = omen;
@@ -823,6 +833,7 @@ export function startEvent(ctx: Ctx, ev: EventDef): void {
   }
   s.eventCounts[ev.id] = (s.eventCounts[ev.id] ?? 0) + 1;
   if (ev.kind === 'shade') tally(s, 'shades');
+  if (ev.doubt === 1) s.doubt = { at: s.clock };
   s.event = { eventId: ev.id, nodeId: ev.entryNode, hidden, revealed: [], result: null, next: null, resolvedChoices: [] };
   s.phase = 'event';
   s.log.push(`［${ev.title}］`);

@@ -480,6 +480,14 @@ export function validate(root) {
       const texts = Object.values(ev.nodes ?? {}).flatMap((n) => [...(n.pages ?? []).map((p) => p.text), n.text, ...n.choices.flatMap((ch) => [ch.success?.text, ch.failure?.text])]);
       for (const t of texts.filter((x) => typeof x === 'string')) checkRows(t, where);
     }
+    // 正常か感染者か分からない人（GDD C107）：はじまり（1）は場所を決めて、状態を抽選する。続き（2）はどこでも、目印で選ぶ
+    if (ev.doubt !== undefined) {
+      if (![1, 2].includes(ev.doubt) || ev.kind !== 'random' || ev.onTheWay || ev.march) errors.push(`${where}: doubt は 1（はじまり）か 2（続き）で、ランダムイベントだけ`);
+      if (ev.repeatPolicy?.maxPerRun !== 1) errors.push(`${where}: doubt の場面は1周に1度だけ（maxPerRun: 1）`);
+      if (ev.doubt === 1 && (!has('location', ev.area) || !ev.hiddenStateRoll)) errors.push(`${where}: はじまり（doubt: 1）には、場所と、相手の状態（hiddenStateRoll）が要る`);
+      if (ev.doubt === 1 && events.some((x) => x !== ev && x.doubt === 1 && x.area === ev.area)) errors.push(`${where}: はじまり（doubt: 1）は、1つの場所に1本`);
+      if (ev.doubt === 2 && (ev.area !== '*' || !(ev.conditions ?? []).some((x) => x.type === 'flag' && x.value === true))) errors.push(`${where}: 続き（doubt: 2）は、area が '*' で、目印（flag）の条件が要る`);
+    }
     const isRaid = ev.kind === 'raid';
     if (isRaid !== !!ev.raid) errors.push(`${where}: 拠点の襲撃（kind: raid）には、相手と形（raid）が要る。ほかの種類には書かない`);
     if (ev.raid) {
@@ -559,7 +567,7 @@ export function validate(root) {
       if (node.illust !== undefined && (typeof node.illust !== 'string' || ev.illust !== undefined)) errors.push(`${w}: 選ぶあいだの挿絵（illust）は、ずっと出しておく挿絵のないイベントだけ`);
       const texts = typeof node.text === 'string' ? [node.text] : Object.values(node.text?.byHidden ? node.text.map : {});
       if (typeof node.text !== 'string') checkHidden(node.text?.byHidden, node.text?.map, w);
-      if (node.pages || ev.kind === 'shade' || isRaid) for (const x of texts) checkRows(x, w);
+      if (node.pages || ev.kind === 'shade' || isRaid || ev.doubt) for (const x of texts) checkRows(x, w);
       // 選択肢は2〜3個。謎を解く依頼だけは5個まで（真相で出し分ける選択肢は、真相ごとに数える）。分かったことの整理（recap）は、出るだけなので1個でよい
       if (mystery) {
         for (const t of mystery.truths) {
@@ -580,7 +588,7 @@ export function validate(root) {
             if (!solo) for (const ch of shown) if (ch.kind === 'auto' && !(ch.success?.effects ?? []).some((e) => e.type === 'combat')) errors.push(`${w}/${ch.id}: 戦わない選択肢には、能力判定が要る`);
           }
         if (node.choices.length > 6) errors.push(`${w}: 選択肢は6個まで`);
-      } else if (node.choices.length < 2 || node.choices.length > 3) errors.push(`${w}: 選択肢は2〜3個（今は${node.choices.length}個）`);
+      } else if (!(ev.doubt && node.choices.length === 1) && (node.choices.length < 2 || node.choices.length > 3)) errors.push(`${w}: 選択肢は2〜3個（今は${node.choices.length}個）`);
       if (!node.choices.some((c) => c.kind === 'auto')) errors.push(`${w}: 判定なしの選択肢が最低1つ必要`);
       for (const ch of node.choices) {
         const cw = `${w}/${ch.id}`;
@@ -610,10 +618,10 @@ export function validate(root) {
         for (const [label, out] of [...spread('成功', ch.success), ...spread('失敗', ch.failure)]) {
           const effects = out.effects ?? [];
           // メモに残すだけの「手がかり（clue）」は数えない
-          if (effects.filter((e) => e.type !== 'clue' && !(ev.march && e.type === 'flag')).length > (isRaid ? 3 : 2)) errors.push(`${cw}(${label}): 効果は${isRaid ? 3 : 2}つまで`);
+          if (effects.filter((e) => e.type !== 'clue' && !((ev.march || ev.doubt) && e.type === 'flag')).length > (isRaid ? 3 : 2)) errors.push(`${cw}(${label}): 効果は${isRaid ? 3 : 2}つまで`);
           if (out.illust !== undefined && (typeof out.illust !== 'string' || !out.text || ev.illust !== undefined)) errors.push(`${cw}(${label}): 結果の挿絵（illust）は、文のある結果と、ずっと出しておく挿絵のないイベントだけ`);
           if (ev.kind === 'shade' && !out.text) errors.push(`${cw}(${label}): 影の結果には文が要る`);
-          if ((mystery || ev.kind === 'shade' || isRaid) && out.text) checkRows(out.text, `${cw}(${label})`);
+          if ((mystery || ev.kind === 'shade' || isRaid || ev.doubt) && out.text) checkRows(out.text, `${cw}(${label})`);
           for (const e of effects) {
             const ew = `${cw}(${label})`;
             if (!KNOWN_EFFECTS.includes(e.type)) errors.push(`${ew}: 知らない効果 "${e.type}"`);

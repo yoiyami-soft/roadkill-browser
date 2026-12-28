@@ -741,6 +741,8 @@ export interface EventDef {
   onTheWay?: boolean;
   /** 事件「行進」の何回目か（1〜3）。探索では出ず、拠点へ帰る道で、順番に会う（GDD C106） */
   march?: number;
+  /** 正常か感染者か分からない人：1＝はじまり（探索で、ほかの出来事より先に出る）、2＝続き（2時間後から、移動のあとで出る）（GDD C107） */
+  doubt?: 1 | 2;
   /** 条件を満たすと、出やすさが factor 倍になる（人間のイベントと崩壊など） */
   boost?: { condition: Condition; factor: number };
 }
@@ -1641,6 +1643,8 @@ export interface RunState {
   mateCue?: MateCue | 'arrive';
   /** 「行進」に最後に会った時刻と、その時いっしょにいた仲間（GDD C106）。まだなら、ない */
   march?: { at: number; with: string[] };
+  /** 正常か感染者か分からない人に会った時刻（GDD C107） */
+  doubt?: { at: number };
   /** 物々交換の店（P4） */
   shop: ShopState;
   /** 診療所（GDD C100）。まだ寄っていなければ、ない */
