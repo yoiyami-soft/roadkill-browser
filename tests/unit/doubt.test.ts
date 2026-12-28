@@ -270,3 +270,64 @@ describe('曇った窓（3本目）', () => {
     expect(() => choose(s, 'bind')).toThrow('条件を満たしていない');
   });
 });
+
+describe('回ってきた手紙（4本目）', () => {
+  const room = c.events.find((e) => e.id === 'ev_doubt_letter')!;
+  const crawl = (who: Who): RunState => {
+    const s = walker(1);
+    s.locationId = 'school';
+    startEvent(ctxOf(s), room);
+    s.event!.hidden['who'] = who;
+    return s;
+  };
+  const chosen = (who: Who): RunState => on(choose(on(choose(crawl(who), 'note')), 'sheet'));
+
+  it('学校を探索すると出る。はじまりのページと、離れた時の文は、どの状態でも同じ', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = walker(seed);
+      s.locationId = 'school';
+      if (step(s, { type: 'explore' }, c).event?.eventId === 'ev_doubt_letter') seen++;
+    }
+    expect(seen).toBeGreaterThan(10);
+    const intro = STATES.map((w) => JSON.stringify(shownPages(crawl(w), c, room.nodes['start']!.pages!)));
+    expect(new Set(intro).size).toBe(1);
+    const bye = STATES.map((w) => choose(chosen(w), 'leave').event?.result?.text);
+    expect(bye[0]).toContain('戸を閉めた');
+    expect(new Set(bye).size).toBe(1);
+  });
+
+  it('状態としたことで続きが決まり、結果の数字も合う。待つ時だけ、30分たつ', () => {
+    const want: Record<Who, Record<string, [string, number]>> = {
+      calm: { grab: ['hungry', -4], wait: ['hungry', -3], leave: ['row', 2] },
+      early: { grab: ['locker', 1], wait: ['locker', 1], leave: ['locker', 2] },
+      gone: { grab: ['third', 0], wait: ['third', -1], leave: ['third', 2] },
+    };
+    for (const who of STATES)
+      for (const [act, [end, despair]] of Object.entries(want[who])) {
+        let s = chosen(who);
+        expect(shown(s)).toEqual(['grab', 'wait', 'leave']);
+        s.player.hp = 15;
+        s.despair = 40;
+        const at = s.clock;
+        s = choose(s, act);
+        for (let i = 0; i < 6 && s.event; i++) s = s.event.result ? on(s) : choose(s, shown(s)[0]!);
+        expect(s.phase).toBe('area');
+        expect(s.clock - at, `${who}/${act}`).toBe(act === 'wait' ? 30 : 0);
+        expect(s.despair - 40, `${who}/${act}`).toBe(despair);
+        // 噛まれるのは、感染した子の手をつかんだ場合だけ
+        expect(s.player.hp, `${who}/${act}`).toBe(who === 'gone' && act === 'grab' ? 12 : 15);
+        s.clock = s.doubt!.at + DOUBT_GAP;
+        expect(nextDoubt(s, c)?.id, `${who}/${act}`).toBe(`ev_doubt_letter_${end}`);
+        expect(afters.filter((e) => s.flags[e.id.replace('ev_', '')])).toHaveLength(1);
+      }
+  });
+
+  it('ミオを連れている時だけ、ミオの一言が出る', () => {
+    const s = crawl('calm');
+    const pages = (): string => shownPages(s, c, room.nodes['start']!.pages!).map((p) => p.text).join();
+    expect(pages()).not.toContain('ミオ');
+    s.companions = [{ id: 'mio', status: 'with', trust: 50, fear: 0 } as RunState['companions'][number]];
+    expect(pages()).toContain('先輩たち');
+  });
+});
