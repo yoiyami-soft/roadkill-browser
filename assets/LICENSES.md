@@ -57,3 +57,4 @@
 | 呼ぶ者（去った仲間）の絵8枚 `assets/enemies/enemy_{sayuri,gen,chizuru,otsuka,makoto,mio,kato,ritsu}.png` と倒れた絵8枚 `enemy_down_*.png`、まだ使っていない12枚 `assets/pending/enemy_*.png` | 戦闘、戦闘の結果の画面 | ディレクター提供（2026-12-27） | 本作 | AI生成（ディレクターが作成）。256×384・512×288、白黒と赤 |
 | 桐野医院の待合室 `assets/scenes/scene_clinic.png`、桐野 正一の胸から上 `assets/busts/bust_kirino.png` | 診療所の画面 | ディレクター提供（2026-12-27） | 本作 | AI生成（ディレクターが作成）。手は入れていない |
 | 街のニュースの挿絵30枚 `assets/scenes/scene_ev_news_○○.png` | 拠点の「ニュースを見る」（GDD C104） | ディレクター提供（2026-12-28） | 本作 | AI生成（ディレクターが作成）。512×288、手は入れていない |
+| どこでも起きる街の出来事8本の挿絵12枚 `assets/scenes/scene_ev_any_○○.png` | 場所を移った時の出来事（GDD C105） | ディレクター提供（2026-12-28） | 本作 | AI生成（ディレクターが作成）。512×288、手は入れていない |
