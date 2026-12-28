@@ -772,7 +772,9 @@ function explore(ctx: Ctx): void {
   );
   const sense = !!hasTrait(s, c, 'fragmentSense');
   // 先に、敵に会うかを決める。会わなければ、出来事を引く
-  const met = rng.next() < encounterChance(s, c, s.locationId, 'explore');
+  // その場所での最初の探索では、「正常か感染者か分からない人」が敵より先に出る（乱数は、いつも同じだけ使う）
+  const roll = rng.next() < encounterChance(s, c, s.locationId, 'explore');
+  const met = roll && !(nth === 1 && candidates.some((e) => e.doubt));
   type Pick = { kind: 'event'; ev: EventDef } | { kind: 'encounter' } | { kind: 'scavenge' };
   const table: { value: Pick; weight: number }[] = [
     ...candidates.map((ev) => ({ value: { kind: 'event' as const, ev }, weight: eventWeight(s, c, ev, sense) })),

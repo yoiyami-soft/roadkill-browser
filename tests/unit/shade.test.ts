@@ -31,6 +31,8 @@ const at = (seed: number, who = 'miho', set = 'miho_a', area = 'residential'): R
   s.phase = 'area';
   s.arriving = null;
   s.companions = [];
+  // 最初の探索では「正常か感染者か分からない人」が先に出るので、2回目の探索にする
+  s.areaExplores = { [area]: 1 };
   s.arrivals = c.locations.find((l) => l.id === area)?.arrivals?.map((a) => a.id) ?? [];
   return s;
 };

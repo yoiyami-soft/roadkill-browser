@@ -119,6 +119,8 @@ describe('探索で見つかる物（GDD C83）', () => {
     let mats = 0;
     for (let seed = 1; seed <= 600; seed++) {
       const s = at('hospital', seed);
+      // 「正常か感染者か分からない人」には、もう会ったあと
+      for (const e of c.events) if (e.doubt) s.eventCounts[e.id] = 1;
       const f = rollFinds(s, c, 'hospital', 1)[0];
       if (!f) continue;
       s.inventory = Array.from({ length: 8 }, () => ({ itemId: 'w_iron_pipe', qty: 1 }));

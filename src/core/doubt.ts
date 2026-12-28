@@ -3,6 +3,7 @@
  * はじまり（doubt: 1）は、その場所を探索して敵に会わなかった時に、ほかの出来事より先に出る。
  * 1周に2本まで。2本目は、1本目の続きに会ったあとで出る（同時に2本は進まない）。
  * 続き（doubt: 2）は、2時間後から、場所を移った時か拠点に戻った時の、何も起きなかった所で出る（乱数は使わない）。
+ * その場所での最初の探索では、敵より先に出る（決めるのは engine.ts の explore）。
  */
 import { evalCondition } from './rules';
 import type { Content, EventDef, RunState } from './types';

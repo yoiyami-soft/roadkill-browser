@@ -77,6 +77,8 @@ describe('駅前・学校（P4後半①）', () => {
       s.locationId = 'school';
       s.phase = 'area';
       s.eventCounts = shadesSeen('school');
+      // 最初の探索では「正常か感染者か分からない人」が先に出るので、2回目の探索にする
+      s.areaExplores = { school: 1 };
       s = step(s, { type: 'explore' }, c);
       const ids = s.combat?.enemies.map((e) => e.enemyId) ?? [];
       if (ids[0] !== 'EN05') continue;
