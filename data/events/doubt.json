@@ -4199,5 +4199,1109 @@
         ]
       }
     }
+  },
+  {
+    "id": "ev_doubt_photo",
+    "title": "証明写真",
+    "area": "station",
+    "kind": "random",
+    "doubt": 1,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "hiddenStateRoll": {
+      "key": "who",
+      "table": [
+        {
+          "value": "calm",
+          "weight": 4
+        },
+        {
+          "value": "early",
+          "weight": 3
+        },
+        {
+          "value": "gone",
+          "weight": 3
+        }
+      ]
+    },
+    "sceneId": "concourse",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "改札の横の、窓のない通路だった。\n奥で、白い光がはじける。\n目をならす間もなく、もう一度。\nだれかが、合図を送っているのか。",
+            "illust": "doubt_photo_booth",
+            "next": "光に近づく",
+            "music": "stop"
+          },
+          {
+            "text": "証明写真の機械だった。\n駅の非常用の電気で動いている。\n閉まったカーテンの下から\n真新しい革靴が、のぞいていた。",
+            "illust": "doubt_photo_curtain"
+          },
+          {
+            "text": "かたん、と写真が出てきた。\n撮ってから、三分かかる機械だ。\n写っているのは、カーテンの中の\n三分前の顔、ということになる。",
+            "illust": "doubt_photo_curtain",
+            "next": "写真をとる"
+          },
+          {
+            "text": "若い男の顔が、四枚並んでいた。\nネクタイを、きつく締めている。\nどれも、同じ固い顔をしていた。\nそして四枚とも、目がまっ赤だ。",
+            "illust": "doubt_photo_strip"
+          },
+          {
+            "text": "感染している。そう思って下がると\n床の写真を、踏んでしまった。\n前の客が捨てた、赤ん坊の写真だ。\nその目も、まっ赤に写っている。",
+            "illust": "doubt_photo_floor",
+            "next": "もう一枚拾う"
+          },
+          {
+            "text": "笑った女も、老人も、目が赤い。\nフラッシュのせいだ。この機械では\n正常な人の目も、赤く写る。\nでは、中の男は、どちらなのか。",
+            "illust": "doubt_photo_floor"
+          },
+          {
+            "text": "（山の写真でも、よくある。\n　夜のテントで撮ると\n　みんな、赤い目で笑ってる）",
+            "illust": "doubt_photo_floor",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "aoi"
+              }
+            ]
+          },
+          {
+            "text": "（娘の七五三も、赤い目だった。\n　それでも、アルバムにはった。\n　いちばん、いい顔だったから）",
+            "illust": "doubt_photo_floor",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "miho"
+              }
+            ]
+          },
+          {
+            "text": "（免許の写真も、こうだった。\n　目が赤くて、犯人みたいだと\n　工場のみんなに、笑われた）",
+            "illust": "doubt_photo_floor",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "takuya"
+              }
+            ]
+          },
+          {
+            "text": "（赤い目だけでは、決められない。\n　熱があるか。傷があるか。\n　病棟でも、そこを見ます）",
+            "illust": "doubt_photo_floor",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "nanami"
+              }
+            ]
+          },
+          {
+            "text": "（フラッシュが、目の奥の血を\n　写すんだ。取材の写真でも\n　何度も、撮りなおしになった）",
+            "illust": "doubt_photo_floor",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ]
+          }
+        ],
+        "text": "カーテンは、息で小さく動いている。\n男は、一言も話さない。\nまた、白い光がはじけた。",
+        "illust": "doubt_photo_curtain",
+        "choices": [
+          {
+            "id": "voice",
+            "label": "声をかける",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "「来ないでください」と男が言った。\n「何回撮っても、目が赤いんです。\n　もう、三十枚も撮りました」\n泣いているような声だった。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_photo_did_voice",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_photo_curtain"
+                  },
+                  "early": {
+                    "text": "「あと一枚だけ、待ってください」\n男は、息をととのえている。\n「笑った顔が、要るんです」\nネクタイを直す、布の音がした。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_photo_did_voice",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_photo_curtain"
+                  },
+                  "gone": {
+                    "text": "「写真は、三枚要ります」と言う。\nはっきりした声だった。\n「一枚は、履歴書にはる分です」\nだれに、話しているのだろう。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_photo_did_voice",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_photo_curtain"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "coin",
+            "label": "小銭を転がす",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "百円玉が、靴に当たって止まる。\n靴が、びくりと奥へ下がった。\n長いあいだ待つと、手が出てくる。\nこちらに触れないよう、そっと。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_photo_did_coin",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_photo_curtain"
+                  },
+                  "early": {
+                    "text": "百円玉は、すぐに拾われた。\nその指が、汗で光っている。\n冷たい通路なのに、床にも\n汗の落ちた跡が、いくつもあった。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_photo_did_coin",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_photo_curtain"
+                  },
+                  "gone": {
+                    "text": "百円玉が、靴に当たって止まる。\n靴は、少しも動かなかった。\n光がはじける。十数えると、また。\n一度も、間がずれない。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_photo_did_coin",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_photo_curtain"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "sort",
+            "label": "写真をくらべる",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "床の写真を、古い順にならべた。\n一枚ごとに、顔が近づいている。\n最後の一枚は、目だけだった。\n男は、自分の目を見ていたのだ。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_photo_did_sort",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_photo_floor"
+                  },
+                  "early": {
+                    "text": "床の写真を、古い順にならべた。\nはじめの顔は、えりが開いている。\n途中から、えりを立てていた。\n片手で、首をおさえた物もある。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_photo_did_sort",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_photo_floor"
+                  },
+                  "gone": {
+                    "text": "床の写真を、古い順にならべた。\n首のかたむきも、口の形も同じだ。\n二十枚を重ねて、光にすかす。\n顔は、ぴったり一つに重なった。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_photo_did_sort",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_photo_floor"
+                  }
+                }
+              }
+            },
+            "failure": {
+              "text": "ならべる途中で、また光った。\n目をとじても、赤い点が残る。\n目をあけると、どの写真の顔も\nこちらを見ているように見えた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_photo_did_sort",
+                  "value": true
+                }
+              ],
+              "next": "shake",
+              "illust": "doubt_photo_floor"
+            },
+            "alone": true
+          }
+        ]
+      },
+      "shake": {
+        "pages": [
+          {
+            "text": "かたん、と新しい写真が出てきた。\n一枚めと二枚めは、前を向いた顔。\n三枚めでは、下を向いている。\n床を、のぞこうとしていた。",
+            "illust": "doubt_photo_curtain",
+            "next": "四枚めを見る"
+          },
+          {
+            "text": "四枚めに、男は写っていなかった。\n空っぽの椅子だけだ。\n三分前、男は椅子を離れていた。\nだが、靴はずっとそこにあった。",
+            "illust": "doubt_photo_empty",
+            "next": "下を見る"
+          },
+          {
+            "text": "カーテンの下に、顔があった。\n床に頬をつけて、こちらを見ている。\n影になって、目の色は見えない。\n三分前から、見られていたのだ。",
+            "illust": "doubt_photo_peek",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "calm"
+              }
+            ]
+          },
+          {
+            "text": "「すみません。小銭を、落として」\n男が、床に手をのばしていた。\nていねいな声だった。その手が\n百円玉の上を、二度通りすぎる。",
+            "illust": "doubt_photo_curtain",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "early"
+              }
+            ]
+          },
+          {
+            "text": "男は、靴のひもを結んでいた。\n「お待たせして、すみません」\n落ちついた声だった。結び終えた\nひもをほどいて、また結びはじめる。",
+            "illust": "doubt_photo_curtain",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "gone"
+              }
+            ]
+          }
+        ],
+        "text": "もう一つだけ、確かめることにした。",
+        "illust": "doubt_photo_curtain",
+        "choices": [
+          {
+            "id": "voice",
+            "label": "声をかける",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "「来ないでください」と男が言った。\n「何回撮っても、目が赤いんです。\n　もう、三十枚も撮りました」\n泣いているような声だった。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_photo_curtain"
+                  },
+                  "early": {
+                    "text": "「あと一枚だけ、待ってください」\n男は、息をととのえている。\n「笑った顔が、要るんです」\nネクタイを直す、布の音がした。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_photo_curtain"
+                  },
+                  "gone": {
+                    "text": "「写真は、三枚要ります」と言う。\nはっきりした声だった。\n「一枚は、履歴書にはる分です」\nだれに、話しているのだろう。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_photo_curtain"
+                  }
+                }
+              }
+            },
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_photo_did_voice",
+                "value": false
+              }
+            ]
+          },
+          {
+            "id": "coin",
+            "label": "小銭を転がす",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "百円玉が、靴に当たって止まる。\n靴が、びくりと奥へ下がった。\n長いあいだ待つと、手が出てくる。\nこちらに触れないよう、そっと。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_photo_curtain"
+                  },
+                  "early": {
+                    "text": "百円玉は、すぐに拾われた。\nその指が、汗で光っている。\n冷たい通路なのに、床にも\n汗の落ちた跡が、いくつもあった。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_photo_curtain"
+                  },
+                  "gone": {
+                    "text": "百円玉が、靴に当たって止まる。\n靴は、少しも動かなかった。\n光がはじける。十数えると、また。\n一度も、間がずれない。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_photo_curtain"
+                  }
+                }
+              }
+            },
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_photo_did_coin",
+                "value": false
+              }
+            ]
+          },
+          {
+            "id": "sort",
+            "label": "写真をくらべる",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "床の写真を、古い順にならべた。\n一枚ごとに、顔が近づいている。\n最後の一枚は、目だけだった。\n男は、自分の目を見ていたのだ。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_photo_floor"
+                  },
+                  "early": {
+                    "text": "床の写真を、古い順にならべた。\nはじめの顔は、えりが開いている。\n途中から、えりを立てていた。\n片手で、首をおさえた物もある。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_photo_floor"
+                  },
+                  "gone": {
+                    "text": "床の写真を、古い順にならべた。\n首のかたむきも、口の形も同じだ。\n二十枚を重ねて、光にすかす。\n顔は、ぴったり一つに重なった。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_photo_floor"
+                  }
+                }
+              }
+            },
+            "failure": {
+              "text": "ならべる途中で、また光った。\n目をとじても、赤い点が残る。\n目をあけると、どの写真の顔も\nこちらを見ているように見えた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "next": "decide",
+              "illust": "doubt_photo_floor"
+            },
+            "alone": true,
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_photo_did_sort",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "decide": {
+        "pages": [
+          {
+            "text": "通路の入口で、足音がした。\n光が外へもれているのだ。\nこのまま光り続ければ、いつか\n感染者が、ここに集まってくる。",
+            "illust": "doubt_photo_curtain"
+          }
+        ],
+        "text": "もう感染しているなら、男は\nカーテンを開けたとたんに噛む。\n白い光が、またはじけた。",
+        "illust": "doubt_photo_curtain",
+        "choices": [
+          {
+            "id": "open",
+            "label": "中を見る（噛まれるおそれ）",
+            "kind": "auto",
+            "success": {
+              "next": {
+                "byHidden": "who",
+                "map": {
+                  "calm": "open_calm",
+                  "early": "open_early",
+                  "gone": "open_gone"
+                }
+              }
+            }
+          },
+          {
+            "id": "plug",
+            "label": "電源を抜く（精神力−1）",
+            "kind": "auto",
+            "success": {
+              "text": "機械が止まり、まっ暗になった。\nカーテンの開く、布の音がする。\n靴音が、一歩。それから、もう一歩。\nすぐ前で、だれかが息をした。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -1
+                }
+              ],
+              "next": {
+                "byHidden": "who",
+                "map": {
+                  "calm": "plug_calm",
+                  "early": "plug_early",
+                  "gone": "plug_gone"
+                }
+              },
+              "illust": "doubt_photo_dark"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "一人で離れる",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "音を立てずに、通路を離れた。\nうしろで、また白い光がはじける。\n自分の影が、前に長くのびた。\nカーテンは、閉まったままだった。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_photo_row",
+                        "value": true
+                      }
+                    ],
+                    "illust": "doubt_photo_booth"
+                  },
+                  "early": {
+                    "text": "音を立てずに、通路を離れた。\nうしろで、また白い光がはじける。\n自分の影が、前に長くのびた。\nカーテンは、閉まったままだった。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_photo_mother",
+                        "value": true
+                      }
+                    ],
+                    "illust": "doubt_photo_booth"
+                  },
+                  "gone": {
+                    "text": "音を立てずに、通路を離れた。\nうしろで、また白い光がはじける。\n自分の影が、前に長くのびた。\nカーテンは、閉まったままだった。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_photo_chair",
+                        "value": true
+                      }
+                    ],
+                    "illust": "doubt_photo_booth"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "open_calm": {
+        "text": "男は、両手で顔をかくしていた。\n「見ないで。もう、赤いんです」\n指のあいだから、目が見える。\n泣きはらした、黒い目だった。",
+        "illust": "doubt_photo_hide",
+        "choices": [
+          {
+            "id": "show",
+            "label": "写真を見せる",
+            "kind": "auto",
+            "success": {
+              "text": "赤ん坊の写真を、男に渡した。\n「この子も、赤い……」と言って\n自分の写真と、何度も見くらべる。\n「……じゃあ、ぼくは、まだ」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_photo_wall",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_photo_hide"
+            }
+          }
+        ]
+      },
+      "open_early": {
+        "text": "男は、前を向いたまま笑っていた。\n「動かないで。いま、光りますから」\n光の中で、首の歯形が見えた。\n立てたえりで、かくしていたのだ。",
+        "illust": "doubt_photo_bite",
+        "choices": [
+          {
+            "id": "stay",
+            "label": "光がやむのを待つ",
+            "kind": "auto",
+            "success": {
+              "text": "「笑ってるのを、母に送るんです」\n男は、出てきた写真をふって乾かす。\n四枚とも、目が赤かった。\n「……写真のせい、ですよね」",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -1
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_photo_mother",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_photo_bite"
+            }
+          }
+        ]
+      },
+      "open_gone": {
+        "text": "男は、背すじをのばして座っていた。\n「…撮影中ゥ……デスゥゥ……」\n光がはじける。ふり向いた目は\n写真と同じに、赤いままだった。",
+        "illust": "doubt_photo_eyes",
+        "choices": [
+          {
+            "id": "shut",
+            "label": "カーテンを閉める",
+            "kind": "auto",
+            "success": {
+              "text": "閉めた布ごと、腕を噛まれた。\n「…順番ンン……守ッテェェ……」\nまた光がはじけ、男は前を向く。\nそのすきに、通路を走りぬけた。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -3
+                },
+                {
+                  "type": "infect",
+                  "chance": 0.35
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_photo_chair",
+                  "value": true
+                }
+              ],
+              "fx": "shake",
+              "illust": "doubt_photo_eyes"
+            }
+          }
+        ]
+      },
+      "plug_calm": {
+        "text": "「……消してくれたんですか」\n男の声は、震えていた。\n「次は赤くないかもって思うと\n　どうしても、やめられなくて」",
+        "illust": "doubt_photo_dark",
+        "choices": [
+          {
+            "id": "light",
+            "label": "明かりで照らす",
+            "kind": "auto",
+            "success": {
+              "text": "男が、まぶしそうに目を細めた。\n「どうですか」と、小さな声で聞く。\n黒い目だった。そう伝えると\n男は、床に座りこんで泣いた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_photo_wall",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_photo_hide"
+            }
+          }
+        ]
+      },
+      "plug_early": {
+        "text": "「あと一枚、だったのにな」\nおだやかな声だった。熱い手が\nこちらの手をさがして、つかむ。\n何か四角い物を、にぎらせた。",
+        "illust": "doubt_photo_dark",
+        "choices": [
+          {
+            "id": "light",
+            "label": "明かりで照らす",
+            "kind": "auto",
+            "success": {
+              "text": "写真だった。男が、少し笑っている。\nうらに、『母へ』と書いてあった。\n顔を上げると、もうだれもいない。\n靴音だけが、遠くなっていく。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_photo_mother",
+                  "value": true
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "plug_gone": {
+        "text": "「…終ワリィ……デスカァァ……」\n熱い息が、顔にかかった。\nだが、噛みついてはこない。\n写真が出るのを、待っているのだ。",
+        "illust": "doubt_photo_dark",
+        "choices": [
+          {
+            "id": "hand",
+            "label": "写真を渡す",
+            "kind": "auto",
+            "success": {
+              "text": "拾った写真を、男の手にのせた。\n「ありがとう。よく撮れてますね」\nきれいな、ふつうの声だった。\n男は、暗い椅子に戻っていった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_photo_chair",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_photo_dark"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_photo_row",
+    "title": "仲間だと思った",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_photo_row",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "感染者が三人、道に立っていた。\nそのまん中へ、若い男が歩いていく。\n真新しい革靴に、見覚えがあった。\n写真の束を、手に持っている。",
+            "next": "目を見る"
+          },
+          {
+            "text": "赤くなかった。どこにも傷はない。\n「ぼくも、感染してますから」と\n男は、感染者に笑いかけている。\n写真の赤い目を、信じたのだ。",
+            "illust": "doubt_photo_crowd"
+          }
+        ],
+        "text": "感染者は、感染した人を襲わない。\nだから平気だと、男は思っている。\n一人が、男のほうへ首を向けた。",
+        "illust": "doubt_photo_crowd",
+        "choices": [
+          {
+            "id": "run",
+            "label": "手をつかむ",
+            "kind": "check",
+            "check": {
+              "stat": "AGI",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "男の手をつかんで、角まで走った。\n足音が三つ、すぐうしろを過ぎる。\n「どうして、追ってくるんですか」\n正常だからだ、と教えた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ]
+            },
+            "failure": {
+              "text": "つかむ前に、三人が走りだした。\n男は、両手を広げて待っている。\n「ほら。仲間には、何も……」\nその先は、見ていられなかった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "doubt_photo_crowd"
+            },
+            "mates": {
+              "mio": {
+                "success": "ミオが、男の袖をつかんで走る。\n足音が三つ、すぐうしろを過ぎた。\n「目、赤くないです。本当に」\n男は、自分のまぶたをさわった。",
+                "failure": "ミオの手は、あと少し届かない。\n三人が、男のほうへ走りだした。\n「ほら。仲間には、何も……」\nミオの目を、手でふさいだ。"
+              },
+              "makoto": {
+                "success": "誠が、男を路地へ引きずりこんだ。\n足音が三つ、すぐうしろを過ぎる。\n「追われましたね。正常ですよ」\n聞いた男は、その場に座りこんだ。",
+                "failure": "誠の手を、男がふりほどいた。\n「ぼくは、平気ですから」\n三人が、男のほうへ走りだす。\n誠は、ずっと下を向いていた。"
+              }
+            }
+          },
+          {
+            "id": "lure",
+            "label": "おとりになる",
+            "kind": "auto",
+            "success": {
+              "text": "空き缶を、思いきりけとばした。\n三人が、こちらへ走ってくる。\n転んで、路地を回って、まいた。\n戻ると、男は写真を破いていた。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -2
+                },
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_photo_wall",
+    "title": "赤い目の写真",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_photo_wall",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "塀いっぱいに、写真がはってある。\nどの顔も、目がまっ赤だった。\n思わず、足が止まる。\nはしに、貼り紙が一枚あった。",
+            "next": "貼り紙を読む"
+          },
+          {
+            "text": "『みんな、正常な人です。\n　目が赤いのは、フラッシュです。\n　ご家族を、さがしています』\nあの若い男が、手をふっていた。",
+            "illust": "doubt_photo_wall"
+          }
+        ],
+        "text": "インスタントカメラを下げている。\n「一枚、撮りませんか」\nもう、顔をかくしていなかった。",
+        "illust": "doubt_photo_wall",
+        "choices": [
+          {
+            "id": "smile",
+            "label": "撮ってもらう",
+            "kind": "auto",
+            "success": {
+              "text": "「はい、笑って」と、男が言う。\n光に、二人とも目をつぶった。\n出てきた写真の目は、やはり赤い。\n見せ合って、しばらく笑った。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                }
+              ],
+              "illust": "doubt_photo_wall"
+            }
+          },
+          {
+            "id": "share",
+            "label": "食材を分ける",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "food"
+              },
+              "label": "［要：食材］"
+            },
+            "success": {
+              "text": "「となりに、五人いるんです。\n　写真を見て、集まってきて」\n窓の奥で、手がいくつもふられた。\n老人が、深く頭を下げている。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "doubt_photo_wall"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_photo_mother",
+    "title": "母への封筒",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_photo_mother",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "ポストの口から、封筒がはみ出ていた。\n宛名は、すぐ近くの町になっている。\n下の道に、真新しい革靴が片方だけ\n落ちていた。まだ、温かかった。",
+            "illust": "doubt_photo_post",
+            "next": "封筒をあける"
+          },
+          {
+            "text": "あの若い男の写真が、入っていた。\nどの顔も、少しだけ笑っている。\n一枚だけ、えりがずれていた。\n首に、歯形が写っている。",
+            "illust": "doubt_photo_post"
+          }
+        ],
+        "text": "『母さん。仕事が、決まりました。\n　元気です。目が赤いのは\n　写真のせいです』",
+        "illust": "doubt_photo_post",
+        "choices": [
+          {
+            "id": "deliver",
+            "label": "母親へ届ける",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "歯形の写真だけ、ぬいて渡した。\n「あら、目がまっ赤」と母親が笑う。\n「昔から、写真が下手でねえ」\n写真を胸に当てて、戸を閉めた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ]
+            },
+            "failure": {
+              "text": "渡す手が、震えてしまった。\n母親は、一枚ずつ写真をめくる。\n「……この子、首をどうしたの」\n答えられずに、頭を下げた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            },
+            "mates": {
+              "chizuru": {
+                "success": "千鶴が、歯形の写真だけぬいた。\n「いい息子さんだね」と渡すと\n母親は、うれしそうにうなずく。\n角を曲がってから、千鶴は泣いた。",
+                "failure": "千鶴は、戸の前で動けなくなった。\n「……だめだ。私には言えないよ」\n封筒だけを、戸口に置いて帰る。\nうしろで、戸の開く音がした。"
+              }
+            }
+          },
+          {
+            "id": "drop",
+            "label": "ポストに戻す",
+            "kind": "auto",
+            "success": {
+              "text": "封筒を、奥まで押しこんだ。\n底で、軽い音が一つする。\n集めに来る人は、もういない。\n革靴を、ポストの横にそろえた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "doubt_photo_post"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_photo_chair",
+    "title": "面接",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_photo_chair",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "道のまん中に、椅子が二つあった。\n若い男が、片方に座っている。\n真新しい革靴の、ひもをほどいて\nまた、同じように結びなおした。",
+            "next": "顔を見る"
+          },
+          {
+            "text": "目が赤い。今度は、写真ではない。\n感染している。膝の上に、写真を\nはった紙を、大事そうに置いていた。\n「…ヨロシクゥ…オ願イシマスゥ…」",
+            "illust": "doubt_photo_chair"
+          }
+        ],
+        "text": "面接が始まるのを、待っているのだ。\n道は、車と椅子でふさがっている。\n進むには、前を通るしかない。",
+        "illust": "doubt_photo_chair",
+        "choices": [
+          {
+            "id": "sit",
+            "label": "向かいに座る",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "座って、紙を受けとった。\n「よく分かりました。合格です」\n「……ありがとうございます」\n男は頭を下げ、帰っていった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ],
+              "illust": "doubt_photo_chair"
+            },
+            "failure": {
+              "text": "名前を聞くと、男の口が止まった。\n「…ナマエェ……ナマエハァァ……」\n思い出せずに、腕を引っかかれた。\n椅子を倒して、その場を逃げた。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -2
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "fx": "shake",
+              "illust": "doubt_photo_chair"
+            },
+            "mates": {
+              "kato": {
+                "success": "加藤が、制帽を膝に置いて座った。\n「まじめそうな方だ。合格です」\n「……ありがとうございます」\n男は頭を下げ、帰っていった。",
+                "failure": "「お名前は」と、加藤が聞いた。\n「…ナマエェ……ナマエハァァ……」\n男が、加藤につかみかかる。\nかばった腕を、引っかかれた。"
+              }
+            }
+          },
+          {
+            "id": "round",
+            "label": "回り道（30分）",
+            "kind": "auto",
+            "success": {
+              "text": "路地を回って、反対側へ出た。\nふり返ると、男は立ち上がって\n空っぽの椅子に、頭を下げていた。\nそれから、また座りなおした。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "doubt_photo_chair"
+            }
+          }
+        ]
+      }
+    }
   }
 ]

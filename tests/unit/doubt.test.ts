@@ -40,7 +40,7 @@ const shown = (s: RunState): string[] => visibleChoices(s, c).map((x) => x.id);
 const decide = (who: Who): RunState => on(choose(on(choose(met(who), 'who')), 'time'));
 
 describe('正常か感染者か分からない人（GDD C107）', () => {
-  it('住宅街を探索して敵に会わなければ、ほかの出来事より先に出る。1周に1本まで', () => {
+  it('住宅街を探索して敵に会わなければ、ほかの出来事より先に出る。続きに会うまで、次は出ない', () => {
     let seen = 0;
     for (let seed = 1; seed <= 60; seed++) {
       const s = step(walker(seed), { type: 'explore' }, c);
@@ -135,19 +135,23 @@ describe('正常か感染者か分からない人（GDD C107）', () => {
     expect(home).toBeGreaterThan(20);
   });
 
-  it('1周に1本まで。バスを待つ女に会ったら、床屋には会わない', () => {
-    const at = (seed: number, n: number): string | undefined => {
+  it('1周に2本まで。バスを待つ女に会ったら、続きに会うまで床屋には会わない。3本目は出ない', () => {
+    const at = (seed: number, ...met: string[]): string | undefined => {
       const s = walker(seed);
       s.locationId = 'shopping';
-      if (n) s.eventCounts['ev_doubt_bus'] = n;
+      for (const id of met) s.eventCounts[id] = 1;
       return step(s, { type: 'explore' }, c).event?.eventId;
     };
     let seen = 0;
+    let second = 0;
     for (let seed = 1; seed <= 60; seed++) {
-      if (at(seed, 0) === 'ev_doubt_barber') seen++;
-      expect(at(seed, 1)).not.toBe('ev_doubt_barber');
+      if (at(seed) === 'ev_doubt_barber') seen++;
+      expect(at(seed, 'ev_doubt_bus')).not.toBe('ev_doubt_barber');
+      if (at(seed, 'ev_doubt_bus', 'ev_doubt_bus_bag') === 'ev_doubt_barber') second++;
+      expect(at(seed, 'ev_doubt_bus', 'ev_doubt_bus_bag', 'ev_doubt_window', 'ev_doubt_window_dog')).not.toBe('ev_doubt_barber');
     }
     expect(seen).toBeGreaterThan(10);
+    expect(second).toBe(seen);
   });
 
   it('前の版のセーブ（doubt がない）でも、続きは出ない', () => {
@@ -329,5 +333,72 @@ describe('回ってきた手紙（4本目）', () => {
     expect(pages()).not.toContain('ミオ');
     s.companions = [{ id: 'mio', status: 'with', trust: 50, fear: 0 } as RunState['companions'][number]];
     expect(pages()).toContain('先輩たち');
+  });
+});
+
+describe('証明写真（5本目）', () => {
+  const booth = c.events.find((e) => e.id === 'ev_doubt_photo')!;
+  const sit = (who: Who): RunState => {
+    const s = walker(1);
+    s.locationId = 'station';
+    startEvent(ctxOf(s), booth);
+    s.event!.hidden['who'] = who;
+    return s;
+  };
+  const chosen = (who: Who): RunState => on(choose(on(choose(sit(who), 'voice')), 'coin'));
+
+  it('駅前を探索すると出る。はじまりのページと、離れた時の文は、どの状態でも同じ', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = walker(seed);
+      s.locationId = 'station';
+      if (step(s, { type: 'explore' }, c).event?.eventId === 'ev_doubt_photo') seen++;
+    }
+    expect(seen).toBeGreaterThan(10);
+    const intro = STATES.map((w) => JSON.stringify(shownPages(sit(w), c, booth.nodes['start']!.pages!)));
+    expect(new Set(intro).size).toBe(1);
+    const bye = STATES.map((w) => choose(chosen(w), 'leave').event?.result?.text);
+    expect(bye[0]).toContain('通路を離れた');
+    expect(new Set(bye).size).toBe(1);
+  });
+
+  it('選ぶ前に、正常な人の目も赤く写ることを、必ず教える', () => {
+    const text = shownPages(sit('calm'), c, booth.nodes['start']!.pages!).map((p) => p.text);
+    expect(text.join().replaceAll('\n', '')).toContain('この機械では正常な人の目も、赤く写る');
+  });
+
+  it('心の声は、どの主人公でも1つだけ出る', () => {
+    for (const ch of c.characters) {
+      const s = sit('calm');
+      s.player.characterId = ch.id;
+      expect(shownPages(s, c, booth.nodes['start']!.pages!).filter((p) => p.thought), ch.id).toHaveLength(1);
+    }
+  });
+
+  it('状態としたことで続きが決まり、結果の数字も合う。電源を抜くと、精神力が1減る', () => {
+    // [続き, 絶望値, 精神力]
+    const want: Record<Who, Record<string, [string, number, number]>> = {
+      calm: { open: ['wall', -4, 0], plug: ['wall', -3, 0], leave: ['row', 2, 0] },
+      early: { open: ['mother', 1, -1], plug: ['mother', 1, -1], leave: ['mother', 2, 0] },
+      gone: { open: ['chair', 0, 0], plug: ['chair', -1, -1], leave: ['chair', 2, 0] },
+    };
+    for (const who of STATES)
+      for (const [act, [end, despair, mind]] of Object.entries(want[who])) {
+        let s = chosen(who);
+        expect(shown(s)).toEqual(['open', 'plug', 'leave']);
+        s.player.hp = 15;
+        s.player.mind = 12;
+        s.despair = 40;
+        s = choose(s, act);
+        for (let i = 0; i < 6 && s.event; i++) s = s.event.result ? on(s) : choose(s, shown(s)[0]!);
+        expect(s.phase).toBe('area');
+        expect(s.despair - 40, `${who}/${act}`).toBe(despair);
+        expect(s.player.mind - 12, `${who}/${act}`).toBe(mind);
+        // 噛まれるのは、感染した男のカーテンを開けた場合だけ
+        expect(s.player.hp, `${who}/${act}`).toBe(who === 'gone' && act === 'open' ? 12 : 15);
+        s.clock = s.doubt!.at + DOUBT_GAP;
+        expect(nextDoubt(s, c)?.id, `${who}/${act}`).toBe(`ev_doubt_photo_${end}`);
+        expect(afters.filter((e) => s.flags[e.id.replace('ev_', '')])).toHaveLength(1);
+      }
   });
 });
