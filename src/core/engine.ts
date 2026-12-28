@@ -3,6 +3,7 @@
  * step(状態, コマンド) → 次の状態。元の状態は書き換えない（純粋な関数）。
  * 同じシード・同じコマンド列なら、必ず同じ結果になる。
  */
+import { marchStep, nextMarch } from './march';
 import { byId } from './content';
 import { executeRound, startCombat, useItemEffect } from './combat';
 import {
@@ -21,6 +22,7 @@ import {
   infectionTick,
   onQuestComplete,
   onWorldChange,
+  marchSpeak,
   mateSpeak,
   onCallerDefeated,
   presentCompanions,
@@ -313,6 +315,8 @@ function letMateSpeak(ctx: Ctx, cmd: Command): void {
   const cue = s.mateCue;
   delete s.mateCue;
   if (s.phase === 'hub' || s.notices.length > 0) return;
+  // 「行進」に初めて会ったあとは、見おぼえのある仲間が先に話す
+  if (s.march && marchStep(s, ctx.c) === 1 && marchSpeak(ctx, s.march.with)) return;
   const cues: (MateCue | 'arrive')[] = cue ? [cue] : [];
   if (['travel', 'arrive', 'explore', 'continue'].includes(cmd.type) && isNight(s.clock)) cues.push(...(s.flags['blackout'] ? (['blackout'] as const) : []), 'night');
   mateSpeak(ctx, cues);
@@ -597,6 +601,16 @@ export function streetEvents(s: RunState, c: Content): EventDef[] {
   return all.filter((e) => (s.eventCounts[e.id] ?? 0) < e.repeatPolicy.maxPerRun && e.conditions.every((x) => evalCondition(s, c, x)));
 }
 
+/** 拠点へ帰る道で、襲撃がなければ、事件「行進」の次の場面に会う（GDD C106） */
+function maybeMarch(ctx: Ctx): boolean {
+  const { s, c } = ctx;
+  const ev = nextMarch(s, c);
+  if (!ev || s.phase !== 'hub') return false;
+  s.march = { at: s.clock, with: presentCompanions(s).map((x) => x.id) };
+  startEvent(ctx, ev);
+  return true;
+}
+
 /** 場所を移った時、敵に会わなければ、街の出来事が起きることがある。着いた時の場面は、そのあとに読む */
 function maybeStreet(ctx: Ctx): boolean {
   const list = streetEvents(ctx.s, ctx.c);
@@ -622,7 +636,7 @@ function travel(ctx: Ctx, to: string): void {
   if (loc.kind === 'area' && maybeStreet(ctx)) return;
   s.mateCue = 'arrive';
   returnToLocation(s, c);
-  if (loc.kind === 'base') maybeRaid(ctx, 'back');
+  if (loc.kind === 'base' && !maybeRaid(ctx, 'back')) maybeMarch(ctx);
 }
 
 /** 着いた時の場面を読み終わった：もう出さないようにして、結びの文を出す（時間は進まない） */
@@ -737,6 +751,7 @@ function explore(ctx: Ctx): void {
     (e) =>
       e.kind === 'random' &&
       !e.onTheWay &&
+      !e.march &&
       (e.area === s.locationId || e.area === '*') &&
       (s.eventCounts[e.id] ?? 0) < e.repeatPolicy.maxPerRun &&
       // もう知っている真相の断片、もう会った仲間のイベントは出ない
@@ -1884,7 +1899,10 @@ function baseAction(ctx: Ctx, id: BaseActionId): void {
       let hint = s.nextWorldChange ? (t.news.hints[s.nextWorldChange] ?? t.news.noHint) : t.news.noHint;
       // ［情報網］：次に起きる崩壊の名前まで分かる
       if (s.nextWorldChange && hasTrait(s, c, 'newsPrecise')) hint += `\n（情報網：次は「${byId(c.worldChanges, s.nextWorldChange).name}」）`;
-      text = `${story ? t.news.tvAfter : t.news.tv}\n${lines.join('\n')}\n\n${hint}`;
+      // 「行進」に会う前に1度だけ、駅前を回る列が映る（GDD C106）
+      const march = marchStep(s, c) === 0 && !s.flags['march_news'];
+      if (march) s.flags['march_news'] = true;
+      text = `${march ? t.news.march : story ? t.news.tvAfter : t.news.tv}\n${lines.join('\n')}\n\n${hint}`;
       break;
     }
     case 'barricade':

@@ -405,6 +405,11 @@ export function validate(root) {
   };
   // レベルアップの演出の文（GDD C76）：Lv2から、上がったあとのレベル順。19文字×2行まで
   const ups = get('text/story.json')?.levelUp ?? [];
+  // 「行進」に会ったあと、場所の描写に足す文は、1行だけ
+  for (const l of get('text/story.json')?.march ?? []) {
+    if (!l.text || l.text.length > 19) errors.push(`march: 描写に足す文は19文字まで（${l.text}）`);
+    for (const x of l.if ?? []) checkCondition(x, 'march');
+  }
   if (ups[0]?.level !== 2) errors.push('levelUp: 最初の文は Lv2');
   ups.forEach((x, i) => {
     if (i > 0 && !(x.level > ups[i - 1].level)) errors.push(`levelUp: レベルの順に並べる（${x.level}）`);
@@ -467,6 +472,13 @@ export function validate(root) {
       if (ev.repeatPolicy?.maxPerRun !== 1) errors.push(`${where}: 街の出来事は1周に1度だけ（maxPerRun: 1）`);
       const texts = Object.values(ev.nodes ?? {}).flatMap((n) => [...(n.pages ?? []).map((p) => p.text), n.text, ...n.choices.flatMap((ch) => [ch.success?.text, ch.failure?.text, ...Object.values(ch.mates ?? {}).flatMap((m) => [m.success, m.failure])])]);
       for (const t of texts.filter((x) => typeof x === 'string')) if (t.split('\n').length > 4 || t.split('\n').some((l) => l.length > 19)) errors.push(`${where}: 19文字×4行まで：${t.split('\n')[0]}`);
+    }
+    // 事件「行進」：拠点へ帰る道で、1回目から順番に会う（GDD C106）
+    if (ev.march !== undefined) {
+      if (![1, 2, 3].includes(ev.march) || ev.kind !== 'random' || ev.onTheWay) errors.push(`${where}: 行進（march: 1〜3）は、ランダムイベントだけ`);
+      if (ev.repeatPolicy?.maxPerRun !== 1) errors.push(`${where}: 行進の場面は1周に1度だけ（maxPerRun: 1）`);
+      const texts = Object.values(ev.nodes ?? {}).flatMap((n) => [...(n.pages ?? []).map((p) => p.text), n.text, ...n.choices.flatMap((ch) => [ch.success?.text, ch.failure?.text])]);
+      for (const t of texts.filter((x) => typeof x === 'string')) checkRows(t, where);
     }
     const isRaid = ev.kind === 'raid';
     if (isRaid !== !!ev.raid) errors.push(`${where}: 拠点の襲撃（kind: raid）には、相手と形（raid）が要る。ほかの種類には書かない`);
@@ -598,7 +610,7 @@ export function validate(root) {
         for (const [label, out] of [...spread('成功', ch.success), ...spread('失敗', ch.failure)]) {
           const effects = out.effects ?? [];
           // メモに残すだけの「手がかり（clue）」は数えない
-          if (effects.filter((e) => e.type !== 'clue').length > (isRaid ? 3 : 2)) errors.push(`${cw}(${label}): 効果は${isRaid ? 3 : 2}つまで`);
+          if (effects.filter((e) => e.type !== 'clue' && !(ev.march && e.type === 'flag')).length > (isRaid ? 3 : 2)) errors.push(`${cw}(${label}): 効果は${isRaid ? 3 : 2}つまで`);
           if (out.illust !== undefined && (typeof out.illust !== 'string' || !out.text || ev.illust !== undefined)) errors.push(`${cw}(${label}): 結果の挿絵（illust）は、文のある結果と、ずっと出しておく挿絵のないイベントだけ`);
           if (ev.kind === 'shade' && !out.text) errors.push(`${cw}(${label}): 影の結果には文が要る`);
           if ((mystery || ev.kind === 'shade' || isRaid) && out.text) checkRows(out.text, `${cw}(${label})`);
@@ -929,6 +941,7 @@ export function validate(root) {
         checkRows(t, `voices ${cp.id} ${part}.${k}`);
       }
     }
+    if (vo?.march !== undefined) checkRows(vo.march, `voices ${cp.id} march`);
     if (!Number.isInteger(cp.age) || cp.age < 1) errors.push(`companion ${cp.id}: 年齢（age）は1以上の整数`);
     if (cp.teachRecipe !== undefined) ref('recipe', cp.teachRecipe, `companion ${cp.id}`);
     const w = `companion ${cp.id}`;

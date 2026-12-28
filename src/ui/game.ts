@@ -806,7 +806,11 @@ export function mountGame(
     // 倒れた結末の絵（病んだあとの景色など）は、最後の場所とは限らない。地名は記録の表だけに出す
     if (s.phase === 'result') return s.outcome?.kind === 'defeat' && endingIllust() ? '' : lastPlace(s, c);
     const loc = byId(c.locations, s.locationId).name.replace(/（.*）/, '');
-    if (s.event) return `${loc} / ${byId(c.events, s.event.eventId).title}`;
+    if (s.event) {
+      const ev = byId(c.events, s.event.eventId);
+      // 「行進」は、拠点へ帰る道の途中で会う
+      return `${ev.march ? '帰り道' : loc} / ${ev.title}`;
+    }
     if (s.shop.inside && s.phase === 'area') return `${loc} / ${c.shop.shopName}`;
     if (inClinic(s)) return `${loc} / ${c.clinic.name}`;
     // 後日談のあいだも、どの依頼の話かを帯に出す

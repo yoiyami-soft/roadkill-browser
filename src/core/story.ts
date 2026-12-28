@@ -165,6 +165,9 @@ export function areaText(s: RunState, c: Content, loc: LocationDef): string {
     const mix = l.mix ? (loc.lines ?? []).filter((x) => x.mix && x.slot === l.slot && fits(x)) : [l];
     out.push((mix[mixIndex(s, loc.id + l.slot, mix.length)] ?? l).text);
   }
+  // 事件「行進」：会ったあとは、どの場所でも、ときどき足音などの1行が付く（GDD C106）
+  const march = c.text.march.find(fits);
+  if (march && out.length < AREA_LINES_MAX && mixIndex(s, loc.id + 'march', 3) === 0) out.push(march.text);
   return out.length ? out.join('\n') : loc.description;
 }
 

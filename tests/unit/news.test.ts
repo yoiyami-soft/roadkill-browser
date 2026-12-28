@@ -55,7 +55,8 @@ describe('街のニュース', () => {
   });
 
   it('話を読んだあとに、街の様子と次の崩壊のヒントが出る', () => {
-    const { after, screen } = watch(hub());
+    // 「行進」に会う前の1回目だけは、駅前の列が映る（march.test.ts）。ここでは、もう見たあとにする
+    const { after, screen } = watch(hub((s) => (s.flags['march_news'] = true)));
     const t = c.text.safehouse.news;
     expect(screen.news?.read).toBe(screen.news?.story.pages.length);
     expect(after.lastResult?.text).toContain(t.tvAfter);

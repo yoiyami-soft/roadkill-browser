@@ -1,0 +1,634 @@
+[
+  {
+    "id": "ev_march_1",
+    "title": "歩こう会",
+    "area": "residential",
+    "kind": "random",
+    "march": 1,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "道の先から、足音が来る。\n何人もの足が、そろっていた。\n感染者なら、走ってくるはずだ。\n念のため、電柱の陰に入った。",
+            "next": "電柱からのぞく",
+            "music": "stop",
+            "sfx": "step"
+          },
+          {
+            "text": "お年寄りが、七人歩いてくる。\nそろいの帽子に、運動靴。\n胸には、番号の札があった。\n『灰見歩こう会　三番』",
+            "illust": "march_seven"
+          },
+          {
+            "text": "（駅前を回っていた、四人の客。\n　名前を呼んだら、走ってきた。\n　……こんどは、声を出さない）",
+            "illust": "march_seven",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "aoi"
+              }
+            ]
+          },
+          {
+            "text": "（二週間前に、記事に書いた。\n　「夜中に歩く人たち」。\n　十二行で終わらせた話が、\n　目の前を、歩いている）",
+            "illust": "march_seven",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ]
+          },
+          {
+            "text": "月に一度、駅前に集まる会だ。\n街を一周して、また駅前に戻る。\n騒ぎの日が、その日だったらしい。\nあれから、ずっと歩いている。",
+            "illust": "march_seven",
+            "next": "先頭の顔を見る"
+          },
+          {
+            "text": "先頭の女が、腕を大きくふる。\n「…イチィ、ニィ……イチィ、ニィ」\n目が、赤い。うしろの六人も、\n全員、感染していた。",
+            "illust": "march_seven",
+            "next": "列の最後を見る"
+          },
+          {
+            "text": "七人のうしろに、もう一人いる。\n中学生くらいの、子どもだった。\n水筒を三本、肩から下げている。\nその子だけ、目が赤くない。",
+            "illust": "march_child",
+            "music": "scene"
+          },
+          {
+            "text": "「止まらないでください。\n　同じ速さなら、平気です」\n前を向いたまま、小声で言う。\nとなりに並んで、歩くことにした。",
+            "illust": "march_child"
+          },
+          {
+            "text": "「先頭が、祖母なんです。\n　止めると、暴れるから。\n　歩いてるあいだは、\n　いつもの、おばあちゃんです」",
+            "illust": "march_child"
+          },
+          {
+            "text": "「夕方、駅前に迎えに来たんです。\n　でも、係の人がいなくて。\n　だれも、終わりと言わないから\n　みんな、また歩きだすんです」",
+            "illust": "march_child"
+          }
+        ],
+        "text": "子どもは、片足を引いていた。\n靴のかかとに、血がにじんでいる。",
+        "illust": "march_child",
+        "choices": [
+          {
+            "id": "bandage",
+            "label": "かかとに包帯を巻く",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasItem",
+                "itemId": "m_bandage"
+              },
+              "label": "［要：簡易包帯］"
+            },
+            "success": {
+              "text": "塀に座らせて、急いで巻いた。\n足音が聞こえているうちに、\n列のうしろへ、二人で戻る。\n「これなら、もう一周できます」",
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "m_bandage",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "flag",
+                  "key": "march_helped",
+                  "value": true
+                }
+              ],
+              "illust": "march_child"
+            }
+          },
+          {
+            "id": "rest",
+            "label": "「夜は休め」と言う",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "「でも、見失ったら……」\n街を一周する会なのだから、\n待っていれば、ここへ戻ってくる。\nそう言うと、やっとうなずいた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "flag",
+                  "key": "march_helped",
+                  "value": true
+                }
+              ],
+              "illust": "march_child"
+            },
+            "failure": {
+              "text": "つい、声が大きくなった。\n七人の足が、ぴたりと止まる。\n「歩いて。早く、歩いてください」\n背中を押されて、足を動かした。",
+              "effects": [
+                {
+                  "type": "noise",
+                  "value": 2
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "march_seven"
+            },
+            "mates": {
+              "kato": {
+                "success": "加藤が、となりに並んで歩いた。\n「警察からの、お願いだ。\n　夜は寝る。それが君の当番だ」\n子どもは、小さく敬礼を返した。",
+                "failure": "加藤の声に、先頭が振り向いた。\n「…イチィ……ニィィ……」\n加藤は、両手を上げて下がった。\n「すまない。おどかしたな」"
+              }
+            }
+          },
+          {
+            "id": "leave",
+            "label": "少しずつ離れる",
+            "kind": "auto",
+            "success": {
+              "text": "歩く速さを落として、列を離れた。\n子どもは、一度だけふり返り、\n先頭のほうへ向き直った。\n足音は、そろったまま遠ざかる。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "march_seven"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_march_2",
+    "title": "名前の布",
+    "area": "residential",
+    "kind": "random",
+    "march": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "そろった足音が、また来る。\n前に会った時より、ずっと重い。\n道ばたの空き缶が、足音のたびに\n少しずつ、横へ動いていた。",
+            "next": "列を待つ",
+            "sfx": "step"
+          },
+          {
+            "text": "列は、四十人ほどに増えていた。\n寝巻きの人。仕事着の人。\n先頭の女のうしろで、全員が\n同じように、腕をふっている。"
+          },
+          {
+            "text": "路地から、感染者が走ってきた。\nこちらへ来る前に、列とぶつかる。\n肩を押されて、二歩、三歩。\nもう、足がそろっていた。",
+            "next": "子どもをさがす"
+          },
+          {
+            "text": "あの子は、列の横を歩いていた。\n入ったばかりの、寝巻きの男に\n安全ピンで、布をつけている。\n男は、されるままに歩いていた。",
+            "illust": "march_names"
+          },
+          {
+            "text": "『名前不明　寝巻き　左に金歯』\n布には、そう書いてある。\n「治った時に、帰す家が\n　分からないと、困るから」",
+            "illust": "march_names"
+          },
+          {
+            "text": "字を書く手が、ふるえていた。\n肩の水筒は、三本とも空だ。\n列が止まらないので、\nくみに行けないのだという。",
+            "illust": "march_names"
+          }
+        ],
+        "text": "「あの、お名前を聞いても\n　いいですか。……念のため」\n何の念のためかは、聞かずに\n自分の名前を、教えた。",
+        "illust": "march_names",
+        "choices": [
+          {
+            "id": "water",
+            "label": "水を分ける",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "water"
+              },
+              "label": "［要：水］"
+            },
+            "success": {
+              "text": "歩きながら、水筒に水を移した。\n子どもは一本を、一息で飲む。\nあとの二本は、ふたを閉めた。\n「これは、おばあちゃんの分です」",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "water",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "flag",
+                  "key": "march_helped",
+                  "value": true
+                }
+              ],
+              "illust": "march_names"
+            }
+          },
+          {
+            "id": "search",
+            "label": "名前を調べる",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "定期入れと、上着の裏の名前。\n見る所を教えると、早かった。\n『名前不明』が、六人減る。\n「この人、となりの組の先生だ」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "flag",
+                  "key": "march_helped",
+                  "value": true
+                }
+              ],
+              "illust": "march_names"
+            },
+            "failure": {
+              "text": "男の胸ポケットに、指を入れた。\n赤い目が、ゆっくり下を向く。\n「…ソレハァ……ワタシノォ……」\n手を引いて、また足をそろえた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "mind",
+                  "value": -1
+                }
+              ],
+              "illust": "march_names"
+            },
+            "mates": {
+              "ritsu": {
+                "success": "律が、歩きながら手帳を開いた。\n「服と、持ち物も書きましょう。\n　それで、家族が見つけられます」\n布の字が、少しずつ増えていく。",
+                "failure": "律のペンが、一人の前で止まる。\n「この人、図書館に、毎週……」\nそれきり、律は何も言わない。\n二人で、少しずつ列を離れた。"
+              },
+              "sayuri": {
+                "success": "小百合が、男のそでをめくった。\n「病院の、手首の札があるでしょ。\n　名前も、血液型も書いてあるの」\n子どもは、四人分を書き直した。",
+                "failure": "小百合が、女の顔をのぞきこむ。\n「……薬、取りに来てたのに。\n　名前が、出てこない」\n小百合は、もう一度だけ見た。"
+              }
+            }
+          },
+          {
+            "id": "leave",
+            "label": "ここで別れる",
+            "kind": "auto",
+            "success": {
+              "text": "子どもは、深く頭を下げた。\n新しい布を出して、何か書く。\n書きおえると、だれにもつけず、\n束のいちばん上に重ねた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "march_names"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_march_3",
+    "title": "終わりの合図",
+    "area": "residential",
+    "kind": "random",
+    "march": 3,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "march_helped",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "足の裏に、地面の揺れが届く。\n大勢が、足をそろえているのだ。\n列は、道いっぱいに広がって\n見えなくなる先まで続いていた。",
+            "illust": "march_line",
+            "music": "stop",
+            "sfx": "step"
+          },
+          {
+            "text": "どの人の胸にも、布がある。\n番号ではなく、字が書いてあった。\n『酒屋の奥さん』\n『名前不明　青い毛糸の服』",
+            "illust": "march_line"
+          },
+          {
+            "text": "列の横に、あの子がいた。\n布の束と、太いペンを持っている。\n「いまので、百四十二人目です。\n　全員、布をつけました」",
+            "illust": "march_names",
+            "next": "布の束を見る",
+            "music": "scene"
+          },
+          {
+            "text": "いちばん上の布に、字がある。\nもう、名前が書いてあった。\n前に会った時、聞かれて答えた、\n自分の名前だった。",
+            "illust": "march_names"
+          },
+          {
+            "text": "「もし、なってしまっても\n　ちゃんと、帰しますから」\n子どもは、まじめな顔で言った。\n自分の布も、作ってあるという。",
+            "illust": "march_names"
+          }
+        ],
+        "text": "先頭の女の靴は、底がない。\n腕だけは、まだ大きくふっていた。\n「…イチィ……ニィ……マダカァ…」\n終わりの合図を、待っているのだ。",
+        "illust": "march_line",
+        "choices": [
+          {
+            "id": "goal",
+            "label": "終わりの線を引く",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "列の前に出て、線を引いた。\n「駅前です。おつかれさまでした」\n先頭の女が、線をまたいだ。\n「……ああ。ついた、ついた」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                },
+                {
+                  "type": "mind",
+                  "value": 2
+                },
+                {
+                  "type": "flag",
+                  "key": "march_done",
+                  "value": true
+                }
+              ],
+              "next": "after",
+              "illust": "march_line"
+            },
+            "failure": {
+              "text": "線を引く手が、間に合わない。\n先頭の女は、気づかずにまたいだ。\n「次の一周で、やってみます」\n子どもは、石を拾って笑った。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -1
+                }
+              ],
+              "illust": "march_names"
+            },
+            "alone": true
+          },
+          {
+            "id": "cloth",
+            "label": "布だけもらう",
+            "kind": "auto",
+            "success": {
+              "text": "布をたたんで、ポケットに入れた。\n「なくさないで、くださいね」\n子どもは、列に戻っていった。\n先頭まで、もう走らないと遠い。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                }
+              ],
+              "illust": "march_line"
+            }
+          }
+        ]
+      },
+      "after": {
+        "pages": [
+          {
+            "text": "子どもが、大きく手をたたいた。\n一人ずつ線をこえて、座っていく。\n最後の足音がやむまで、二人で\nずっと、手をたたきつづけた。",
+            "illust": "march_rest",
+            "next": "手を止める"
+          }
+        ],
+        "text": "眠った祖母の靴を、脱がせてから\n子どもが、布を一枚さし出した。\n「これ、使わなかったですね」\n名前の字は、ていねいだった。",
+        "illust": "march_rest",
+        "choices": [
+          {
+            "id": "keep",
+            "label": "布をもらう",
+            "kind": "auto",
+            "success": {
+              "text": "布を、内ポケットにしまった。\n何かあった時、だれかが読む。\n帰る所のある人だと、分かる。\nそれだけで、足が軽くなった。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": 2
+                }
+              ],
+              "illust": "march_rest"
+            }
+          },
+          {
+            "id": "back",
+            "label": "預けておく",
+            "kind": "auto",
+            "success": {
+              "text": "「じゃあ、預かっておきます。\n　街を出たら、取りに来てください」\n子どもは、布をたたみ直した。\n約束が、一つできた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ],
+              "illust": "march_rest"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_march_3b",
+    "title": "終わりの合図",
+    "area": "residential",
+    "kind": "random",
+    "march": 3,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "march_helped",
+        "value": false
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "足の裏に、地面の揺れが届く。\n大勢が、足をそろえているのだ。\n列は、道いっぱいに広がって\n見えなくなる先まで続いていた。",
+            "illust": "march_line",
+            "music": "stop",
+            "sfx": "step"
+          },
+          {
+            "text": "どの人の胸にも、布がある。\n番号ではなく、字が書いてあった。\n『酒屋の奥さん』\n『名前不明　青い毛糸の服』",
+            "illust": "march_line"
+          },
+          {
+            "text": "列の横に、あの子の姿がない。\n布は、途中から何も書かれず、\n白いまま、つけられていた。\n最後の何人かには、布もない。",
+            "illust": "march_line",
+            "next": "子どもをさがす"
+          },
+          {
+            "text": "先頭の女の、すぐうしろにいた。\n空の水筒が三本、鳴っている。\n「…止マラナイデェ……クダサイィ」\n目が、赤かった。",
+            "illust": "march_kaoru",
+            "next": "胸の布を読む"
+          },
+          {
+            "text": "布に、ていねいな字があった。\n『先頭の人の孫　かおる』\nまだ字が書けるうちに、\n自分で書いて、つけたのだろう。",
+            "illust": "march_kaoru"
+          }
+        ],
+        "text": "名前を、聞いていなかった。\n二人は同じ速さで、腕をふる。\nかかとの血は、もう乾いていた。",
+        "illust": "march_kaoru",
+        "choices": [
+          {
+            "id": "goal",
+            "label": "終わりの線を引く",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "「おつかれさま」と、二人に言う。\n祖母が止まり、孫も止まった。\n「……おばあちゃん、ついたよ」\nその一言だけ、声が元に戻った。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "march_done",
+                  "value": true
+                }
+              ],
+              "next": "after",
+              "illust": "march_kaoru"
+            },
+            "failure": {
+              "text": "声が、のどにつかえて出ない。\n線の上を、祖母がまたいでいく。\n「…同ジィ……速サナラァ……」\n孫も、そのままついていった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "march_kaoru"
+            },
+            "alone": true
+          },
+          {
+            "id": "watch",
+            "label": "列を見送る",
+            "kind": "auto",
+            "success": {
+              "text": "列が通りすぎるまで、待った。\n数えはじめて、百二十でやめる。\n先頭は、もう見えなくなっていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 3
+                }
+              ],
+              "illust": "march_line"
+            }
+          }
+        ]
+      },
+      "after": {
+        "pages": [
+          {
+            "text": "道ばたに、二人は並んで座った。\nうしろの人も、線をこえて座る。\n肩にもたれて、目を閉じた子の\n胸の布を、まっすぐに直した。",
+            "illust": "march_two",
+            "next": "水筒を見る"
+          }
+        ],
+        "text": "三本とも、中は空だった。\n祖母の分だと言って、最後まで\n飲まずにいたのかもしれない。",
+        "illust": "march_two",
+        "choices": [
+          {
+            "id": "water",
+            "label": "水を分ける",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "water"
+              },
+              "label": "［要：水］"
+            },
+            "success": {
+              "text": "三本に分けて、水を入れた。\n目を覚ました時、のどが渇いて\nいるはずだ。ふたをゆるめて、\nかおるの手のそばに置いた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "water",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ],
+              "illust": "march_two"
+            }
+          },
+          {
+            "id": "go",
+            "label": "そっと離れる",
+            "kind": "auto",
+            "success": {
+              "text": "足音を立てずに、そこを離れた。\nうしろで、水筒が一度だけ鳴る。\nだれも、立ち上がらなかった。",
+              "effects": [],
+              "illust": "march_two"
+            }
+          }
+        ]
+      }
+    }
+  }
+]

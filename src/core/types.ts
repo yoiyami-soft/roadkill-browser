@@ -739,6 +739,8 @@ export interface EventDef {
   nightOnly?: boolean;
   /** どこでも起きる街の出来事：探索ではなく、場所を移った時に出る（area は '*'。GDD C105） */
   onTheWay?: boolean;
+  /** 事件「行進」の何回目か（1〜3）。探索では出ず、拠点へ帰る道で、順番に会う（GDD C106） */
+  march?: number;
   /** 条件を満たすと、出やすさが factor 倍になる（人間のイベントと崩壊など） */
   boost?: { condition: Condition; factor: number };
 }
@@ -1164,6 +1166,8 @@ export interface CompanionVoice {
   /** 着いた時の一言（エリアのid → 文） */
   arrive: Record<string, string>;
   after: Record<MateCue, string>;
+  /** 「行進」に、いっしょに初めて会ったあとの一言。ない仲間もいる（GDD C106） */
+  march?: string;
 }
 
 export interface FragmentDef {
@@ -1192,7 +1196,7 @@ export interface SafehouseText {
   cook: { fear: string };
   bath: { done: string; noWater: string };
   /** tvAfter・radioAfter は、ニュースの話を読んだあとに続ける文 */
-  news: { tv: string; tvAfter: string; radioAfter: string; silent: string; hints: Record<string, string>; noHint: string };
+  news: { tv: string; tvAfter: string; march: string; radioAfter: string; silent: string; hints: Record<string, string>; noHint: string };
   barricade: { done: string; max: string; levels: string[] };
   /** nightmare：悪夢の時に休んだ文（1回目・2回目）。bleeding・infected：休めない時に、ボタンに出すわけ */
   rest: { done: string; nightmare: string[]; raided: string; barricaded: string; bleeding: string; infected: string };
@@ -1235,6 +1239,8 @@ export interface Content {
     explore: { found: string; none: string; after: string; fled: string; moved: string; full: string };
     /** 拠点で最初に見せる手帳の、書き出しの文 */
     notebook: { title: string; text: string };
+    /** 「行進」に会ったあと、場所の描写に3回に1回ほど足す文（GDD C106） */
+    march: AreaLine[];
     /** レベルアップの演出の文。上がったあとのレベルが小さい順（最後の文は、それより上のレベルでも使う） */
     levelUp: { level: number; text: string }[];
     escape: EscapeText;
@@ -1633,6 +1639,8 @@ export interface RunState {
   companions: CompanionState[];
   /** 探索の画面に戻ったら言う、仲間の一言のきっかけ */
   mateCue?: MateCue | 'arrive';
+  /** 「行進」に最後に会った時刻と、その時いっしょにいた仲間（GDD C106）。まだなら、ない */
+  march?: { at: number; with: string[] };
   /** 物々交換の店（P4） */
   shop: ShopState;
   /** 診療所（GDD C100）。まだ寄っていなければ、ない */
