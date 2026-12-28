@@ -135,9 +135,75 @@ describe('正常か感染者か分からない人（GDD C107）', () => {
     expect(home).toBeGreaterThan(20);
   });
 
+  it('1周に1本まで。バスを待つ女に会ったら、床屋には会わない', () => {
+    const at = (seed: number, n: number): string | undefined => {
+      const s = walker(seed);
+      s.locationId = 'shopping';
+      if (n) s.eventCounts['ev_doubt_bus'] = n;
+      return step(s, { type: 'explore' }, c).event?.eventId;
+    };
+    let seen = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      if (at(seed, 0) === 'ev_doubt_barber') seen++;
+      expect(at(seed, 1)).not.toBe('ev_doubt_barber');
+    }
+    expect(seen).toBeGreaterThan(10);
+  });
+
   it('前の版のセーブ（doubt がない）でも、続きは出ない', () => {
     const s = walker(1);
     s.flags['doubt_bus_bag'] = true;
     expect(nextDoubt(s, c)).toBeNull();
+  });
+});
+
+describe('床屋の椅子（2本目）', () => {
+  const barber = c.events.find((e) => e.id === 'ev_doubt_barber')!;
+  const sit = (who: Who): RunState => {
+    const s = walker(1);
+    s.locationId = 'shopping';
+    s.materials['food'] = 2;
+    startEvent(ctxOf(s), barber);
+    s.event!.hidden['who'] = who;
+    return s;
+  };
+  const chosen = (who: Who): RunState => on(choose(on(choose(sit(who), 'talk')), 'blade'));
+
+  it('はじまりのページと、逃げた時の文は、どの状態でも同じ', () => {
+    const intro = STATES.map((w) => JSON.stringify(shownPages(sit(w), c, barber.nodes['start']!.pages!)));
+    expect(new Set(intro).size).toBe(1);
+    const bye = STATES.map((w) => choose(chosen(w), 'leave').event?.result?.text);
+    expect(bye[0]).toContain('椅子から転げ落ちた');
+    expect(new Set(bye).size).toBe(1);
+  });
+
+  it('状態としたことで続きが決まり、結果の数字も合う', () => {
+    const want: Record<Who, Record<string, string>> = {
+      calm: { trust: 'kid', pay: 'kid', leave: 'lost' },
+      early: { trust: 'son', pay: 'son', leave: 'son' },
+      gone: { trust: 'napes', pay: 'napes', leave: 'napes' },
+    };
+    for (const who of STATES)
+      for (const [act, end] of Object.entries(want[who])) {
+        let s = chosen(who);
+        expect(shown(s)).toEqual(['trust', 'pay', 'leave']);
+        s.player.hp = 15;
+        s = choose(s, act);
+        for (let i = 0; i < 6 && s.event; i++) s = s.event.result ? on(s) : choose(s, shown(s)[0]!);
+        expect(s.phase).toBe('area');
+        // 切られるのは、感染した店主に任せた時だけ。前の客が払った店主は、缶詰を受けとらない
+        expect(s.player.hp, `${who}/${act}`).toBe(act === 'leave' ? 14 : who === 'gone' && act === 'trust' ? 12 : 15);
+        expect(s.player.conditions.some((x) => x.id === 'bleeding')).toBe(who === 'gone' && act === 'trust');
+        expect(s.materials['food']).toBe(act === 'pay' && who !== 'early' ? 1 : 2);
+        s.clock = s.doubt!.at + DOUBT_GAP;
+        expect(nextDoubt(s, c)?.id, `${who}/${act}`).toBe(`ev_doubt_barber_${end}`);
+        expect(afters.filter((e) => s.flags[e.id.replace('ev_', '')])).toHaveLength(1);
+      }
+  });
+
+  it('食材がなければ、お代は渡せない', () => {
+    const s = chosen('calm');
+    s.materials['food'] = 0;
+    expect(() => choose(s, 'pay')).toThrow('条件を満たしていない');
   });
 });

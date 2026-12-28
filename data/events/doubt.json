@@ -1064,5 +1064,1056 @@
         ]
       }
     }
+  },
+  {
+    "id": "ev_doubt_barber",
+    "title": "床屋の椅子",
+    "area": "shopping",
+    "kind": "random",
+    "doubt": 1,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "hiddenStateRoll": {
+      "key": "who",
+      "table": [
+        {
+          "value": "calm",
+          "weight": 4
+        },
+        {
+          "value": "early",
+          "weight": 3
+        },
+        {
+          "value": "gone",
+          "weight": 3
+        }
+      ]
+    },
+    "sceneId": "shopping",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "アーケードの奥から、足音が来る。\n感染者が、何人もいる。\n隠れる所を探していると、横で\n床屋の戸が、からりと開いた。",
+            "illust": "doubt_barber_door",
+            "music": "stop"
+          },
+          {
+            "text": "「いらっしゃい。どうぞ」\n白い服の、年をとった店主だった。\n感染した人でも、仕事の言葉は\nはっきりと言うことがある。",
+            "illust": "doubt_barber_door",
+            "next": "店に入る"
+          },
+          {
+            "text": "明かりは、ろうそくが一本だけだ。\n奥の椅子は、暗くてよく見えない。\n店主が、手前の椅子の背を叩く。\n足音は、もう戸の前まで来ていた。",
+            "illust": "doubt_barber_door",
+            "next": "椅子に座る"
+          },
+          {
+            "text": "白い布が、首にきつく巻かれた。\n両手は、布の下になっている。\nすりガラスの外を、影が通っていく。\n座った客には、気づかなかった。",
+            "illust": "doubt_barber_glass"
+          },
+          {
+            "text": "影が消えて、腰を上げかけた。\n「動かないで。危ないから」\nえり足に、冷たい物が当たる。\n剃刀の刃だった。",
+            "illust": "doubt_barber_glass",
+            "next": "鏡を見る"
+          }
+        ],
+        "text": "鏡の店主は、こちらの首を見ている。\n目は、影になって見えない。\n首は、感染者がよく噛む所だった。",
+        "illust": "doubt_barber_mirror",
+        "choices": [
+          {
+            "id": "talk",
+            "label": "話しかける",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "「きょうは、どちらまで」\n街を出る所だと、答えた。\n「……きょうは、どちらまで」\n店主は、また返事を待っている。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_barber_did_talk",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_barber_mirror"
+                  },
+                  "early": {
+                    "text": "「きょうは、調子がいいんです。\n　おととしから震えていた手が\n　きのう、ぴたりと止まりまして」\nうれしくて、たまらない声だった。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_barber_did_talk",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_barber_mirror"
+                  },
+                  "gone": {
+                    "text": "「お湯、熱くないですか」\n湯など、どこにも使っていない。\n平気だと答えると、店主は\n「はい」と、満足そうに言った。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_barber_did_talk",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_barber_mirror"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "blade",
+            "label": "刃をたどる",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "刃が、細かく震えている。\n首の骨の上で、ふいに止まった。\n刃を当てたまま、店主は\nしばらく、息もしなかった。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_barber_did_blade",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_barber_mirror"
+                  },
+                  "early": {
+                    "text": "刃は、すべるように動いた。\nうまい。少しも痛くない。\n剃り終えた所へ、また刃が来る。\n同じ所は、これで三度めだった。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_barber_did_blade",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_barber_mirror"
+                  },
+                  "gone": {
+                    "text": "刃は、一度も首をはなれない。\n石けんは、とっくに乾いていた。\n皮のこすれる音が、耳に届く。\n店主は、痛いかと聞かなかった。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_barber_did_blade",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_barber_mirror"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "hand",
+            "label": "鏡で手を見る",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "左手を、背中に隠している。\n鏡のすみに、握った鋏が見えた。\n店主は、こちらの肩が動くたびに\nその鋏を、強く握りなおす。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_barber_did_hand",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_barber_mirror"
+                  },
+                  "early": {
+                    "text": "白い袖に、血がにじんでいる。\nひじの下に、丸い傷があった。\nこちらの目に気づいた店主は\nふしぎそうに、傷を指で押した。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_barber_did_hand",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_barber_mirror"
+                  },
+                  "gone": {
+                    "text": "どの指にも、細い傷がある。\n刃についた石けんを、店主は\n布ではなく、指でぬぐっていた。\nそのたびに、傷が一本ふえた。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_barber_did_hand",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_barber_mirror"
+                  }
+                }
+              }
+            },
+            "failure": {
+              "text": "首を動かさずに、横目で見る。\nろうそくの火が、大きくゆれた。\n鏡に見えたのは、刃だけだった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_barber_did_hand",
+                  "value": true
+                }
+              ],
+              "next": "shake",
+              "illust": "doubt_barber_mirror"
+            },
+            "alone": true
+          }
+        ]
+      },
+      "shake": {
+        "pages": [
+          {
+            "text": "表で、空き缶のころがる音がした。\n店主の手が、止まる。\nすりガラスの向こうに、人の影が\n一つ、はりついていた。",
+            "illust": "doubt_barber_glass",
+            "next": "息をとめる"
+          },
+          {
+            "text": "影は、中をのぞいている。\n首の刃に、力が入った。\n声を出せば、外に聞こえる。\n動けば、首が切れる。",
+            "illust": "doubt_barber_glass"
+          },
+          {
+            "text": "「いらっしゃいませ」\n店主が、平らな声で言った。\n影は少し待って、離れていく。\n「いらっしゃいませ」と、もう一度。",
+            "illust": "doubt_barber_mirror",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "calm"
+              }
+            ]
+          },
+          {
+            "text": "影が離れると、店主が笑った。\n「いまのは、孫なんですよ。\n　小学校に、上がったばかりで」\n影の頭は、戸の上まであった。",
+            "illust": "doubt_barber_mirror",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "early"
+              }
+            ]
+          },
+          {
+            "text": "「少々、お待ちください」\n店主が、外の影に声をかけた。\n影は、おとなしく離れていく。\n首の刃から、力が抜けた。",
+            "illust": "doubt_barber_mirror",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "gone"
+              }
+            ]
+          }
+        ],
+        "text": "もう一つだけ、確かめることにした。",
+        "illust": "doubt_barber_mirror",
+        "choices": [
+          {
+            "id": "talk",
+            "label": "話しかける",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "「きょうは、どちらまで」\n街を出る所だと、答えた。\n「……きょうは、どちらまで」\n店主は、また返事を待っている。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_barber_mirror"
+                  },
+                  "early": {
+                    "text": "「きょうは、調子がいいんです。\n　おととしから震えていた手が\n　きのう、ぴたりと止まりまして」\nうれしくて、たまらない声だった。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_barber_mirror"
+                  },
+                  "gone": {
+                    "text": "「お湯、熱くないですか」\n湯など、どこにも使っていない。\n平気だと答えると、店主は\n「はい」と、満足そうに言った。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_barber_mirror"
+                  }
+                }
+              }
+            },
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_barber_did_talk",
+                "value": false
+              }
+            ]
+          },
+          {
+            "id": "blade",
+            "label": "刃をたどる",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "刃が、細かく震えている。\n首の骨の上で、ふいに止まった。\n刃を当てたまま、店主は\nしばらく、息もしなかった。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_barber_mirror"
+                  },
+                  "early": {
+                    "text": "刃は、すべるように動いた。\nうまい。少しも痛くない。\n剃り終えた所へ、また刃が来る。\n同じ所は、これで三度めだった。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_barber_mirror"
+                  },
+                  "gone": {
+                    "text": "刃は、一度も首をはなれない。\n石けんは、とっくに乾いていた。\n皮のこすれる音が、耳に届く。\n店主は、痛いかと聞かなかった。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_barber_mirror"
+                  }
+                }
+              }
+            },
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_barber_did_blade",
+                "value": false
+              }
+            ]
+          },
+          {
+            "id": "hand",
+            "label": "鏡で手を見る",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "左手を、背中に隠している。\n鏡のすみに、握った鋏が見えた。\n店主は、こちらの肩が動くたびに\nその鋏を、強く握りなおす。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_barber_mirror"
+                  },
+                  "early": {
+                    "text": "白い袖に、血がにじんでいる。\nひじの下に、丸い傷があった。\nこちらの目に気づいた店主は\nふしぎそうに、傷を指で押した。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_barber_mirror"
+                  },
+                  "gone": {
+                    "text": "どの指にも、細い傷がある。\n刃についた石けんを、店主は\n布ではなく、指でぬぐっていた。\nそのたびに、傷が一本ふえた。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_barber_mirror"
+                  }
+                }
+              }
+            },
+            "failure": {
+              "text": "首を動かさずに、横目で見る。\nろうそくの火が、大きくゆれた。\n鏡に見えたのは、刃だけだった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "next": "decide",
+              "illust": "doubt_barber_mirror"
+            },
+            "alone": true,
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_barber_did_hand",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "decide": {
+        "pages": [
+          {
+            "text": "店主が、剃刀を水でゆすいだ。\n「では、前も剃りましょうか」\n椅子の背が、うしろへ倒れていく。\n天井しか、見えなくなった。",
+            "illust": "doubt_barber_mirror"
+          }
+        ],
+        "text": "のどに、ぬれた布がのせられた。\n次に来るのは、刃だ。\n起きるなら、いましかない。",
+        "illust": "doubt_barber_up",
+        "choices": [
+          {
+            "id": "trust",
+            "label": "剃らせる（切られるおそれ）",
+            "kind": "auto",
+            "success": {
+              "next": {
+                "byHidden": "who",
+                "map": {
+                  "calm": "trust_calm",
+                  "early": "trust_early",
+                  "gone": "trust_gone"
+                }
+              }
+            }
+          },
+          {
+            "id": "pay",
+            "label": "お代を渡す",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "food"
+              },
+              "label": "［要：食材］"
+            },
+            "success": {
+              "next": {
+                "byHidden": "who",
+                "map": {
+                  "calm": "pay_calm",
+                  "early": "pay_early",
+                  "gone": "pay_gone"
+                }
+              }
+            }
+          },
+          {
+            "id": "leave",
+            "label": "椅子から逃げる",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "布をつかんで、椅子から転げ落ちた。\n刃が、あごの下をかすめる。\n戸を開けて、通りへ走り出た。\n店主の声は、聞きとれなかった。",
+                    "effects": [
+                      {
+                        "type": "hp",
+                        "value": -1
+                      },
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_barber_lost",
+                        "value": true
+                      }
+                    ]
+                  },
+                  "early": {
+                    "text": "布をつかんで、椅子から転げ落ちた。\n刃が、あごの下をかすめる。\n戸を開けて、通りへ走り出た。\n店主の声は、聞きとれなかった。",
+                    "effects": [
+                      {
+                        "type": "hp",
+                        "value": -1
+                      },
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_barber_son",
+                        "value": true
+                      }
+                    ]
+                  },
+                  "gone": {
+                    "text": "布をつかんで、椅子から転げ落ちた。\n刃が、あごの下をかすめる。\n戸を開けて、通りへ走り出た。\n店主の声は、聞きとれなかった。",
+                    "effects": [
+                      {
+                        "type": "hp",
+                        "value": -1
+                      },
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_barber_napes",
+                        "value": true
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "trust_calm": {
+        "text": "目をとじて、じっとしていた。\n刃が、あごの下で止まる。\n「……どこも、噛まれてないな」\n店主が、長い息をはいた。",
+        "illust": "doubt_barber_up",
+        "choices": [
+          {
+            "id": "rise",
+            "label": "体を起こす",
+            "kind": "auto",
+            "success": {
+              "text": "店主は、隠していた鋏を置いた。\n「疑って、わるかった。\n　噛まれた人も、座りに来るんでね」\n疑っていたのは、向こうも同じだ。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_barber_kid",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_barber_mirror"
+            }
+          }
+        ]
+      },
+      "trust_early": {
+        "text": "刃は、のどをやさしくすべった。\n「どうです。まだ、やれるでしょう」\n言いながら、店主の手が止まる。\n「……お客さん、いつ来ました？」",
+        "illust": "doubt_barber_up",
+        "choices": [
+          {
+            "id": "take",
+            "label": "剃刀を受けとる",
+            "kind": "auto",
+            "success": {
+              "text": "剃刀をとっても、店主は怒らない。\n空になった手を、眺めている。\n「震えが、止まったんですよ」\n初めて話すような、笑顔だった。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -1
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_barber_son",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_barber_hands"
+            }
+          }
+        ]
+      },
+      "trust_gone": {
+        "text": "刃が、のどの皮に食いこんだ。\n「…動カァ…ナイデェ……」\n上から、顔がのぞきこんでいる。\nその目は、まっ赤だった。",
+        "illust": "doubt_barber_eyes",
+        "choices": [
+          {
+            "id": "grab",
+            "label": "手首をつかむ",
+            "kind": "auto",
+            "success": {
+              "text": "刃を押しのけて、外へ転がり出た。\nあごの下を、血が伝っていく。\n店の中で、店主は空の椅子に\nていねいに、頭を下げていた。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -3
+                },
+                {
+                  "type": "addCondition",
+                  "conditionId": "bleeding"
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_barber_napes",
+                  "value": true
+                }
+              ],
+              "fx": "shake"
+            }
+          }
+        ]
+      },
+      "pay_calm": {
+        "text": "布の下から、缶詰を差しだした。\n「お代です。もう、十分です」\n店主は、缶詰と顔を見くらべる。\n「……お代をくれるなら、人間だ」",
+        "illust": "doubt_barber_up",
+        "choices": [
+          {
+            "id": "rise",
+            "label": "体を起こす",
+            "kind": "auto",
+            "success": {
+              "text": "店主は、隠していた鋏を置いた。\nずっと、噛まれた跡を捜していた。\n「店を開けておけば、だれかが\n　逃げこめると思ってね」",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_barber_kid",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_barber_mirror"
+            }
+          }
+        ]
+      },
+      "pay_early": {
+        "text": "「お代は、もういただきましたよ」\n店主は、奥の椅子を指さした。\n「あちらのお客さんからね」\nろうそくを、そっと持ち上げる。",
+        "illust": "doubt_barber_mirror",
+        "choices": [
+          {
+            "id": "look",
+            "label": "奥の椅子を見る",
+            "kind": "auto",
+            "success": {
+              "text": "顔に布をかけた客が、座っている。\n両手を、椅子に縛られていた。\n布の下で、かちかちと歯が鳴る。\n店主を噛んだのは、この客だ。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_barber_son",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_barber_bound"
+            }
+          }
+        ]
+      },
+      "pay_gone": {
+        "text": "「ありがとう。さっぱりしました」\n缶詰を置くと、店主の手が止まる。\n剃刀をたたんで、頭を下げた。\n「ありがとうございました」",
+        "illust": "doubt_barber_mirror",
+        "choices": [
+          {
+            "id": "out",
+            "label": "戸を開ける",
+            "kind": "auto",
+            "success": {
+              "text": "外に出て、ふり返った。\n店主が、空の椅子に布を巻いている。\n「いらっしゃい。どうぞ」\nろうそくに、赤い目が光った。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_barber_napes",
+                  "value": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_barber_lost",
+    "title": "忘れ物",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_barber_lost",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "「お客さん。やっと、見つけた」\n床屋の店主が、走ってきた。\n白い服のまま、息を切らしている。\n目は、赤くなかった。",
+            "illust": "doubt_barber_band"
+          },
+          {
+            "text": "「首、切っちまっただろう。\n　気になって、捜してたんだ」\n手に、傷薬と包帯を持っている。\nその手が、ずっと震えていた。",
+            "illust": "doubt_barber_band",
+            "next": "首を見せる"
+          },
+          {
+            "text": "「噛まれた跡がないか、見てたんだ。\n　先に言えば、よかったな」\n包帯を巻く手は、やさしかった。\n震えていたのは、怖かったからだ。",
+            "illust": "doubt_barber_band"
+          }
+        ],
+        "text": "帰る道を、感染者がふさいでいる。\n店の中にいれば、安全だった。\n傷を治すために、出てきたのだ。",
+        "illust": "doubt_barber_band",
+        "choices": [
+          {
+            "id": "escort",
+            "label": "店まで送る",
+            "kind": "check",
+            "check": {
+              "stat": "AGI",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "裏口から裏口へ、二人で走った。\n戸を閉めると、店主が椅子を回す。\n「座んな。今度は、最後まで剃る」\n刃は、やっぱり震えていた。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 60
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "doubt_barber_band"
+            },
+            "failure": {
+              "text": "路地で、足音に追いつかれた。\n「いらっしゃいませ！」\n店主が叫んで、反対側へ走る。\n足音は、みんなそちらへ行った。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 60
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            },
+            "mates": {
+              "mio": {
+                "success": "「今なら、だれもいません」\nミオが、曲がり角を一つずつのぞく。\n店主は、無事に店の戸を閉めた。\n「お嬢ちゃん、前髪、切ろうか」",
+                "failure": "「だめ。……囲まれてます」\n店主が叫んで、反対側へ走った。\n「いらっしゃいませ！」\n足音は、みんなそちらへ行った。"
+              },
+              "makoto": {
+                "success": "誠が、店主をおぶって走った。\n店の戸を閉めて、三人で座りこむ。\n「兄ちゃん、頭がぼさぼさだな」\n店主は、もう櫛を手にしていた。",
+                "failure": "誠が、路地の段差につまずいた。\n店主が叫んで、反対側へ走る。\n「いらっしゃいませ！」\n足音は、みんなそちらへ行った。"
+              }
+            }
+          },
+          {
+            "id": "route",
+            "label": "裏道を教える",
+            "kind": "auto",
+            "success": {
+              "text": "裏道の曲がり角を、三つ教えた。\n「ありがとよ。お代は、いいから」\n白い服が、路地へ入っていく。\n震える手を、一度だけ上げた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "doubt_barber_band"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_barber_kid",
+    "title": "床屋さんごっこ",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_barber_kid",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "前から、母親と男の子が来る。\n男の子は、髪を切ったばかりだ。\nこちらを見ると、駆けよってきた。\n「うしろ、向いてください」",
+            "illust": "doubt_barber_kid",
+            "next": "うしろを向く"
+          },
+          {
+            "text": "小さな指が、えり足をなでた。\n「うん。噛まれてない」\n「床屋さんの、まねなんです」\n母親が、すまなそうに笑った。",
+            "illust": "doubt_barber_kid"
+          }
+        ],
+        "text": "二人とも、あの店に逃げこんだという。\n安全な道を、店主が教えてくれた。\nきょうは七人も来たと、喜んでいた。",
+        "illust": "doubt_barber_kid",
+        "choices": [
+          {
+            "id": "share",
+            "label": "食材を分ける",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "food"
+              },
+              "label": "［要：食材］"
+            },
+            "success": {
+              "text": "男の子は、両手で受けとった。\n「お代、これでいい？」\n刈りたての頭を、突きだしてくる。\nなでると、ちくちくして温かい。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "doubt_barber_kid"
+            }
+          },
+          {
+            "id": "hear",
+            "label": "店の話を聞く",
+            "kind": "auto",
+            "success": {
+              "text": "「手が、すごく震えるんですよ。\n　でも、一度も切らなくて」\n男の子が、耳を引っぱってみせる。\n「ここ、ちょっと切れたよ」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                }
+              ],
+              "illust": "doubt_barber_kid"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_barber_son",
+    "title": "震えない手",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_barber_son",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "革の鋏入れを、腰に下げた男がいた。\nこちらの首を見て、足を止める。\n「その剃り方、うちの父だ。\n　父の店に、寄ったんですか」",
+            "illust": "doubt_barber_son"
+          },
+          {
+            "text": "「でも、おかしいな。\n　父は、おととしから手が震えて\n　もう、剃刀は持てないんです。\n　わたしが、取りあげたんですから」",
+            "illust": "doubt_barber_son",
+            "next": "首にふれる"
+          }
+        ],
+        "text": "あの刃は、少しも震えなかった。\n感染すると、痛みを感じなくなる。\n震えも、同じに消えたのだろう。",
+        "illust": "doubt_barber_son",
+        "choices": [
+          {
+            "id": "tell",
+            "label": "手の話をする",
+            "kind": "auto",
+            "success": {
+              "text": "震えていなかったと、伝えた。\n男は、しばらく首を見ていた。\n「……きれいに、剃れてますね」\n声だけかけてくると、歩きだした。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ],
+              "illust": "doubt_barber_son"
+            }
+          },
+          {
+            "id": "lie",
+            "label": "元気だと言う",
+            "kind": "auto",
+            "success": {
+              "text": "「よかった。けんか別れだったんで」\n男は、商店街のほうへ走りだした。\n「わたしも、剃ってもらいます」\n呼び止めたが、もう聞こえない。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 3
+                }
+              ],
+              "illust": "doubt_barber_son"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_barber_napes",
+    "title": "きれいなえり足",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_barber_napes",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "道の先に、背中が五つ見えた。\n感染者が、空き地の柵のほうを向いて\n横に並んで、立っている。\nまだ、こちらに気づいていない。",
+            "illust": "doubt_barber_napes",
+            "next": "首すじを見る"
+          },
+          {
+            "text": "どのえり足も、剃ったばかりだった。\n同じ高さで、まっすぐそろっている。\n首には、細い傷が何本もあった。\n血が、黒くかわいている。",
+            "illust": "doubt_barber_napes",
+            "next": "自分の首にふれる"
+          }
+        ],
+        "text": "自分のえり足も、同じ形だった。\n五人とも、あの椅子に座ったのだ。\n客も店主も、感染している。",
+        "illust": "doubt_barber_napes",
+        "choices": [
+          {
+            "id": "paper",
+            "label": "貼り紙をする",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "『入るな　店主は感染している』\n音を立てずに、紙を戸に貼った。\n中から、刃を研ぐ音がする。\nこれで、だれも座らずに済む。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 60
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ],
+              "illust": "doubt_barber_door"
+            },
+            "failure": {
+              "text": "紙を貼る前に、戸が開いた。\n「いらっしゃい。どうぞ」\n紙を落として、走って逃げた。\n店主は、それをごみ箱に入れた。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 60
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "doubt_barber_door"
+            },
+            "mates": {
+              "gen": {
+                "success": "源さんが、足音のない間をはかった。\n『入るな』の紙が、戸に貼られる。\n「わしも昔、ここで刈ってもらった」\n中から、刃を研ぐ音がしていた。",
+                "failure": "紙を貼る前に、戸が開いた。\n「いらっしゃい。どうぞ」\n源さんが、こちらの腕を引いて走る。\n店主は、紙をごみ箱に入れていた。"
+              }
+            }
+          },
+          {
+            "id": "quiet",
+            "label": "静かに離れる",
+            "kind": "auto",
+            "success": {
+              "text": "足音を立てずに、道を戻った。\n上着の襟を立てて、首をかくす。\nあの店の戸は、だれかが通れば\nまた、からりと開くのだろう。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "doubt_barber_napes"
+            }
+          }
+        ]
+      }
+    }
   }
 ]
