@@ -499,3 +499,70 @@ describe('三十九度五分（6本目）', () => {
       }
   });
 });
+
+describe('赤い手（7本目）', () => {
+  const lift = c.events.find((e) => e.id === 'ev_doubt_hand')!;
+  const ride = (who: Who): RunState => {
+    const s = walker(1);
+    s.locationId = 'industrial';
+    startEvent(ctxOf(s), lift);
+    s.event!.hidden['who'] = who;
+    return s;
+  };
+  const chosen = (who: Who): RunState => on(choose(on(choose(ride(who), 'talk')), 'stop'));
+
+  it('工業地帯を、はじめて探索すると出る', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = walker(seed);
+      s.locationId = 'industrial';
+      expect(step(s, { type: 'explore' }, c).event?.eventId).toBe('ev_doubt_hand');
+    }
+  });
+
+  it('はじまりのページと、飛んだ時の文は、どの状態でも同じ。血は乾くと黒くなること、調子が合えば声が戻ることを、必ず教える', () => {
+    const intro = STATES.map((w) => shownPages(ride(w), c, lift.nodes['start']!.pages!).map((p) => p.text).join() + lift.nodes['start']!.text);
+    expect(new Set(intro).size).toBe(1);
+    expect(intro[0]).toContain('血は、乾くと黒くなる');
+    expect(intro[0]!.replaceAll('\n', '')).toContain('調子が合えばきれいな声に戻る');
+    const bye = STATES.map((w) => choose(chosen(w), 'leave').event?.result?.text);
+    expect(bye[0]).toContain('二階へ上がった');
+    expect(new Set(bye).size).toBe(1);
+  });
+
+  it('心の声は、どの主人公でも1つだけ出る', () => {
+    for (const ch of c.characters) {
+      const s = ride('calm');
+      s.player.characterId = ch.id;
+      expect(shownPages(s, c, lift.nodes['start']!.pages!).filter((p) => p.thought), ch.id).toHaveLength(1);
+    }
+  });
+
+  it('状態としたことで続きが決まり、結果の数字も合う。鎖をしばると、60分進む', () => {
+    // [続き, 絶望値, 精神力]
+    const want: Record<Who, Record<string, [string, number, number]>> = {
+      calm: { haul: ['paint', -4, 0], tie: ['paint', -3, 1], leave: ['print', 2, 0] },
+      early: { haul: ['voice', 1, -1], tie: ['voice', 1, 0], leave: ['voice', 2, 0] },
+      gone: { haul: ['drag', 0, 0], tie: ['drag', -1, 0], leave: ['drag', 2, 0] },
+    };
+    for (const who of STATES)
+      for (const [act, [end, despair, mind]] of Object.entries(want[who])) {
+        let s = chosen(who);
+        expect(shown(s)).toEqual(['haul', 'tie', 'leave']);
+        s.player.hp = 15;
+        s.player.mind = 12;
+        s.despair = 40;
+        const from = s.clock;
+        s = choose(s, act);
+        for (let i = 0; i < 6 && s.event; i++) s = s.event.result ? on(s) : choose(s, shown(s)[0]!);
+        expect(s.phase).toBe('area');
+        expect(s.clock - from, `${who}/${act}`).toBe(act === 'tie' ? 60 : 0);
+        expect(s.despair - 40, `${who}/${act}`).toBe(despair);
+        expect(s.player.mind - 12, `${who}/${act}`).toBe(mind);
+        // 噛まれるのは、感染した男と引ききって、両手があいた時だけ
+        expect(s.player.hp, `${who}/${act}`).toBe(who === 'gone' && act === 'haul' ? 12 : 15);
+        s.clock = s.doubt!.at + DOUBT_GAP;
+        expect(nextDoubt(s, c)?.id, `${who}/${act}`).toBe(`ev_doubt_hand_${end}`);
+        expect(afters.filter((e) => s.flags[e.id.replace('ev_', '')])).toHaveLength(1);
+      }
+  });
+});

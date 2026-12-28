@@ -452,6 +452,8 @@ export function validate(root) {
   for (const ev of events) {
     const where = `event ${ev.id}`;
     if (!ev.nodes?.[ev.entryNode]) errors.push(`${where}: 入口の場面 "${ev.entryNode}" がありません`);
+    // 出る条件の欄がないと、その場所を探索した時に止まってしまう（条件がない時は、空の一覧を書く）
+    if (!Array.isArray(ev.conditions)) errors.push(`${where}: conditions が無い（条件がない時は []）`);
     for (const c of ev.conditions ?? []) checkCondition(c, where);
     if (ev.boost !== undefined) {
       checkCondition(ev.boost.condition, `${where}/boost`);

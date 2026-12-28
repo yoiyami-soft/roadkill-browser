@@ -6425,5 +6425,1127 @@
         ]
       }
     }
+  },
+  {
+    "id": "ev_doubt_hand",
+    "title": "赤い手",
+    "area": "industrial",
+    "kind": "random",
+    "doubt": 1,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "hiddenStateRoll": {
+      "key": "who",
+      "table": [
+        {
+          "value": "calm",
+          "weight": 4
+        },
+        {
+          "value": "early",
+          "weight": 3
+        },
+        {
+          "value": "gone",
+          "weight": 3
+        }
+      ]
+    },
+    "sceneId": "factory",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "工場の裏口は、鉄材で埋まっていた。\nうしろの戸を、感染者がたたく。\n頭の上で、鎖が鳴った。\n「乗れ！　人手が足りねえんだ」",
+            "illust": "doubt_hand_lift",
+            "next": "台に乗る",
+            "music": "stop"
+          },
+          {
+            "text": "荷物を上げる、鉄の台だった。\n電気はいらない。鎖を引けば動く。\n男が一人、もう引いている。\n手も口もとも、まっ赤だった。",
+            "illust": "doubt_hand_man"
+          },
+          {
+            "text": "「さび止めだ。鉄に塗る塗料だよ」\n男は、手を止めずに言った。\n塗料の匂いが、強すぎる。\n血の匂いが混じっても、分からない。",
+            "illust": "doubt_hand_man",
+            "next": "鎖を引く"
+          },
+          {
+            "text": "「塗装の、桑田さんですよね」\n誠が、明るい声を出した。\n「おう」と答えて、手は止めない。\n「いつも、こんな感じの人です」",
+            "illust": "doubt_hand_man",
+            "if": [
+              {
+                "type": "companionWith",
+                "id": "makoto",
+                "value": true
+              }
+            ]
+          },
+          {
+            "text": "「よいしょ」「よいしょ」\n声を合わせると、台が上がりだす。\n手をはなせば、台ごと落ちる。\n両手がふさがって、武器も持てない。",
+            "illust": "doubt_hand_grip"
+          },
+          {
+            "text": "血は、乾くと黒くなる。\n塗料は、乾いても赤いままだ。\nだが、ここは暗い。どちらの赤か\n見分けが、つかなかった。",
+            "illust": "doubt_hand_grip"
+          },
+          {
+            "text": "（命綱は、信じた人にしか\n　持たせない。でも、今は\n　信じる前に、にぎっていた）",
+            "illust": "doubt_hand_grip",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "aoi"
+              }
+            ]
+          },
+          {
+            "text": "（血のしみなら、見慣れてる。\n　子どもは、すぐ転ぶから。\n　でも、この赤は分からない）",
+            "illust": "doubt_hand_grip",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "miho"
+              }
+            ]
+          },
+          {
+            "text": "（さび止めなら、うちにもある。\n　手につくと、三日は落ちない。\n　でも、口につくもんじゃない）",
+            "illust": "doubt_hand_grip",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "takuya"
+              }
+            ]
+          },
+          {
+            "text": "（血なら、匂いで気づけるのに。\n　塗料が強くて、鼻がきかない。\n　けがなら、診てあげたいけど）",
+            "illust": "doubt_hand_grip",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "nanami"
+              }
+            ]
+          },
+          {
+            "text": "（赤いから血だ、と書いたら\n　それは、記事じゃない。\n　でも、足は逃げたがっている）",
+            "illust": "doubt_hand_grip",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ]
+          }
+        ],
+        "text": "感染した人でも、調子が合えば\nきれいな声に戻ることがある。\n働く手つきも、体が忘れていない。",
+        "illust": "doubt_hand_man",
+        "choices": [
+          {
+            "id": "talk",
+            "label": "話しかける",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "「あんたの袖、黒いな」\n男は、こちらを見ていた。\n「機械の油なら、いいんだ。\n　……血じゃ、ねえだろうな」",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_hand_did_talk",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_hand_man"
+                  },
+                  "early": {
+                    "text": "「二階の手すりを、塗ってたんだ」\n男は、左の腕をかばっている。\n「ここだけ、二度塗りしてある。\n　……さびが、早くてな」",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_hand_did_talk",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_hand_man"
+                  },
+                  "gone": {
+                    "text": "名前を聞いた。「よいしょ」\n家はどこか、聞いた。「よいしょ」\n忙しくて、答えられないのか。\n引く手は、一度も乱れなかった。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_hand_did_talk",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_hand_man"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "stop",
+            "label": "手を止める",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "わざと、引く手を止めてみた。\n台が、がくんと下がる。\n「おい！　はなすなよ！」\n男の足が、がたがた震えていた。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_hand_did_stop",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_hand_man"
+                  },
+                  "early": {
+                    "text": "わざと、引く手を止めてみた。\nそれでも、台は上がっていく。\n「平気だ。重くねえんだよ」\n男は、自分でも不思議そうだった。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_hand_did_stop",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_hand_man"
+                  },
+                  "gone": {
+                    "text": "わざと、引く手を止めてみた。\n男も、ぴたりと止まる。\n引けば引き、止めれば止まる。\n顔は、一度もこちらを見なかった。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_hand_did_stop",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_hand_man"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "look",
+            "label": "赤い手を見る",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "爪の間まで、同じ赤だった。\n乾いた所も、赤いままだ。\n手のひらは、皮がむけている。\nずっと、一人で引いていたのだ。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_hand_did_look",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_hand_grip"
+                  },
+                  "early": {
+                    "text": "手の赤は、乾いても赤かった。\n左の腕の赤だけ、ぶ厚い。\nその下から、黒い筋が一本\nゆっくりと、にじみ出ていた。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_hand_did_look",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_hand_grip"
+                  },
+                  "gone": {
+                    "text": "うすい赤の上に、黒い赤があった。\n黒いのは、指先と口もとだけだ。\n爪の間に、布の切れはしがある。\n男の服は、どこも破れていない。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_hand_did_look",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_hand_grip"
+                  }
+                }
+              }
+            },
+            "failure": {
+              "text": "顔を、近づけすぎた。\n男が、急にこちらを向く。\n赤い口が、目の前にあった。\n「……よそ見するな。落ちるぞ」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_hand_did_look",
+                  "value": true
+                }
+              ],
+              "next": "shake",
+              "illust": "doubt_hand_man"
+            },
+            "alone": true
+          }
+        ]
+      },
+      "shake": {
+        "pages": [
+          {
+            "text": "二階の床が、見えてきた。\nそこで、鎖が動かなくなる。\nうしろへ下がる場所はない。\n肩が、男の肩に当たっていた。",
+            "illust": "doubt_hand_edge",
+            "next": "力をこめる"
+          },
+          {
+            "text": "自分の手も、赤くなっていた。\n同じ鎖を、にぎっているからだ。\n塗料なのか、だれかの血なのか。\n手を開いて、確かめられない。",
+            "illust": "doubt_hand_mine",
+            "next": "男を見る"
+          },
+          {
+            "text": "男が、歯をむきだした。\nのどの奥で、うなっている。\n見ひらいた目が、こちらを向く。\n赤いつばが、鎖にたれた。",
+            "illust": "doubt_hand_teeth",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "calm"
+              }
+            ]
+          },
+          {
+            "text": "「休んでな。俺が持つ」\n男が、一人で鎖を支えていた。\n汗もかかず、やさしく笑っている。\nこんな人を、疑っていたのか。",
+            "illust": "doubt_hand_smile",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "early"
+              }
+            ]
+          },
+          {
+            "text": "「あと少しだ。……よいしょ」\n男の声は、はっきりしている。\n引くたびに、息がぴたりと合う。\nずっと組んできた、仲間のようだ。",
+            "illust": "doubt_hand_man",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "gone"
+              }
+            ]
+          }
+        ],
+        "text": "もう一つだけ、確かめることにした。",
+        "illust": "doubt_hand_man",
+        "choices": [
+          {
+            "id": "talk",
+            "label": "話しかける",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "「あんたの袖、黒いな」\n男は、こちらを見ていた。\n「機械の油なら、いいんだ。\n　……血じゃ、ねえだろうな」",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_hand_man"
+                  },
+                  "early": {
+                    "text": "「二階の手すりを、塗ってたんだ」\n男は、左の腕をかばっている。\n「ここだけ、二度塗りしてある。\n　……さびが、早くてな」",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_hand_man"
+                  },
+                  "gone": {
+                    "text": "名前を聞いた。「よいしょ」\n家はどこか、聞いた。「よいしょ」\n忙しくて、答えられないのか。\n引く手は、一度も乱れなかった。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_hand_man"
+                  }
+                }
+              }
+            },
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_hand_did_talk",
+                "value": false
+              }
+            ]
+          },
+          {
+            "id": "stop",
+            "label": "手を止める",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "わざと、引く手を止めてみた。\n台が、がくんと下がる。\n「おい！　はなすなよ！」\n男の足が、がたがた震えていた。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_hand_man"
+                  },
+                  "early": {
+                    "text": "わざと、引く手を止めてみた。\nそれでも、台は上がっていく。\n「平気だ。重くねえんだよ」\n男は、自分でも不思議そうだった。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_hand_man"
+                  },
+                  "gone": {
+                    "text": "わざと、引く手を止めてみた。\n男も、ぴたりと止まる。\n引けば引き、止めれば止まる。\n顔は、一度もこちらを見なかった。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_hand_man"
+                  }
+                }
+              }
+            },
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_hand_did_stop",
+                "value": false
+              }
+            ]
+          },
+          {
+            "id": "look",
+            "label": "赤い手を見る",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "爪の間まで、同じ赤だった。\n乾いた所も、赤いままだ。\n手のひらは、皮がむけている。\nずっと、一人で引いていたのだ。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_hand_grip"
+                  },
+                  "early": {
+                    "text": "手の赤は、乾いても赤かった。\n左の腕の赤だけ、ぶ厚い。\nその下から、黒い筋が一本\nゆっくりと、にじみ出ていた。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_hand_grip"
+                  },
+                  "gone": {
+                    "text": "うすい赤の上に、黒い赤があった。\n黒いのは、指先と口もとだけだ。\n爪の間に、布の切れはしがある。\n男の服は、どこも破れていない。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_hand_grip"
+                  }
+                }
+              }
+            },
+            "failure": {
+              "text": "顔を、近づけすぎた。\n男が、急にこちらを向く。\n赤い口が、目の前にあった。\n「……よそ見するな。落ちるぞ」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "next": "decide",
+              "illust": "doubt_hand_man"
+            },
+            "alone": true,
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_hand_did_look",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "decide": {
+        "pages": [
+          {
+            "text": "あと一度、強く引けば着く。\n二階のふちへ、先に飛んでもいい。\nだが、男が一人で残れば\n台は、また下へ戻っていく。",
+            "illust": "doubt_hand_edge"
+          }
+        ],
+        "text": "引き終われば、男の両手もあく。\nこの近さでは、よけられない。\n下では、まだ戸をたたいている。",
+        "illust": "doubt_hand_edge",
+        "choices": [
+          {
+            "id": "haul",
+            "label": "強く引く（噛まれるおそれ）",
+            "kind": "auto",
+            "success": {
+              "next": {
+                "byHidden": "who",
+                "map": {
+                  "calm": "haul_calm",
+                  "early": "haul_early",
+                  "gone": "haul_gone"
+                }
+              }
+            }
+          },
+          {
+            "id": "tie",
+            "label": "鎖を結ぶ（60分）",
+            "kind": "auto",
+            "success": {
+              "text": "鎖を、柱に何重も巻きつけた。\n台は、ゆれるだけで落ちない。\nやっと、両手があいた。\nそれは、男も同じだった。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 60
+                }
+              ],
+              "next": {
+                "byHidden": "who",
+                "map": {
+                  "calm": "tie_calm",
+                  "early": "tie_early",
+                  "gone": "tie_gone"
+                }
+              },
+              "illust": "doubt_hand_mine"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "先に飛ぶ",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "ふちをつかんで、二階へ上がった。\nうしろで、鎖が鳴りだす。\n「おい」と、一度だけ声がした。\n台は、暗い下へ戻っていった。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_hand_print",
+                        "value": true
+                      }
+                    ],
+                    "illust": "doubt_hand_lift"
+                  },
+                  "early": {
+                    "text": "ふちをつかんで、二階へ上がった。\nうしろで、鎖が鳴りだす。\n「おい」と、一度だけ声がした。\n台は、暗い下へ戻っていった。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_hand_voice",
+                        "value": true
+                      }
+                    ],
+                    "illust": "doubt_hand_lift"
+                  },
+                  "gone": {
+                    "text": "ふちをつかんで、二階へ上がった。\nうしろで、鎖が鳴りだす。\n「おい」と、一度だけ声がした。\n台は、暗い下へ戻っていった。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_hand_drag",
+                        "value": true
+                      }
+                    ],
+                    "illust": "doubt_hand_lift"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "haul_calm": {
+        "text": "「せーの」で、いっぱいに引いた。\n台が、二階の床に着く。\n男は、その場に座りこんだ。\n口を開けたまま、声が出ない。",
+        "illust": "doubt_hand_sit",
+        "choices": [
+          {
+            "id": "wait",
+            "label": "男を待つ",
+            "kind": "auto",
+            "success": {
+              "text": "「二日、一人で引いた。歯でもな」\n男は、薄め液で手をふきはじめる。\n赤い布の下から出てきたのは\n豆だらけの、ふつうの手だった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_hand_paint",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_hand_sit"
+            }
+          }
+        ]
+      },
+      "haul_early": {
+        "text": "「せーの」で、いっぱいに引いた。\n台が、二階の床に着く。\n「降りな。俺は、ここでいい」\n左の袖から、黒い血がたれた。",
+        "illust": "doubt_hand_stay",
+        "choices": [
+          {
+            "id": "reach",
+            "label": "手をのばす",
+            "kind": "auto",
+            "success": {
+              "text": "男は、手を取ろうとしなかった。\n「噛まれてるんだ。左をな。\n　この台は、一人じゃ上がれねえ。\n　だから、ちょうどいいんだよ」",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -1
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_hand_voice",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_hand_stay"
+            }
+          }
+        ]
+      },
+      "haul_gone": {
+        "text": "「せーの」で、いっぱいに引いた。\n台が着いても、男は引いている。\n「…ヨイィ……ショォォ……」\n声がくずれて、赤い目が上がった。",
+        "illust": "doubt_hand_eyes",
+        "choices": [
+          {
+            "id": "jump",
+            "label": "飛びのく",
+            "kind": "auto",
+            "success": {
+              "text": "飛びのく前に、腕を噛まれた。\n男は、すぐに鎖へ戻っていく。\nもう上がらない台を、引いていた。\n「…ヨイショォ……ヨイショォ…」",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -3
+                },
+                {
+                  "type": "infect",
+                  "chance": 0.35
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_hand_drag",
+                  "value": true
+                }
+              ],
+              "fx": "shake",
+              "illust": "doubt_hand_eyes"
+            }
+          }
+        ]
+      },
+      "tie_calm": {
+        "text": "男が、べたりと座りこんだ。\n曲がった指が、元に戻らない。\n「悪い。水、飲ませてくれ」\n水筒の口が、赤くなった。",
+        "illust": "doubt_hand_sit",
+        "choices": [
+          {
+            "id": "water",
+            "label": "水筒を渡す",
+            "kind": "auto",
+            "success": {
+              "text": "「ここの鉄は、全部俺が塗った」\n梁の裏に、日付と名前があった。\n『桑田』の字が、二十年分ならぶ。\n「あんたも、書いてくか」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_hand_paint",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_hand_beam"
+            }
+          }
+        ]
+      },
+      "tie_early": {
+        "text": "男が、左の袖をまくった。\n二度塗った塗料を、爪ではがす。\n下から、歯の跡が出てきた。\n「口で吸っても、だめだったよ」",
+        "illust": "doubt_hand_sleeve",
+        "choices": [
+          {
+            "id": "why",
+            "label": "わけを聞く",
+            "kind": "auto",
+            "success": {
+              "text": "「言ったら、乗らなかっただろ」\nこちらだけを、床へ押し上げる。\n「下の戸は、俺がおさえとく」\n台は、男を乗せて下りていった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_hand_voice",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_hand_stay"
+            }
+          }
+        ]
+      },
+      "tie_gone": {
+        "text": "男の手は、まだ動いていた。\nしばった鎖を、引こうとしている。\n「…ヨイショォ……ヨイショォ…」\n目が、赤い。感染している。",
+        "illust": "doubt_hand_eyes",
+        "choices": [
+          {
+            "id": "rest",
+            "label": "「休憩だ」と言う",
+            "kind": "auto",
+            "success": {
+              "text": "「休憩だ」と言うと、手が止まる。\n男は座り、ない煙草に火をつけた。\n「……十五分だけな」\nきれいな、ふつうの声だった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_hand_drag",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_hand_smoke"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_hand_print",
+    "title": "赤い手形",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_hand_print",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "塀に、赤い手の跡があった。\nとなりの家の戸にも、一つ。\n手の跡は、道の先へ続いている。\n血なのか、塗料なのか。",
+            "next": "あとをたどる"
+          },
+          {
+            "text": "あの男が、屋根に上っていた。\n「おう。無事だったか」と笑う。\n赤い手を、窓へのばしている。\n窓の中で、子どもが泣いていた。",
+            "illust": "doubt_hand_roof"
+          }
+        ],
+        "text": "手の跡は、人が残っている家の印だ。\nだが、子どもは赤い手を怖がって\nどうしても、窓を開けない。",
+        "illust": "doubt_hand_roof",
+        "choices": [
+          {
+            "id": "talk",
+            "label": "子どもと話す",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "「血じゃないよ。さび止めだよ」\n子どもは、男の手をじっと見た。\nそして、指を一本だけにぎる。\n男は、子どもを背負って下りた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "doubt_hand_roof"
+            },
+            "failure": {
+              "text": "声をかけると、カーテンが閉まった。\n「行きな。俺は、開くまで待つ」\n男は、屋根に座りなおす。\n窓の外に、手の跡が増えていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "doubt_hand_roof"
+            },
+            "mates": {
+              "kato": {
+                "success": "加藤が、制帽をかぶりなおした。\n「おまわりさんだ。もう大丈夫だよ」\n窓が開き、子どもが帽子にさわる。\n男は、子どもを背負って下りた。",
+                "failure": "加藤が、窓の下から声をかけた。\n「おまわりさん、来なかったもん」\n窓の中で、小さな声がした。\n加藤は、しばらく動かなかった。"
+              }
+            }
+          },
+          {
+            "id": "wait",
+            "label": "待つ（30分）",
+            "kind": "auto",
+            "success": {
+              "text": "男は、窓の外で仕事の話をした。\n塗った橋の話、落ちかけた話。\n三十分して、窓が少し開く。\n「……おじさん、手、あらった？」",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ],
+              "illust": "doubt_hand_roof"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_hand_paint",
+    "title": "ぬりたて",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_hand_paint",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "道のまん中に、赤い点があった。\n点は、先のほうまで続いている。\n身がまえて、匂いに気づいた。\n血ではない。塗料の匂いだ。",
+            "next": "点をたどる"
+          },
+          {
+            "text": "あの男が、歩道橋を塗っていた。\n子どもが三人、刷毛を持っている。\nみんな、手も顔もまっ赤だった。\n今度は、少しも怖くない。",
+            "illust": "doubt_hand_paint"
+          }
+        ],
+        "text": "『ぬりたて』の札が下がっている。\n「あんたも、塗ってくか」\n男の手は、豆がつぶれていた。",
+        "illust": "doubt_hand_paint",
+        "choices": [
+          {
+            "id": "paint",
+            "label": "塗っていく",
+            "kind": "auto",
+            "success": {
+              "text": "手すりを、端まで塗った。\n裏側に、日付と名前を書く。\n「これで、二十年はさびねえよ」\n二十年先の話を、久しぶりに聞いた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                }
+              ],
+              "illust": "doubt_hand_paint"
+            }
+          },
+          {
+            "id": "share",
+            "label": "布を分ける",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "cloth"
+              },
+              "label": "［要：布］"
+            },
+            "success": {
+              "text": "男の手に、新しい布を巻いた。\n「よし。あと半分、塗れるな」\n子どもが、赤い手形を一つ\n布の上に、ぺたりと押した。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "cloth",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "doubt_hand_paint"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_hand_voice",
+    "title": "かけ声",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_hand_voice",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "金網の中で、男が縄を引いていた。\n縄の先には、何もついていない。\n「よいしょ」「よいしょ」\n金網には、鍵がかかっている。",
+            "illust": "doubt_hand_fence",
+            "next": "金網に近づく"
+          },
+          {
+            "text": "あの男だった。左の腕だけ\n肩の先まで、赤く塗ってある。\n目のふちも、もう赤い。\n「引いてる間は、俺でいられる」",
+            "illust": "doubt_hand_fence"
+          },
+          {
+            "text": "男は、誠の顔をじっと見た。\n「旋盤の、坊主か。……誠だな」\n「はい」と、誠がうなずいた。\n男は、まだ名前を覚えていた。",
+            "illust": "doubt_hand_fence",
+            "if": [
+              {
+                "type": "companionWith",
+                "id": "makoto",
+                "value": true
+              }
+            ]
+          }
+        ],
+        "text": "「でも、声が出なくなってきた。\n　調子が、分からなくなるんだ」\n金網のすきまから、鍵が出てきた。",
+        "illust": "doubt_hand_fence",
+        "choices": [
+          {
+            "id": "call",
+            "label": "声を合わせる",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "「よいしょ」と、声を出し続けた。\n男の手が、また動きだす。\n「桑田だ。……塗装の、桑田」\n忘れないように、三度言った。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "doubt_hand_fence"
+            },
+            "failure": {
+              "text": "声を出しても、手がずれていく。\n「…ヨイィ……ショォォ……」\n縄が落ちて、男は金網をつかんだ。\n鍵を持って、そこを離れた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "doubt_hand_fence"
+            },
+            "mates": {
+              "chizuru": {
+                "success": "「よいしょ！　ほら、よいしょ！」\n千鶴の声は、道の先まで届いた。\n男の手が、また動きだす。\n「……うちのかあちゃんより、でかい」",
+                "failure": "千鶴が、のどがかれるまで続けた。\n男の手は、だんだんずれていく。\n「…ヨイィ……ショォォ……」\n千鶴は、預かった鍵をにぎった。"
+              }
+            }
+          },
+          {
+            "id": "key",
+            "label": "鍵だけ預かる",
+            "kind": "auto",
+            "success": {
+              "text": "鍵は、塗料で赤くなっていた。\n「だれが来ても、開けるなよ」\n歩きだすと、うしろで声がする。\n「よいしょ」が、遅くなっていく。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "doubt_hand_fence"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_hand_drag",
+    "title": "引く男",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_hand_drag",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "じゃら。「…ヨイショォ……」\nじゃら。「…ヨイショォ……」\n道に、鎖がぴんと張っている。\n赤い手が、それを引いていた。",
+            "illust": "doubt_hand_drag",
+            "next": "鎖の先を見る"
+          },
+          {
+            "text": "あの男だ。感染している。\n鎖の先は、家の戸に巻いてあった。\n引くたびに、戸がゆがんでいく。\n中から、人の悲鳴が聞こえた。",
+            "illust": "doubt_hand_drag"
+          }
+        ],
+        "text": "男は、戸を破りたいのではない。\n鎖があるから、引いているだけだ。\n仕事を止める合図が、あるはずだ。",
+        "illust": "doubt_hand_drag",
+        "choices": [
+          {
+            "id": "rest",
+            "label": "休憩させる",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "「休憩だ」と、大きな声で言った。\n男は、その場に腰を下ろす。\n「……おう。十五分な」\n家の人が、裏から逃げていった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ],
+              "illust": "doubt_hand_drag"
+            },
+            "failure": {
+              "text": "声が、鎖の音に消された。\n止めようと、鎖をつかんでしまう。\n男の力で、道を引きずられた。\n戸は、まだ破れていない。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -2
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "fx": "shake",
+              "illust": "doubt_hand_drag"
+            },
+            "mates": {
+              "kato": {
+                "success": "加藤が、時計を見せて言った。\n「お疲れさま。休憩の時間です」\n男は、その場に腰を下ろす。\n家の人が、裏から逃げていった。",
+                "failure": "加藤が、笛を強く吹いた。\n男は、よけいに速く引きはじめる。\n止めようとして、鎖に足をとられた。\n笛では、だめだったのだ。"
+              }
+            }
+          },
+          {
+            "id": "round",
+            "label": "回り道（30分）",
+            "kind": "auto",
+            "success": {
+              "text": "路地へ入っても、音は聞こえた。\nじゃら。……じゃら。\n大きな音がして、静かになる。\n逃げられたのか、分からない。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   }
 ]
