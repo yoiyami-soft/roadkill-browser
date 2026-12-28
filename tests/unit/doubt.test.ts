@@ -207,3 +207,66 @@ describe('床屋の椅子（2本目）', () => {
     expect(() => choose(s, 'pay')).toThrow('条件を満たしていない');
   });
 });
+
+describe('曇った窓（3本目）', () => {
+  const car = c.events.find((e) => e.id === 'ev_doubt_window')!;
+  const stand = (who: Who): RunState => {
+    const s = walker(1);
+    s.locationId = 'highway';
+    s.materials['cloth'] = 2;
+    startEvent(ctxOf(s), car);
+    s.event!.hidden['who'] = who;
+    return s;
+  };
+  const chosen = (who: Who): RunState => on(choose(on(choose(stand(who), 'wound')), 'where'));
+
+  it('幹線道路を探索すると出る。はじまりのページと、逃げた時の文は、どの状態でも同じ', () => {
+    let seen = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const s = walker(seed);
+      s.locationId = 'highway';
+      if (step(s, { type: 'explore' }, c).event?.eventId === 'ev_doubt_window') seen++;
+    }
+    expect(seen).toBeGreaterThan(10);
+    const intro = STATES.map((w) => JSON.stringify(shownPages(stand(w), c, car.nodes['start']!.pages!)));
+    expect(new Set(intro).size).toBe(1);
+    const bye = STATES.map((w) => choose(chosen(w), 'leave').event?.result?.text);
+    expect(bye[0]).toContain('走りだした');
+    expect(new Set(bye).size).toBe(1);
+  });
+
+  it('姉の傷は、犬に噛まれた2つの状態で「穴が四つ」、人に噛まれた状態だけ「丸い」', () => {
+    const wound = STATES.map((w) => choose(stand(w), 'wound').event?.result?.text ?? '');
+    expect(wound.map((x) => x.includes('穴が、四つ'))).toEqual([true, false, true]);
+    expect(wound.map((x) => x.includes('丸く並んで'))).toEqual([false, true, false]);
+  });
+
+  it('状態としたことで続きが決まり、結果の数字も合う', () => {
+    const want: Record<Who, Record<string, string>> = {
+      calm: { break: 'name', bind: 'name', leave: 'four' },
+      early: { break: 'open', bind: 'open', leave: 'open' },
+      gone: { break: 'horn', bind: 'horn', leave: 'horn' },
+    };
+    for (const who of STATES)
+      for (const [act, end] of Object.entries(want[who])) {
+        let s = chosen(who);
+        expect(shown(s)).toEqual(['break', 'bind', 'leave']);
+        s.player.hp = 15;
+        s = choose(s, act);
+        for (let i = 0; i < 6 && s.event; i++) s = s.event.result ? on(s) : choose(s, shown(s)[0]!);
+        expect(s.phase).toBe('area');
+        // 噛まれるのは、妹が感染している時に窓を割った場合だけ
+        expect(s.player.hp, `${who}/${act}`).toBe(who === 'gone' && act === 'break' ? 12 : 15);
+        expect(s.materials['cloth']).toBe(act === 'bind' ? 1 : 2);
+        s.clock = s.doubt!.at + DOUBT_GAP;
+        expect(nextDoubt(s, c)?.id, `${who}/${act}`).toBe(`ev_doubt_window_${end}`);
+        expect(afters.filter((e) => s.flags[e.id.replace('ev_', '')])).toHaveLength(1);
+      }
+  });
+
+  it('布がなければ、傷は縛れない', () => {
+    const s = chosen('calm');
+    s.materials['cloth'] = 0;
+    expect(() => choose(s, 'bind')).toThrow('条件を満たしていない');
+  });
+});

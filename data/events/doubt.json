@@ -2115,5 +2115,1038 @@
         ]
       }
     }
+  },
+  {
+    "id": "ev_doubt_window",
+    "title": "曇った窓",
+    "area": "highway",
+    "kind": "random",
+    "doubt": 1,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "hiddenStateRoll": {
+      "key": "who",
+      "table": [
+        {
+          "value": "calm",
+          "weight": 4
+        },
+        {
+          "value": "early",
+          "weight": 3
+        },
+        {
+          "value": "gone",
+          "weight": 3
+        }
+      ]
+    },
+    "sceneId": "highway",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "動かない車の列で、女が一人\n白い車の窓を、たたいていた。\n「開けて。お姉ちゃんだよ」\n腕から、血がたれている。",
+            "illust": "doubt_window_knock",
+            "music": "stop"
+          },
+          {
+            "text": "運転席に、よく似た女がいる。\n窓が曇って、顔はよく見えない。\n前を向いたまま、いくら呼んでも\n姉のほうを、見ようとしない。",
+            "illust": "doubt_window_fog",
+            "next": "声をかける"
+          },
+          {
+            "text": "「妹です。中から鍵をかけて\n　開けてくれないんです。わたしは\n　犬に噛まれただけなのに」\n姉は、血のついた腕をおさえた。",
+            "illust": "doubt_window_knock"
+          },
+          {
+            "text": "人に噛まれた傷なら、感染する。\n妹は、そう思って閉めだしたのか。\nだが、黙っている妹のほうが\nもう、感染しているのかもしれない。",
+            "illust": "doubt_window_fog",
+            "next": "二人を見る"
+          }
+        ],
+        "text": "姉は、こちらの返事を待っている。\n妹は、まだ前だけを見ている。\nどちらが、おかしいのだろう。",
+        "illust": "doubt_window_fog",
+        "choices": [
+          {
+            "id": "wound",
+            "label": "姉の傷を見る",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "深い穴が、四つあいている。\n「つながれた犬がいて、わたしが\n　放してやろうとしたら……」\n手首に、綱でこすれた跡があった。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_window_did_wound",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_window_knock"
+                  },
+                  "early": {
+                    "text": "「犬です。大きな犬」と、姉が言う。\n小さな傷が、丸く並んでいた。\n上に半円、下にも半円。姉はそこを\nかゆそうに、爪でかいている。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_window_did_wound",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_window_knock"
+                  },
+                  "gone": {
+                    "text": "深い穴が、四つあいている。\n「犬なのに。あの子、見てもくれない」\n痛むはずだが、姉は傷よりも\n窓の中を、何度も気にしていた。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_window_did_wound",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_window_knock"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "where",
+            "label": "行き先を聞く",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "「母の家です」と、姉が答えた。\n妹は、曇った窓に指で書く。\n『まつり』。二人の答えが違う。\n姉は「あ」と言って、泣きだした。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_window_did_where",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_window_fog"
+                  },
+                  "early": {
+                    "text": "「母の家です」と、姉が答えた。\n妹も、曇った窓に『はは』と書く。\n答えは合った。だが、姉は続けた。\n「母の家です。……言いましたっけ」",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_window_did_where",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_window_fog"
+                  },
+                  "gone": {
+                    "text": "「母の家です」と、姉が答えた。\n妹は、前を向いて口を動かす。\nガラスごしで、声は聞こえない。\n「前へ」と、言ったように見えた。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_window_did_where",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_window_fog"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "peek",
+            "label": "中をのぞく",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "曇りのうすい所から、のぞいた。\n妹は片手で、鍵をおさえている。\nもう片方の手で、口をふさいで\n声を出さないように、泣いていた。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_window_did_peek",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_window_fog"
+                  },
+                  "early": {
+                    "text": "曇りのうすい所から、のぞいた。\n助手席に、血のついた包帯がある。\n一度は、中で手当てをしたのだ。\nそのあとで、姉を外へ出している。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_window_did_peek",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_window_fog"
+                  },
+                  "gone": {
+                    "text": "曇りのうすい所から、のぞいた。\n妹の足が、ペダルを踏んでいる。\nエンジンは、かかっていない。\n鍵は、足もとに落ちていた。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_window_did_peek",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_window_fog"
+                  }
+                }
+              }
+            },
+            "failure": {
+              "text": "ガラスに、ひたいをつけてのぞく。\nこちらの息で、窓が白くなった。\nその向こうで、中の影が\nすぐ近くまで、寄ってきていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_window_did_peek",
+                  "value": true
+                }
+              ],
+              "next": "shake",
+              "illust": "doubt_window_fog"
+            },
+            "alone": true
+          }
+        ]
+      },
+      "shake": {
+        "pages": [
+          {
+            "text": "中の妹が、クラクションを鳴らした。\n長い音が、いつまでも止まらない。\n車の列の先で、頭が一つ\nまた一つと、起きあがる。",
+            "illust": "doubt_window_fog",
+            "next": "身を低くする"
+          },
+          {
+            "text": "感染者だ。車の屋根を踏んで\nこちらへ、走ってくる。\n一人は、もう五台先まで来ていた。\nそこで、ようやく音がやむ。",
+            "illust": "doubt_window_run"
+          },
+          {
+            "text": "姉が、げんこつで窓をたたいた。\n同じ所を、同じ強さで、何度も。\nガラスに、血の丸い跡がつく。\n何と叫んでいるのか、分からない。",
+            "illust": "doubt_window_knock",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "calm"
+              }
+            ]
+          },
+          {
+            "text": "姉は、少しもあわてなかった。\n「平気。通りすぎるだけだから」\n感染者が一人、横を走りぬける。\n姉のほうを、見もしなかった。",
+            "illust": "doubt_window_run",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "early"
+              }
+            ]
+          },
+          {
+            "text": "妹が、前へ向かって頭を下げた。\n口が、「すみません」と動く。\n音を出したことを、あやまっている。\nそんなふうに、見えた。",
+            "illust": "doubt_window_fog",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "gone"
+              }
+            ]
+          }
+        ],
+        "text": "もう一つだけ、確かめることにした。",
+        "illust": "doubt_window_fog",
+        "choices": [
+          {
+            "id": "wound",
+            "label": "姉の傷を見る",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "深い穴が、四つあいている。\n「つながれた犬がいて、わたしが\n　放してやろうとしたら……」\n手首に、綱でこすれた跡があった。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_window_knock"
+                  },
+                  "early": {
+                    "text": "「犬です。大きな犬」と、姉が言う。\n小さな傷が、丸く並んでいた。\n上に半円、下にも半円。姉はそこを\nかゆそうに、爪でかいている。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_window_knock"
+                  },
+                  "gone": {
+                    "text": "深い穴が、四つあいている。\n「犬なのに。あの子、見てもくれない」\n痛むはずだが、姉は傷よりも\n窓の中を、何度も気にしていた。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_window_knock"
+                  }
+                }
+              }
+            },
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_window_did_wound",
+                "value": false
+              }
+            ]
+          },
+          {
+            "id": "where",
+            "label": "行き先を聞く",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "「母の家です」と、姉が答えた。\n妹は、曇った窓に指で書く。\n『まつり』。二人の答えが違う。\n姉は「あ」と言って、泣きだした。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_window_fog"
+                  },
+                  "early": {
+                    "text": "「母の家です」と、姉が答えた。\n妹も、曇った窓に『はは』と書く。\n答えは合った。だが、姉は続けた。\n「母の家です。……言いましたっけ」",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_window_fog"
+                  },
+                  "gone": {
+                    "text": "「母の家です」と、姉が答えた。\n妹は、前を向いて口を動かす。\nガラスごしで、声は聞こえない。\n「前へ」と、言ったように見えた。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_window_fog"
+                  }
+                }
+              }
+            },
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_window_did_where",
+                "value": false
+              }
+            ]
+          },
+          {
+            "id": "peek",
+            "label": "中をのぞく",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "曇りのうすい所から、のぞいた。\n妹は片手で、鍵をおさえている。\nもう片方の手で、口をふさいで\n声を出さないように、泣いていた。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_window_fog"
+                  },
+                  "early": {
+                    "text": "曇りのうすい所から、のぞいた。\n助手席に、血のついた包帯がある。\n一度は、中で手当てをしたのだ。\nそのあとで、姉を外へ出している。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_window_fog"
+                  },
+                  "gone": {
+                    "text": "曇りのうすい所から、のぞいた。\n妹の足が、ペダルを踏んでいる。\nエンジンは、かかっていない。\n鍵は、足もとに落ちていた。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_window_fog"
+                  }
+                }
+              }
+            },
+            "failure": {
+              "text": "ガラスに、ひたいをつけてのぞく。\nこちらの息で、窓が白くなった。\nその向こうで、中の影が\nすぐ近くまで、寄ってきていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "next": "decide",
+              "illust": "doubt_window_fog"
+            },
+            "alone": true,
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_window_did_peek",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "decide": {
+        "pages": [
+          {
+            "text": "「お願い。これで、窓を割って」\n姉が、縁石のかけらを差しだした。\n割れば、中の妹に手がとどく。\n妹からも、こちらに手がとどく。",
+            "illust": "doubt_window_knock"
+          }
+        ],
+        "text": "感染しているのは、姉か。妹か。\nそれとも、二人とも正常なのか。\n足音は、三台先まで来ている。",
+        "illust": "doubt_window_fog",
+        "choices": [
+          {
+            "id": "break",
+            "label": "窓を割る（噛まれるおそれ）",
+            "kind": "auto",
+            "success": {
+              "next": {
+                "byHidden": "who",
+                "map": {
+                  "calm": "break_calm",
+                  "early": "break_early",
+                  "gone": "break_gone"
+                }
+              }
+            }
+          },
+          {
+            "id": "bind",
+            "label": "傷を布で縛る",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "cloth"
+              },
+              "label": "［要：布］"
+            },
+            "success": {
+              "next": {
+                "byHidden": "who",
+                "map": {
+                  "calm": "bind_calm",
+                  "early": "bind_early",
+                  "gone": "bind_gone"
+                }
+              }
+            }
+          },
+          {
+            "id": "leave",
+            "label": "一人で逃げる",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "かけらを捨てて、走りだした。\n車のあいだを、身を低くして抜ける。\nうしろで、窓をたたく音が続く。\nたたいているのは、姉だろうか。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_window_four",
+                        "value": true
+                      }
+                    ]
+                  },
+                  "early": {
+                    "text": "かけらを捨てて、走りだした。\n車のあいだを、身を低くして抜ける。\nうしろで、窓をたたく音が続く。\nたたいているのは、姉だろうか。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_window_open",
+                        "value": true
+                      }
+                    ]
+                  },
+                  "gone": {
+                    "text": "かけらを捨てて、走りだした。\n車のあいだを、身を低くして抜ける。\nうしろで、窓をたたく音が続く。\nたたいているのは、姉だろうか。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_window_horn",
+                        "value": true
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "break_calm": {
+        "text": "割れた窓から、妹が手をのばした。\nつかんだのは、姉の腕だ。\n顔を近づけて、傷を見ている。\n「一つ。二つ。三つ……」",
+        "illust": "doubt_window_grab",
+        "choices": [
+          {
+            "id": "count",
+            "label": "終わりまで待つ",
+            "kind": "auto",
+            "success": {
+              "text": "「四つ。……犬だ。ほんとに、犬だ」\n妹はドアを開けて、姉に抱きついた。\n三人で、車の下へもぐりこむ。\n足音は、上を通りすぎていった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_window_name",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_window_under"
+            }
+          }
+        ]
+      },
+      "break_early": {
+        "text": "「ほら、開いた。もう平気だよ」\n姉が、割れた窓から手を入れる。\n妹は、助手席まで下がった。\n「犬なんて、いなかったじゃない」",
+        "illust": "doubt_window_knock",
+        "choices": [
+          {
+            "id": "look",
+            "label": "姉を見る",
+            "kind": "auto",
+            "success": {
+              "text": "「前の車の人に、噛まれたんだよ。\n　わたし、中から見てたの」\n姉は、ふしぎそうに腕を見た。\n妹は、反対のドアから逃げていく。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -1
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_window_open",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_window_look"
+            }
+          }
+        ]
+      },
+      "break_gone": {
+        "text": "窓が割れて、曇りが消えた。\n妹の目は、まっ赤だった。\n「…割リコミィ……シナイデェ……」\n熱い手が、こちらの袖をつかむ。",
+        "illust": "doubt_window_eyes",
+        "choices": [
+          {
+            "id": "pull",
+            "label": "腕を引きぬく",
+            "kind": "auto",
+            "success": {
+              "text": "手首に、歯が当たった。\n姉が、妹の耳もとでさけぶ。\n「前、あいたよ。ほら、進んで」\n妹は手をはなし、ハンドルを握った。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -3
+                },
+                {
+                  "type": "infect",
+                  "chance": 0.35
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_window_horn",
+                  "value": true
+                }
+              ],
+              "fx": "shake",
+              "illust": "doubt_window_eyes"
+            }
+          }
+        ]
+      },
+      "bind_calm": {
+        "text": "血をふくと、穴が四つ見えた。\n窓の内側で、妹がそれを見ている。\n指が、一つずつ数えていた。\n四つめで、鍵の開く音がした。",
+        "illust": "doubt_window_knock",
+        "choices": [
+          {
+            "id": "door",
+            "label": "ドアを開ける",
+            "kind": "auto",
+            "success": {
+              "text": "「犬だったの。ごめん。ごめんね」\n妹が、布のはしを結びなおす。\n三人で、車の下へもぐりこむ。\n足音は、上を通りすぎていった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "cloth",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_window_name",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_window_under"
+            }
+          }
+        ]
+      },
+      "bind_early": {
+        "text": "血をふくと、丸い歯形が出た。\n姉は、しばらくそれを見ていた。\n「……犬の口は、もっと長いよね」\n自分で言って、布をきつく巻いた。",
+        "illust": "doubt_window_look",
+        "choices": [
+          {
+            "id": "wait",
+            "label": "姉の言葉を待つ",
+            "kind": "auto",
+            "success": {
+              "text": "「開けなくていい。いい子だね」\n姉は、窓に一度だけ手を当てた。\n感染者のほうへ、歩いていく。\nだれも、姉を追わなかった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "cloth",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_window_open",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_window_away"
+            }
+          }
+        ]
+      },
+      "bind_gone": {
+        "text": "縛るあいだ、妹は一度も見ない。\n姉の血にも、布にも気づかずに\nまた、前へ向かって頭を下げた。\n前の車には、だれも乗っていない。",
+        "illust": "doubt_window_fog",
+        "choices": [
+          {
+            "id": "tell",
+            "label": "姉に知らせる",
+            "kind": "auto",
+            "success": {
+              "text": "「……免許、取ったばかりなんです」\n姉は、窓をたたくのをやめた。\n「前、あいたよ」と、声をかける。\n妹はうなずいて、前を向いた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "cloth",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_window_horn",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_window_fog"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_window_four",
+    "title": "四つの穴",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_window_four",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "道ばたに、女が二人座っていた。\n車の列にいた、あの姉妹だ。\n妹が、姉の肩を支えている。\n二人とも、目は赤くなかった。",
+            "illust": "doubt_window_hold"
+          },
+          {
+            "text": "「傷を、よく見せてもらったんです。\n　穴が四つだけで、深くて。\n　人の歯なら、丸く並ぶでしょう」\n犬の話は、本当だったのだ。",
+            "illust": "doubt_window_hold",
+            "next": "腕を見る"
+          }
+        ],
+        "text": "姉の腕は、赤くはれていた。\n手当てが、遅れたせいだ。\nすぐに縛れば、こうはならなかった。",
+        "illust": "doubt_window_hold",
+        "choices": [
+          {
+            "id": "wash",
+            "label": "傷を洗う",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "近くの家の水で、傷を洗った。\n姉は、妹の手をにぎって耐える。\n「痛い？」「痛いよ。……よかった」\n感染すると、痛みは消えるのだ。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 60
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "doubt_window_hold"
+            },
+            "failure": {
+              "text": "うみは、半分しか出せなかった。\n姉の熱は、下がらない。\n「歩けるよ」と、立ってみせる。\n妹が、だまって荷物を全部持った。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 60
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "doubt_window_hold"
+            },
+            "mates": {
+              "sayuri": {
+                "success": "小百合が、傷の奥まで水で流した。\n「痛みますね。……それで、いいの」\n姉は、妹の手をにぎって耐える。\n痛いのは、感染していないからだ。",
+                "failure": "小百合が、うみを出して首をふる。\n「消毒の薬が、足りないの」\n姉の熱は、下がらない。\n妹が、だまって荷物を全部持った。"
+              }
+            }
+          },
+          {
+            "id": "clinic",
+            "label": "医院を教える",
+            "kind": "auto",
+            "success": {
+              "text": "病院のそばの医院を、教えた。\n妹が、姉を背負って歩きだす。\n足取りは、すぐに重くなった。\n着くのは、遅くなるだろう。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_window_name",
+    "title": "犬の名前",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_window_name",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "茶色い犬が、しっぽをふっていた。\n綱の先に、あの姉妹がいる。\n姉の腕には、布が巻いてあった。\n犬は、その布をなめようとする。",
+            "illust": "doubt_window_dog",
+            "next": "犬を見る"
+          },
+          {
+            "text": "「噛んだ犬です。ついて来ちゃって」\n「お姉ちゃんが、放してやるから」\n妹は、怒ったように言いながら\n犬の綱を、しっかり握っていた。",
+            "illust": "doubt_window_dog"
+          }
+        ],
+        "text": "母の家は、川の向こうだという。\nあしたは、祭りの日だった。\n中止でも、三人で歩いて行く。",
+        "illust": "doubt_window_dog",
+        "choices": [
+          {
+            "id": "share",
+            "label": "食材を分ける",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "food"
+              },
+              "label": "［要：食材］"
+            },
+            "success": {
+              "text": "犬が、いちばん先に食べおわった。\n「名前、まだないんです」\n「ヨツアナでいいよ」と、姉が言う。\n犬は、元気に一度ほえた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "doubt_window_dog"
+            }
+          },
+          {
+            "id": "pet",
+            "label": "犬をなでる",
+            "kind": "auto",
+            "success": {
+              "text": "耳のうしろは、温かかった。\n犬は目を細めて、動かない。\n「噛んじゃだめだよ」と、妹が言う。\n犬は、こちらの手をなめた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                }
+              ],
+              "illust": "doubt_window_dog"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_window_open",
+    "title": "開けて",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_window_open",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "道ばたの車を、女がたたいている。\n車の列にいた、あの姉だった。\n「…開ケテェ……オ姉チャンダヨォ…」\n車には、だれも乗っていない。",
+            "illust": "doubt_window_call"
+          },
+          {
+            "text": "姉は、窓を三度たたいて待つ。\n返事がないと、次の車へ行く。\n「…犬ダヨォ……犬ナノォ……」\n腕の歯形は、丸く並んでいた。",
+            "illust": "doubt_window_call",
+            "next": "先の車を見る"
+          }
+        ],
+        "text": "四台先の車で、影が動いた。\n妹が、床にふせて隠れている。\n姉は、一台ずつ近づいていく。",
+        "illust": "doubt_window_call",
+        "choices": [
+          {
+            "id": "answer",
+            "label": "返事をする",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "「いま開けるよ。待っててね」\n姉が、窓から手をはなす。\n「……うん。待ってる」\n道に座った姉を、妹が見ていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ]
+            },
+            "failure": {
+              "text": "声が、うわずってしまった。\n姉がふり返り、走ってくる。\n突き飛ばされて、道に倒れた。\nそのすきに、妹は逃げていった。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -2
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "fx": "shake"
+            },
+            "mates": {
+              "kato": {
+                "success": "「開けますよ。下がって、待って」\n加藤が、窓の前に立って言った。\n「……うん。待ってる」\n道に座った姉を、妹が見ていた。",
+                "failure": "「すぐに、開けますから！」\n加藤の声に、姉が走ってきた。\n二人で、塀のうしろへ飛びこむ。\nそのすきに、妹は逃げていった。"
+              }
+            }
+          },
+          {
+            "id": "run",
+            "label": "妹と逃げる",
+            "kind": "auto",
+            "success": {
+              "text": "妹の手を引いて、路地へ走った。\nうしろで、窓をたたく音がする。\n三度たたいて、しばらく待つ。\n妹は、そのたびに足を止めた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_window_horn",
+    "title": "お礼のクラクション",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_window_horn",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "道の先に、感染者が五人いた。\nこちらに気づいて、走りだす。\nその時、遠くで車の音がした。\nクラクションが、長く一つ。",
+            "next": "ふせて待つ"
+          },
+          {
+            "text": "五人は、音のほうへ走っていった。\n「いまのは、妹です」\nうしろに、車の列の姉がいた。\n腕に布を巻き、目は赤くない。",
+            "illust": "doubt_window_wall"
+          },
+          {
+            "text": "「あの子、感染していました。\n　でも、道をゆずってもらうと\n　今でも、お礼を鳴らすんです」\n姉は、音のしたほうを見ている。",
+            "illust": "doubt_window_wall"
+          }
+        ],
+        "text": "免許を取って、まだ二か月だった。\n妹はあの車で、いまもだれかに\n道を、ゆずられているのだ。",
+        "illust": "doubt_window_wall",
+        "choices": [
+          {
+            "id": "listen",
+            "label": "次の音を待つ",
+            "kind": "auto",
+            "success": {
+              "text": "塀にもたれて、二人で待った。\n三十分して、また長く一つ鳴る。\n「いい人が、多いんだね」\n姉は泣きながら、手をふった。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "doubt_window_wall"
+            }
+          },
+          {
+            "id": "go",
+            "label": "先に行く",
+            "kind": "auto",
+            "success": {
+              "text": "頭を下げて、姉の横を通った。\n背中で、短くクラクションが鳴る。\n姉がふり返って、頭を下げた。\n「すみません。妹が、お礼を」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -1
+                }
+              ],
+              "illust": "doubt_window_wall"
+            }
+          }
+        ]
+      }
+    }
   }
 ]
