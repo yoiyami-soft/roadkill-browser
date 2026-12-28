@@ -17,8 +17,9 @@ WHO_OF = {'ev_doubt_barber': {'calm': 'A 正常', 'early': 'B 感染の初期', 
           'ev_doubt_letter': {'calm': 'A 正常', 'early': 'B 感染の初期', 'gone': 'C 襲ってこない感染者'},
           'ev_doubt_photo': {'calm': 'A 正常', 'early': 'B 感染の初期', 'gone': 'C 襲ってこない感染者'},
           'ev_doubt_fever': {'calm': 'A 正常', 'early': 'B 感染の初期', 'gone': 'C 襲ってこない感染者'},
-          'ev_doubt_hand': {'calm': 'A 正常', 'early': 'B 感染の初期', 'gone': 'C 襲ってこない感染者'}}
-NODE = {'start': 'はじまり（1つ目を確かめる）', 'shake': '確信がゆらぐ（2つ目を確かめる）', 'decide': 'どうするか決める', 'pull': '手を引いたあと', 'water': '水を渡したあと', 'trust': '剃らせたあと', 'pay': 'お代を渡したあと', 'break': '窓を割ったあと', 'bind': '傷を縛ったあと', 'grab': '手をつかんだあと', 'wait': '終わるまで待ったあと', 'open': '中を見たあと', 'plug': '電源を抜いたあと', 'again': '測りなおしたあと', 'room': '部屋に入ったあと', 'tie': '鎖を結んだあと', 'haul': '強く引いたあと'}
+          'ev_doubt_hand': {'calm': 'A 正常', 'early': 'B 感染の初期', 'gone': 'C 襲ってこない感染者'},
+          'ev_doubt_echo': {'calm': 'A 正常', 'early': 'B 感染の初期', 'gone': 'C 襲ってこない感染者'}}
+NODE = {'start': 'はじまり（1つ目を確かめる）', 'shake': '確信がゆらぐ（2つ目を確かめる）', 'decide': 'どうするか決める', 'pull': '手を引いたあと', 'water': '水を渡したあと', 'trust': '剃らせたあと', 'pay': 'お代を渡したあと', 'break': '窓を割ったあと', 'bind': '傷を縛ったあと', 'grab': '手をつかんだあと', 'wait': '終わるまで待ったあと', 'open': '中を見たあと', 'plug': '電源を抜いたあと', 'again': '測りなおしたあと', 'room': '部屋に入ったあと', 'tie': '鎖を結んだあと', 'haul': '強く引いたあと', 'dive': '門をくぐったあと', 'raise': '上げてもらったあと'}
 mates = {x['id']: x['name'] for x in load('companions/companions.json')}
 people = {x['id']: x['name'] for x in load('characters/characters.json')}
 conds = {x['id']: x['name'] for x in load('conditions/conditions.json')}
@@ -55,8 +56,8 @@ def outcome(o, word):
 
 L = ['# 正常か感染者か分からない人：全部の文章（読む用）', '',
      '- `scripts/doubt-doc.py` で作る。文章を直す時は `data/events/doubt.json` を直す。**ネタバレがあります。**',
-     '- はじまりは、その場所を探索して敵に会わなかった時に出る（1周に2本まで。2本目は、1本目の続きのあと）。続きは、2時間後から、場所を移った時か拠点に戻った時に出る（GDD C107）。',
-     '- 相手の状態は、出会った時に決まっている。［　］はページをめくるボタン、▶は選択肢。案と、測った結果は `docs/doubt-plan.md`・`docs/doubt-barber-plan.md`・`docs/doubt-window-plan.md`・`docs/doubt-letter-plan.md`・`docs/doubt-photo-plan.md`・`docs/doubt-fever-plan.md`・`docs/doubt-hand-plan.md`。']
+     '- はじまりは、その場所を探索して敵に会わなかった時に出る（1周に2本まで。2本目は、1本目の続きのあと。河川・郊外の「こだま」だけは、2本に数えない）。続きは、2時間後から、場所を移った時か拠点に戻った時に出る（GDD C107）。',
+     '- 相手の状態は、出会った時に決まっている。［　］はページをめくるボタン、▶は選択肢。案と、測った結果は `docs/doubt-plan.md`・`docs/doubt-barber-plan.md`・`docs/doubt-window-plan.md`・`docs/doubt-letter-plan.md`・`docs/doubt-photo-plan.md`・`docs/doubt-fever-plan.md`・`docs/doubt-hand-plan.md`・`docs/doubt-echo-plan.md`。']
 for e in events:
     WHO.update(WHO_OF.get(e['id'], {}))
     L += ['', '---', '', f"# {'はじまり' if e['doubt'] == 1 else '続き'}「{e['title']}」" + (f"（{areas[e['area']]}）" if e['doubt'] == 1 else '')]

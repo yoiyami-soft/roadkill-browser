@@ -483,6 +483,7 @@ export function validate(root) {
       for (const t of texts.filter((x) => typeof x === 'string')) checkRows(t, where);
     }
     // 正常か感染者か分からない人（GDD C107）：はじまり（1）は場所を決めて、状態を抽選する。続き（2）はどこでも、目印で選ぶ
+    if (ev.doubtExtra !== undefined && (ev.doubt !== 1 || ev.doubtExtra !== true)) errors.push(`${where}: doubtExtra は、はじまり（doubt: 1）にだけ true と書く`);
     if (ev.doubt !== undefined) {
       if (![1, 2].includes(ev.doubt) || ev.kind !== 'random' || ev.onTheWay || ev.march) errors.push(`${where}: doubt は 1（はじまり）か 2（続き）で、ランダムイベントだけ`);
       if (ev.repeatPolicy?.maxPerRun !== 1) errors.push(`${where}: doubt の場面は1周に1度だけ（maxPerRun: 1）`);

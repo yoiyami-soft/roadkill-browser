@@ -53,7 +53,7 @@ describe('正常か感染者か分からない人（GDD C107）', () => {
       }
       seen++;
       expect(s.doubt?.at).toBe(s.clock);
-      expect(doubtOpen(s, c)).toBe(false);
+      expect(firsts.some((e) => doubtOpen(s, c, e))).toBe(false);
     }
     expect(seen).toBeGreaterThan(10);
     const again = walker(1);
@@ -564,5 +564,90 @@ describe('赤い手（7本目）', () => {
         expect(nextDoubt(s, c)?.id, `${who}/${act}`).toBe(`ev_doubt_hand_${end}`);
         expect(afters.filter((e) => s.flags[e.id.replace('ev_', '')])).toHaveLength(1);
       }
+  });
+});
+
+describe('こだま（8本目）', () => {
+  const pipe = c.events.find((e) => e.id === 'ev_doubt_echo')!;
+  const call = (who: Who): RunState => {
+    const s = walker(1);
+    s.locationId = 'river';
+    startEvent(ctxOf(s), pipe);
+    s.event!.hidden['who'] = who;
+    return s;
+  };
+  const chosen = (who: Who): RunState => on(choose(on(choose(call(who), 'name')), 'hush'));
+
+  it('河川・郊外を、はじめて探索すると出る', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = walker(seed);
+      s.locationId = 'river';
+      expect(step(s, { type: 'explore' }, c).event?.eventId).toBe('ev_doubt_echo');
+    }
+  });
+
+  it('はじまりのページと、引き返した時の文は、どの状態でも同じ。体が熱いこと、まともな人も名乗らないこと、合図を声に出して返す決まりを、必ず教える', () => {
+    const intro = STATES.map((w) => shownPages(call(w), c, pipe.nodes['start']!.pages!).map((p) => p.text).join() + pipe.nodes['start']!.text);
+    expect(new Set(intro).size).toBe(1);
+    for (const x of ['感染した人は、体がひどく熱い', 'まともな人も、名乗らない', '必ず声に出して返すこと']) expect(intro[0]).toContain(x);
+    const bye = STATES.map((w) => choose(chosen(w), 'leave').event?.result?.text);
+    expect(bye[0]).toContain('入口へ戻った');
+    expect(new Set(bye).size).toBe(1);
+  });
+
+  it('心の声は、どの主人公でも1つだけ出る', () => {
+    for (const ch of c.characters) {
+      const s = call('calm');
+      s.player.characterId = ch.id;
+      expect(shownPages(s, c, pipe.nodes['start']!.pages!).filter((p) => p.thought), ch.id).toHaveLength(1);
+    }
+  });
+
+  it('状態としたことで続きが決まり、結果の数字も合う。門を上げると、60分進む', () => {
+    // [続き, 絶望値, 精神力]
+    const want: Record<Who, Record<string, [string, number, number]>> = {
+      calm: { dive: ['hens', -4, 0], raise: ['hens', -3, 1], leave: ['call', 2, 0] },
+      early: { dive: ['word', 1, -1], raise: ['word', 1, 0], leave: ['word', 2, 0] },
+      gone: { dive: ['order', 0, 0], raise: ['order', -1, 0], leave: ['order', 2, 0] },
+    };
+    for (const who of STATES)
+      for (const [act, [end, despair, mind]] of Object.entries(want[who])) {
+        let s = chosen(who);
+        expect(shown(s)).toEqual(['dive', 'raise', 'leave']);
+        s.player.hp = 15;
+        s.player.mind = 12;
+        s.despair = 40;
+        const from = s.clock;
+        s = choose(s, act);
+        for (let i = 0; i < 6 && s.event; i++) s = s.event.result ? on(s) : choose(s, shown(s)[0]!);
+        expect(s.phase).toBe('area');
+        expect(s.clock - from, `${who}/${act}`).toBe(act === 'raise' ? 60 : 0);
+        expect(s.despair - 40, `${who}/${act}`).toBe(despair);
+        expect(s.player.mind - 12, `${who}/${act}`).toBe(mind);
+        // 噛まれるのは、感染した女のいる所へ、門をくぐった時だけ
+        expect(s.player.hp, `${who}/${act}`).toBe(who === 'gone' && act === 'dive' ? 12 : 15);
+        s.clock = s.doubt!.at + DOUBT_GAP;
+        expect(nextDoubt(s, c)?.id, `${who}/${act}`).toBe(`ev_doubt_echo_${end}`);
+        expect(afters.filter((e) => s.flags[e.id.replace('ev_', '')])).toHaveLength(1);
+      }
+  });
+
+  it('先に2本会っていても出る。ただし、前の話の続きがまだなら出ない。ほかの話は、2本までのまま', () => {
+    const firstOf = (over: (s: RunState) => void, at: string): string | undefined => {
+      const s = walker(1);
+      s.locationId = at;
+      over(s);
+      return step(s, { type: 'explore' }, c).event?.eventId;
+    };
+    const two = (s: RunState): void => {
+      for (const id of ['ev_doubt_bus', 'ev_doubt_bus_bag', 'ev_doubt_barber', afters.find((e) => e.id.startsWith('ev_doubt_barber'))!.id]) s.eventCounts[id] = 1;
+    };
+    expect(firstOf(two, 'river')).toBe('ev_doubt_echo');
+    expect(firstOf(two, 'industrial')).not.toBe('ev_doubt_hand');
+    expect(firstOf((s) => { s.eventCounts['ev_doubt_bus'] = 1; }, 'river')).not.toBe('ev_doubt_echo');
+    // こだまに会ったあとでも、ほかの話に2本まで会える
+    const echo = { ev_doubt_echo: 1, ev_doubt_echo_call: 1 };
+    expect(firstOf((s) => { Object.assign(s.eventCounts, echo, { ev_doubt_bus: 1, ev_doubt_bus_bag: 1 }); }, 'industrial')).toBe('ev_doubt_hand');
+    expect(firstOf((s) => { two(s); Object.assign(s.eventCounts, echo); }, 'industrial')).not.toBe('ev_doubt_hand');
   });
 });

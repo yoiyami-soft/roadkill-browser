@@ -7547,5 +7547,1116 @@
         ]
       }
     }
+  },
+  {
+    "id": "ev_doubt_echo",
+    "title": "こだま",
+    "area": "river",
+    "kind": "random",
+    "doubt": 1,
+    "doubtExtra": true,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "hiddenStateRoll": {
+      "key": "who",
+      "table": [
+        {
+          "value": "calm",
+          "weight": 4
+        },
+        {
+          "value": "early",
+          "weight": 3
+        },
+        {
+          "value": "gone",
+          "weight": 3
+        }
+      ]
+    },
+    "sceneId": "river",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "堤防の下に、水路の穴があった。\n大人が、かがんで通れる太さだ。\n堤防の上は、感染者が歩いている。\n向こうへ抜けるなら、ここしかない。",
+            "illust": "doubt_echo_cave",
+            "next": "中へ入る",
+            "music": "stop"
+          },
+          {
+            "text": "中は、まっ暗だった。\n膝まで、冷たい水が流れている。\n少し先に、鉄の門が下りていた。\n水門だ。下に、すきまが見える。",
+            "illust": "doubt_echo_gate"
+          },
+          {
+            "text": "「だれか、いるのか」\n同じ言葉が、壁から返ってくる。\nこだまだ。そう思った時\n遅れて、もう一つ返ってきた。",
+            "illust": "doubt_echo_gate",
+            "next": "耳をすます"
+          },
+          {
+            "text": "二つめは、門の向こうからだった。\n低く、こもった声だ。\nこの中では、男か女かも\n年も、聞き分けられない。",
+            "illust": "doubt_echo_gate"
+          },
+          {
+            "text": "律が、手を一つたたいた。\n「こだまは、一つだけです。\n　さっきの二つめは、壁じゃない。\n　だれかが、返したんです」",
+            "illust": "doubt_echo_gate",
+            "if": [
+              {
+                "type": "companionWith",
+                "id": "ritsu",
+                "value": true
+              }
+            ]
+          },
+          {
+            "text": "感染した人は、体がひどく熱い。\n同じ言葉を、くり返しもする。\nだが、声を出せば感染者が来る。\nまともな人も、名乗らないだろう。",
+            "illust": "doubt_echo_gate"
+          },
+          {
+            "text": "（山のこだまは、怖くない。\n　返るのは、自分の声だから。\n　これは、自分の声じゃない）",
+            "illust": "doubt_echo_gate",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "aoi"
+              }
+            ]
+          },
+          {
+            "text": "（子どもは、すぐまねをする。\n　笑ってほしくて、するのよ。\n　でも、これは笑っていない）",
+            "illust": "doubt_echo_gate",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "miho"
+              }
+            ]
+          },
+          {
+            "text": "（管は、耳を当てれば分かる。\n　でも、いまは当てたくない。\n　向こうも、当てていそうだ）",
+            "illust": "doubt_echo_gate",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "takuya"
+              }
+            ]
+          },
+          {
+            "text": "（意識があるか、確かめる時は\n　名前を聞く。でも、同じ言葉を\n　返されたら、どうしよう）",
+            "illust": "doubt_echo_gate",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "nanami"
+              }
+            ]
+          },
+          {
+            "text": "（同じ言葉しか返さない人は\n　何かを、かくしている。\n　取材では、いつもそうだった）",
+            "illust": "doubt_echo_gate",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ]
+          }
+        ],
+        "text": "門の横に、板がかけてある。\n『合図は、必ず声に出して返すこと』\n水門の仕事の、決まりらしい。",
+        "illust": "doubt_echo_gate",
+        "choices": [
+          {
+            "id": "name",
+            "label": "名前を聞く",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "「名前は」と、聞いてみた。\n「……なまえは」\nわざと、低くした声だった。\n終わりのほうが、ふるえている。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_echo_did_name",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_echo_gate"
+                  },
+                  "early": {
+                    "text": "「名前は」と、聞いてみた。\n「なまえ……なまえ、は」\nそこで止まり、また言い直す。\n続きを、思い出そうとしていた。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_echo_did_name",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_echo_gate"
+                  },
+                  "gone": {
+                    "text": "「名前は」と、聞いてみた。\n「名前は。よし」\nすぐに、大きな声が返ってくる。\n聞かれたことには、答えていない。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_echo_did_name",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_echo_gate"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "hush",
+            "label": "黙って待つ",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "黙ったまま、じっと待った。\n向こうも、しんとしている。\nやがて、水が小さくはねた。\n足を、そっと動かした音だ。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_echo_did_hush",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_echo_gate"
+                  },
+                  "early": {
+                    "text": "黙ったまま、じっと待った。\nかすれた息が、続いている。\n言いかけては、止まる息だった。\n声の出し方を、忘れたように。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_echo_did_hush",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_echo_gate"
+                  },
+                  "gone": {
+                    "text": "黙ったまま、じっと待った。\n「だれか、いるのか」\n門の向こうで、また言った。\nもう、ずいぶん前の言葉だった。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_echo_did_hush",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_echo_gate"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "ear",
+            "label": "耳を当てる",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "水の音に、細かい音が混じる。\nかちかちと、歯が鳴っていた。\n手をこすり、息を吹きかけている。\n寒くて、たまらないのだ。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_echo_did_ear",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_echo_ear"
+                  },
+                  "early": {
+                    "text": "こつ、こつ、と壁が鳴っていた。\n爪で、壁をたたいている。\n三つ打って、休み、また三つ。\n休む間が、少しずつ延びていく。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_echo_did_ear",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_echo_ear"
+                  },
+                  "gone": {
+                    "text": "きい、と鉄の輪が回っている。\n右へ回し、また左へ戻す。\n門は、少しも動いていない。\n回すことだけを、続けている。",
+                    "effects": [
+                      {
+                        "type": "flag",
+                        "key": "doubt_echo_did_ear",
+                        "value": true
+                      }
+                    ],
+                    "next": "shake",
+                    "illust": "doubt_echo_ear"
+                  }
+                }
+              }
+            },
+            "failure": {
+              "text": "門に、ぴたりと耳を当てた。\nすぐそばで、息の音がする。\nどん、と鉄が鳴って飛びのいた。\n向こうも、同じ所に耳を当てていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_echo_did_ear",
+                  "value": true
+                }
+              ],
+              "next": "shake",
+              "illust": "doubt_echo_ear"
+            },
+            "alone": true
+          }
+        ]
+      },
+      "shake": {
+        "pages": [
+          {
+            "text": "「だれか、いるのか」\n今度は、うしろから聞こえた。\nふり返っても、丸い入口に\n草が、ゆれているだけだった。",
+            "illust": "doubt_echo_light"
+          },
+          {
+            "text": "門の下の水が、ゆれた。\nすきまから、白い物が出てくる。\n人の手だった。指を開いて\n水の上で、じっと止まっている。",
+            "illust": "doubt_echo_palm",
+            "next": "手に近づく"
+          },
+          {
+            "text": "いきなり、手首をつかまれた。\n氷のように、冷たい手だった。\nふりほどこうとしても、離れない。\n親指が、強く押しつけられる。",
+            "illust": "doubt_echo_grab",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "calm"
+              }
+            ]
+          },
+          {
+            "text": "手が、こちらの手をそっとにぎる。\nとても、あたたかい手だった。\n「だれか、いる」\nうれしそうな、やさしい声だった。",
+            "illust": "doubt_echo_hold",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "early"
+              }
+            ]
+          },
+          {
+            "text": "手が、ゆっくりと上へ動いた。\n「いるのか。よし」\nはっきりした、頼もしい声だ。\nまかせておけ、と言うようだった。",
+            "illust": "doubt_echo_palm",
+            "if": [
+              {
+                "type": "hidden",
+                "key": "who",
+                "is": "gone"
+              }
+            ]
+          }
+        ],
+        "text": "もう一つだけ、確かめることにした。",
+        "illust": "doubt_echo_gate",
+        "choices": [
+          {
+            "id": "name",
+            "label": "名前を聞く",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "「名前は」と、聞いてみた。\n「……なまえは」\nわざと、低くした声だった。\n終わりのほうが、ふるえている。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_echo_gate"
+                  },
+                  "early": {
+                    "text": "「名前は」と、聞いてみた。\n「なまえ……なまえ、は」\nそこで止まり、また言い直す。\n続きを、思い出そうとしていた。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_echo_gate"
+                  },
+                  "gone": {
+                    "text": "「名前は」と、聞いてみた。\n「名前は。よし」\nすぐに、大きな声が返ってくる。\n聞かれたことには、答えていない。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_echo_gate"
+                  }
+                }
+              }
+            },
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_echo_did_name",
+                "value": false
+              }
+            ]
+          },
+          {
+            "id": "hush",
+            "label": "黙って待つ",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "黙ったまま、じっと待った。\n向こうも、しんとしている。\nやがて、水が小さくはねた。\n足を、そっと動かした音だ。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_echo_gate"
+                  },
+                  "early": {
+                    "text": "黙ったまま、じっと待った。\nかすれた息が、続いている。\n言いかけては、止まる息だった。\n声の出し方を、忘れたように。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_echo_gate"
+                  },
+                  "gone": {
+                    "text": "黙ったまま、じっと待った。\n「だれか、いるのか」\n門の向こうで、また言った。\nもう、ずいぶん前の言葉だった。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_echo_gate"
+                  }
+                }
+              }
+            },
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_echo_did_hush",
+                "value": false
+              }
+            ]
+          },
+          {
+            "id": "ear",
+            "label": "耳を当てる",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "水の音に、細かい音が混じる。\nかちかちと、歯が鳴っていた。\n手をこすり、息を吹きかけている。\n寒くて、たまらないのだ。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_echo_ear"
+                  },
+                  "early": {
+                    "text": "こつ、こつ、と壁が鳴っていた。\n爪で、壁をたたいている。\n三つ打って、休み、また三つ。\n休む間が、少しずつ延びていく。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_echo_ear"
+                  },
+                  "gone": {
+                    "text": "きい、と鉄の輪が回っている。\n右へ回し、また左へ戻す。\n門は、少しも動いていない。\n回すことだけを、続けている。",
+                    "effects": [],
+                    "next": "decide",
+                    "illust": "doubt_echo_ear"
+                  }
+                }
+              }
+            },
+            "failure": {
+              "text": "門に、ぴたりと耳を当てた。\nすぐそばで、息の音がする。\nどん、と鉄が鳴って飛びのいた。\n向こうも、同じ所に耳を当てていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "next": "decide",
+              "illust": "doubt_echo_ear"
+            },
+            "alone": true,
+            "visibleIf": [
+              {
+                "type": "flag",
+                "key": "doubt_echo_did_ear",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "decide": {
+        "pages": [
+          {
+            "text": "門の下に、すきまが一つある。\n水にもぐれば、くぐれる幅だ。\nだが、向こうへ出る時は\n頭が、いちばん先になる。",
+            "illust": "doubt_echo_gap"
+          }
+        ],
+        "text": "門を動かす輪は、向こう側だ。\n頼めば、上げてくれるだろうか。\n古い門だ。一時間は、かかる。",
+        "illust": "doubt_echo_gap",
+        "choices": [
+          {
+            "id": "dive",
+            "label": "水に潜る（噛まれるおそれ）",
+            "kind": "auto",
+            "success": {
+              "next": {
+                "byHidden": "who",
+                "map": {
+                  "calm": "dive_calm",
+                  "early": "dive_early",
+                  "gone": "dive_gone"
+                }
+              }
+            }
+          },
+          {
+            "id": "raise",
+            "label": "頼む（60分）",
+            "kind": "auto",
+            "success": {
+              "text": "「門を、上げてくれ」\n「門を、上げてくれ」\nこちらの言葉が、返ってきた。\nそれきり、向こうは静かになる。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 60
+                }
+              ],
+              "next": {
+                "byHidden": "who",
+                "map": {
+                  "calm": "raise_calm",
+                  "early": "raise_early",
+                  "gone": "raise_gone"
+                }
+              },
+              "illust": "doubt_echo_gate"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "引き返す",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "calm": {
+                    "text": "水をけって、入口へ戻った。\n「だれか、いるのか」\nうしろで、また声がした。\n今度は、こちらが黙っていた。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_echo_call",
+                        "value": true
+                      }
+                    ],
+                    "illust": "doubt_echo_light"
+                  },
+                  "early": {
+                    "text": "水をけって、入口へ戻った。\n「だれか、いるのか」\nうしろで、また声がした。\n今度は、こちらが黙っていた。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_echo_word",
+                        "value": true
+                      }
+                    ],
+                    "illust": "doubt_echo_light"
+                  },
+                  "gone": {
+                    "text": "水をけって、入口へ戻った。\n「だれか、いるのか」\nうしろで、また声がした。\n今度は、こちらが黙っていた。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      },
+                      {
+                        "type": "flag",
+                        "key": "doubt_echo_order",
+                        "value": true
+                      }
+                    ],
+                    "illust": "doubt_echo_light"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "dive_calm": {
+        "text": "息を止めて、門をくぐった。\n顔を上げると、棒の先があった。\n鼻の先で、止まっている。\n「……あんた、人なのかい」",
+        "illust": "doubt_echo_stick",
+        "choices": [
+          {
+            "id": "yes",
+            "label": "「人だ」と言う",
+            "kind": "auto",
+            "success": {
+              "text": "「こだまの、まねをしてたんだ。\n　人の声だと、上のやつが来る」\n女は、棒を下ろして座りこんだ。\n唇が、寒さで紫色になっていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_echo_hens",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_echo_stick"
+            }
+          }
+        ]
+      },
+      "dive_early": {
+        "text": "息を止めて、門をくぐった。\n長靴の女が、壁にもたれている。\n首のうしろに、歯の跡があった。\n女は、それを手でかくした。",
+        "illust": "doubt_echo_neck",
+        "choices": [
+          {
+            "id": "ask",
+            "label": "「大丈夫か」と聞く",
+            "kind": "auto",
+            "success": {
+              "text": "「大丈夫か」と、女が言った。\nそれから、首を横に振る。\n自分の言葉が、もう出ないのだ。\n聞いた言葉を借りて、話していた。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -1
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_echo_word",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_echo_neck"
+            }
+          }
+        ]
+      },
+      "dive_gone": {
+        "text": "息を止めて、門をくぐった。\n長靴の女が、輪を回していた。\n「だれか、いるのか。よし」\n赤い目が、ゆっくり下を向いた。",
+        "illust": "doubt_echo_wheel",
+        "choices": [
+          {
+            "id": "up",
+            "label": "水から上がる",
+            "kind": "auto",
+            "success": {
+              "text": "立ち上がる前に、肩を噛まれた。\n女は、すぐに輪へ戻っていく。\n「…イルノカァ……ヨシィ……」\n動かない門を、まだ回していた。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -3
+                },
+                {
+                  "type": "infect",
+                  "chance": 0.35
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_echo_order",
+                  "value": true
+                }
+              ],
+              "fx": "shake",
+              "illust": "doubt_echo_wheel"
+            }
+          }
+        ]
+      },
+      "raise_calm": {
+        "text": "鉄の輪が、少しずつ回りだす。\n門の下に、長靴が二つ見えた。\n寒そうに、足踏みをしている。\n「……ほんとに、人なんだね」",
+        "illust": "doubt_echo_boots",
+        "choices": [
+          {
+            "id": "yes",
+            "label": "「人だ」と言う",
+            "kind": "auto",
+            "success": {
+              "text": "「やっと、ちがう言葉が言えた。\n　二日、こだまのまねをしてた。\n　自分の声を、忘れるとこだった」\n女は、ずっとしゃべっていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_echo_hens",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_echo_open"
+            }
+          }
+        ]
+      },
+      "raise_early": {
+        "text": "鉄の輪が、回っては止まる。\n女が、片手で回していた。\nもう片方の手は、首のうしろの\n歯の跡を、おさえている。",
+        "illust": "doubt_echo_neck",
+        "choices": [
+          {
+            "id": "thank",
+            "label": "礼を言う",
+            "kind": "auto",
+            "success": {
+              "text": "「ありがとう」と、女が言った。\nいま、こちらが言った言葉だ。\n「ありがとう」「ありがとう」\nほかの言葉は、もう出なかった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_echo_word",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_echo_neck"
+            }
+          }
+        ]
+      },
+      "raise_gone": {
+        "text": "鉄の輪が、すぐに回りだす。\n女の目は、赤い。感染している。\n門が上がりきっても、まだ\n輪を回そうと、力をこめていた。",
+        "illust": "doubt_echo_wheel",
+        "choices": [
+          {
+            "id": "stop",
+            "label": "「止めろ」と言う",
+            "kind": "auto",
+            "success": {
+              "text": "「止めろ。よし」\n輪が止まり、女も止まった。\n赤い目が、次の言葉を待っている。\n何も言わずに、横を通った。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -1
+                },
+                {
+                  "type": "flag",
+                  "key": "doubt_echo_order",
+                  "value": true
+                }
+              ],
+              "illust": "doubt_echo_wheel"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_echo_call",
+    "title": "借りた声",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_echo_call",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "ガードの下から、声がした。\n「だれか、いるのか」\n自分が、水路で言った言葉だ。\nあの声が、街まで来ている。",
+            "next": "声をたどる"
+          },
+          {
+            "text": "長靴の女が、暗い穴へ呼んでいた。\nこちらを見て、目を丸くする。\n「その足音、水路の人だね。\n　あの言葉、借りてるよ」",
+            "illust": "doubt_echo_guard"
+          }
+        ],
+        "text": "「ああ呼ぶと、人が返事をする。\n　黙ってちゃ、だれも出てこない。\n　あんたに、教わったんだ」",
+        "illust": "doubt_echo_guard",
+        "choices": [
+          {
+            "id": "call",
+            "label": "二人で呼ぶ",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "二人の声が、奥まで届いた。\n長い間があって、声が返る。\n「……いるよ」\n呼んだ言葉とは、ちがっていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "doubt_echo_guard"
+            },
+            "failure": {
+              "text": "二人の声は、大きすぎた。\n返ってきたのは、足音だった。\n女に手を引かれて、走る。\nあの穴では、もう呼べない。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "doubt_echo_guard"
+            },
+            "mates": {
+              "kato": {
+                "success": "加藤が、名乗ってから呼んだ。\n「灰見署の加藤です。いますか」\n長い間があって、声が返る。\n「……います。三人、います」",
+                "failure": "加藤が、名乗ってから呼んだ。\n返ってきたのは、足音だった。\n「走れ！」と、加藤が叫ぶ。\n大きな声が、奥まで届きすぎた。"
+              }
+            }
+          },
+          {
+            "id": "sorry",
+            "label": "あやまる",
+            "kind": "auto",
+            "success": {
+              "text": "「あの時、黙って帰った」\n女は、長靴の水を捨てて笑った。\n「こっちも、名乗らなかったよ。\n　水口だ。水門の番の、水口」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ],
+              "illust": "doubt_echo_guard"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_echo_hens",
+    "title": "止まらない話",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_echo_hens",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "塀の向こうで、声がしていた。\n一人で、ずっとしゃべっている。\n返事をする声は、聞こえない。\n感染した人の、ひとり言か。",
+            "next": "塀をのぞく"
+          },
+          {
+            "text": "水路の女だった。鶏を三羽\n前に並べて、話をしている。\n「二日も、まねだけだったろ。\n　口が、止まらないんだよ」",
+            "illust": "doubt_echo_hens"
+          }
+        ],
+        "text": "「あんたも、座っていきな。\n　鶏は、あいづちが下手でね」\n木の箱を、手ではらってくれた。",
+        "illust": "doubt_echo_hens",
+        "choices": [
+          {
+            "id": "listen",
+            "label": "話を聞く",
+            "kind": "auto",
+            "success": {
+              "text": "水門の話、夫の話、漬物の話。\n同じ言葉は、一つもなかった。\n鶏は、三羽とも眠っている。\n帰り道が、少し静かすぎた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                }
+              ],
+              "illust": "doubt_echo_hens"
+            }
+          },
+          {
+            "id": "share",
+            "label": "食材を分ける",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "food"
+              },
+              "label": "［要：食材］"
+            },
+            "success": {
+              "text": "豆を分けると、卵を一つくれた。\n「落とすんじゃないよ」\n産みたての、あたたかい卵だった。\n角を曲がるまで、声が続いていた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "doubt_echo_hens"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_echo_word",
+    "title": "貸した言葉",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_echo_word",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "道ばたに、女が座っていた。\n首から、紙を下げている。\n『なにか 話してください』\n字は、下へいくほど崩れていた。",
+            "illust": "doubt_echo_paper",
+            "next": "前に立つ"
+          },
+          {
+            "text": "長靴の横に、鍵が置いてある。\n札の『水門』を、声に出して読む。\n「すいもん」と、女も言った。\n水路で聞いた、あの声だった。",
+            "illust": "doubt_echo_paper"
+          }
+        ],
+        "text": "聞いた言葉でしか、話せないのだ。\n足もとに、家族の写真があった。\n言いたいことが、あるらしい。",
+        "illust": "doubt_echo_paper",
+        "choices": [
+          {
+            "id": "lend",
+            "label": "言葉を貸す",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "雨の夜に、家を出る仕事だ。\n「先に寝てて」と、言ってみた。\n女が、何度もうなずく。\n「先に寝てて。……すぐ帰るから」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ],
+              "illust": "doubt_echo_paper"
+            },
+            "failure": {
+              "text": "「元気で」「ごめん」「またね」\n女は、全部ていねいに返した。\nそのたびに、首を横に振る。\nどれも、言いたい言葉ではなかった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "doubt_echo_paper"
+            },
+            "mates": {
+              "sayuri": {
+                "success": "小百合が、そっと手をにぎった。\n「夜の仕事の日は、言って出るよね。\n　先に寝てて、って」\n「先に寝てて。……すぐ帰るから」",
+                "failure": "小百合が、やさしい言葉を並べた。\n女は、全部ていねいに返す。\nそのたびに、首を横に振った。\n「ごめんね」も、返ってきた。"
+              },
+              "ritsu": {
+                "success": "律が、写真と長靴を見くらべた。\n「雨の夜に、家を出る人の言葉。\n　先に寝てて……ですか」\n「先に寝てて。……すぐ帰るから」",
+                "failure": "律が、手帳の言葉を読みあげた。\n女は、全部ていねいに返す。\n終わりまで読んでも、首を振った。\n手帳には、書いていない言葉だった。"
+              }
+            }
+          },
+          {
+            "id": "name",
+            "label": "名前を教える",
+            "kind": "auto",
+            "success": {
+              "text": "自分の名前を、教えた。\n女は、それを三度くり返した。\n歩きだしても、まだ聞こえる。\n呼ばれても、ふり返らなかった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "doubt_echo_paper"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_doubt_echo_order",
+    "title": "復唱",
+    "area": "*",
+    "kind": "random",
+    "doubt": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "doubt_echo_order",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "「だれか来て！」\n家の中で、子どもが叫んでいる。\n「…ダレカァ……来テェ……ヨシィ…」\n戸の前の女が、一歩進んだ。",
+            "illust": "doubt_echo_door",
+            "next": "女を見る"
+          },
+          {
+            "text": "目が赤い。ぬれた長靴だ。\n水路で聞いた、あの声だった。\n言われた言葉を返して\nそのとおりに、動いている。",
+            "illust": "doubt_echo_door"
+          }
+        ],
+        "text": "子どもが、助けを呼ぶたびに\n女は、一歩ずつ戸へ近づく。\nあと二歩で、手が届いてしまう。",
+        "illust": "doubt_echo_door",
+        "choices": [
+          {
+            "id": "tell",
+            "label": "言いつける",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "「水門へ、戻ってくれ」\n「水門へ、戻ってくれ。よし」\n女は向きを変えて、川のほうへ\nまっすぐ、歩いていった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ]
+            },
+            "failure": {
+              "text": "「止まれ」と、大声で言った。\n同時に、子どもが「来て」と叫ぶ。\n女は、子どもの声のほうを選んだ。\n止めに入り、壁へ突き飛ばされる。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -2
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "fx": "shake",
+              "illust": "doubt_echo_door"
+            },
+            "mates": {
+              "kato": {
+                "success": "「水門へ、戻ってください」\n「水門へ、戻ってください。よし」\n女は、加藤に頭を下げた。\n川のほうへ、まっすぐ歩いていく。",
+                "failure": "「止まりなさい」と、加藤が言う。\n同時に、子どもが「来て」と叫ぶ。\n女は、子どもの声のほうを選んだ。\n止めに入り、壁へ突き飛ばされる。"
+              }
+            }
+          },
+          {
+            "id": "hush",
+            "label": "黙らせる（30分）",
+            "kind": "auto",
+            "success": {
+              "text": "窓ごしに、指を口へ当てた。\n子どもが、両手で口をふさぐ。\n言葉がなくなると、女も止まる。\n三十分して、川へ帰っていった。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": -1
+                }
+              ],
+              "illust": "doubt_echo_hush"
+            }
+          }
+        ]
+      }
+    }
   }
 ]

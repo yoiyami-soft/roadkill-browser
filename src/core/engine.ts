@@ -761,7 +761,7 @@ function explore(ctx: Ctx): void {
       e.kind === 'random' &&
       !e.onTheWay &&
       !e.march &&
-      (!e.doubt || (e.doubt === 1 && doubtOpen(s, c))) &&
+      (!e.doubt || (e.doubt === 1 && doubtOpen(s, c, e))) &&
       (e.area === s.locationId || e.area === '*') &&
       (s.eventCounts[e.id] ?? 0) < e.repeatPolicy.maxPerRun &&
       // もう知っている真相の断片、もう会った仲間のイベントは出ない

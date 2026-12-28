@@ -743,6 +743,8 @@ export interface EventDef {
   march?: number;
   /** 正常か感染者か分からない人：1＝はじまり（探索で、ほかの出来事より先に出る）、2＝続き（2時間後から、移動のあとで出る）（GDD C107） */
   doubt?: 1 | 2;
+  /** はじまり（doubt: 1）のうち、「1周に2本まで」の数に入れないもの。先に2本会っていても出る（GDD C107） */
+  doubtExtra?: true;
   /** 条件を満たすと、出やすさが factor 倍になる（人間のイベントと崩壊など） */
   boost?: { condition: Condition; factor: number };
 }
