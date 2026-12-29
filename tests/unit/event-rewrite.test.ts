@@ -8,7 +8,7 @@ import type { EventDef, RunState } from '../../src/core/types';
 
 /** 出る順番（GDD C110）・仲間の勧誘（C111）・作り直した文章（C112） */
 const mates = c.events.filter((e) => e.companion);
-const rewritten = c.events.filter((e) => e.companion || e.id === 'ev_comp_danger' || e.fragment || e.kind === 'escape' || /^ev_(hosp|hw|ind|res|riv|sch|shop|sta)_/.test(e.id));
+const rewritten = c.events.filter((e) => e.companion || e.id === 'ev_comp_danger' || e.fragment || e.kind === 'escape' || /^ev_(hosp|hu|hw|ind|res|riv|sch|shop|sta)_/.test(e.id));
 /** 挿絵を待っている出来事（届いたら、ここから外す） */
 const noArt = (e: EventDef): boolean => e.id.startsWith('ev_none_');
 
@@ -102,10 +102,10 @@ describe('作り直した文章（GDD C112）', () => {
         expect(n.illust, `${ev.id}/${id}`).toBeTruthy();
         for (const x of [n.illust, ...(n.pages ?? []).map((p) => p.illust), ...n.choices.flatMap((ch) => [ch.success?.illust, ch.failure?.illust])]) if (x) used.add(x);
       }
-    expect(used.size).toBe(36 + 11 + 12 + 10 + 11 + 12 + 13 + 14 + 14);
+    expect(used.size).toBe(36 + 11 + 12 + 10 + 11 + 12 + 13 + 14 + 14 + 20);
   });
   it('どの文も1行19字・4行まで。地の文に「……」「——」がない', () => {
-    expect(rewritten).toHaveLength(48);
+    expect(rewritten).toHaveLength(55);
     for (const ev of rewritten)
       for (const [id, n] of Object.entries(ev.nodes)) {
         const texts = [...(n.pages ?? []).map((p) => p.text), String(n.text), ...n.choices.flatMap((x) => [x.success?.text, x.failure?.text, ...Object.values(x.mates ?? {}).flatMap((m) => [m.success, m.failure])])].filter((x): x is string => !!x);
