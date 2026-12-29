@@ -17,11 +17,12 @@ def load(p):
 quote = lambda t: '\n'.join(f'> {l}  ' for l in t.split('\n'))
 sign = lambda v: f'＋{v}' if v > 0 else f'−{-v}'
 STAT = {'STR': '筋力', 'AGI': '敏捷', 'INT': '知力', 'PER': '感覚', 'WIL': '意志', 'CHA': '魅力'}
-HIDDEN = {'alive': '生きている患者だった時', 'echo': '感染した看護婦だった時（のぞいた）', 'echo_open': '感染した看護婦だった時（いきなり開けた）', 'tape': '伝言の続き', 'clear': '抜けたあと'}
+HIDDEN = {'silent': '失敗したあと', 'peek_survivor': '①妻がふさがれていた時（のぞいた）', 'open_survivor': '①妻がふさがれていた時（板をはがした）', 'peek_homecomer': '②感染した父親だった時（のぞいた）', 'open_homecomer': '②感染した父親だった時（いきなり板をはがした）', 'observed': '観察したあと', 'alive': '生きている患者だった時', 'echo': '感染した看護婦だった時（のぞいた）', 'echo_open': '感染した看護婦だった時（いきなり開けた）', 'tape': '伝言の続き', 'clear': '抜けたあと'}
 names = {x['id']: x['name'] for f in ('companions/companions.json', 'materials/materials.json', 'items/items.json', 'enemies/enemies.json') for x in load(f)}
+conds = {x['id']: x['name'] for x in load('conditions/conditions.json')}
 frags = {x['id']: x['title'] for x in load('fragments/fragments.json')}
 areas = {x['id']: x['name'] for x in load('locations/locations.json')['locations']} | {'*': 'どこでも（仲間といる時）', 'base': '脱出'}
-START = {'normal': '戦い', 'ambush': '不意打ちされる', 'first': '先に攻撃できる'}
+START = {'normal': '戦い', 'random': '戦い', 'ambush': '不意打ちされる', 'first': '先に攻撃できる'}
 
 
 def effect(e):
@@ -33,7 +34,11 @@ def effect(e):
     if t == 'combat': return f"{'・'.join(names[x] for x in e['enemies'])}と{START[e['start']]}"
     if t == 'time': return f"{e['minutes']}分たつ"
     if t == 'infect': return f"感染するかもしれない（{int(e['chance'] * 100)}%）"
-    if t == 'addCondition': return '失血'
+    if t == 'addCondition': return conds[e['conditionId']]
+    if t == 'loot': return '物が見つかる'
+    if t == 'decode': return f"「{names[e['enemyId']]}」の残響が分かる"
+    if t == 'learnRecipe': return '作り方を覚える'
+    if t == 'revealHidden': return '中が見える'
     if t == 'companionBitten': return '仲間が噛まれる'
     if t == 'escape': return '脱出'
     return {'despair': '絶望値', 'mind': '精神力', 'noise': '気配', 'hp': '体力', 'trust': '信頼', 'fear': '恐怖'}[t] + sign(e['value'])
@@ -48,9 +53,11 @@ GROUPS = [('脱出の最後の場面', pick('escape/escape.json', ('ev_escape_no
           ('仲間に会う場面', [e for e in pick('events/companions.json') if e.get('companion')]),
           ('仲間が危ない目にあう場面', pick('events/companions.json', ('ev_comp_danger',))),
           ('真相の断片', pick('events/truth.json')),
-          ('病院地区の出来事', pick('events/hospital.json', ('ev_hosp_call',)))]
+          ('病院地区の出来事', pick('events/hospital.json', ('ev_hosp_call',))),
+          ('住宅街の出来事', pick('events/residential.json'))]
 L = ['# 作り直した出来事：全部の文章（読む用）', '',
      '- `scripts/event-doc.py` で作る。文章を直す時は `data/` のほうを直す。**ネタバレがあります。**',
+     '- 住宅街の4本（GDD C113）は、組み込み済み・未公開。ほかは公開済み。',
      '- ［　］はページをめくるボタン、▶は選択肢。案と、測った結果は `docs/event-review.md`。',
      '- 仲間になるのは、魅力の判定に成功した時か、物を渡した時だけ。失敗したら、その周はもう会えない（GDD C111）。']
 for title, evs in GROUPS:
