@@ -4,6 +4,7 @@
  * 同じシード・同じコマンド列なら、必ず同じ結果になる。
  */
 import { doubtOpen, nextDoubt } from './doubt';
+import { nextOdd, ODD_CHANCE } from './odd';
 import { marchStep, nextMarch } from './march';
 import { byId } from './content';
 import { executeRound, startCombat, useItemEffect } from './combat';
@@ -761,6 +762,7 @@ function explore(ctx: Ctx): void {
       e.kind === 'random' &&
       !e.onTheWay &&
       !e.march &&
+      !e.odd &&
       (!e.doubt || (e.doubt === 1 && doubtOpen(s, c, e))) &&
       (e.area === s.locationId || e.area === '*') &&
       (s.eventCounts[e.id] ?? 0) < e.repeatPolicy.maxPerRun &&
@@ -793,6 +795,12 @@ function explore(ctx: Ctx): void {
     return;
   }
   if (pick.kind === 'encounter') {
+    // 敵ではなく、何かに夢中で襲ってこない感染者のことがある（GDD C109）
+    const odd = nextOdd(s, c);
+    if (odd && rng.next() < ODD_CHANCE) {
+      startEvent(ctx, odd);
+      return;
+    }
     startEncounter(ctx, true, '角を曲がったところで、目が合った。');
     return;
   }
@@ -881,9 +889,12 @@ function entrust(ctx: Ctx, ch: ChoiceDef, mateId: string): { ok: boolean; prefix
   if (!x?.ok) throw new Error(`まかせられない：${mateId}`);
   x.st.entrusted = true;
   const ok = rng.int(1, 100) <= x.percent;
+  // 専用の文は、そこで話が終わる。読み進めるだけの続き（選択肢が1つ）があれば、その分の物も受けとる
+  const next = ch.mates?.[mateId] ? ch.success.next : undefined;
+  const tail = typeof next === 'string' ? (byId(c.events, s.event?.eventId ?? '').nodes[next]?.choices[0]?.success.effects ?? []) : [];
   if (ok) changeTrust(ctx, x.st, ENTRUST_TRUST);
   changeFear(ctx, x.st, ENTRUST_FEAR[ok ? 'success' : 'failure']);
-  return { ok, prefix: `［${x.def.name}にまかせた：${ok ? '成功' : '失敗'}］\n`, outcome: ok ? { effects: ch.success.effects ?? [], text: x.text.success, ...(ch.success.illust ? { illust: ch.success.illust } : {}), ...(ch.success.next !== undefined ? { next: ch.success.next } : {}) } : { text: x.text.failure } };
+  return { ok, prefix: `［${x.def.name}にまかせた：${ok ? '成功' : '失敗'}］\n`, outcome: ok ? { effects: [...(ch.success.effects ?? []), ...tail], text: x.text.success, ...(ch.success.illust ? { illust: ch.success.illust } : {}), ...(ch.success.next !== undefined && !ch.mates?.[mateId] ? { next: ch.success.next } : {}) } : { text: x.text.failure } };
 }
 
 function choose(ctx: Ctx, choiceId: string, mateId?: string): void {

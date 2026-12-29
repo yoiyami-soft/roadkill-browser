@@ -19,6 +19,9 @@ const COUNT: Record<string, number> = { residential: 6, shopping: 3, station: 3,
 const FOE: Record<string, string> = { looter: 'HU01', guard: 'HU02', scared: 'HU03' };
 type Fight = Extract<Effect, { type: 'combat' }>;
 
+/** 「感染者のおかしな行動」は、敵の代わりに出る。ここでは影だけを見るので、もう1周分（2本）会ったことにする */
+const ODD_DONE = { ev_odd_family: 1, ev_odd_roof: 1 };
+
 /** 拠点で動きはじめられるところ（はじめの知らせは読んだ） */
 const start = (seed: number, who = 'miho', set = 'miho_a'): RunState => {
   let s = step(foundRun(c, who, set, seed), { type: 'begin' }, c);
@@ -33,6 +36,7 @@ const at = (seed: number, who = 'miho', set = 'miho_a', area = 'residential'): R
   s.companions = [];
   // 最初の探索では「正常か感染者か分からない人」が先に出るので、2回目の探索にする
   s.areaExplores = { [area]: 1 };
+  s.eventCounts = { ...s.eventCounts, ...ODD_DONE };
   s.arrivals = c.locations.find((l) => l.id === area)?.arrivals?.map((a) => a.id) ?? [];
   return s;
 };
@@ -188,14 +192,14 @@ describe('影が出るところ', () => {
       expect(got.length, area).toBeGreaterThan(30);
       mostlyShade(got);
       expect(new Set(got.filter(isShade).map((s) => s.event!.eventId)), area).toEqual(new Set(ids));
-      const all = meet((n) => ({ ...at(n, 'miho', 'miho_a', area), eventCounts: Object.fromEntries(ids.map((x) => [x, 1])) }), { type: 'explore' }, met);
+      const all = meet((n) => ({ ...at(n, 'miho', 'miho_a', area), eventCounts: { ...ODD_DONE, ...Object.fromEntries(ids.map((x) => [x, 1])) } }), { type: 'explore' }, met);
       expect(all.length, area).toBeGreaterThan(30);
       expect(all.some(isShade), area).toBe(false);
     }
   });
 
   it('同じ影は1ランに1度だけ。6つとも出たあとは、これまでどおり戦闘になる', () => {
-    const seen = (ids: string[]) => (n: number): RunState => ({ ...at(n), eventCounts: Object.fromEntries(ids.map((x) => [x, 1])) });
+    const seen = (ids: string[]) => (n: number): RunState => ({ ...at(n), eventCounts: { ...ODD_DONE, ...Object.fromEntries(ids.map((x) => [x, 1])) } });
     const five = SHADES.slice(1).map((e) => e.id);
     const one = meet(seen(five), { type: 'explore' }, isShade);
     expect(new Set(one.map((s) => s.event!.eventId))).toEqual(new Set([SHADES[0]!.id]));

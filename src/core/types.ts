@@ -745,6 +745,8 @@ export interface EventDef {
   doubt?: 1 | 2;
   /** はじまり（doubt: 1）のうち、「1周に2本まで」の数に入れないもの。先に2本会っていても出る（GDD C107） */
   doubtExtra?: true;
+  /** 感染者のおかしな行動：襲ってこない感染者に会う。探索で敵に会うはずの時に、代わりに出る（GDD C109） */
+  odd?: true;
   /** 条件を満たすと、出やすさが factor 倍になる（人間のイベントと崩壊など） */
   boost?: { condition: Condition; factor: number };
 }

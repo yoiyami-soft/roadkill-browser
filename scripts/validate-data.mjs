@@ -491,6 +491,13 @@ export function validate(root) {
       if (ev.doubt === 1 && events.some((x) => x !== ev && x.doubt === 1 && x.area === ev.area)) errors.push(`${where}: はじまり（doubt: 1）は、1つの場所に1本`);
       if (ev.doubt === 2 && (ev.area !== '*' || !(ev.conditions ?? []).some((x) => x.type === 'flag' && x.value === true))) errors.push(`${where}: 続き（doubt: 2）は、area が '*' で、目印（flag）の条件が要る`);
     }
+    // 感染者のおかしな行動（GDD C109）：1つの場所に1本、1周に1度。戦いは起きない
+    if (ev.odd !== undefined) {
+      if (ev.odd !== true || ev.kind !== 'random' || ev.onTheWay || ev.march || ev.doubt || ev.nightOnly) errors.push(`${where}: おかしな行動（odd: true）は、ランダムイベントだけ`);
+      if (!has('location', ev.area) || events.some((x) => x !== ev && x.odd && x.area === ev.area)) errors.push(`${where}: おかしな行動は、1つの場所に1本`);
+      if (ev.repeatPolicy?.maxPerRun !== 1) errors.push(`${where}: おかしな行動は1周に1度だけ（maxPerRun: 1）`);
+      if (Object.values(ev.nodes ?? {}).some((n) => n.choices.some((ch) => [ch.success, ch.failure].some((o) => (o?.effects ?? []).some((e) => e.type === 'combat'))))) errors.push(`${where}: おかしな行動では、戦いは起きない`);
+    }
     const isRaid = ev.kind === 'raid';
     if (isRaid !== !!ev.raid) errors.push(`${where}: 拠点の襲撃（kind: raid）には、相手と形（raid）が要る。ほかの種類には書かない`);
     if (ev.raid) {
@@ -570,7 +577,7 @@ export function validate(root) {
       if (node.illust !== undefined && (typeof node.illust !== 'string' || ev.illust !== undefined)) errors.push(`${w}: 選ぶあいだの挿絵（illust）は、ずっと出しておく挿絵のないイベントだけ`);
       const texts = typeof node.text === 'string' ? [node.text] : Object.values(node.text?.byHidden ? node.text.map : {});
       if (typeof node.text !== 'string') checkHidden(node.text?.byHidden, node.text?.map, w);
-      if (node.pages || ev.kind === 'shade' || isRaid || ev.doubt) for (const x of texts) checkRows(x, w);
+      if (node.pages || ev.kind === 'shade' || isRaid || ev.doubt || ev.odd) for (const x of texts) checkRows(x, w);
       // 選択肢は2〜3個。謎を解く依頼だけは5個まで（真相で出し分ける選択肢は、真相ごとに数える）。分かったことの整理（recap）は、出るだけなので1個でよい
       if (mystery) {
         for (const t of mystery.truths) {
@@ -591,7 +598,7 @@ export function validate(root) {
             if (!solo) for (const ch of shown) if (ch.kind === 'auto' && !(ch.success?.effects ?? []).some((e) => e.type === 'combat')) errors.push(`${w}/${ch.id}: 戦わない選択肢には、能力判定が要る`);
           }
         if (node.choices.length > 6) errors.push(`${w}: 選択肢は6個まで`);
-      } else if (!(ev.doubt && node.choices.length === 1) && (node.choices.length < 2 || node.choices.length > 3)) errors.push(`${w}: 選択肢は2〜3個（今は${node.choices.length}個）`);
+      } else if (!((ev.doubt || ev.odd) && node.choices.length === 1) && (node.choices.length < 2 || node.choices.length > 3)) errors.push(`${w}: 選択肢は2〜3個（今は${node.choices.length}個）`);
       if (!node.choices.some((c) => c.kind === 'auto')) errors.push(`${w}: 判定なしの選択肢が最低1つ必要`);
       for (const ch of node.choices) {
         const cw = `${w}/${ch.id}`;
@@ -607,7 +614,8 @@ export function validate(root) {
           ref('companion', id, mw);
           if (ch.kind !== 'check' || voices[id]?.stat !== ch.check?.stat) errors.push(`${mw}: まかせられるのは、その仲間の得意な能力の判定だけ`);
           if (ev.kind !== 'random' || ev.companion !== undefined) errors.push(`${mw}: まかせられるのは、ふだんの出来事だけ（活路・影・仲間の加入ではまかせない）`);
-          if (ch.alone || ch.success?.next !== undefined || ch.success?.byHidden || (ch.success?.effects ?? []).some((e) => e.type === 'combat')) errors.push(`${mw}: 続きのある選択肢は、まかせられない`);
+          const after = ev.odd ? ev.nodes[ch.success?.next]?.choices : undefined;
+          if (ch.alone || (ch.success?.next !== undefined && !(after?.length === 1 && after[0].kind === 'auto')) || ch.success?.byHidden || (ch.success?.effects ?? []).some((e) => e.type === 'combat')) errors.push(`${mw}: 続きのある選択肢は、まかせられない`);
           for (const k of ['success', 'failure']) if (typeof t?.[k] !== 'string' || !t[k]) errors.push(`${mw}: 文（${k}）がない`);
             else checkRows(t[k], mw);
         }
@@ -624,7 +632,7 @@ export function validate(root) {
           if (effects.filter((e) => e.type !== 'clue' && !((ev.march || ev.doubt) && e.type === 'flag')).length > (isRaid ? 3 : 2)) errors.push(`${cw}(${label}): 効果は${isRaid ? 3 : 2}つまで`);
           if (out.illust !== undefined && (typeof out.illust !== 'string' || !out.text || ev.illust !== undefined)) errors.push(`${cw}(${label}): 結果の挿絵（illust）は、文のある結果と、ずっと出しておく挿絵のないイベントだけ`);
           if (ev.kind === 'shade' && !out.text) errors.push(`${cw}(${label}): 影の結果には文が要る`);
-          if ((mystery || ev.kind === 'shade' || isRaid || ev.doubt) && out.text) checkRows(out.text, `${cw}(${label})`);
+          if ((mystery || ev.kind === 'shade' || isRaid || ev.doubt || ev.odd) && out.text) checkRows(out.text, `${cw}(${label})`);
           for (const e of effects) {
             const ew = `${cw}(${label})`;
             if (!KNOWN_EFFECTS.includes(e.type)) errors.push(`${ew}: 知らない効果 "${e.type}"`);
