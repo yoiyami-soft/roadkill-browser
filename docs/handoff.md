@@ -10,12 +10,11 @@
 
 | | 状態 |
 |---|---|
-| 公開中（`main`） | 初期の出来事の作り直しのうち、雨の日をのぞく全部。最後の公開は PR #60（人間の出来事7本＋挿絵20枚） |
-| ブランチ `event-rain` | `main` に、**雨の日の出来事3本（文章と仕組み）**と、この引き継ぎの文書・道具を足したもの。**挿絵10枚を待っている。公開していない** |
+| 公開中（`main`） | 初期の出来事70本の作り直しが、全部終わった（58本になった）。最後は、雨の日の出来事3本＋挿絵10枚 |
 | 検査 | データ検証・型・テスト725件・ビルドが通っている |
 | 試遊 | 2026-12-27までの公開分は、試遊済みで問題なし。**12-28からの分は、まだ試遊していない**（下の2の②） |
 
-**続きは `event-rain` から始める。** `main` には、この文書がまだない。雨の日の挿絵を公開する時に、いっしょに `main` へ入る。
+**続きは `main` から始める。** 途中のまま残っている作業はない。
 
 ---
 
@@ -23,8 +22,8 @@
 
 | 順 | やること | 決まっているか | 絵 | 始められる時 |
 |---:|---|---|---:|---|
-| ① | 雨の日の挿絵を組み込んで公開 | 決定ずみ | 10 | 絵が届いたら |
-| ② | **ディレクターの試遊**（3周くらい）と、感想の直し | ― | 0 | ①のあと |
+| ① | 雨の日の挿絵を組み込んで公開 | **終わった**（2026-12-29） | 10 | ― |
+| ② | **ディレクターの試遊**（3周くらい）と、感想の直し | ― | 0 | **いま、ここ** |
 | ③ | **災厄8つ** | 中身と文章は承認ずみ。効果の数字は仮 | 8 | ②のあと |
 | ④ | **狂痕8つ** | 中身と文章は承認ずみ。効果の数字は仮 | 0 | ③を公開し、試遊したあと |
 | ⑤ | **雨の真相**（断片2つと、結末の続き） | 中身と文章は承認ずみ | 6 | ③のあと |
@@ -41,26 +40,13 @@
 
 ---
 
-# 3. ① 雨の日の挿絵10枚（届いたらすぐ）
+# 3. ① 挿絵を組み込む時の手順（終わった。次の挿絵の時も同じ）
 
-指示書は `docs/event-rain-illustrations.md`。ファイル名は `scene_ev_rain_○○.png`。
-
-**絵の割り当て**（`data/events/rain.json` の `illust` に、`rain_` を付けて書く）
-
-| 出来事 | ページ1 | ページ2 | ページ3 | 選ぶ文 | 結果 |
-|---|---|---|---|---|---|
-| `ev_rain_gutter` 雨どいの音 | `pipe_wall` | `pipe_wall` | `pipe_feet` | `pipe_roof` | listen：成功 `pipe_roof`・失敗 `pipe_back`／hurry：`pipe_feet`／wait：`pipe_roof` |
-| `ev_rain_umbrella` 傘の列 | `umb_row` | `umb_row` | `umb_glass` | `umb_glass` | borrow：`umb_glass`／cut：`umb_point` |
-| `ev_rain_flood` 冠水した道 | `flood_hats` | `flood_hats` | `flood_under` | `flood_under` | wade：成功 `flood_hats`・失敗 `flood_stop`／around：`flood_hats` |
-
-**絵を見る時**：赤い目が出てよいのは `pipe_roof`・`pipe_back`・`umb_glass`・`umb_point`・`flood_under`・`flood_stop` だけ。`pipe_feet` は足だけ。10枚とも外は雨で、場所の分かる物はかいていないこと。文と食いちがう時は、**絵ではなく文を直し**、ディレクターに伝える。
-
-**公開の時に直す所**
-
-1. `tests/unit/event-rewrite.test.ts`：`noArt` を `e.id.startsWith('ev_none_')` に。挿絵の数の式の最後に `+ 10`。
-2. `scripts/event-doc.py`：「雨の日の出来事（組み込み済み・未公開）」の（　）を外し、もう一度動かす。
-3. 「未公開」「未着」と書いてある所を直す：GDDのC113、`docs/event-review.md`、`docs/decisions.md`、`docs/art-list.md`、`docs/event-rain-illustrations.md`、`CLAUDE.md`、この文書。
-4. `assets/LICENSES.md` に、「人間の出来事の挿絵20枚」の次の行として足す。
+1. `scripts/dev/check-art.py` で、大きさ（512×288）と赤い所を調べる。指示書と見くらべる。
+2. 絵と文が食いちがう時は、**絵ではなく文を直し**、ディレクターに伝える。
+3. `assets/scenes/` に置き、データのページ・選ぶ文・結果の `illust` に名前を書く（`scene_ev_` と `.png` は書かない）。
+4. テストの挿絵の数、`docs/art-list.md`、挿絵の指示書、`docs/decisions.md`、`CLAUDE.md`、GDD、`assets/LICENSES.md` を直す。
+5. `scripts/dev/event-shots.py` で全部の場面を撮って、見て確かめる。
 
 ---
 
