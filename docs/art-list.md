@@ -436,6 +436,10 @@
 
 「自警団の検問」「助けを呼ぶ声」「物々交換の男」「ロータリーの略奪者」「事務室の生存者」「通用門の自警団」「スタンドの男たち」の挿絵（`scene_ev_hum_（check・trap・cat・loot・office・gate・tag）_○○.png`、512×288）。赤は使わない。絵の内容とAIへの頼み方は `docs/event-human-illustrations.md`。
 
+## 雨の日の出来事の挿絵（10枚、組み込み済み、2026-12-29）
+
+「雨どいの音」「傘の列」「冠水した道」の挿絵（`scene_ev_rain_（pipe・umb・flood）_○○.png`、512×288）。8つの場所のどこでも出るので、場所の分かる物はかかない。絵の内容とAIへの頼み方は `docs/event-rain-illustrations.md`。
+
 ## 優先順位
 
 アイテムの絵は、すべてそろっている。
