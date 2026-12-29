@@ -13,14 +13,34 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "堤防の斜面に、長靴の老人が座って竿を垂れている。\n濁った川面を見つめたまま、ぴくりとも動かない。\n横に置いたクーラーボックスのふたが、少し開いていた。",
+        "pages": [
+          {
+            "text": "堤防に、長靴の老人が座っていた。\n川へ、釣り竿をのばしている。\n「…マダァ……釣レナイィ……」\n赤い目の、感染した釣り人だった。",
+            "illust": "riv_fish_line"
+          },
+          {
+            "text": "竿が、大きく曲がった。\n上がってきたのは、魚ではない。\nふたをした、ガラスの瓶だった。\n中に、丸めた紙が入っている。",
+            "illust": "riv_fish_bottle"
+          },
+          {
+            "text": "老人は、瓶を手のひらにのせた。\n「…小サイィ……オ帰リィィ……」\n首を振って、川へ返してしまう。\n瓶は、足もとの岸に流れてきた。",
+            "next": "中の紙を読む",
+            "illust": "riv_fish_bottle"
+          },
+          {
+            "text": "『おじいちゃんへ。つれましたか。\n　わたしは、川上の家で元気です。\n　きょうも、びんをながします。\n　おへんじ、まっています』",
+            "illust": "riv_fish_letter"
+          }
+        ],
+        "text": "孫が、毎日流している手紙だった。\n老人は、それを待って座っている。\nだが、瓶を釣り上げるたびに、\n小さな魚と思って、逃がしてしまう。",
+        "illust": "riv_fish_letter",
         "choices": [
           {
             "id": "watch",
             "label": "少し離れて、様子を見る",
             "kind": "auto",
             "success": {
-              "text": "老人は、ときどき魚籠をのぞいては、首を横に振る。\n「…ゴボォ……マダァ……釣レナイィ……」",
+              "text": "「釣れましたか」と、つい声が出た。\n老人は、空の魚籠を見せてくれる。\n「……今日は、だめだねえ」\n笑って、また川のほうを向いた。",
               "effects": [
                 {
                   "type": "decode",
@@ -30,7 +50,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "riv_fish_creel"
             }
           },
           {
@@ -42,7 +63,7 @@
               "difficulty": 11
             },
             "success": {
-              "text": "中には、手つかずの弁当と水筒が入っていた。",
+              "text": "箱に、弁当と水筒が入っていた。\nふたに、古い紙が貼ってある。\n『つれたら　でんわしてね』\n瓶の手紙と、同じ字だった。",
               "effects": [
                 {
                   "type": "material",
@@ -54,10 +75,11 @@
                   "materialId": "water",
                   "qty": 1
                 }
-              ]
+              ],
+              "illust": "riv_fish_letter"
             },
             "failure": {
-              "text": "足もとの石が転がった。\n老人が竿を置いて、立ち上がった。",
+              "text": "足が、張ってあった糸にふれた。\n竿の先で、鈴が鳴りだす。\n「…掛カッタァ……大キイゾォォ…」\n老人が、うれしそうに立ち上がった。",
               "effects": [
                 {
                   "type": "combat",
@@ -67,7 +89,8 @@
                   "start": "normal"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "riv_fish_line"
             },
             "mates": {
               "makoto": {
@@ -81,76 +104,9 @@
             "label": "通り過ぎる",
             "kind": "auto",
             "success": {
-              "text": "竿の先が、雨に打たれて小さく揺れていた。",
-              "effects": []
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "ev_riv_greenhouse",
-    "title": "ビニールハウス",
-    "area": "river",
-    "kind": "random",
-    "weight": 10,
-    "repeatPolicy": {
-      "maxPerRun": 1
-    },
-    "conditions": [],
-    "sceneId": "farm",
-    "entryNode": "start",
-    "nodes": {
-      "start": {
-        "text": "農地の奥のビニールハウス。破れたビニールが、風にはためいている。\n中には、トマトの苗が実をつけたまま残っていた。",
-        "choices": [
-          {
-            "id": "pick",
-            "label": "実を摘む",
-            "kind": "auto",
-            "success": {
-              "text": "赤く熟れた実を、袋いっぱいに摘んだ。\n口に入れると、少しだけ気持ちが落ち着いた。",
-              "effects": [
-                {
-                  "type": "material",
-                  "materialId": "food",
-                  "qty": 1
-                },
-                {
-                  "type": "mind",
-                  "value": 1
-                }
-              ]
-            }
-          },
-          {
-            "id": "tools",
-            "label": "ハウスの道具棚を探す",
-            "kind": "auto",
-            "success": {
-              "text": "支柱と針金、ビニールひもを集めた。",
-              "effects": [
-                {
-                  "type": "material",
-                  "materialId": "wood",
-                  "qty": 2
-                },
-                {
-                  "type": "material",
-                  "materialId": "tape",
-                  "qty": 1
-                }
-              ]
-            }
-          },
-          {
-            "id": "leave",
-            "label": "通り過ぎる",
-            "kind": "auto",
-            "success": {
-              "text": "ビニールの音が、誰かの足音のように聞こえた。",
-              "effects": []
+              "text": "川上から、また瓶が流れてきた。\n老人の竿が、大きく曲がる。\n「…小サイィ……オ帰リィィ……」\nぽちゃん、と水の音がした。",
+              "effects": [],
+              "illust": "riv_fish_bottle"
             }
           }
         ]
@@ -171,7 +127,27 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "堤防の上から、北橋が見える。\n橋のたもとに、バリケードと自衛隊のトラックが止まっていた。人の気配はない。\n拡声器から、録音された声が繰り返し流れている。「この先は封鎖されています」",
+        "pages": [
+          {
+            "text": "堤防を下りると、北橋が見えた。\n柵の前に、自衛隊のトラックがある。\n人の姿は、どこにもない。\n拡声器だけが、鳴り続けていた。",
+            "illust": "riv_bridge_truck"
+          },
+          {
+            "text": "「この先は、封鎖されています。\n　すぐに、引き返してください」\n若い男の声の、録音だった。\n同じ言葉を、くり返している。",
+            "next": "終わりまで聞く",
+            "illust": "riv_bridge_truck"
+          },
+          {
+            "text": "声のあとが、みょうに長い。\n十秒ほど、何も聞こえなくなる。\n音が、切れているのではなかった。\nだれかが、そこで息をしている。",
+            "illust": "riv_bridge_note"
+          },
+          {
+            "text": "トラックの窓に、紙が貼ってあった。\n『放送の文を、変えてはならない』\nその下に、鉛筆の小さな字がある。\n『最後まで、聞いてください』",
+            "illust": "riv_bridge_note"
+          }
+        ],
+        "text": "言ってはいけないことが、\n沈黙の中に、入れてあるのだ。\nだが、声が小さすぎる。\n川の音に、ほとんど消されていた。",
+        "illust": "riv_bridge_note",
         "choices": [
           {
             "id": "listen",
@@ -182,7 +158,7 @@
               "difficulty": 11
             },
             "success": {
-              "text": "録音の最後に、かすかな声が入っていた。\n「……北の避難所は、まだ受け入れている」",
+              "text": "三度めで、やっと聞き取れた。\n「……北の避難所は、開いています。\n　どうか、あきらめないで」\n命令にそむいて、残した声だった。",
               "effects": [
                 {
                   "type": "despair",
@@ -192,10 +168,11 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "riv_bridge_voice"
             },
             "failure": {
-              "text": "録音は、同じ言葉を繰り返すだけだった。\n雨の中に立ち尽くしているうちに、体が冷えた。",
+              "text": "息のあとに、たしかに声がある。\nだが、言葉までは分からない。\n川の風の中で、三十分立っていた。\n歯が鳴って、もう何も聞こえない。",
               "effects": [
                 {
                   "type": "hp",
@@ -205,7 +182,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "riv_bridge_truck"
             },
             "mates": {
               "gen": {
@@ -219,7 +197,7 @@
             "label": "トラックの荷台を探す",
             "kind": "auto",
             "success": {
-              "text": "荷台に、毛布と救急箱が残っていた。",
+              "text": "荷台に、毛布と救急箱があった。\n毛布の下に、腕章が落ちている。\n『放送係』とあった。名前の所は、\n墨で、黒くぬりつぶしてあった。",
               "effects": [
                 {
                   "type": "material",
@@ -231,21 +209,23 @@
                   "materialId": "medicine",
                   "qty": 1
                 }
-              ]
+              ],
+              "illust": "riv_bridge_truck"
             }
           },
           {
             "id": "leave",
-            "label": "見なかったことにする",
+            "label": "聞かなかったことにする",
             "kind": "auto",
             "success": {
-              "text": "拡声器の声が、背中を追ってきた。",
+              "text": "背中を向けて、堤防を上った。\n「この先は、封鎖されています」\nそのあとに、十秒の間が空く。\nだれかが、息を吸う音がした。",
               "effects": [
                 {
                   "type": "despair",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "riv_bridge_truck"
             }
           }
         ]
@@ -266,20 +246,42 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "堤防の脇に、小さな祠がある。\n供えられた花は新しく、湯呑みに水が満たされていた。\n誰かが、まだここに通っている。",
+        "pages": [
+          {
+            "text": "堤防のわきに、小さな祠があった。\n花は新しく、湯のみの水は\nふちまで、いっぱいに入っている。\nだれかが、今日も来たのだ。",
+            "illust": "riv_shrine_small"
+          },
+          {
+            "text": "石段に、おばあさんがかがんでいた。\n首すじが、汗でぬれている。\nひどい熱だ。感染しているのに、\n手を合わせて、祈っているのだ。",
+            "next": "耳をすませる",
+            "illust": "riv_shrine_pray"
+          },
+          {
+            "text": "「…文夫ォ……ゴ無事デェェ……」\n「…ヨシ子ォ……ゴ無事デェェ……」\n一人ずつ、名前を呼んでいた。\n家族の名前らしい。",
+            "illust": "riv_shrine_pray"
+          },
+          {
+            "text": "だが、名前はいつまでも続く。\n魚屋さん、駐在さん、牛乳屋さん。\n町の人を、一人も抜かさずに、\n無事でいるように、祈っているのだ。",
+            "next": "動かずに待つ",
+            "illust": "riv_shrine_pray"
+          }
+        ],
+        "text": "声が、ふっと止まった。\n赤い目が、まっすぐこちらを見る。\n「…オ名前ハァァ……？」\n次の名前を、待っている。",
+        "illust": "riv_shrine_look",
         "choices": [
           {
             "id": "pray",
             "label": "手を合わせる",
             "kind": "auto",
             "success": {
-              "text": "目を閉じて、手を合わせた。\n雨の音だけが聞こえた。",
+              "text": "となりで、小さく名前を言った。\nおばあさんは、祠へ向き直る。\n「……どうか、ご無事で」\nその一言だけ、やさしい声だった。",
               "effects": [
                 {
                   "type": "despair",
                   "value": -2
                 }
-              ]
+              ],
+              "illust": "riv_shrine_pray"
             }
           },
           {
@@ -287,7 +289,7 @@
             "label": "供え物の水をもらう",
             "kind": "auto",
             "success": {
-              "text": "湯呑みの水を、水筒に移した。\n少しだけ、後ろめたかった。",
+              "text": "湯のみの水を、水筒に移した。\n祈る声が、ぴたりと止まる。\nしわだらけの手が、のびてきた。\n花の水まで、差し出してくれたのだ。",
               "effects": [
                 {
                   "type": "material",
@@ -298,7 +300,8 @@
                   "type": "mind",
                   "value": -1
                 }
-              ]
+              ],
+              "illust": "riv_shrine_look"
             }
           },
           {
@@ -306,95 +309,9 @@
             "label": "通り過ぎる",
             "kind": "auto",
             "success": {
-              "text": "祠の鈴が、風で小さく鳴った。",
-              "effects": []
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "ev_riv_flood",
-    "title": "増水",
-    "area": "river",
-    "kind": "random",
-    "weight": 10,
-    "repeatPolicy": {
-      "maxPerRun": 1
-    },
-    "conditions": [],
-    "sceneId": "river",
-    "entryNode": "start",
-    "nodes": {
-      "start": {
-        "text": "雨で、川の水位が上がってきた。\n堤防の下の道が、みるみる水に浸かっていく。\n流れてきた丸太や板切れが、岸に引っかかっている。",
-        "choices": [
-          {
-            "id": "wood",
-            "label": "岸の板切れを引き上げる",
-            "kind": "check",
-            "check": {
-              "stat": "STR",
-              "difficulty": 11
-            },
-            "success": {
-              "text": "濡れた板切れを、何枚か引き上げた。",
-              "effects": [
-                {
-                  "type": "material",
-                  "materialId": "wood",
-                  "qty": 3
-                }
-              ]
-            },
-            "failure": {
-              "text": "足をすべらせ、腰まで水に浸かった。\n必死で岸にしがみついた。",
-              "effects": [
-                {
-                  "type": "hp",
-                  "value": -2
-                },
-                {
-                  "type": "addCondition",
-                  "conditionId": "sprain"
-                }
-              ],
-              "fx": "shake"
-            },
-            "mates": {
-              "otsuka": {
-                "success": "「離れてろ。足もとが滑る」\n大塚は、背広のまま水に入って、\n板切れを、岸へ引き上げた。\n「……一張羅だったんだがな」",
-                "failure": "大塚が、水の色を見て止まった。\n「やめとけ。\n　板より先に、こっちが流される」\n板切れは、川下へ消えていった。"
-              }
-            }
-          },
-          {
-            "id": "high",
-            "label": "堤防の上へ避難する",
-            "kind": "auto",
-            "success": {
-              "text": "堤防の上で、水が引くのを待った。",
-              "effects": [
-                {
-                  "type": "time",
-                  "minutes": 60
-                }
-              ]
-            }
-          },
-          {
-            "id": "leave",
-            "label": "急いで離れる",
-            "kind": "auto",
-            "success": {
-              "text": "背中で、水の音が大きくなっていった。",
-              "effects": [
-                {
-                  "type": "despair",
-                  "value": 1
-                }
-              ]
+              "text": "名前を言わずに、離れた。\n祈る声が、うしろでまた始まる。\n「…通リガカリノォ……人モォォ……」\nこちらの分も、入れてくれたらしい。",
+              "effects": [],
+              "illust": "riv_shrine_pray"
             }
           }
         ]
@@ -415,14 +332,35 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "畑の真ん中に、作業着を着たかかしが立っている。\n近づくと、かかしではなかった。\n首に手ぬぐいを巻いた男が、雨に打たれたまま、じっと畑を見ている。",
+        "pages": [
+          {
+            "text": "畑のまん中に、かかしがあった。\n手ぬぐいを巻き、両手を広げている。\n腕に、からすが二羽とまっていた。\n役に立っていない、かかしだった。",
+            "next": "横を通る",
+            "illust": "riv_crow_field"
+          },
+          {
+            "text": "かかしの胸が、ふくらんで縮んだ。\n息をしている。人だったのだ。\n目が赤い。感染した男が、\n何日も、ここに立ち続けている。",
+            "illust": "riv_crow_face"
+          },
+          {
+            "text": "足もとに、本物のかかしがあった。\n竹の足が折れて、倒れている。\nうしろの物置の戸に、\n紙が一枚、留めてあった。",
+            "next": "紙を読む",
+            "illust": "riv_crow_broken"
+          },
+          {
+            "text": "『かかしが、風で折れた。\n　直すまで、おれが代わりに立つ。\n　鳥に、豆を食わせるな』\n家の人にあてた、紙だった。",
+            "illust": "riv_crow_broken"
+          }
+        ],
+        "text": "少しのあいだの、つもりだった。\n立っているうちに、感染したのだ。\n代わってくれる人が来るまで、\n男は、畑を離れられない。",
+        "illust": "riv_crow_face",
         "choices": [
           {
             "id": "back",
             "label": "そっと後ずさる",
             "kind": "auto",
             "success": {
-              "text": "男は、こちらを見なかった。畑から、目を離さなかった。",
+              "text": "一歩下がると、男の首が動いた。\nもう一歩下がると、また動く。\n顔が、ずっとこちらを向いている。\n畑を出るのに、三十分かかった。",
               "effects": [
                 {
                   "type": "time",
@@ -432,7 +370,8 @@
                   "type": "mind",
                   "value": -1
                 }
-              ]
+              ],
+              "illust": "riv_crow_face"
             }
           },
           {
@@ -444,7 +383,7 @@
               "difficulty": 12
             },
             "success": {
-              "text": "物置から、軍手と針金、肥料袋を持ち出した。",
+              "text": "物置に、新しい竹と釘があった。\n布の束も、きちんと切ってある。\nかかしを直す用意は、できていた。\n直す人だけが、いなかったのだ。",
               "effects": [
                 {
                   "type": "material",
@@ -456,10 +395,11 @@
                   "materialId": "nails",
                   "qty": 2
                 }
-              ]
+              ],
+              "illust": "riv_crow_broken"
             },
             "failure": {
-              "text": "物置の戸がきしんだ。\n男が、首だけをこちらへ向けた。",
+              "text": "物置の戸が、大きくきしんだ。\nからすが、いっせいに飛び立つ。\n「…交代ィ……家ニィ……帰レルゥゥ」\n男が、両手を広げて走ってきた。",
               "effects": [
                 {
                   "type": "combat",
@@ -469,7 +409,8 @@
                   "start": "normal"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "riv_crow_run"
             }
           },
           {
@@ -477,13 +418,14 @@
             "label": "畑から離れる",
             "kind": "auto",
             "success": {
-              "text": "男の影は、雨の中でいつまでも動かなかった。",
+              "text": "となりの畑にも、かかしがあった。\nその向こうの畑にも、一つ。\nどれも、両手を広げている。\nどの胸も、ゆっくり動いていた。",
               "effects": [
                 {
                   "type": "despair",
                   "value": 1
                 }
-              ]
+              ],
+              "illust": "riv_crow_field"
             }
           }
         ]

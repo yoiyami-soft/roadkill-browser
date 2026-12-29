@@ -428,6 +428,10 @@
 
 「社員食堂」「消えない火」「守衛所」「ゴム工場の作業台」の挿絵（`scene_ev_ind_（meal・fire・gate・glove）_○○.png`、512×288）。絵の内容とAIへの頼み方は `docs/event-industrial-illustrations.md`。
 
+## 河川・郊外の出来事の挿絵（14枚、組み込み済み、2026-12-29）
+
+「堤防の釣り人」「北橋の検問」「堤防の祠」「かかしの畑」の挿絵（`scene_ev_riv_（fish・bridge・shrine・crow）_○○.png`、512×288）。絵の内容とAIへの頼み方は `docs/event-river-illustrations.md`。
+
 ## 優先順位
 
 アイテムの絵は、すべてそろっている。
