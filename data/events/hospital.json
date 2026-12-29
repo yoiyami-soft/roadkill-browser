@@ -121,7 +121,19 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "病室の前で、ナースコールのランプが点滅し続けている。\nドアの向こうから、かすれた声。\n「誰か……」",
+        "pages": [
+          {
+            "text": "病室の上で、ランプが点滅している。\n誰かが、ナースコールを\n押しているのだ。\n来る看護婦は、もういないのに。",
+            "illust": "hosp_call_lamp"
+          },
+          {
+            "text": "扉の向こうから、声がした。\n「……誰か……」\nかすれていて、男か女かも\n分からない。",
+            "next": "扉の前に立つ",
+            "illust": "hosp_call_lamp"
+          }
+        ],
+        "text": "声が、ぴたりとやんだ。\n足音に、気づいたらしい。\nランプが、急に速く\n点滅しはじめた。",
+        "illust": "hosp_call_lamp",
         "choices": [
           {
             "id": "peek",
@@ -132,7 +144,7 @@
               "difficulty": 11
             },
             "success": {
-              "text": "息を殺して、隙間に目を当てた。",
+              "text": "息を殺して、すき間に目を当てた。",
               "effects": [],
               "next": {
                 "byHidden": "who",
@@ -140,10 +152,11 @@
                   "alive": "alive",
                   "echo": "echo"
                 }
-              }
+              },
+              "illust": "hosp_call_lamp"
             },
             "failure": {
-              "text": "ドアが軋んだ。廊下の奥で、何かがこちらを向いた。",
+              "text": "扉が、小さくきしんだ。\n廊下の奥で、白い帽子の頭が\nゆっくり、こちらを向いた。",
               "effects": [
                 {
                   "type": "combat",
@@ -153,7 +166,8 @@
                   "start": "ambush"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "hosp_call_lamp"
             }
           },
           {
@@ -176,19 +190,27 @@
             "label": "通り過ぎる",
             "kind": "auto",
             "success": {
-              "text": "「誰か……」という声が、背中で小さくなっていった。",
+              "text": "十歩ほど離れると、ランプは\nゆっくりした点滅に戻った。\n「……誰か……」と、また聞こえた。",
               "effects": [
                 {
                   "type": "mind",
                   "value": -1
                 }
-              ]
+              ],
+              "illust": "hosp_call_lamp"
             }
           }
         ]
       },
       "alive": {
-        "text": "ベッドの上に、点滴につながれた老人がいた。生きている。\n「水を……少しでいい……」",
+        "pages": [
+          {
+            "text": "ベッドに、老人が寝ていた。\n点滴の袋は、とうに空だ。\n目は、赤くない。\n「来てくれたのは、あんたが最初だ」",
+            "illust": "hosp_call_patient"
+          }
+        ],
+        "text": "「水を……少しで、いい」",
+        "illust": "hosp_call_patient",
         "choices": [
           {
             "id": "water",
@@ -202,7 +224,7 @@
               "label": "［要：水］"
             },
             "success": {
-              "text": "水の瓶を口元に当てると、老人は少しずつ飲んだ。\n「ありがとう。……もう、行きなさい」",
+              "text": "瓶を口に当てると、少しずつ飲んだ。\n「ありがとう。もう、行きなさい」\n老人の指が、ようやく\nボタンから離れた。",
               "effects": [
                 {
                   "type": "material",
@@ -213,7 +235,8 @@
                   "type": "despair",
                   "value": -3
                 }
-              ]
+              ],
+              "illust": "hosp_call_patient"
             }
           },
           {
@@ -221,7 +244,7 @@
             "label": "しばらく話し相手になる",
             "kind": "auto",
             "success": {
-              "text": "老人は、孫の話をした。雨が少し弱くなるまで、聞いていた。",
+              "text": "老人は、孫の運動会の話をした。\n徒競走で、三番だったという。\n話しているあいだ、ボタンは\n一度も鳴らなかった。",
               "effects": [
                 {
                   "type": "time",
@@ -231,7 +254,8 @@
                   "type": "mind",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "hosp_call_patient"
             }
           },
           {
@@ -239,35 +263,44 @@
             "label": "そっと出る",
             "kind": "auto",
             "success": {
-              "text": "ドアを閉める手が、少し震えた。",
+              "text": "扉を閉めると、すぐにまた\nランプが点滅しはじめた。",
               "effects": [
                 {
                   "type": "mind",
                   "value": -1
                 }
-              ]
+              ],
+              "illust": "hosp_call_lamp"
             }
           }
         ]
       },
       "echo": {
-        "text": "ベッドの上の入院患者が、ナースコールを押し続けていた。\n目が、濁っている。もう、人ではない。",
+        "pages": [
+          {
+            "text": "ベッドに、看護婦が座っていた。\n感染している。赤い目で、\n患者のボタンを握りしめて、\n何度も、何度も押している。",
+            "illust": "hosp_call_nurse"
+          }
+        ],
+        "text": "「…ダレカァ……出テアゲテェェ…」\n鳴っているのに、誰も出ない。\nそれが、がまんできないのだ。\n押しているのは、自分なのに。",
+        "illust": "hosp_call_nurse",
         "choices": [
           {
             "id": "fight",
             "label": "背後から襲う",
             "kind": "auto",
             "success": {
-              "text": "ベッドの脇へ、静かに回りこんだ。",
+              "text": "看護婦は、ランプだけを見ている。\nその背中へ、静かに回りこんだ。",
               "effects": [
                 {
                   "type": "combat",
                   "enemies": [
-                    "EN01"
+                    "EN09"
                   ],
                   "start": "first"
                 }
-              ]
+              ],
+              "illust": "hosp_call_nurse"
             }
           },
           {
@@ -275,35 +308,38 @@
             "label": "ドアを閉めて離れる",
             "kind": "auto",
             "success": {
-              "text": "ランプの点滅だけが、ドアの小窓に映っていた。",
+              "text": "扉を閉めても、点滅は\n廊下の壁を照らし続けていた。",
               "effects": [
                 {
                   "type": "despair",
                   "value": 1
                 }
-              ]
+              ],
+              "illust": "hosp_call_lamp"
             }
           }
         ]
       },
       "echo_open": {
-        "text": "ドアを開けると、ベッドの上の入院患者が、ゆっくりとこちらを向いた。\n濁った目。ナースコールを握ったまま、立ち上がる。",
+        "text": "ベッドの看護婦と、目が合った。\n感染している。赤い目が輝いた。\n「…ヤットォ……来テクレタァァ…」",
+        "illust": "hosp_call_found",
         "choices": [
           {
             "id": "fight",
             "label": "身構える",
             "kind": "auto",
             "success": {
-              "text": "患者が、全力で走ってきた。",
+              "text": "ボタンを放り出して、走ってくる。\nコードが、ぷつりと切れた。",
               "effects": [
                 {
                   "type": "combat",
                   "enemies": [
-                    "EN01"
+                    "EN09"
                   ],
                   "start": "normal"
                 }
-              ]
+              ],
+              "illust": "hosp_call_found"
             }
           },
           {
@@ -315,26 +351,28 @@
               "difficulty": 11
             },
             "success": {
-              "text": "ドアを閉め、全体重をかけて押さえた。\nやがて、向こう側の力が抜けていった。",
+              "text": "体ごと、扉を押さえた。\nやがて、向こうの力が抜ける。\nしばらくして、ランプがまた\n点滅しはじめた。",
               "effects": [
                 {
                   "type": "noise",
                   "value": 1
                 }
-              ]
+              ],
+              "illust": "hosp_call_lamp"
             },
             "failure": {
-              "text": "ドアが押し返された。",
+              "text": "扉が、内側から押し返された。\n「…オソイィ……オソイィィ…」\n熱い手が、すき間から出てきた。",
               "effects": [
                 {
                   "type": "combat",
                   "enemies": [
-                    "EN01"
+                    "EN09"
                   ],
                   "start": "ambush"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "hosp_call_found"
             },
             "alone": true
           }
@@ -477,7 +515,7 @@
               "difficulty": 13
             },
             "success": {
-              "text": "看護婦は、横たわっている者には触れずに通り過ぎていく。\n——眠っている患者は、起こさないのだ。",
+              "text": "看護婦は、横たわっている者には触れずに通り過ぎていく。\n眠っている患者は、起こさないのだ。",
               "effects": [
                 {
                   "type": "decode",
