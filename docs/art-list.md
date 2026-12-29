@@ -416,6 +416,10 @@
 
 「音楽室のピアノ」「校庭の群れ」「保健室」「次の人へ」の挿絵（`scene_ev_sch_（music・yard・nurse・note）_○○.png`、512×288）。絵の内容とAIへの頼み方は `docs/event-school-illustrations.md`。
 
+## 駅前の出来事の挿絵（12枚、組み込み済み、2026-12-29）
+
+「伝言板」「改札の叫び声」「コインロッカー」「地下駐車場」の挿絵（`scene_ev_sta_（board・scream・locker・park）_○○.png`、512×288）。絵の内容とAIへの頼み方は `docs/event-station-illustrations.md`。
+
 ## 優先順位
 
 アイテムの絵は、すべてそろっている。

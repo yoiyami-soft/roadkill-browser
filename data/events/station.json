@@ -1,92 +1,5 @@
 [
   {
-    "id": "ev_sta_taxi",
-    "title": "客待ちのタクシー",
-    "area": "station",
-    "kind": "random",
-    "weight": 10,
-    "repeatPolicy": {
-      "maxPerRun": 1
-    },
-    "conditions": [],
-    "sceneId": "station",
-    "entryNode": "start",
-    "nodes": {
-      "start": {
-        "text": "タクシー乗り場の先頭に、一台だけ客を待つタクシーが止まっている。\nメーターは『賃走』のまま、運転席には誰もいない。\n後部座席に、紙袋が置かれていた。",
-        "choices": [
-          {
-            "id": "bag",
-            "label": "紙袋を取る",
-            "kind": "auto",
-            "success": {
-              "text": "紙袋の中身は、駅ビルの薬局の袋だった。\n誰かが、家族の分まで買いこんでいたらしい。",
-              "effects": [
-                {
-                  "type": "material",
-                  "materialId": "medicine",
-                  "qty": 1
-                },
-                {
-                  "type": "material",
-                  "materialId": "water",
-                  "qty": 1
-                }
-              ]
-            }
-          },
-          {
-            "id": "trunk",
-            "label": "トランクを開ける",
-            "kind": "check",
-            "check": {
-              "stat": "STR",
-              "difficulty": 11
-            },
-            "success": {
-              "text": "トランクには、非常用の工具と予備のバッテリーが積んであった。",
-              "effects": [
-                {
-                  "type": "material",
-                  "materialId": "battery",
-                  "qty": 1
-                },
-                {
-                  "type": "material",
-                  "materialId": "metal",
-                  "qty": 1
-                }
-              ]
-            },
-            "failure": {
-              "text": "トランクのロックが外れた瞬間、盗難よけのブザーが鳴り響いた。",
-              "effects": [
-                {
-                  "type": "despair",
-                  "value": 1
-                },
-                {
-                  "type": "noise",
-                  "value": 3
-                }
-              ],
-              "fx": "shake"
-            }
-          },
-          {
-            "id": "leave",
-            "label": "通り過ぎる",
-            "kind": "auto",
-            "success": {
-              "text": "メーターの数字が、雨ににじんで見えた。",
-              "effects": []
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
     "id": "ev_sta_board",
     "title": "伝言板",
     "area": "station",
@@ -100,14 +13,39 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "改札の横の伝言板が、チョークの文字で埋まっている。\n『北橋へ向かう』『母さん、体育館にいます』『7時12分の急行は来ない』\nいちばん下に、震えた字で『ここで待つ』とあった。",
+        "pages": [
+          {
+            "text": "改札の横に、伝言板がある。\n『北橋へ向かう』\n『母さん、体育館にいます』\nチョークの字で、埋まっていた。",
+            "illust": "sta_board_wall"
+          },
+          {
+            "text": "まん中に、二人分の字が\n交互に、何日も続いている。\n会社員の夫と、その妻らしい。",
+            "next": "上から読む",
+            "illust": "sta_board_wall"
+          },
+          {
+            "text": "『無事だ。毎朝、7時12分に\n　ここを通る。　夫』\n『夜に来ました。いないのね。\n　家で待っています。　妻』",
+            "illust": "sta_board_wall"
+          },
+          {
+            "text": "『朝、来たぞ。いないな。　夫』\n『夜、来ました。会えないわね』\n二人とも、一日も欠かさずに、\nただ、すれちがっている。",
+            "next": "続きを読む",
+            "illust": "sta_board_wall"
+          },
+          {
+            "text": "『7時12分　マニアウ　マニアウ\n　マニアウ　マニアウ』\n夫の字が、途中から変わっていた。\n感染したのだ。それでも、来ている。",
+            "illust": "sta_board_hand"
+          }
+        ],
+        "text": "いちばん下は、妻の字だった。\n『会えないので、あしたの朝、\n　7時12分に、私が行きます』\nチョークの粉が、まだ新しい。",
+        "illust": "sta_board_hand",
         "choices": [
           {
             "id": "read",
             "label": "伝言を全部読む",
             "kind": "auto",
             "success": {
-              "text": "一つずつ、声に出さずに読んだ。\n『7時12分』と書いた人は、毎朝この駅を使っていたのだろう。",
+              "text": "夫の字を、はじめから読み返す。\n急行に乗るつもりで、いまも毎朝、\nこの改札へ走ってくるのだ。\n発車の合図を、ずっと待っている。",
               "effects": [
                 {
                   "type": "decode",
@@ -117,7 +55,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "sta_board_hand"
             }
           },
           {
@@ -125,13 +64,14 @@
             "label": "自分も伝言を残す",
             "kind": "auto",
             "success": {
-              "text": "チョークを拾い、隅に自分の名前と行き先を書いた。\n誰かが読むかもしれない。読まないかもしれない。",
+              "text": "夫の字をまねて、書き足した。\n『朝は来るな。先に北へ行け』\nうそを書く手が、少しふるえる。\n消えないように、二度なぞった。",
               "effects": [
                 {
                   "type": "despair",
                   "value": -2
                 }
-              ]
+              ],
+              "illust": "sta_board_wall"
             }
           },
           {
@@ -139,13 +79,14 @@
             "label": "通り過ぎる",
             "kind": "auto",
             "success": {
-              "text": "『ここで待つ』の字が、目の端に残った。",
+              "text": "歩きながら、数えていた。\nあしたの7時12分まで、\nあと、何時間あるのか。\n途中で、数えるのをやめた。",
               "effects": [
                 {
                   "type": "despair",
                   "value": 1
                 }
-              ]
+              ],
+              "illust": "sta_board_hand"
             }
           }
         ]
@@ -166,7 +107,28 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "コンコースの隅に、コインロッカーが並んでいる。\nいくつかの扉は、こじ開けられて歪んでいた。\n一つだけ、鍵を抜かれて、閉まったままの扉がある。",
+        "pages": [
+          {
+            "text": "駅の通路に、コインロッカーが\n並んでいる。ほとんどの扉は、\nこじ開けられて、曲がっていた。\n一つだけ、閉まったままだ。",
+            "illust": "sta_locker_door"
+          },
+          {
+            "text": "その扉に、紙が貼ってある。\n『開けないでください。\n　娘の荷物です。　　母』",
+            "next": "料金の所を見る",
+            "illust": "sta_locker_door"
+          },
+          {
+            "text": "百円玉が、積んであった。\n期限が切れれば、捨てられる。\nそうならないように、母親が\n毎日、払いに来ているのだ。",
+            "next": "近くで見る",
+            "illust": "sta_locker_coins"
+          },
+          {
+            "text": "下のほうは、百円玉だった。\n途中から、十円玉になる。\nその上は、ボタンと、瓶のふたと、\n小石が、きちんと積んであった。",
+            "illust": "sta_locker_coins"
+          }
+        ],
+        "text": "母親は、感染したのだ。\n何を積んでいるのか、もう\n分からないのに、欠かさず来る。\nいちばん上の小石は、ぬれていた。",
+        "illust": "sta_locker_coins",
         "choices": [
           {
             "id": "pry",
@@ -177,7 +139,7 @@
               "difficulty": 12
             },
             "success": {
-              "text": "扉が外れた。中には、旅行鞄が一つ。\n着替えと、手つかずの非常食が入っていた。",
+              "text": "錠が折れて、鞄が一つ出てきた。\n着替えと、食べ物が入っている。\n『三日で帰ります。ごめんね』\n母親にあてた、紙だった。",
               "effects": [
                 {
                   "type": "material",
@@ -189,10 +151,11 @@
                   "materialId": "cloth",
                   "qty": 2
                 }
-              ]
+              ],
+              "illust": "sta_locker_door"
             },
             "failure": {
-              "text": "扉はびくともしない。こじる音が、コンコースに響き渡った。",
+              "text": "曲がった扉に、指をはさまれた。\nぺたん、ぺたん、と音が近づく。\nサンダルの足音だった。\n指を押さえて、柱の陰へ逃げた。",
               "effects": [
                 {
                   "type": "noise",
@@ -203,12 +166,13 @@
                   "conditionId": "finger_fracture"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "sta_locker_door"
             },
             "mates": {
               "otsuka": {
                 "success": "大塚が、扉のすき間に指をかけた。\nにぶい音がして、錠が折れる。\n「大事な物は、預けるなよ」\n中に、旅行鞄が一つあった。",
-                "failure": "大塚が、扉に耳をつけた。\n「……中で、何か鳴ってるぞ」\n時計のような、小さな音だった。\n顔を見合わせて、扉から離れた。"
+                "failure": "大塚は、貼り紙を読んでいた。\n「……人のおふくろの物には、\n　手を出さねえことにしてる」\n小銭を一枚積んで、離れた。"
               }
             }
           },
@@ -217,7 +181,7 @@
             "label": "壊れた扉の中を探す",
             "kind": "auto",
             "success": {
-              "text": "誰かが取り残した物を、拾い集めた。",
+              "text": "壊れた扉の中を、探して回った。\nうしろで、かちり、と音がした。\n振り向いても、だれもいない。\n小石の上に、ボタンが増えていた。",
               "effects": [
                 {
                   "type": "loot",
@@ -227,7 +191,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "sta_locker_coins"
             }
           },
           {
@@ -235,8 +200,9 @@
             "label": "通り過ぎる",
             "kind": "auto",
             "success": {
-              "text": "閉まったままの扉が、一つだけ残っていた。",
-              "effects": []
+              "text": "通路の角で、一度振り返った。\nサンダルの女が、扉の前にいる。\n瓶のふたを一つ、そっと積んで、\n扉に、深く頭を下げていた。",
+              "effects": [],
+              "illust": "sta_locker_mother"
             }
           }
         ]
@@ -257,14 +223,34 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "「助ケテェェ！！　助ケテェェ！！」\n改札の向こうで、女が叫んでいる。声は、こちらへは来ない。\n叫ぶたびに、ホームのほうでいくつもの足音が動いた。",
+        "pages": [
+          {
+            "text": "改札の向こうで、女が叫んだ。\n「助ケテェェ！！　助ケテェェ！！」\n思わず、足が前に出た。",
+            "next": "改札に近づく"
+          },
+          {
+            "text": "女のまわりを、大勢の人が\n歩いている。勤め帰りの服だ。\nすぐ横を通るのに、だれ一人、\n女のほうを見ようとしない。",
+            "illust": "sta_scream_woman"
+          },
+          {
+            "text": "女も、歩く人も、みんな目が赤い。\n全員、感染者だった。\n騒ぎが起きた最初の夜を、\nそのまま、くり返しているのだ。",
+            "next": "通る人の顔を見る",
+            "illust": "sta_scream_woman"
+          },
+          {
+            "text": "目をそらす人。足を速める人。\n時計を見る、ふりをする人。\n見て見ぬふりをしたことまで、\n体が、おぼえていた。",
+            "illust": "sta_scream_faces"
+          }
+        ],
+        "text": "「…ナンデェ……止マッテェェ…」\n女が叫ぶたびに、足音が増える。\nだれも、立ち止まらない。\n柱のかげの、自分もだ。",
+        "illust": "sta_scream_faces",
         "choices": [
           {
             "id": "hide",
-            "label": "柱の陰で、叫びがやむのを待つ",
+            "label": "叫びがやむのを待つ",
             "kind": "auto",
             "success": {
-              "text": "柱の陰で、耳をふさいだ。\n叫び声は、いつまでもやまなかった。",
+              "text": "柱のかげで、耳をふさいだ。\n三十分たっても、声はやまない。\n目の前を、赤い目の男が通る。\n同じように、耳をふさいでいた。",
               "effects": [
                 {
                   "type": "time",
@@ -274,7 +260,8 @@
                   "type": "mind",
                   "value": -1
                 }
-              ]
+              ],
+              "illust": "sta_scream_faces"
             }
           },
           {
@@ -286,16 +273,17 @@
               "difficulty": 12
             },
             "success": {
-              "text": "叫ぶたびに、女は改札の向こうを見回している。誰かの返事を待っているのだ。",
+              "text": "叫ぶたびに、女は顔を上げて、\n通る人を、一人ずつ見ている。\nほしいのは、返事なのだ。\n「ここにいる」という、ひと言だけ。",
               "effects": [
                 {
                   "type": "decode",
                   "enemyId": "EN11"
                 }
-              ]
+              ],
+              "illust": "sta_scream_woman"
             },
             "failure": {
-              "text": "目が合った。叫び声が、こちらへ向かってくる。",
+              "text": "女と、目が合った。叫びがやむ。\n「…ヤットォ……止マッタァァ…」\n両手を広げて、走ってくる。\n通る人たちは、やはり見ていない。",
               "effects": [
                 {
                   "type": "combat",
@@ -305,7 +293,8 @@
                   "start": "normal"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "sta_scream_smile"
             }
           },
           {
@@ -313,13 +302,14 @@
             "label": "反対側の出口へ急ぐ",
             "kind": "auto",
             "success": {
-              "text": "叫び声を背に、駅を離れた。",
+              "text": "反対側の出口へ、足を速めた。\nうしろで、また女が叫んだ。\n時計を見る、ふりをした。\nあの人たちと、同じように。",
               "effects": [
                 {
                   "type": "despair",
                   "value": 1
                 }
-              ]
+              ],
+              "illust": "sta_scream_faces"
             }
           }
         ]
@@ -340,18 +330,39 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "駅ビルの地下駐車場の入口。中は真っ暗だ。\n奥のほうで、車のハザードランプが一つだけ点滅している。",
+        "pages": [
+          {
+            "text": "駅ビルの、地下駐車場だった。\n明かりは、一つもない。\n奥で、車のランプが一台だけ、\nちかっ、ちかっ、と光っている。",
+            "next": "中に入る"
+          },
+          {
+            "text": "ちかっ。\n柱と、車の列が見えた。\n人は、だれもいない。",
+            "next": "次の光を待つ",
+            "illust": "sta_park_empty"
+          },
+          {
+            "text": "ちかっ。\n光る車の前に、人が立っていた。\nさっきは、いなかった所だ。\n五人いる。みんな、目が赤い。",
+            "next": "次の光を待つ",
+            "illust": "sta_park_far"
+          },
+          {
+            "text": "ちかっ。\n五人とも、さっきより近い。\n同じほうへ、頭を下げている。\n手前の車の、番号を読んでいた。",
+            "illust": "sta_park_near"
+          }
+        ],
+        "text": "感染者だ。車をさがしているのだ。\n光っているあいだに、番号を読む。\n暗くなると、次の車へ歩く。\n少しずつ、こちらへ来ながら。",
+        "illust": "sta_park_near",
         "choices": [
           {
             "id": "search",
-            "label": "ハザードの車まで行く",
+            "label": "光っている車まで行く",
             "kind": "check",
             "check": {
               "stat": "WIL",
               "difficulty": 11
             },
             "success": {
-              "text": "暗闇の中を、点滅を目印に進んだ。\n車のバッテリーはまだ生きていた。ケーブルを外し、端子ごと持ち出す。",
+              "text": "光ったら止まり、消えたら歩く。\nあの人たちと、同じ歩き方をした。\n電池を外すと、光も消える。\n暗い中で、足音が全部止まった。",
               "effects": [
                 {
                   "type": "material",
@@ -362,10 +373,11 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "sta_park_near"
             },
             "failure": {
-              "text": "暗闇の奥で、何かが動いた。\n振り返らずに走って、入口まで戻った。",
+              "text": "ちかっ。すぐ前に、顔があった。\n赤い目が、番号を読むように、\nこちらの顔を、端から読んでいく。\n気がつくと、入口まで走っていた。",
               "effects": [
                 {
                   "type": "addCondition",
@@ -376,7 +388,8 @@
                   "value": -2
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "sta_park_face"
             },
             "mates": {
               "chizuru": {
@@ -390,7 +403,7 @@
             "label": "入口近くの車だけ調べる",
             "kind": "auto",
             "success": {
-              "text": "入口の近くの車から、使えそうな物を集めた。",
+              "text": "入口の車から、金具を外した。\nちかっ、と奥が光るたびに、\n五人の立つ所が変わっている。\nいつのまにか、六人になっていた。",
               "effects": [
                 {
                   "type": "material",
@@ -401,7 +414,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "sta_park_near"
             }
           },
           {
@@ -409,94 +423,9 @@
             "label": "通り過ぎる",
             "kind": "auto",
             "success": {
-              "text": "点滅の間隔が、少しずつ遅くなっていた。",
-              "effects": []
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "ev_sta_guard",
-    "title": "持ち場の警備員",
-    "area": "station",
-    "kind": "random",
-    "weight": 10,
-    "repeatPolicy": {
-      "maxPerRun": 1
-    },
-    "conditions": [],
-    "sceneId": "station",
-    "entryNode": "start",
-    "nodes": {
-      "start": {
-        "text": "駅ビルの搬入口の前に、警備員が立っている。\nその後ろの台車には、段ボール箱が積まれたままだ。\n警備員は、持ち場から一歩も動かない。",
-        "choices": [
-          {
-            "id": "wait",
-            "label": "巡回を待って、台車に近づく",
-            "kind": "check",
-            "check": {
-              "stat": "INT",
-              "difficulty": 12
-            },
-            "success": {
-              "text": "警備員の手帳が、足もとに落ちていた。巡回の時刻が書いてある。\n警備員が背を向けたすきに、段ボール箱を一つ抱えた。",
-              "effects": [
-                {
-                  "type": "loot",
-                  "pool": "station"
-                },
-                {
-                  "type": "decode",
-                  "enemyId": "EN06"
-                }
-              ]
-            },
-            "failure": {
-              "text": "時刻を読み違えた。警備員と、まともに目が合った。",
-              "effects": [
-                {
-                  "type": "combat",
-                  "enemies": [
-                    "EN06"
-                  ],
-                  "start": "normal"
-                }
-              ],
-              "fx": "shake"
-            }
-          },
-          {
-            "id": "fight",
-            "label": "警備員を倒して台車を探る",
-            "kind": "auto",
-            "success": {
-              "text": "警備員が、警棒を抜いた。",
-              "effects": [
-                {
-                  "type": "combat",
-                  "enemies": [
-                    "EN06"
-                  ],
-                  "start": "normal"
-                }
-              ]
-            }
-          },
-          {
-            "id": "leave",
-            "label": "回り道をする",
-            "kind": "auto",
-            "success": {
-              "text": "警備員は、追ってこなかった。",
-              "effects": [
-                {
-                  "type": "time",
-                  "minutes": 30
-                }
-              ]
+              "text": "あとずさりで、外の道へ出た。\n五人は、まだ番号を読んでいる。\n家族を乗せて、帰りたいのだ。\n車が、どうしても見つからない。",
+              "effects": [],
+              "illust": "sta_park_near"
             }
           }
         ]
