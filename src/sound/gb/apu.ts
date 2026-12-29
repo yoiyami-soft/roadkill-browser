@@ -105,6 +105,10 @@ class GbWave {
   level: WaveLevel = 1;
   table: readonly number[] = Array.from({ length: 32 }, () => 0);
   private phase = 0;
+  /** 鳴らし直すと、波形の頭から始まる（実機と同じ）。頭の1つは飛ばして2つ目から読む */
+  restart(): void {
+    this.phase = 1;
+  }
   /** 1サンプルのあいだの平均（段の角で折り返しの雑音が出にくい） */
   sample(sr: number): number {
     if (!this.on || this.level === 0) return 0;
@@ -165,16 +169,32 @@ export class GbApu {
   gain = 1;
   private readonly cycles: number;
   private envTimer = 0;
-  private readonly hpA: number;
+  private hpA: number;
   private readonly lpA: number;
+  /** 決まった時間のあとに行うこと（早い順。サンプル単位の正確さで動く） */
+  private queue: { at: number; run: () => void }[] = [];
+  private now = 0;
   private prevIn = 0;
   private prevOut = 0;
   private lp = 0;
 
   constructor(readonly sampleRate: number) {
     this.cycles = DMG_HZ / sampleRate;
-    this.hpA = Math.pow(0.999958, this.cycles);
+    this.hpA = DMG_LOW_CUT ** this.cycles;
     this.lpA = 1 - Math.exp((-2 * Math.PI * Math.min(12000, sampleRate * 0.45)) / sampleRate);
+  }
+
+  /** 出口で削る低い音の境目（Hz）。null は実機と同じ（約28Hz） */
+  setLowCut(hz: number | null): void {
+    this.hpA = hz === null ? DMG_LOW_CUT ** this.cycles : Math.exp((-2 * Math.PI * hz) / this.sampleRate);
+  }
+
+  /** これから seconds 秒後に行うことを足す（早い順に足すこと） */
+  schedule(seconds: number, run: () => void): void {
+    this.queue.push({ at: this.now + Math.round(seconds * this.sampleRate), run });
+  }
+  clearSchedule(): void {
+    this.queue = [];
   }
 
   /** out[offset] から count サンプルを足す（効果音の音源の上に重ねるため、上書きしない） */
@@ -182,6 +202,8 @@ export class GbApu {
     const sr = this.sampleRate;
     const k = (this.master / 8 / 60) * this.gain * OUTPUT_GAIN;
     for (let i = 0; i < count; i++) {
+      while (this.queue[0] && this.queue[0].at <= this.now) this.queue.shift()?.run();
+      this.now += 1;
       this.envTimer += 64 / sr;
       if (this.envTimer >= 1) {
         this.envTimer -= 1;
@@ -199,5 +221,7 @@ export class GbApu {
   }
 }
 
+/** 本体の出口が低い音を削る強さ（1クロックあたり） */
+const DMG_LOW_CUT = 0.999958;
 /** これまでの音源の曲とだいたい同じ大きさになるように上げる */
 const OUTPUT_GAIN = 1.5;

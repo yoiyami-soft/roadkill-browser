@@ -8,6 +8,7 @@
 import { CPU_HZ, NOISE_PERIODS, midiFreq, pulseFreq, pulsePeriod, FRAME_HZ, type Duty } from '../apu';
 import { advance, despairCents, defaultParams, macroAt, type ChannelMeter, type CompiledSeq, type DriverParams, type Sequencer, type SongData, Sequencer as Seq } from '../driver';
 import { gbNoiseClock, gbPulseX, gbWaveX, type Envelope, type GbApu } from './apu';
+import { PATCH_CHANNELS, type GbPatch, type PatchChannel, type PatchEvent } from './patch';
 import { GB_DRUMS, type GbDrum, gbTone, type GbTone, WAVES } from './songs';
 
 export interface EnvelopeStep extends Envelope {
@@ -99,14 +100,20 @@ export class GbDriver {
   /** 太鼓のノイズを鳴らしているあいだ（次の音が来るまで） */
   private drumNoise = false;
 
+  /** そのまま鳴らす曲（patch）のパルス2の音の高さ。絶望値のゆらぎをかけ続けるため */
+  private patchNote = 0;
+
   constructor(readonly apu: GbApu) {}
 
   playMusic(seq: CompiledSeq | null): void {
     this.music = seq ? new Seq(seq) : null;
     this.drum = null;
     this.drumNoise = false;
+    this.patchNote = 0;
+    this.silence();
     this.tone = gbTone(seq?.data.id ?? '');
     this.apu.master = this.tone.master;
+    this.apu.setLowCut(this.tone.lowCut ?? null);
   }
 
   frame(): void {
@@ -115,6 +122,12 @@ export class GbDriver {
     apu.gain = p.bgmGain;
     const m = this.music;
     if (m && !m.done) m.tick(p.tempo, p.loop);
+    const patch = (m?.seq.data as SongData | undefined)?.gb;
+    if (m && patch) {
+      this.playPatch(m, patch);
+      this.readMeters();
+      return;
+    }
     const night = new Set(p.night ? ((m?.seq.data as SongData | undefined)?.night ?? []) : []);
     let waveOn = false;
     let noiseOn = false;
@@ -184,8 +197,72 @@ export class GbDriver {
     apu.wave.on = waveOn || this.drum !== null;
     if (!noiseOn && !this.drumNoise) apu.noise.on = false;
     else apu.noise.on = !(this.drumNoise && p.mutes.dpcm);
-    const volumes = [heard.p1 ? apu.pulse[0].env.volume : 0, heard.p2 ? apu.pulse[1].env.volume : 0, apu.wave.on ? 15 >> (apu.wave.level - 1) : 0, apu.noise.on ? apu.noise.env.volume : 0, 0];
+    this.readMeters();
+  }
+
+  private readMeters(): void {
+    const { apu } = this;
+    const [p1, p2] = apu.pulse;
+    const volumes = [p1.on ? p1.env.volume : 0, p2.on ? p2.env.volume : 0, apu.wave.on ? 15 >> (apu.wave.level - 1) : 0, apu.noise.on ? apu.noise.env.volume : 0, 0];
     this.meters = volumes.map((volume) => ({ owner: volume > 0 ? 'bgm' : null, volume, pitch: 0 }));
+  }
+
+  private silence(): void {
+    const { apu } = this;
+    apu.clearSchedule();
+    for (const c of [...apu.pulse, apu.wave, apu.noise]) c.on = false;
+  }
+
+  /** 音源を直接動かす曲：行が始まるたびに、その行の書きこみを tick の細かさで並べる */
+  private playPatch(m: Sequencer, patch: GbPatch): void {
+    const { apu, params: p } = this;
+    if (m.done) {
+      this.silence();
+      return;
+    }
+    const muted = (ch: PatchChannel): boolean => p.mutes[ch] || (p.night && !!(m.seq.data as SongData).night?.includes(ch));
+    if (m.started >= 0) {
+      const events = PATCH_CHANNELS.flatMap((ch) => (patch.rows[ch][m.started] ?? []).map((ev) => ({ ch, ev })));
+      events.sort((a, b) => a.ev.tick - b.ev.tick);
+      apu.clearSchedule();
+      apu.wave.table = patch.wave;
+      for (const { ch, ev } of events) if (!muted(ch)) apu.schedule(ev.tick / patch.tickHz / Math.max(0.25, p.tempo), () => this.write(ch, ev));
+    }
+    if (this.patchNote) apu.pulse[1].x = this.wobble(this.patchNote);
+    const parts = { p1: apu.pulse[0], p2: apu.pulse[1], tri: apu.wave, noise: apu.noise };
+    for (const ch of PATCH_CHANNELS) if (muted(ch)) parts[ch].on = false;
+  }
+
+  private wobble(midi: number): number {
+    return gbPulseX(midiFreq(midi + despairCents('p2', this.frameCount, this.params.despair) / 100));
+  }
+
+  private write(ch: PatchChannel, ev: PatchEvent): void {
+    const { apu } = this;
+    if (ch === 'tri') {
+      if (ev.midi !== undefined) {
+        apu.wave.x = gbWaveX(midiFreq(ev.midi));
+        apu.wave.restart();
+      }
+      if (ev.level !== undefined) apu.wave.level = ev.level;
+      apu.wave.on = !ev.off;
+      return;
+    }
+    const part = ch === 'noise' ? apu.noise : apu.pulse[ch === 'p1' ? 0 : 1];
+    if (ch === 'noise') {
+      if (ev.clock !== undefined) apu.noise.clock = ev.clock;
+      apu.noise.short = false;
+    } else {
+      const pulse = apu.pulse[ch === 'p1' ? 0 : 1];
+      if (ev.x !== undefined) pulse.x = ev.x;
+      if (ev.midi !== undefined) {
+        this.patchNote = ev.midi;
+        pulse.x = this.wobble(ev.midi);
+      }
+      if (ev.duty !== undefined) pulse.duty = ev.duty;
+    }
+    if (ev.env) part.env.trigger(ev.env);
+    part.on = !ev.off;
   }
 
   /** 太鼓：波形メモリの音の高さを落とす。低音が鳴っていれば、頭の数フレームだけ割りこむ */
