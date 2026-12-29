@@ -1,13 +1,14 @@
 /**
- * BGMの楽譜（本作オリジナル。主との戦いの曲 boss はディレクターの自作曲で、redzone.ts にある）。書き方は mml.ts の冒頭を参照。
+ * BGMの楽譜（本作オリジナル。通常戦闘の曲 battle と、主との戦いの曲 boss はディレクターの曲で、underpulse.ts・redzone.ts にある）。書き方は mml.ts の冒頭を参照。
  * 1小節＝16行（4分の4拍子・16分音符きざみ）。ファミコンと同じく、1曲にパルス波2・三角波1・ノイズ1・DPCM1まで。
  *
  * 指示書の11曲すべて（title・exploration・indoor・battle・dangerous・safehouse・night・despair・escape・gameover・ending）、
- * ディレクターが追加した主との戦いの曲（boss）、聴き比べ用の前の案（battle_v1〜v5・boss_v1〜v3・safehouse_v1）。
+ * ディレクターが追加した主との戦いの曲（boss）、聴き比べ用の前の案（battle_v1〜v6・boss_v1〜v3・safehouse_v1）。
  */
 import type { SongData } from '../driver';
 import { hold, looped, ramp, stretch } from './macros';
 import { redZone } from './redzone';
+import { underpulse } from './underpulse';
 
 // ─────────────────────────────────────────────
 // title「灰の降る町」：不吉、静かな恐怖（ハ短調、約75BPM、16小節で約51秒）
@@ -1382,7 +1383,7 @@ const battleV5: SongData = {
 };
 
 // ─────────────────────────────────────────────
-// battle「追いつかれる」：通常戦闘（ディレクターの指示、2026-12-23：もっと無機質に。旋律・怖さ・曲の流れを直す）
+// battle_v6「追いつかれる」：2026-12-29まで使っていた通常戦闘の曲（聴き比べ用。ディレクターの指示、2026-12-23：もっと無機質に。旋律・怖さ・曲の流れを直す）
 //   歌う旋律も和音の進みもない。低いレの上で、機械が同じ動きをくり返し、半音（ミ♭・ド♯）と三全音（ソ♯）だけが濁る。
 //   ・前奏2小節：低音と太鼓だけ
 //   ・A（8小節）：3つの音の型が16分で回る。4拍子と合わないので、かみ合いが毎回ずれる。パルス1は同じ音の短い信号だけ
@@ -1400,9 +1401,9 @@ const P2_KICK = '$punch:3 $punch:3 $punch:2 $punch:4 $punch:4';
 const P2_LOCK = '@tick n13:2 n13:2 @stamp n7:2 @tick n13:2 n13:2 n13:2 @stamp n7:2 @tick n13:2';
 const P2_LOCK16 = '@tick [n13:1]4 @stamp n7:2 @tick [n13:1]6 @stamp n7:2 @tick [n13:1]2';
 
-const battle: SongData = {
-  id: 'battle',
-  title: '追いつかれる',
+const battleV6: SongData = {
+  id: 'battle_v6',
+  title: '追いつかれる（1つ前の戦闘曲）',
   note: '通常戦闘（ディレクターの指示：もっと無機質に）。歌う旋律はなく、同じ音の信号と、かみ合わない機械のくり返しだけ。最後は足音の間隔が詰まり、追いつかれた瞬間に音が消える。約139BPM・前奏2小節＋26小節',
   speed: [6, 7],
   loop: true,
@@ -1595,7 +1596,7 @@ export const BGM: Record<string, SongData> = {
   title,
   exploration,
   indoor,
-  battle,
+  battle: underpulse,
   dangerous,
   safehouse,
   night,
@@ -1612,6 +1613,7 @@ export const BGM: Record<string, SongData> = {
   battle_v3: battleV3,
   battle_v4: battleV4,
   battle_v5: battleV5,
+  battle_v6: battleV6,
   safehouse_v1: safehouseV1,
 };
 
@@ -1619,14 +1621,14 @@ export const BGM: Record<string, SongData> = {
 export const BGM_CANDIDATES: readonly { id: string; use: string }[] = [];
 
 /** 前の案（聴き比べ用。BGMの一覧には入れない） */
-export const BGM_EARLIER: readonly string[] = ['battle_v1', 'battle_v2', 'battle_v3', 'battle_v4', 'battle_v5', 'boss_v1', 'boss_v2', 'boss_v3', 'safehouse_v1'];
+export const BGM_EARLIER: readonly string[] = ['battle_v1', 'battle_v2', 'battle_v3', 'battle_v4', 'battle_v5', 'battle_v6', 'boss_v1', 'boss_v2', 'boss_v3', 'safehouse_v1'];
 
 /** 指示書のBGMの一覧（試聴画面に出す。まだない曲は「承認のあとに作る」） */
 export const BGM_PLAN: readonly { id: string; use: string; mood: string }[] = [
   { id: 'title', use: 'タイトル画面', mood: '不吉、静かな恐怖' },
   { id: 'exploration', use: '市街地探索', mood: '孤独、不安、緊張' },
   { id: 'indoor', use: '建物内探索', mood: '閉塞感、不協和音' },
-  { id: 'battle', use: '通常戦闘', mood: '無機質、切迫感' },
+  { id: 'battle', use: '通常戦闘', mood: '切迫感、追われる速さ' },
   { id: 'dangerous', use: '危険な状況', mood: '恐怖、混乱' },
   { id: 'safehouse', use: '安全な拠点', mood: 'わずかな安堵' },
   { id: 'night', use: '夜間探索', mood: '静寂、忍び寄る恐怖' },

@@ -9,13 +9,7 @@
  */
 import type { SongData } from '../driver';
 import type { GbPatch, PatchEvent } from '../gb/patch';
-import { midiOf } from '../mml';
-import { hold, stretch } from './macros';
-
-/** 小節の種類（1小節16行）と、並べる順番から、1周ぶんの行を作る */
-function bars(kinds: Record<string, string>, order: string): string[] {
-  return [...order.replaceAll(' ', '')].flatMap((k) => (kinds[k] ?? '').split(' '));
-}
+import { bars, bass, BASS_WAVE, hit, NES_HIT, NES_KIT, nesLine, nesPulse, pulse, slide } from './gbsong';
 
 const P1 = bars(
   {
@@ -82,46 +76,33 @@ const DRUMS: Record<string, { init: number; x: readonly number[] }> = {
 const drum = (name: string): PatchEvent[] => {
   const d = DRUMS[name];
   if (!d) return [];
-  const slide = d.x.map((x, tick): PatchEvent => ({ tick, x }));
-  const high = name === 'H';
-  return [{ tick: 0, duty: high ? 1 : 2, env: { init: d.init, up: false, pace: 1 } }, ...slide, { tick: high ? 4 : 9, off: true }];
+  return name === 'H' ? slide(d.init, d.x, 1, 4) : slide(d.init, d.x, 2, 9);
 };
-
-const pulse = (n: string): PatchEvent[] => [
-  { tick: 0, midi: midiOf(n.replace(/[!^]/g, '')), duty: n.includes('^') ? 2 : 1, env: n.includes('!') ? { init: 5, up: false, pace: 2 } : { init: 3, up: false, pace: 1 } },
-  { tick: 7, off: true },
-];
-
-const bass = (n: string): PatchEvent[] => [
-  { tick: 0, midi: midiOf(n.replace('-', '')), level: n.includes('-') ? 2 : 1 },
-  { tick: 9, level: 3 },
-  { tick: 10, off: true },
-];
-
-/** ノイズ：始まりの音量、進む速さ、途中で変わる速さ */
-const HITS: Record<string, { init: number; clock: number; then?: PatchEvent }> = {
-  k: { init: 12, clock: 2048, then: { tick: 2, clock: 4096 } },
-  s: { init: 11, clock: 512, then: { tick: 3, clock: 320 } },
-  h: { init: 2, clock: 192 },
-  H: { init: 4, clock: 192 },
+const stab = (n: string): PatchEvent[] => {
+  const strong = n.includes('!');
+  return pulse(n.replace(/[!^]/g, ''), n.includes('^') ? 2 : 1, strong ? 5 : 3, strong ? 2 : 1, 7);
 };
-const hit = (n: string): PatchEvent[] => {
-  const h = HITS[n];
-  if (!h) return [];
-  return [{ tick: 0, clock: h.clock, env: { init: h.init, up: false, pace: 1 } }, ...(h.then ? [h.then] : []), { tick: 7, off: true }];
+/** ノイズ：大太鼓・小太鼓・シンバル（弱・強） */
+const HITS: Record<string, PatchEvent[]> = {
+  k: hit(12, 2048, 7, { tick: 2, clock: 4096 }),
+  s: hit(11, 512, 7, { tick: 3, clock: 320 }),
+  h: hit(2, 192, 7),
+  H: hit(4, 192, 7),
 };
 
 const gb: GbPatch = {
   tickHz: 4096 / 38,
-  wave: [8, 11, 14, 15, 15, 14, 13, 11, 10, 9, 8, 9, 10, 10, 10, 8, 7, 5, 4, 2, 0, 0, 1, 2, 3, 4, 5, 5, 6, 5, 5, 6],
-  rows: { p1: P1.map(drum), p2: P2.map(pulse), tri: WAVE.map(bass), noise: NOISE.map(hit) },
+  wave: BASS_WAVE,
+  rows: {
+    p1: P1.map(drum),
+    p2: P2.map(stab),
+    tri: WAVE.map((n) => bass(n.replace('-', ''), n.includes('-') ? 2 : 1, 9, 10)),
+    noise: NOISE.map((n) => HITS[n] ?? []),
+  },
 };
 
 // ── ファミコン風の音源で鳴らすときの楽譜（試聴ページの聴き比べ用）。上の行から作る ──
 const TOM: Record<string, string> = { K: '@kick e3', K2: '@kick b3', S: '@snare a#3', S2: '@snare g3', S3: '@snare d#3', S4: '@snare b3', S5: '@snare c#4', S6: '@snare a#3', H: '@high d4' };
-const NES_HIT: Record<string, string> = { k: '@boom n4', s: '@crack n8', h: '@hat n12', H: '@open n12' };
-const SLIDE = [0, -7, -11, -12];
-const line = (rows: readonly string[], f: (n: string) => string): string => rows.map((n) => `${f(n)}:1`).join(' ');
 
 export const redZone: SongData = {
   id: 'boss',
@@ -129,25 +110,12 @@ export const redZone: SongData = {
   note: '主との戦い（ディレクターの自作曲）。約135BPM、24小節。すべり落ちる太鼓と、ミを打ち続ける低音。17小節目から低音が動き、最後の小節でいちばん低いミまで落ちて頭に戻る',
   speed: [7, 7, 6],
   loop: true,
-  instruments: {
-    kick: { vol: hold(11, 10, 9, 7, 6, 0), duty: hold(2), arp: hold(...SLIDE) },
-    snare: { vol: hold(9, 8, 7, 6, 4, 0), duty: hold(2), arp: hold(...SLIDE) },
-    high: { vol: hold(4, 3, 0), duty: hold(1), arp: hold(...SLIDE) },
-    accent: { vol: hold(...stretch([9], 2), 8, 7, 0), duty: hold(1) },
-    ghost: { vol: hold(6, 5, 4, 3, 0), duty: hold(1) },
-    fatAccent: { vol: hold(...stretch([9], 2), 8, 7, 0), duty: hold(2) },
-    fat: { vol: hold(6, 5, 4, 3, 0), duty: hold(2) },
-    bass: { vol: hold(...stretch([15], 5), 0) },
-    boom: { vol: hold(12, 11, 10, 9, 0), arp: hold(0, -1) },
-    crack: { vol: hold(11, 10, 9, 8, 0), arp: hold(0, 0, 1) },
-    hat: { vol: hold(2, 1, 0) },
-    open: { vol: hold(4, 3, 2, 1, 0) },
-  },
+  instruments: NES_KIT,
   tracks: [
-    { ch: 'p1', inst: 'kick', notes: line(P1, (n) => TOM[n] ?? 'r') },
-    { ch: 'p2', inst: 'ghost', notes: line(P2, (n) => `@${n.includes('^') ? (n.includes('!') ? 'fatAccent' : 'fat') : n.includes('!') ? 'accent' : 'ghost'} ${n.replace(/[!^]/g, '')}`) },
-    { ch: 'tri', inst: 'bass', notes: line(WAVE, (n) => n.replace('-', '')) },
-    { ch: 'noise', inst: 'hat', notes: line(NOISE, (n) => NES_HIT[n] ?? 'r') },
+    { ch: 'p1', inst: 'kick', notes: nesLine(P1, (n) => TOM[n] ?? 'r') },
+    { ch: 'p2', inst: 'ghost', notes: nesLine(P2, nesPulse) },
+    { ch: 'tri', inst: 'bass', notes: nesLine(WAVE, (n) => n.replace('-', '')) },
+    { ch: 'noise', inst: 'hat', notes: nesLine(NOISE, (n) => NES_HIT[n] ?? 'r') },
   ],
   gb,
 };

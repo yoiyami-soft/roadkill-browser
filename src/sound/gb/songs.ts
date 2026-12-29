@@ -33,6 +33,8 @@ export interface GbTone {
   bass: readonly (readonly [frame: number, level: WaveLevel])[];
   /** 全体の音量（1〜8） */
   master: number;
+  /** 出口で削る低い音の境目（Hz）。なければ実機と同じ */
+  lowCut?: number;
 }
 
 const FLAT: GbTone['bass'] = [[0, 1]];
@@ -42,7 +44,10 @@ export const GB_TONES: Record<string, GbTone> = {
   title: { wave: 'organ', bass: [[0, 1], [40, 2]], master: 6 },
   exploration: { wave: 'hollow', bass: [[0, 1], [10, 2]], master: 6 },
   indoor: { wave: 'soft', bass: [[0, 1], [60, 2]], master: 6 },
-  battle: { wave: 'growl', bass: FLAT, master: 5 },
+  // battle（Battle Underpulse 140）と boss（RedZone）は、低音の波形と音量も曲のデータが決める。ここで効くのは全体の音量と、
+  // 録音（ディレクターから受け取ったWAV）に合わせて削る低音の境目だけ
+  battle: { wave: 'reed', bass: FLAT, master: 5, lowCut: 60 },
+  battle_v6: { wave: 'growl', bass: FLAT, master: 5 },
   dangerous: { wave: 'reed', bass: FLAT, master: 6 },
   safehouse: { wave: 'soft', bass: [[0, 1], [70, 2], [150, 3]], master: 6 },
   night: { wave: 'soft', bass: [[0, 1], [90, 2]], master: 6 },
@@ -50,8 +55,7 @@ export const GB_TONES: Record<string, GbTone> = {
   escape: { wave: 'reed', bass: FLAT, master: 5 },
   gameover: { wave: 'organ', bass: [[0, 1], [60, 2]], master: 5 },
   ending: { wave: 'organ', bass: [[0, 1], [24, 2]], master: 6 },
-  // boss（RedZone）は、低音の波形と音量も曲のデータ（data/redzone.ts）が決める。ここで効くのは全体の音量だけ
-  boss: { wave: 'reed', bass: FLAT, master: 5 },
+  boss: { wave: 'reed', bass: FLAT, master: 5, lowCut: 60 },
   boss_v3: { wave: 'growl', bass: [[0, 1], [30, 2]], master: 5 },
   boss_v2: { wave: 'growl', bass: FLAT, master: 5 },
   battle_v4: { wave: 'reed', bass: FLAT, master: 5 },

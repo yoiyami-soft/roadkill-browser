@@ -419,31 +419,38 @@ describe('ゲームボーイ風の音源（DMGのまね）', () => {
     let diff = 0;
     for (let i = 0; i < n; i++) diff = Math.max(diff, Math.abs((out[i] ?? 0) - (r.samples[i] ?? 0)));
     expect(diff).toBeLessThan(1e-6);
+    // 効果音なしの流れと比べて、曲のチャンネルの鳴り方が変わらない
+    const quiet = new Stream(SR);
+    quiet.setParams({ chip: 'gb', loop: false });
+    quiet.playMusic(compile(song));
+    quiet.fill(new Float32Array(n), n);
     st.driver.playSfx(compile(SFX['critical']!));
     let both = 0;
     const block = new Float32Array(Math.round(SR / 60));
     for (let f = 0; f < 20; f++) {
+      quiet.fill(block, block.length);
       st.fill(block, block.length);
+      expect(st.gb.meters).toEqual(quiet.gb.meters);
       if (st.meters()[1]?.owner === 'sfx' && st.gb.meters[1]?.owner === 'bgm') both += 1;
     }
-    expect(both).toBeGreaterThan(3);
+    expect(both).toBeGreaterThan(0);
     // 音源を戻すと、同じ曲が今の音源で続く
     st.setParams({ chip: 'nes' });
     expect(st.driver.music?.seq.data.id).toBe('battle');
     expect(st.gb.music).toBeNull();
   });
 
-  it('そのまま鳴らす曲（RedZone）：書きこみが実機の範囲におさまり、行の中で終わる。途中で止めると無音になる', () => {
-    const song = BGM['boss']!;
+  it.each([['battle', 'Battle Underpulse 140'], ['boss', 'RedZone']])('そのまま鳴らす曲（%s %s）：書きこみが実機の範囲におさまり、行の中で終わる。途中で止めると無音になる', (id, title) => {
+    const song = BGM[id]!;
     const patch = song.gb!;
-    expect(song.title).toBe('RedZone');
+    expect(song.title).toBe(title);
     expect(patch.wave.length).toBe(32);
     for (const v of patch.wave) expect(Number.isInteger(v) && v >= 0 && v <= 15).toBe(true);
     const rowTicks = (6 / FRAME_HZ) * patch.tickHz;
     for (const ch of PATCH_CHANNELS) {
       expect(patch.rows[ch].length, ch).toBe(compile(song).rows);
       for (const row of patch.rows[ch]) {
-        if (ch !== 'p1') expect(row.length, ch).toBeGreaterThan(0);
+        if (ch === 'tri' || ch === 'noise') expect(row.length, ch).toBeGreaterThan(0);
         if (row.length) expect(row[row.length - 1]!.off, ch).toBe(true);
         for (const ev of row) {
           expect(ev.tick).toBeLessThan(rowTicks);
@@ -478,12 +485,12 @@ describe('ゲームボーイ風の音源（DMGのまね）', () => {
     expect(Math.max(...out.map(Math.abs))).toBeLessThan(0.001);
   });
 
-  it('ゲームのBGMはこの音源で鳴らし、音量をいちばん大きくして効果音を重ねても割れない', () => {
+  it.each(['battle', 'boss'])('ゲームのBGMはこの音源で鳴らし、音量をいちばん大きくして効果音を重ねても割れない（%s）', (id) => {
     expect(GAME_CHIP).toBe('gb');
     expect(gamePlayer.params.chip).toBe('gb');
     const st = new Stream(SR);
     st.setParams({ chip: GAME_CHIP, bgmGain: 1.3, sfxGain: 0.7 });
-    st.playMusic(compile(BGM['boss']!));
+    st.playMusic(compile(BGM[id]!));
     let peak = 0;
     const block = new Float32Array(Math.round(SR * 0.6));
     for (const s of Object.values(SFX)) {

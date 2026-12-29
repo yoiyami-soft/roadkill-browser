@@ -113,6 +113,7 @@ export class GbDriver {
     this.silence();
     this.tone = gbTone(seq?.data.id ?? '');
     this.apu.master = this.tone.master;
+    this.apu.setLowCut(this.tone.lowCut ?? null);
   }
 
   frame(): void {
@@ -239,7 +240,10 @@ export class GbDriver {
   private write(ch: PatchChannel, ev: PatchEvent): void {
     const { apu } = this;
     if (ch === 'tri') {
-      if (ev.midi !== undefined) apu.wave.x = gbWaveX(midiFreq(ev.midi));
+      if (ev.midi !== undefined) {
+        apu.wave.x = gbWaveX(midiFreq(ev.midi));
+        apu.wave.restart();
+      }
       if (ev.level !== undefined) apu.wave.level = ev.level;
       apu.wave.on = !ev.off;
       return;
