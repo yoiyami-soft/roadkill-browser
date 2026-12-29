@@ -44,7 +44,7 @@ export const GB_TONES: Record<string, GbTone> = {
   title: { wave: 'organ', bass: [[0, 1], [40, 2]], master: 6 },
   exploration: { wave: 'hollow', bass: [[0, 1], [10, 2]], master: 6 },
   indoor: { wave: 'soft', bass: [[0, 1], [60, 2]], master: 6 },
-  // battle（Battle Underpulse 140）と boss（RedZone）は、低音の波形と音量も曲のデータが決める。ここで効くのは全体の音量と、
+  // battle（Underpulse）と boss（RedZone）は、低音の波形と音量も曲のデータが決める。ここで効くのは全体の音量と、
   // 録音（ディレクターから受け取ったWAV）に合わせて削る低音の境目だけ
   battle: { wave: 'reed', bass: FLAT, master: 5, lowCut: 60 },
   battle_v6: { wave: 'growl', bass: FLAT, master: 5 },

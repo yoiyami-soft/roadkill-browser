@@ -440,7 +440,7 @@ describe('ゲームボーイ風の音源（DMGのまね）', () => {
     expect(st.gb.music).toBeNull();
   });
 
-  it.each([['battle', 'Battle Underpulse 140'], ['boss', 'RedZone']])('そのまま鳴らす曲（%s %s）：書きこみが実機の範囲におさまり、行の中で終わる。途中で止めると無音になる', (id, title) => {
+  it.each([['battle', 'Underpulse'], ['boss', 'RedZone']])('そのまま鳴らす曲（%s %s）：書きこみが実機の範囲におさまり、行の中で終わる。途中で止めると無音になる', (id, title) => {
     const song = BGM[id]!;
     const patch = song.gb!;
     expect(song.title).toBe(title);
