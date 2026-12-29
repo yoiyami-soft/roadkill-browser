@@ -420,6 +420,10 @@
 
 「伝言板」「改札の叫び声」「コインロッカー」「地下駐車場」の挿絵（`scene_ev_sta_（board・scream・locker・park）_○○.png`、512×288）。絵の内容とAIへの頼み方は `docs/event-station-illustrations.md`。
 
+## 幹線道路の出来事の挿絵（13枚、組み込み済み、2026-12-29）
+
+「タクシーの運転席」「屋根の字」「走る男」「焼けた検問」の挿絵（`scene_ev_hw_（taxi・roof・run・fire）_○○.png`、512×288）。絵の内容とAIへの頼み方は `docs/event-highway-illustrations.md`。
+
 ## 優先順位
 
 アイテムの絵は、すべてそろっている。
