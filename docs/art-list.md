@@ -404,9 +404,13 @@
 
 「玄関の向こう側」「届け先」「鳴子の家」「炊き出しの跡」の挿絵（`scene_ev_res_（door・slip・can・note）_○○.png`、512×288）。絵の内容とAIへの頼み方は `docs/event-residential-illustrations.md`。
 
+## 商店街の出来事の挿絵（12枚、未着、2026-12-29）
+
+「灰見中央スーパー」「商店街の歌」「テントの灯り」「金物屋」「勝手知ったる裏口」の挿絵（`scene_ev_shop_（super・song・tent・tool・back）_○○.png`、512×288）。絵の内容とAIへの頼み方は `docs/event-shopping-illustrations.md`。
+
 ## 優先順位
 
-アイテムの絵は、すべてそろっている。
+商店街の出来事の挿絵（上の12枚）。アイテムの絵は、すべてそろっている。
 
 ## 合計
 

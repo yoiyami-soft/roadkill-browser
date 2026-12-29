@@ -17,7 +17,7 @@ def load(p):
 quote = lambda t: '\n'.join(f'> {l}  ' for l in t.split('\n'))
 sign = lambda v: f'＋{v}' if v > 0 else f'−{-v}'
 STAT = {'STR': '筋力', 'AGI': '敏捷', 'INT': '知力', 'PER': '感覚', 'WIL': '意志', 'CHA': '魅力'}
-HIDDEN = {'silent': '失敗したあと', 'peek_survivor': '①妻がふさがれていた時（のぞいた）', 'open_survivor': '①妻がふさがれていた時（板をはがした）', 'peek_homecomer': '②感染した父親だった時（のぞいた）', 'open_homecomer': '②感染した父親だった時（いきなり板をはがした）', 'observed': '観察したあと', 'alive': '生きている患者だった時', 'echo': '感染した看護婦だった時（のぞいた）', 'echo_open': '感染した看護婦だった時（いきなり開けた）', 'tape': '伝言の続き', 'clear': '抜けたあと'}
+HIDDEN = {'shelves': '戦いのあと', 'silent': '失敗したあと', 'peek_survivor': '①妻がふさがれていた時（のぞいた）', 'open_survivor': '①妻がふさがれていた時（板をはがした）', 'peek_homecomer': '②感染した父親だった時（のぞいた）', 'open_homecomer': '②感染した父親だった時（いきなり板をはがした）', 'observed': '観察したあと', 'alive': '生きている患者だった時', 'echo': '感染した看護婦だった時（のぞいた）', 'echo_open': '感染した看護婦だった時（いきなり開けた）', 'tape': '伝言の続き', 'clear': '抜けたあと'}
 names = {x['id']: x['name'] for f in ('companions/companions.json', 'materials/materials.json', 'items/items.json', 'enemies/enemies.json') for x in load(f)}
 conds = {x['id']: x['name'] for x in load('conditions/conditions.json')}
 frags = {x['id']: x['title'] for x in load('fragments/fragments.json')}
@@ -54,7 +54,8 @@ GROUPS = [('脱出の最後の場面', pick('escape/escape.json', ('ev_escape_no
           ('仲間が危ない目にあう場面', pick('events/companions.json', ('ev_comp_danger',))),
           ('真相の断片', pick('events/truth.json')),
           ('病院地区の出来事', pick('events/hospital.json', ('ev_hosp_call',))),
-          ('住宅街の出来事', pick('events/residential.json'))]
+          ('住宅街の出来事', pick('events/residential.json')),
+          ('商店街の出来事（組み込み済み・未公開）', pick('events/shopping.json'))]
 L = ['# 作り直した出来事：全部の文章（読む用）', '',
      '- `scripts/event-doc.py` で作る。文章を直す時は `data/` のほうを直す。**ネタバレがあります。**',
          '- ［　］はページをめくるボタン、▶は選択肢。案と、測った結果は `docs/event-review.md`。',
