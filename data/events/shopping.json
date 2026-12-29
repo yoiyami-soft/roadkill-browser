@@ -19,17 +19,21 @@
             "next": "中をのぞく"
           },
           {
-            "text": "棚は、からっぽではなかった。\n靴が一足ずつ、並べてある。\n眼鏡。財布。入れ歯。杖。\nどれにも、値札が貼ってあった。"
+            "text": "棚は、からっぽではなかった。\n靴が一足ずつ、並べてある。\n眼鏡。財布。入れ歯。杖。\nどれにも、値札が貼ってあった。",
+            "illust": "shop_super_shelf"
           },
           {
             "text": "声に呼ばれて、この店に入った\n人たちの、持ち物なのだ。\n持ち主は、一人も見当たらない。",
-            "next": "棚の奥を見る"
+            "next": "棚の奥を見る",
+            "illust": "shop_super_shelf"
           },
           {
-            "text": "エプロンの店員が、棚の前にいた。\n「…オ安クゥ……ナッテマスゥゥ…」\n赤い目で、だれかの帽子に、\nていねいに値札を貼っている。"
+            "text": "エプロンの店員が、棚の前にいた。\n「…オ安クゥ……ナッテマスゥゥ…」\n赤い目で、だれかの帽子に、\nていねいに値札を貼っている。",
+            "illust": "shop_super_clerk"
           }
         ],
         "text": "感染しても、棚が空いているのが\nがまんできないのだろう。\n本物の商品は、まだ\n裏の倉庫に残っているはずだ。",
+        "illust": "shop_super_clerk",
         "choices": [
           {
             "id": "front",
@@ -46,7 +50,8 @@
                   "onWin": "shelves",
                   "start": "random"
                 }
-              ]
+              ],
+              "illust": "shop_super_clerk"
             }
           },
           {
@@ -82,7 +87,8 @@
                   "start": "ambush"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "shop_super_clerk"
             },
             "mates": {
               "makoto": {
@@ -113,13 +119,15 @@
                   "type": "despair",
                   "value": -2
                 }
-              ]
+              ],
+              "illust": "shop_super_clerk"
             }
           }
         ]
       },
       "shelves": {
         "text": "店の中が、静かになった。\n並んだ靴の中に、一足だけ、\nまだぬれている物がある。",
+        "illust": "shop_super_shelf",
         "choices": [
           {
             "id": "all",
@@ -136,7 +144,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "shop_super_shelf"
             }
           },
           {
@@ -150,7 +159,8 @@
                   "type": "loot",
                   "pool": "shopping"
                 }
-              ]
+              ],
+              "illust": "shop_super_shelf"
             }
           }
         ]
@@ -174,20 +184,25 @@
         "pages": [
           {
             "text": "『創業昭和三十年』の金物屋。\n店の人は、もういないらしい。\nレジの上に、帳面が一冊、\n開いたまま置いてあった。",
-            "next": "帳面を読む"
+            "next": "帳面を読む",
+            "illust": "shop_tool_book"
           },
           {
-            "text": "『釘を二箱、借ります。　田村』\n『のこぎり。かならず返します』\n店の人がいなくなったあとも、\nみんなが、書いていったのだ。"
+            "text": "『釘を二箱、借ります。　田村』\n『のこぎり。かならず返します』\n店の人がいなくなったあとも、\nみんなが、書いていったのだ。",
+            "illust": "shop_tool_book"
           },
           {
             "text": "『板六枚と、釘を一箱。\n　妻を、家から出さないために』\n字が、ひどくふるえていた。\n名前は、書いていない。",
-            "next": "次のページを開く"
+            "next": "次のページを開く",
+            "illust": "shop_tool_book"
           },
           {
-            "text": "返しに来た人が、一人だけいた。\n帳面の横に、金づちがある。\n『お返しします。\n　間に合いませんでした』"
+            "text": "返しに来た人が、一人だけいた。\n帳面の横に、金づちがある。\n『お返しします。\n　間に合いませんでした』",
+            "illust": "shop_tool_hammer"
           }
         ],
         "text": "帳面のつぎの行は、空いている。\n短い鉛筆が、置いてあった。",
+        "illust": "shop_tool_hammer",
         "choices": [
           {
             "id": "grab",
@@ -204,7 +219,8 @@
                   "type": "noise",
                   "value": 3
                 }
-              ]
+              ],
+              "illust": "shop_tool_book"
             }
           },
           {
@@ -226,7 +242,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "shop_tool_book"
             },
             "failure": {
               "text": "どれを使えばいいのか、迷う。\n帳面を、はじめから読み返した。\nだれも、使い方は書いていない。\n何を守りたいかだけが、書いてある。",
@@ -240,7 +257,8 @@
                   "materialId": "wood",
                   "qty": 1
                 }
-              ]
+              ],
+              "illust": "shop_tool_book"
             }
           },
           {
@@ -254,7 +272,8 @@
                   "type": "despair",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "shop_tool_book"
             }
           }
         ]
@@ -287,17 +306,21 @@
             "next": "通りの奥を見る"
           },
           {
-            "text": "通りに、大勢の人が立っていた。\n買い物かごを提げて、上を向いて、\n歌に合わせて口を動かしている。\nみんな、目が赤い。感染者だ。"
+            "text": "通りに、大勢の人が立っていた。\n買い物かごを提げて、上を向いて、\n歌に合わせて口を動かしている。\nみんな、目が赤い。感染者だ。",
+            "illust": "shop_song_crowd"
           },
           {
             "text": "歌が、終わりの所で止まった。\nがくん、と音がして、\nまた、はじめから流れだす。\nテープが、傷んでいるのだ。",
-            "next": "みんなの顔を見る"
+            "next": "みんなの顔を見る",
+            "illust": "shop_song_crowd"
           },
           {
-            "text": "どの口も、開いたままだった。\n「…マタァ……マタァ……」\n最後の「また、あした」が、\nいつまでも、言えないのだ。"
+            "text": "どの口も、開いたままだった。\n「…マタァ……マタァ……」\n最後の「また、あした」が、\nいつまでも、言えないのだ。",
+            "illust": "shop_song_crowd"
           }
         ],
         "text": "あの一言で、店は閉まり、\nみんな、家に帰っていた。\n放送の機械は、二階にある。",
+        "illust": "shop_song_crowd",
         "choices": [
           {
             "id": "power",
@@ -318,7 +341,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "shop_song_home"
             },
             "failure": {
               "text": "つまみを、まちがえて回した。\n歌が、街じゅうに鳴りひびく。\n遠くから、足音が聞こえてきた。\n閉まる前に、と急いでいるのだ。",
@@ -332,7 +356,8 @@
                   "value": 2
                 }
               ],
-              "fx": "noise"
+              "fx": "noise",
+              "illust": "shop_song_crowd"
             }
           },
           {
@@ -350,7 +375,8 @@
                   "type": "mind",
                   "value": -2
                 }
-              ]
+              ],
+              "illust": "shop_song_crowd"
             }
           },
           {
@@ -364,7 +390,8 @@
                   "type": "despair",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "shop_song_crowd"
             }
           }
         ]
@@ -403,13 +430,16 @@
           },
           {
             "text": "壁に、当番表が貼ってあった。\n今日の三番レジは、トシ子さん。\nとなりに、消しゴムで消した跡がある。\n自分の名前が、あった所だ。",
-            "next": "耳をすます"
+            "next": "耳をすます",
+            "illust": "shop_back_hall"
           },
           {
-            "text": "壁の向こうは、売り場だった。\n「…ピッ……ピッ……ピッ……」\nトシ子さんの声だ。感染しても、\n口で、レジの音をまねている。"
+            "text": "壁の向こうは、売り場だった。\n「…ピッ……ピッ……ピッ……」\nトシ子さんの声だ。感染しても、\n口で、レジの音をまねている。",
+            "illust": "shop_back_hall"
           }
         ],
         "text": "ロッカー室の、すみの一つに、\nまだ、自分の名札が残っていた。\n辞めた人の札は、その日のうちに\nはがす決まりだったのに。",
+        "illust": "shop_back_locker",
         "choices": [
           {
             "id": "backroom",
@@ -426,7 +456,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "shop_back_hall"
             }
           },
           {
@@ -449,7 +480,8 @@
                   "type": "mind",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "shop_back_photo"
             },
             "failure": {
               "text": "番号は、娘の誕生日だった。\nそれなのに、指が止まる。\n三十分たっても、出てこない。\n娘の、誕生日なのに。",
@@ -462,7 +494,8 @@
                   "type": "mind",
                   "value": -2
                 }
-              ]
+              ],
+              "illust": "shop_back_locker"
             },
             "alone": true
           }
@@ -487,20 +520,25 @@
         "pages": [
           {
             "text": "登山用品の店に、灯りがあった。\n展示用のテントの中で、\n小さな火が、燃えている。",
-            "next": "テントに近づく"
+            "next": "テントに近づく",
+            "illust": "shop_tent_light"
           },
           {
             "text": "テントに、人の影が映っている。\nひざを抱えて、動かない。\nその首が、ゆっくり上がった。",
-            "next": "足を止める"
+            "next": "足を止める",
+            "illust": "shop_tent_light"
           },
           {
-            "text": "「噛まれたんです。だから、\n　灯りをつけてます。\n　ついてるうちは、人間です。\n　消えたら、逃げてください」"
+            "text": "「噛まれたんです。だから、\n　灯りをつけてます。\n　ついてるうちは、人間です。\n　消えたら、逃げてください」",
+            "illust": "shop_tent_light"
           },
           {
-            "text": "「……まだ、ついてますか」\nふつうの、若い男の声だった。\n「熱で、目がかすんじゃって。\n　自分じゃ、見えないんです」"
+            "text": "「……まだ、ついてますか」\nふつうの、若い男の声だった。\n「熱で、目がかすんじゃって。\n　自分じゃ、見えないんです」",
+            "illust": "shop_tent_light"
           }
         ],
         "text": "空き瓶で作った、ランタンだった。\n火は、もう小さくなっている。\n燃料の瓶は、テントの外だ。\n中からは、手が届かない。",
+        "illust": "shop_tent_lantern",
         "choices": [
           {
             "id": "look",
@@ -517,7 +555,8 @@
                   "type": "learnRecipe",
                   "recipeId": "r_lantern"
                 }
-              ]
+              ],
+              "illust": "shop_tent_lantern"
             },
             "failure": {
               "text": "顔を近づけたとたん、火が消えた。\n「……まだ、ついてますか」\n返事をせずに、外へ走った。\n「…マダァ……ツイテェ……マスカァ」",
@@ -530,7 +569,8 @@
                   "type": "noise",
                   "value": 1
                 }
-              ]
+              ],
+              "illust": "shop_tent_dark"
             }
           },
           {
@@ -548,7 +588,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "shop_tent_light"
             }
           },
           {
@@ -557,7 +598,8 @@
             "kind": "auto",
             "success": {
               "text": "「ついてますよ」と答えて、出た。\n通りの角で、もう一度振り返る。\n小さな灯りが、まだ見えていた。",
-              "effects": []
+              "effects": [],
+              "illust": "shop_tent_light"
             }
           }
         ]
