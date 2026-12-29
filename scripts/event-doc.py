@@ -60,7 +60,7 @@ GROUPS = [('脱出の最後の場面', pick('escape/escape.json', ('ev_escape_no
           ('駅前の出来事', pick('events/station.json')),
           ('幹線道路の出来事', pick('events/highway.json')),
           ('工業地帯の出来事', pick('events/industrial.json')),
-          ('河川・郊外の出来事（組み込み済み・未公開）', pick('events/river.json'))]
+          ('河川・郊外の出来事', pick('events/river.json'))]
 L = ['# 作り直した出来事：全部の文章（読む用）', '',
      '- `scripts/event-doc.py` で作る。文章を直す時は `data/` のほうを直す。**ネタバレがあります。**',
          '- ［　］はページをめくるボタン、▶は選択肢。案と、測った結果は `docs/event-review.md`。',
