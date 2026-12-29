@@ -13,7 +13,28 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "工業団地の社員食堂。食券機の前に、トレーが積まれたままだ。\n厨房の奥で、何かが冷蔵庫の扉を開け閉めしている。\n「…ングゥ……オナカァ……空イタァ……」",
+        "pages": [
+          {
+            "text": "工場の人が使う、社員食堂だった。\n奥で、冷蔵庫の扉が鳴っている。\n大きくふくれた男が、開けては閉め、\nまた開けていた。感染者だった。",
+            "illust": "ind_meal_fridge"
+          },
+          {
+            "text": "「…オナカァ……空イタァァ……」\n冷蔵庫は、もう空っぽだった。\n壁の黒板に、献立が書いてある。\n騒ぎが起きたあとの、献立だった。",
+            "next": "黒板を読む",
+            "illust": "ind_meal_fridge"
+          },
+          {
+            "text": "『朝　カレー　大盛り　十杯』\n『昼　うどん　大盛り　二十杯』\n『夜　おにぎり　六十個』\nどれも、この男が食べたのだろう。",
+            "illust": "ind_meal_board"
+          },
+          {
+            "text": "すみに、小さな字があった。\n『食べているあいだは、襲いません。\n　その間に、裏から逃げて』\n食堂のおばさんの、字だった。",
+            "next": "最後の行を読む",
+            "illust": "ind_meal_board"
+          }
+        ],
+        "text": "『次の朝　お米が、もうない。\n　わたしが、話してみます』\n献立は、そこで終わっている。\n男の手に、白い割烹着があった。",
+        "illust": "ind_meal_apron",
         "choices": [
           {
             "id": "pantry",
@@ -24,17 +45,18 @@
               "difficulty": 12
             },
             "success": {
-              "text": "冷蔵庫の音にまぎれて、食品庫から缶詰を持ち出した。",
+              "text": "棚に、缶詰が二つ残してあった。\n『逃げる人へ』と、紙がついている。\n裏口の土に、長靴の跡があった。\n一人ぶん、外へ走った跡だった。",
               "effects": [
                 {
                   "type": "material",
                   "materialId": "food",
                   "qty": 2
                 }
-              ]
+              ],
+              "illust": "ind_meal_board"
             },
             "failure": {
-              "text": "トレーの山を崩した。\n厨房の奥から、膨れ上がった男がのそりと出てきた。",
+              "text": "積んだ盆に、ひじが当たった。\n男が、ゆっくりとこちらを向く。\n「…ゴハンンン……デキタァァ……？」\n鍋より大きな手が、のびてきた。",
               "effects": [
                 {
                   "type": "combat",
@@ -44,7 +66,8 @@
                   "start": "normal"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "ind_meal_turn"
             }
           },
           {
@@ -52,7 +75,7 @@
             "label": "入口から様子をうかがう",
             "kind": "auto",
             "success": {
-              "text": "巨体は、空っぽの冷蔵庫を何度ものぞいては、首をかしげている。\n食べ物を探しているのだ。",
+              "text": "男は、割烹着の匂いをかいだ。\n首をかしげて、また冷蔵庫を開ける。\n食べ物なら、すぐ口に入れるのに、\nその布だけは、大事に持っていた。",
               "effects": [
                 {
                   "type": "decode",
@@ -62,93 +85,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
-            }
-          },
-          {
-            "id": "leave",
-            "label": "通り過ぎる",
-            "kind": "auto",
-            "success": {
-              "text": "食券機の『本日の定食』の札が、雨風に揺れていた。",
-              "effects": []
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "ev_ind_forklift",
-    "title": "倉庫のフォークリフト",
-    "area": "industrial",
-    "kind": "random",
-    "weight": 10,
-    "repeatPolicy": {
-      "maxPerRun": 1
-    },
-    "conditions": [],
-    "sceneId": "industrial",
-    "entryNode": "start",
-    "nodes": {
-      "start": {
-        "text": "倉庫の前に、荷を積んだままのフォークリフトが止まっている。\nパレットの上の段ボールには『工具・金物』の文字。\nキーは、差しっぱなしだった。",
-        "choices": [
-          {
-            "id": "lower",
-            "label": "フォークリフトで荷を下ろす",
-            "kind": "check",
-            "check": {
-              "stat": "INT",
-              "difficulty": 11
-            },
-            "success": {
-              "text": "レバーを探りながら、荷をゆっくり下ろした。\n段ボールの中は、釘と金具でいっぱいだった。",
-              "effects": [
-                {
-                  "type": "material",
-                  "materialId": "nails",
-                  "qty": 2
-                },
-                {
-                  "type": "material",
-                  "materialId": "metal",
-                  "qty": 2
-                }
-              ]
-            },
-            "failure": {
-              "text": "レバーを間違えた。パレットが傾き、荷が崩れ落ちた。\n轟音が、工業地帯に響き渡った。",
-              "effects": [
-                {
-                  "type": "noise",
-                  "value": 4
-                },
-                {
-                  "type": "material",
-                  "materialId": "metal",
-                  "qty": 1
-                }
               ],
-              "fx": "shake"
-            }
-          },
-          {
-            "id": "climb",
-            "label": "よじ登って、上の箱を取る",
-            "kind": "auto",
-            "success": {
-              "text": "上の段の箱を一つ、なんとか引きずり下ろした。",
-              "effects": [
-                {
-                  "type": "loot",
-                  "pool": "industrial"
-                },
-                {
-                  "type": "time",
-                  "minutes": 30
-                }
-              ]
+              "illust": "ind_meal_apron"
             }
           },
           {
@@ -156,8 +94,9 @@
             "label": "通り過ぎる",
             "kind": "auto",
             "success": {
-              "text": "フォークリフトの警告灯が、雨の中で回り続けていた。",
-              "effects": []
+              "text": "食券の機械に、紙が貼ってある。\n『大盛り、無料です。\n　たくさん食べて、働いてね』\n黒板と、同じ字だった。",
+              "effects": [],
+              "illust": "ind_meal_board"
             }
           }
         ]
@@ -178,14 +117,35 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "塗装工場の一角が、まだくすぶっている。\n防火服の男が、ホースもないのに、燃え跡に向かって何かを叫んでいた。\n「…逃ゲ遅レハァ……イマセンカァァ……」",
+        "pages": [
+          {
+            "text": "塗装工場の焼け跡から、\nまだ、煙が上がっていた。\n防火服の男が、斧で戸を破っている。\n赤い目の、感染した消防士だった。",
+            "illust": "ind_fire_axe"
+          },
+          {
+            "text": "「…逃ゲ遅レハァ……イマセンカァァ…」\n破った戸の奥には、だれもいない。\n男は、となりの戸へ走っていく。\n一枚ずつ、全部破るつもりなのだ。",
+            "next": "戸をよく見る",
+            "illust": "ind_fire_axe"
+          },
+          {
+            "text": "壁も屋根も、焼けてなくなっている。\nそれなのに、戸だけが新しかった。\n焼け跡のまん中に、何枚も\nつっかえ棒で、立ててあるのだ。",
+            "illust": "ind_fire_doors"
+          },
+          {
+            "text": "塀に、当番の表が貼ってあった。\n『朝　まきを足す。戸を三枚』\n『夜　まきを足す。戸を五枚』\n近所の人の名前が、並んでいる。",
+            "next": "表の下を読む",
+            "illust": "ind_fire_doors"
+          }
+        ],
+        "text": "『火が消えると、あの人は街へ出て、\n　人のいる家の戸を、破ります』\n男を、ここに引き止めるために、\nみんなで、火を燃やしているのだ。",
+        "illust": "ind_fire_doors",
         "choices": [
           {
             "id": "watch",
             "label": "物陰から見守る",
             "kind": "auto",
             "success": {
-              "text": "男は、焼け跡の扉を一つずつ叩き破っていく。\n声をかけられるのを、待っているようにも見えた。",
+              "text": "塀のかげで、だれかが叫んだ。\n「ここにいる！　早く来てくれ！」\n男は、声のほうへ全力で走っていく。\nそのすきに、別の人が戸を立てた。",
               "effects": [
                 {
                   "type": "decode",
@@ -195,7 +155,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "ind_fire_call"
             }
           },
           {
@@ -207,7 +168,7 @@
               "difficulty": 12
             },
             "success": {
-              "text": "消防車の救急箱を抱えて、物陰に戻った。",
+              "text": "消防車の中に、救急箱があった。\nふたの裏に、紙が貼ってある。\n『使った人は、戸を一枚立てて』\n倒れた戸を起こして、道に戻った。",
               "effects": [
                 {
                   "type": "item",
@@ -219,10 +180,11 @@
                   "materialId": "medicine",
                   "qty": 1
                 }
-              ]
+              ],
+              "illust": "ind_fire_doors"
             },
             "failure": {
-              "text": "消防車の扉がきしんだ。\n男が、斧を引きずってこちらへ走ってきた。",
+              "text": "消防車の扉が、きしんで鳴った。\n「…ソコニィ……イルンデスネェェ…」\n取り残された人だと、思われたのだ。\n男が斧を上げ、全力で走ってくる。",
               "effects": [
                 {
                   "type": "combat",
@@ -232,7 +194,8 @@
                   "start": "normal"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "ind_fire_axe"
             }
           },
           {
@@ -240,7 +203,7 @@
             "label": "遠回りする",
             "kind": "auto",
             "success": {
-              "text": "焦げた匂いが、しばらく服に残った。",
+              "text": "道の先にも、同じ表が貼ってあった。\n名前が、一つずつ線で消してある。\n残っているのは、二人だけだった。\nうしろの煙が、細くなっていく。",
               "effects": [
                 {
                   "type": "time",
@@ -250,75 +213,8 @@
                   "type": "despair",
                   "value": 1
                 }
-              ]
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "ev_ind_locker",
-    "title": "更衣室のロッカー",
-    "area": "industrial",
-    "kind": "random",
-    "weight": 10,
-    "repeatPolicy": {
-      "maxPerRun": 1
-    },
-    "conditions": [],
-    "sceneId": "factory",
-    "entryNode": "start",
-    "nodes": {
-      "start": {
-        "text": "工場の更衣室。名札のついたロッカーが並んでいる。\nいくつかは開いたまま、作業着がかかっていた。\n一番奥のロッカーから、ラジオの音が小さく漏れている。",
-        "choices": [
-          {
-            "id": "open",
-            "label": "開いているロッカーを探す",
-            "kind": "auto",
-            "success": {
-              "text": "作業着のポケットから、使えそうな物を集めた。",
-              "effects": [
-                {
-                  "type": "material",
-                  "materialId": "cloth",
-                  "qty": 1
-                },
-                {
-                  "type": "material",
-                  "materialId": "tape",
-                  "qty": 1
-                }
-              ]
-            }
-          },
-          {
-            "id": "radio",
-            "label": "奥のロッカーを開ける",
-            "kind": "auto",
-            "success": {
-              "text": "中には、電池式のラジオと、家族の写真が貼ってあった。\nラジオから、県の防災放送が繰り返し流れている。",
-              "effects": [
-                {
-                  "type": "material",
-                  "materialId": "battery",
-                  "qty": 1
-                },
-                {
-                  "type": "despair",
-                  "value": -2
-                }
-              ]
-            }
-          },
-          {
-            "id": "leave",
-            "label": "通り過ぎる",
-            "kind": "auto",
-            "success": {
-              "text": "ロッカーの名札を、一つずつ読んでから出た。",
-              "effects": []
+              ],
+              "illust": "ind_fire_doors"
             }
           }
         ]
@@ -339,7 +235,28 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "工業団地の入口の守衛所。窓口の中で、制服の男が帳面に何かを書きつけている。\n「…関係…ザァ……者以外ィィ……」\n守衛所の棚に、懐中電灯と予備の電池が並んでいた。",
+        "pages": [
+          {
+            "text": "工場の並ぶ通りに、門があった。\n横の守衛所には、だれもいない。\n制服の老人が、門の外へ椅子を出し、\n座っている。感染した守衛だった。",
+            "illust": "ind_gate_guard"
+          },
+          {
+            "text": "守衛所の窓に、写真が貼ってあった。\n二十枚ほど。どれも、正面の顔だ。\n門を通るための入構証から、\n一枚ずつ、切り取った物だった。",
+            "next": "貼り紙を読む",
+            "illust": "ind_gate_photos"
+          },
+          {
+            "text": "『噛まれた人。中へ入れないこと』\n毎朝、門であいさつをした人たちだ。\nその顔を、自分の手で切って、\nここに貼らなければならなかった。",
+            "next": "最後の写真を見る",
+            "illust": "ind_gate_photos"
+          },
+          {
+            "text": "帽子をかぶった、老人だった。\n顔の深いしわに、見覚えがある。\n目の前の椅子に、座っている。\nあの守衛と、同じ顔だった。",
+            "illust": "ind_gate_photos"
+          }
+        ],
+        "text": "自分も噛まれて、写真を貼った。\nそれから、一人で門の外へ出たのだ。\n門の鍵は、外からかけてある。\n窓口の台に、電池が並んでいた。",
+        "illust": "ind_gate_guard",
         "choices": [
           {
             "id": "badge",
@@ -350,7 +267,7 @@
               "difficulty": 12
             },
             "success": {
-              "text": "入構証を窓口で見せると、守衛は帽子のつばに手をやった。\n棚の電池を一つ、持っていっても何も言わなかった。",
+              "text": "守衛は、窓の写真を指でたどった。\nこちらの顔が、一枚もないことを、\n確かめている。「……ご苦労さまです」\n電池を二つ、手にのせてくれた。",
               "effects": [
                 {
                   "type": "material",
@@ -361,10 +278,11 @@
                   "type": "decode",
                   "enemyId": "EN06"
                 }
-              ]
+              ],
+              "illust": "ind_gate_guard"
             },
             "failure": {
-              "text": "守衛が、入構証の写真とこちらの顔を見比べた。\n「…通セ…ザァ……マセンン……」",
+              "text": "守衛の指が、写真をたどっていく。\n最後の一枚で、ぴたりと止まった。\n自分の顔だった。椅子が倒れる。\n「…通セ…ザァ……マセンンン……」",
               "effects": [
                 {
                   "type": "combat",
@@ -374,27 +292,29 @@
                   "start": "normal"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "ind_gate_glass"
             },
             "mates": {
               "kato": {
-                "success": "加藤が、窓口で敬礼をした。\n守衛の手も、帽子に上がる。\n「異常なし。……続けてくれ」\n棚の電池を、黙って受け取った。",
-                "failure": "加藤は、窓口の前で動かない。\n「……将棋の、相手なんだ」\n守衛は、帳面に線を引き続ける。\n声をかけずに、離れた。"
+                "success": "加藤が、椅子の前で敬礼をした。\n「異常なし。……次は、あんたの番だ」\n守衛が、電池を二つ、台に置いた。\n将棋の駒を、指す手つきだった。",
+                "failure": "加藤は、最後の写真を見ていた。\n「……将棋の、相手なんだ。\n　待ったは、しない人だった」\n声をかけずに、門を離れた。"
               }
             }
           },
           {
             "id": "around",
-            "label": "フェンスの破れ目から回りこむ",
+            "label": "フェンスぞいに回りこむ",
             "kind": "auto",
             "success": {
-              "text": "守衛は、持ち場から一歩も出てこなかった。",
+              "text": "フェンスにそって、三十分歩いた。\n破れた所は、全部ふさいである。\n針金の結び目は、外側にあった。\n自分が出たあとで、直したのだ。",
               "effects": [
                 {
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "ind_gate_guard"
             }
           },
           {
@@ -402,97 +322,9 @@
             "label": "引き返す",
             "kind": "auto",
             "success": {
-              "text": "守衛はもう、帳面の続きを書いていた。",
-              "effects": []
-            }
-          }
-        ]
-      }
-    }
-  },
-  {
-    "id": "ev_ind_chemical",
-    "title": "薬品倉庫",
-    "area": "industrial",
-    "kind": "random",
-    "weight": 10,
-    "repeatPolicy": {
-      "maxPerRun": 1
-    },
-    "conditions": [],
-    "sceneId": "industrial",
-    "entryNode": "start",
-    "nodes": {
-      "start": {
-        "text": "『危険物』の札がかかった倉庫。扉は開いている。\n中から、つんとする匂いが漂ってくる。\n棚の手前に、消毒用アルコールの缶が見えた。",
-        "choices": [
-          {
-            "id": "grab",
-            "label": "息を止めて、手前の棚から取る",
-            "kind": "check",
-            "check": {
-              "stat": "WIL",
-              "difficulty": 11
-            },
-            "success": {
-              "text": "息を止めたまま、缶を二つ抱えて外へ出た。",
-              "effects": [
-                {
-                  "type": "material",
-                  "materialId": "medicine",
-                  "qty": 2
-                }
-              ]
-            },
-            "failure": {
-              "text": "匂いにむせた。目と喉が焼けるように痛い。",
-              "effects": [
-                {
-                  "type": "addCondition",
-                  "conditionId": "burn"
-                },
-                {
-                  "type": "material",
-                  "materialId": "medicine",
-                  "qty": 1
-                }
-              ],
-              "fx": "shake"
-            },
-            "mates": {
-              "chizuru": {
-                "success": "千鶴は、手ぬぐいを口に巻いた。\n「玉ねぎ百個より、ましだね」\n涙を流しながら、\n缶を二つ、抱えて戻ってきた。",
-                "failure": "千鶴が、すぐに出てきた。\n「だめだ。喉が焼ける匂いだよ。\n　あんたは、入っちゃいけない」\n扉を閉めて、倉庫を離れた。"
-              }
-            }
-          },
-          {
-            "id": "cloth",
-            "label": "外の資材置き場を探す",
-            "kind": "auto",
-            "success": {
-              "text": "防護用の布と、テープを見つけた。",
-              "effects": [
-                {
-                  "type": "material",
-                  "materialId": "cloth",
-                  "qty": 2
-                },
-                {
-                  "type": "material",
-                  "materialId": "tape",
-                  "qty": 1
-                }
-              ]
-            }
-          },
-          {
-            "id": "leave",
-            "label": "近づかない",
-            "kind": "auto",
-            "success": {
-              "text": "風向きが変わる前に、その場を離れた。",
-              "effects": []
+              "text": "守衛が、窓のガラスをのぞいた。\n映った自分の顔へ、首を振っている。\n「…関係者ァ……以外ィィ……」\n帽子を直して、また椅子に座った。",
+              "effects": [],
+              "illust": "ind_gate_glass"
             }
           }
         ]
@@ -513,7 +345,28 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "ゴム製品の工場。作業台の上に、作りかけの厚い手袋が並んでいる。\n壁には手書きの紙。『噛まれる前に、手を守れ』\n誰かが、ここで身を守る道具を作ろうとしていた。",
+        "pages": [
+          {
+            "text": "ゴム工場の作業台に、\n厚い手袋が、七つ並んでいた。\nどれも、右手だけだった。\n一つずつ、番号の札がついている。",
+            "next": "札を読む",
+            "illust": "ind_glove_seven"
+          },
+          {
+            "text": "『一号　歯が、通った』\n『二号　歯が、通った』\n『三号　少しだけ、通った』\n噛まれない手袋を、作っていたのだ。",
+            "illust": "ind_glove_seven"
+          },
+          {
+            "text": "手袋には、歯の跡が残っていた。\n七つとも、同じ人の歯だった。\n前歯が一本、欠けている。\nすみの椅子に、ほどいた縄があった。",
+            "next": "手袋の中を見る",
+            "illust": "ind_glove_chair"
+          },
+          {
+            "text": "内側に、血のしみがついていた。\n一号のしみが、いちばん大きい。\n自分の手にはめて、噛ませたのだ。\n一号の時に、もう噛まれていた。",
+            "illust": "ind_glove_inside"
+          }
+        ],
+        "text": "『七号　通らない。できた』\nその下に、細い字で続きがあった。\n『わたしの手は、もう、いいです。\n　これから作る人は、間に合って』",
+        "illust": "ind_glove_inside",
         "choices": [
           {
             "id": "study",
@@ -524,7 +377,7 @@
               "difficulty": 11
             },
             "success": {
-              "text": "ゴムを布で挟み、テープで縫い目を固めてある。\nこれなら、自分でも作れそうだ。作り方を覚えた。",
+              "text": "七号の縫い目を、たどってみた。\n布でゴムをはさみ、三度縫ってある。\n六回の失敗が、全部生かしてあった。\nこれなら、自分でも作れそうだ。",
               "effects": [
                 {
                   "type": "learnRecipe",
@@ -534,10 +387,11 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "ind_glove_last"
             },
             "failure": {
-              "text": "どこから手をつけたのか、分からなかった。\nゴムの切れ端だけを持って帰ることにした。",
+              "text": "縫い目を開くと、ゴムが割れた。\n噛まれた所から、弱っていたのだ。\n一つきりの見本を、こわしてしまった。\nかけらを拾って、鞄に入れた。",
               "effects": [
                 {
                   "type": "material",
@@ -548,16 +402,17 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "ind_glove_last"
             },
             "mates": {
               "sayuri": {
                 "success": "「手術の手袋と、似た作りだね」\n小百合が、指先の重なりを見せた。\nゴムを布ではさんで、縫ってある。\nこれなら、自分でも作れそうだ。",
-                "failure": "小百合が、手袋に手を入れた。\n「……小さい。女の人の手だ」\n作りかけを、もとの所に置いて、\n静かに、工場を出た。"
+                "failure": "小百合が、手袋の大きさを見た。\n「……小さい。女の人の手だ」\n七号を、もとの所にきちんと置いて、\n静かに、工場を出た。"
               },
               "ritsu": {
-                "success": "「縫い目に、番号がありますよ」\n律が、手袋の裏を見せた。\n番号のとおりに、たどっていく。\nこれなら、自分でも作れそうだ。",
-                "failure": "律が、壁の紙を写していた。\n「作り方は、分かりませんでした。\n　でも、字が、ていねいなんです。\n　間に合うと、思ってたんですね」"
+                "success": "「縫い目に、順番がありますよ」\n律が、七号の裏を見せた。\n一号から順に、くらべていく。\nこれなら、自分でも作れそうだ。",
+                "failure": "律が、札の字を写していた。\n「作り方は、分かりませんでした。\n　でも、七号の『できた』だけ、\n　字が、うれしそうなんです」"
               }
             }
           },
@@ -566,14 +421,15 @@
             "label": "ゴムの切れ端を集める",
             "kind": "auto",
             "success": {
-              "text": "台の下から、使えそうなゴムを拾い集めた。",
+              "text": "台の下に、ゴムの板があった。\n手の形に、線が引いてある。\n『八号　左手』と書いてあった。\n切るところまで、できなかったのだ。",
               "effects": [
                 {
                   "type": "material",
                   "materialId": "rubber",
                   "qty": 2
                 }
-              ]
+              ],
+              "illust": "ind_glove_last"
             }
           },
           {
@@ -581,13 +437,14 @@
             "label": "立ち去る",
             "kind": "auto",
             "success": {
-              "text": "壁の紙が、風にめくれて鳴った。",
+              "text": "床の白い粉に、足跡があった。\n二人ぶん、並んで外へ続いている。\n縄をほどいて、いっしょに出たのだ。\n噛んだ人と、噛まれた人が。",
               "effects": [
                 {
                   "type": "despair",
                   "value": 1
                 }
-              ]
+              ],
+              "illust": "ind_glove_chair"
             }
           }
         ]

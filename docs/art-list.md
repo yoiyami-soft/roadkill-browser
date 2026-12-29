@@ -424,6 +424,10 @@
 
 「タクシーの運転席」「屋根の字」「走る男」「焼けた検問」の挿絵（`scene_ev_hw_（taxi・roof・run・fire）_○○.png`、512×288）。絵の内容とAIへの頼み方は `docs/event-highway-illustrations.md`。
 
+## 工業地帯の出来事の挿絵（14枚、組み込み済み、2026-12-29）
+
+「社員食堂」「消えない火」「守衛所」「ゴム工場の作業台」の挿絵（`scene_ev_ind_（meal・fire・gate・glove）_○○.png`、512×288）。絵の内容とAIへの頼み方は `docs/event-industrial-illustrations.md`。
+
 ## 優先順位
 
 アイテムの絵は、すべてそろっている。
