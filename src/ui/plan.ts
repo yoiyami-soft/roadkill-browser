@@ -44,6 +44,13 @@ export function areaMarks(s: RunState, c: Content): Map<string, AreaMark> {
   return marks;
 }
 
+/** 場所の名前の横に出す札。見つけていない活路も「活路あり」。寄り道だけなら「寄り道あり」（GDD C114） */
+export function areaTag(s: RunState, c: Content, id: string): '活路あり' | '寄り道あり' | null {
+  const stages = availableQuestStages(s, c).filter((st) => st.stage.area === id);
+  if (stages.some((st) => !st.sub) || openLeads(s).some((q) => byId(c.quests, q.questId).area === id)) return '活路あり';
+  return stages.length ? '寄り道あり' : null;
+}
+
 export function planRows(s: RunState, c: Content): PlanRow[] {
   const rows = s.quests.map((qs): PlanRow => {
     const q = byId(c.quests, qs.questId);
