@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Apu, CPU_HZ, mix, pulseFreq, pulsePeriod, trianglePeriod } from '../../src/sound/apu';
+import { Apu, CPU_HZ, mix, pulseFreq, pulsePeriod, trianglePeriod, FRAME_HZ } from '../../src/sound/apu';
 import { BGM, BGM_CANDIDATES, BGM_EARLIER, BGM_PLAN } from '../../src/sound/data/bgm';
 import { SFX, SFX_PLAN, SHARP } from '../../src/sound/data/sfx';
 import { findSfx } from '../../src/sound/data/sfx-next';
@@ -10,6 +10,7 @@ import { DPCM_SAMPLES } from '../../src/sound/dpcm';
 import { CHANNELS, compile, despairCents, Driver, type SfxData } from '../../src/sound/driver';
 import { DMG_HZ, GbApu, gbNoiseClock, gbPulseFreq, gbPulseX, gbWaveFreq, gbWaveX } from '../../src/sound/gb/apu';
 import { envelopeAt, toEnvelopes } from '../../src/sound/gb/driver';
+import { PATCH_CHANNELS } from '../../src/sound/gb/patch';
 import { GB_DRUMS, GB_TONES, WAVES } from '../../src/sound/gb/songs';
 import { GAME_CHIP, player as gamePlayer } from '../../src/ui/audio/output';
 import { parseTrack } from '../../src/sound/mml';
@@ -430,6 +431,44 @@ describe('ゲームボーイ風の音源（DMGのまね）', () => {
     st.setParams({ chip: 'nes' });
     expect(st.driver.music?.seq.data.id).toBe('battle');
     expect(st.gb.music).toBeNull();
+  });
+
+  it('そのまま鳴らす曲（RedZone）：書きこみが実機の範囲におさまり、行の中で終わる。途中で止めると無音になる', () => {
+    const song = BGM['boss']!;
+    const patch = song.gb!;
+    expect(song.title).toBe('RedZone');
+    expect(patch.wave.length).toBe(32);
+    for (const v of patch.wave) expect(Number.isInteger(v) && v >= 0 && v <= 15).toBe(true);
+    const rowTicks = (6 / FRAME_HZ) * patch.tickHz;
+    for (const ch of PATCH_CHANNELS) {
+      expect(patch.rows[ch].length, ch).toBe(compile(song).rows);
+      for (const row of patch.rows[ch]) {
+        if (ch !== 'p1') expect(row.length, ch).toBeGreaterThan(0);
+        if (row.length) expect(row[row.length - 1]!.off, ch).toBe(true);
+        for (const ev of row) {
+          expect(ev.tick).toBeLessThan(rowTicks);
+          if (ev.x !== undefined) expect(ev.x >= 0 && ev.x <= 2047).toBe(true);
+          if (ev.clock !== undefined) expect(gbNoiseClock(DMG_HZ / ev.clock)).toBe(ev.clock);
+        }
+      }
+    }
+    const st = new Stream(SR);
+    st.setParams({ chip: 'gb' });
+    st.playMusic(compile(song));
+    const block = new Float32Array(SR);
+    st.fill(block, block.length);
+    expect(Math.max(...block.map(Math.abs))).toBeGreaterThan(0.2);
+    // チャンネルを消すと、そのチャンネルだけ止まる
+    st.setParams({ mutes: { p1: true, p2: true, tri: true, noise: true, dpcm: false } });
+    st.fill(block, block.length);
+    st.fill(block, block.length);
+    expect(Math.max(...block.map(Math.abs))).toBeLessThan(0.01);
+    st.setParams({ mutes: { p1: false, p2: false, tri: false, noise: false, dpcm: false } });
+    st.fill(block, block.length);
+    st.playMusic(null);
+    st.fill(block, block.length);
+    st.fill(block, block.length);
+    expect(Math.max(...block.map(Math.abs))).toBeLessThan(0.01);
   });
 
   it('何も鳴らしていないときは無音', () => {

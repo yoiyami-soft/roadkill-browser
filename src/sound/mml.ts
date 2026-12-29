@@ -86,6 +86,13 @@ export function noteToMidi(name: string, accidental: string | undefined, octave:
   return (octave + 1) * 12 + (NOTE_BASE[name] ?? 0) + acc;
 }
 
+/** 「c#4」のような書き方を、MIDIの音番号にする */
+export function midiOf(note: string): number {
+  const m = NOTE.exec(note);
+  if (!m) throw new Error(`音の高さが読めない（${note}）`);
+  return noteToMidi(m[1] ?? 'c', m[2], Number(m[3]));
+}
+
 export function parseTrack(text: string, kind: TrackKind, defaultInst: string): ParsedTrack {
   const events: SeqEvent[] = [];
   let row = 0;

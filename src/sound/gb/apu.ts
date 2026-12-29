@@ -167,6 +167,9 @@ export class GbApu {
   private envTimer = 0;
   private readonly hpA: number;
   private readonly lpA: number;
+  /** 決まった時間のあとに行うこと（早い順。サンプル単位の正確さで動く） */
+  private queue: { at: number; run: () => void }[] = [];
+  private now = 0;
   private prevIn = 0;
   private prevOut = 0;
   private lp = 0;
@@ -177,11 +180,21 @@ export class GbApu {
     this.lpA = 1 - Math.exp((-2 * Math.PI * Math.min(12000, sampleRate * 0.45)) / sampleRate);
   }
 
+  /** これから seconds 秒後に行うことを足す（早い順に足すこと） */
+  schedule(seconds: number, run: () => void): void {
+    this.queue.push({ at: this.now + Math.round(seconds * this.sampleRate), run });
+  }
+  clearSchedule(): void {
+    this.queue = [];
+  }
+
   /** out[offset] から count サンプルを足す（効果音の音源の上に重ねるため、上書きしない） */
   add(out: Float32Array, offset: number, count: number): void {
     const sr = this.sampleRate;
     const k = (this.master / 8 / 60) * this.gain * OUTPUT_GAIN;
     for (let i = 0; i < count; i++) {
+      while (this.queue[0] && this.queue[0].at <= this.now) this.queue.shift()?.run();
+      this.now += 1;
       this.envTimer += 64 / sr;
       if (this.envTimer >= 1) {
         this.envTimer -= 1;

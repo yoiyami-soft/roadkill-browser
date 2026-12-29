@@ -7,6 +7,7 @@
  */
 import { Apu, type Duty, type Sweep, midiFreq, pulsePeriod, trianglePeriod, PULSE_PERIOD_MAX, FRAME_HZ } from './apu';
 import { DPCM_SAMPLES } from './dpcm';
+import type { GbPatch } from './gb/patch';
 import { parseTrack, type ParsedTrack, type SeqEvent, type TrackKind } from './mml';
 
 export type ChannelId = 'p1' | 'p2' | 'tri' | 'noise' | 'dpcm';
@@ -65,6 +66,8 @@ export interface Sequence {
 export interface SongData extends Sequence {
   /** 夜に音を抜くチャンネル */
   night?: ChannelId[];
+  /** ゲームボーイの音源では、楽譜のかわりにこれをそのまま鳴らす（ディレクターの曲。gb/patch.ts） */
+  gb?: GbPatch;
 }
 
 export interface SfxData extends Sequence {
@@ -219,6 +222,8 @@ export class Sequencer {
   readonly voices: Voice[];
   row = 0;
   private rowClock = 0;
+  /** このフレームで始まった行（なければ -1） */
+  started = -1;
   /** くり返した回数（書き出しで継ぎ目の位置を知るため） */
   loops = 0;
   done = false;
@@ -241,6 +246,7 @@ export class Sequencer {
 
   /** 1フレーム進める。tempo は速さの倍率（1でそのまま）。loop を false にすると、くり返す曲も1周で終える */
   tick(tempo: number, loop: boolean): void {
+    this.started = -1;
     if (this.done) return;
     while (this.rowClock <= 0) {
       if (this.row >= this.seq.rows) {
@@ -263,6 +269,7 @@ export class Sequencer {
         }
       }
       this.rowClock += this.rowFrames(this.row) / Math.max(0.25, tempo);
+      this.started = this.row;
       this.row += 1;
     }
     this.rowClock -= 1;

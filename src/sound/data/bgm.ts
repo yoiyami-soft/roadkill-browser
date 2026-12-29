@@ -1,12 +1,13 @@
 /**
- * BGMの楽譜（本作オリジナル）。書き方は mml.ts の冒頭を参照。
+ * BGMの楽譜（本作オリジナル。主との戦いの曲 boss はディレクターの自作曲で、redzone.ts にある）。書き方は mml.ts の冒頭を参照。
  * 1小節＝16行（4分の4拍子・16分音符きざみ）。ファミコンと同じく、1曲にパルス波2・三角波1・ノイズ1・DPCM1まで。
  *
  * 指示書の11曲すべて（title・exploration・indoor・battle・dangerous・safehouse・night・despair・escape・gameover・ending）、
- * ディレクターが追加した主との戦いの曲（boss）、聴き比べ用の前の案（battle_v1〜v5・boss_v1〜v2・safehouse_v1）。
+ * ディレクターが追加した主との戦いの曲（boss）、聴き比べ用の前の案（battle_v1〜v5・boss_v1〜v3・safehouse_v1）。
  */
 import type { SongData } from '../driver';
 import { hold, looped, ramp, stretch } from './macros';
+import { redZone } from './redzone';
 
 // ─────────────────────────────────────────────
 // title「灰の降る町」：不吉、静かな恐怖（ハ短調、約75BPM、16小節で約51秒）
@@ -1480,7 +1481,7 @@ const battle: SongData = {
 };
 
 // ─────────────────────────────────────────────
-// boss「のしかかる」：主との戦い（ディレクターの指示、2026-12-23：メロディは無し・怖さと雰囲気・速さと曲の流れ・もっと無機質に）
+// boss_v3「のしかかる」：2026-12-29まで使っていた主との戦いの曲（聴き比べ用。ディレクターの指示、2026-12-23：メロディは無し・怖さと雰囲気・速さと曲の流れ・もっと無機質に）
 //   ディレクターの3つ目の参考音源（市販のゲームの曲）からは「作り」だけを取った：約113BPMで、半小節ごとに重く落ちる「半分の速さ」、
 //   途中で沈む静かな部分、最後の山場。音の並び・調（ヘ短調の土台にシの三全音）・構成は本作オリジナル。
 //   ・前奏2小節：遠い太鼓と、うなり
@@ -1512,9 +1513,9 @@ const B3_SINK: readonly (readonly [string, string, string, string])[] = [
 ];
 const B3_NOISE = (n: number): string => `@slam n5:3 @tick ${Array.from({ length: n - 3 }, () => 'n12:1').join(' ')}`;
 
-const boss: SongData = {
-  id: 'boss',
-  title: 'のしかかる',
+const bossV3: SongData = {
+  id: 'boss_v3',
+  title: 'のしかかる（前の案）',
   note: '主との戦い（ディレクターの指示：メロディは無し・もっと無機質に）。巨大な機械が半小節ごとに落ちてくる。途中で一度止まり、また落ちはじめると間隔が縮んでいく。約113BPM・前奏2小節＋24小節',
   speed: 8,
   loop: true,
@@ -1602,9 +1603,10 @@ export const BGM: Record<string, SongData> = {
   escape,
   gameover,
   ending,
-  boss,
+  boss: redZone,
   boss_v1: bossV1,
   boss_v2: bossV2,
+  boss_v3: bossV3,
   battle_v1: battleV1,
   battle_v2: battleV2,
   battle_v3: battleV3,
@@ -1617,7 +1619,7 @@ export const BGM: Record<string, SongData> = {
 export const BGM_CANDIDATES: readonly { id: string; use: string }[] = [];
 
 /** 前の案（聴き比べ用。BGMの一覧には入れない） */
-export const BGM_EARLIER: readonly string[] = ['battle_v1', 'battle_v2', 'battle_v3', 'battle_v4', 'battle_v5', 'boss_v1', 'boss_v2', 'safehouse_v1'];
+export const BGM_EARLIER: readonly string[] = ['battle_v1', 'battle_v2', 'battle_v3', 'battle_v4', 'battle_v5', 'boss_v1', 'boss_v2', 'boss_v3', 'safehouse_v1'];
 
 /** 指示書のBGMの一覧（試聴画面に出す。まだない曲は「承認のあとに作る」） */
 export const BGM_PLAN: readonly { id: string; use: string; mood: string }[] = [
@@ -1632,5 +1634,5 @@ export const BGM_PLAN: readonly { id: string; use: string; mood: string }[] = [
   { id: 'escape', use: '脱出時（最後の脱出イベント）', mood: '緊張と希望' },
   { id: 'gameover', use: '死亡時', mood: '喪失、絶望' },
   { id: 'ending', use: 'クリア時', mood: '生還、余韻' },
-  { id: 'boss', use: '主との戦い（ディレクター追加）', mood: '重圧、強大な敵' },
+  { id: 'boss', use: '主との戦い（ディレクター追加）', mood: '警報、追いつめられる速さ' },
 ];
