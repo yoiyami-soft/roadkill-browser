@@ -715,6 +715,8 @@ function chooseCall(ctx: Ctx, ev: EventDef, go: boolean): void {
 
 /** まだだれとも会っていなければ、この回の探索から、その場所の仲間の出来事が先に出る（GDD C101） */
 export const MEET_FROM = 3;
+/** 真相の断片が、この回の探索から先に出る。1周に1つだけ（GDD C110） */
+export const FRAGMENT_FROM = 4;
 /** 夜だけの出来事が、1周に出る回数の上限（GDD C102） */
 export const NIGHT_MAX = 2;
 
@@ -782,9 +784,7 @@ function explore(ctx: Ctx): void {
     ...candidates.map((ev) => ({ value: { kind: 'event' as const, ev }, weight: eventWeight(s, c, ev, sense) })),
     { value: { kind: 'scavenge' }, weight: candidates.length > 0 ? 6 : 14 },
   ];
-  // 仲間にまだ会っていなければ仲間の出来事、夜なら夜だけの出来事、次に「正常か感染者か分からない人」が、ほかの出来事より先に出る
-  const first =
-    (s.companions.length === 0 && s.stats.explores >= MEET_FROM ? candidates.find((e) => e.companion) : undefined) ?? candidates.find((e) => e.nightOnly) ?? candidates.find((e) => e.doubt);
+  const first = firstEvent(s, c, candidates);
   const pick: Pick = met ? { kind: 'encounter' } : first ? { kind: 'event', ev: first } : (rng.weighted(table) ?? { kind: 'scavenge' });
   if (pick.kind !== 'scavenge') {
     if (omen) s.pendingOmen = omen;
@@ -807,6 +807,26 @@ function explore(ctx: Ctx): void {
   const text = giveFinds(ctx, finds, finds.length ? c.text.explore.found : c.text.explore.none);
   setResult(ctx, omen ? `${text}\n${callOf(c, omen.questId).omens?.[omen.index] ?? ''}` : text);
   returnToLocation(s, c);
+}
+
+/**
+ * 抽選より先に出る出来事。なければ undefined（重みの抽選になる）
+ * 1. 仲間にまだ会っていなければ、仲間の出来事　2. この周でまだ見つけていなければ、真相の断片
+ * 3. 夜だけの出来事　4. 「正常か感染者か分からない人」のはじまり
+ * 3と4は、探索の回数が偶数の時は先に出ない（ふつうの出来事の番も残す。GDD C110）
+ */
+export function firstEvent(s: RunState, c: Content, candidates: readonly EventDef[]): EventDef | undefined {
+  const nth = s.stats.explores;
+  if (s.companions.length === 0 && nth >= MEET_FROM) {
+    const mate = candidates.find((e) => e.companion);
+    if (mate) return mate;
+  }
+  if (nth >= FRAGMENT_FROM && !c.events.some((e) => e.fragment && s.eventCounts[e.id])) {
+    const piece = candidates.find((e) => e.fragment);
+    if (piece) return piece;
+  }
+  if (nth % 2 === 0) return undefined;
+  return candidates.find((e) => e.nightOnly) ?? candidates.find((e) => e.doubt);
 }
 
 /** 見つけた物を渡して、出す文を返す。持ちきれない物があれば、そう知らせる */

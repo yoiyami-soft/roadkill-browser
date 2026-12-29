@@ -10,7 +10,7 @@ characters/ companions/ conditions/ endings/ enemies/ escape/ events/ fragments/
 locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 ```
 
-- `companions/`：仲間（バフ、専用コマンド、信頼・恐怖の初期値、会話、気配・別れ・脱出の台詞、「呼ぶ者」の敵と遺品）。加入は `events/companions.json` のイベントで `{"type":"recruit"}`。
+- `companions/`：仲間（バフ、専用コマンド、信頼・恐怖の初期値、会話、気配・別れ・脱出の台詞、「呼ぶ者」の敵と遺品）。加入は `events/companions.json` のイベントで `{"type":"recruit"}`。書けるのは、判定の成功か、素材を1つ減らす鍵付きの選択肢だけ（GDD C111）。
 - `companions/companions.json` の `strayText`：恐怖で去った仲間が「呼ぶ者」として現れた時に足す文（GDD C103）。去る時の台詞 `farewell` につなげる。26字×3行まで、`{who}`・`{me}`。
 - `companions/voices.json`：仲間が外で話す一言と、「まかせる」の文（GDD C101）。`stat` は得意な能力、`arrive` は8か所に着いた時、`after` は `success`・`failure`・`hurt`・`fight`・`night`・`blackout`、`entrust` はまかせた時のいつもの文（`success` は書き出し。あとに、その場面の成功の文が続く）。1行19字・4行まで。
 - `characters/`：操作キャラ。`kana` はカタカナ（名前の下の行に出す）、`quote` はひと言を改行してよい所で区切った並び（1つ7文字、全部で30文字まで。「」は画面で付ける）、`profile` は背景（80〜200文字、改行で段落）。

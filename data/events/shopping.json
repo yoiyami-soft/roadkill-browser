@@ -457,7 +457,19 @@
     "entryNode": "start",
     "nodes": {
       "start": {
-        "text": "美穂「ここ……前に働いてたお店。裏口の場所なら分かる」\n従業員用の通路は、表通りが嘘のように静かだ。",
+        "pages": [
+          {
+            "text": "（ここ、前に働いてた店だ。\n　裏口の場所なら、分かる）",
+            "if": [
+              {
+                "type": "character",
+                "id": "miho"
+              }
+            ],
+            "thought": true
+          }
+        ],
+        "text": "従業員用の通路は、静かだった。\n表の通りの声も、ここまでは\n聞こえてこない。",
         "choices": [
           {
             "id": "backroom",

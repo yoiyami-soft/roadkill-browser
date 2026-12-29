@@ -598,7 +598,7 @@ export function validate(root) {
             if (!solo) for (const ch of shown) if (ch.kind === 'auto' && !(ch.success?.effects ?? []).some((e) => e.type === 'combat')) errors.push(`${w}/${ch.id}: 戦わない選択肢には、能力判定が要る`);
           }
         if (node.choices.length > 6) errors.push(`${w}: 選択肢は6個まで`);
-      } else if (!((ev.doubt || ev.odd) && node.choices.length === 1) && (node.choices.length < 2 || node.choices.length > 3)) errors.push(`${w}: 選択肢は2〜3個（今は${node.choices.length}個）`);
+      } else if (!((ev.doubt || ev.odd || ev.fragment) && node.choices.length === 1) && (node.choices.length < 2 || node.choices.length > 3)) errors.push(`${w}: 選択肢は2〜3個（今は${node.choices.length}個）`);
       if (!node.choices.some((c) => c.kind === 'auto')) errors.push(`${w}: 判定なしの選択肢が最低1つ必要`);
       for (const ch of node.choices) {
         const cw = `${w}/${ch.id}`;
@@ -607,6 +607,11 @@ export function validate(root) {
           if (!ch.failure) errors.push(`${cw}: 判定ありの選択肢には失敗の結果が必要`);
           if (ch.check && (ch.check.difficulty < 7 || ch.check.difficulty > 17)) errors.push(`${cw}: 目標値は7〜17（10面サイコロ）`);
         }
+        // 仲間になるのは、判定に成功した時か、物を渡した時だけ（GDD C111）
+        const joins = (o) => (o?.effects ?? []).some((e) => e.type === 'recruit');
+        const pays = (ch.success?.effects ?? []).some((e) => e.type === 'material' && e.qty < 0);
+        if (joins(ch.failure)) errors.push(`${cw}: 判定に失敗したら、仲間にしない`);
+        if (joins(ch.success) && ch.kind !== 'check' && !(ch.kind === 'locked' && pays)) errors.push(`${cw}: 仲間になるのは、判定に成功した時か、物を渡した時だけ`);
         // 「〇〇にまかせる」（GDD C101）
         if (ch.alone !== undefined && (ch.alone !== true || ch.kind !== 'check')) errors.push(`${cw}: alone は、判定のある選択肢に true だけ`);
         for (const [id, t] of Object.entries(ch.mates ?? {})) {
