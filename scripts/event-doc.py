@@ -53,7 +53,7 @@ GROUPS = [('脱出の最後の場面', pick('escape/escape.json', ('ev_escape_no
           ('仲間に会う場面', [e for e in pick('events/companions.json') if e.get('companion')]),
           ('仲間が危ない目にあう場面', pick('events/companions.json', ('ev_comp_danger',))),
           ('真相の断片', pick('events/truth.json')),
-          ('病院地区の出来事', pick('events/hospital.json', ('ev_hosp_call',))),
+          ('病院地区の出来事（「ナースコール」のほかは、組み込み済み・未公開）', pick('events/hospital.json')),
           ('住宅街の出来事', pick('events/residential.json')),
           ('商店街の出来事', pick('events/shopping.json'))]
 L = ['# 作り直した出来事：全部の文章（読む用）', '',

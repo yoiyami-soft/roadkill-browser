@@ -408,9 +408,13 @@
 
 「灰見中央スーパー」「商店街の歌」「テントの灯り」「金物屋」「勝手知ったる裏口」の挿絵（`scene_ev_shop_（super・song・tent・tool・back）_○○.png`、512×288）。絵の内容とAIへの頼み方は `docs/event-shopping-illustrations.md`。
 
+## 病院地区の出来事の挿絵（10枚、未着、2026-12-29）
+
+「小児科の待合室」「見回り」「お食事です」の挿絵（`scene_ev_hosp_（kids・round・meal）_○○.png`、512×288）。絵の内容とAIへの頼み方は `docs/event-hospital-illustrations.md`。
+
 ## 優先順位
 
-アイテムの絵は、すべてそろっている。
+病院地区の出来事の挿絵（上の10枚）。アイテムの絵は、すべてそろっている。
 
 ## 合計
 
