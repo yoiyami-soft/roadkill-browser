@@ -2,6 +2,8 @@
 
 このリポジトリで作業するAI（Claude Code）への指示書。作業を始める前に必ず読むこと。
 
+**次に何をするかは `docs/handoff.md`（引き継ぎ書）を読む。** いまの状態、おすすめの順番、作る時の注意をまとめてある。
+
 ## プロジェクト
 
 - ゲームボーイ風の、一人用サバイバルホラー／ローグライト。ブラウザで動き、GitHub Pagesで公開する。
@@ -99,6 +101,8 @@ npm run sim            # 自動周回シミュレーションの集計（方針�
 npm run soundtest      # 新しい音源の試聴ページ（soundtest.html）を開く
 npm run sound:wav      # 曲・効果音・雨・ラジオを試聴用のWAVに書き出す（out/sound/）
 npm run build:soundtest # 試聴ページだけを共有用に書き出す（out/soundtest/）
+python3 -I scripts/dev/check-art.py 絵のフォルダ out/一覧.png      # 届いた挿絵の大きさと赤い所を調べる
+python3 scripts/dev/event-shots.py data/events/○○.json out/shots   # 出来事の全場面を幅320pxで撮り、はみ出しを調べる
 ```
 
 pushする前に `npm run validate:data && npm test && npm run build` が通ることを確認する。
