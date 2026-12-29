@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { byId } from '../../src/core/content';
 import { availableQuestStages, newRun } from '../../src/core/engine';
 import type { RunState } from '../../src/core/types';
-import { areaMarks, areaName, foundTitle, noteLine, pathCommand, pathsLabel, planCount, planRows } from '../../src/ui/plan';
+import { areaMarks, areaName, areaTag, foundTitle, noteLine, pathCommand, pathsLabel, planCount, planRows } from '../../src/ui/plan';
 import { recordMore } from '../../src/ui/result';
 import { BASE_CONTENT as c, foundRun } from './fixtures';
 
@@ -40,6 +40,22 @@ describe('脱出計画', () => {
     // 幹線道路には2本（動かないバス・最後の給油）。片方だけ見つけても「！」
     delete quest(s, 'q_bus').lead;
     expect(areaMarks(s, c).get('highway')).toBe('！');
+  });
+
+  it('場所の名前の横の札：見つける前も後も「活路あり」。寄り道だけなら「寄り道あり」。何もなければ出さない', () => {
+    const s = fresh();
+    for (const l of c.locations) expect(areaTag(s, c, l.id), l.name).toBe(areaMarks(s, c).has(l.id) ? '活路あり' : null);
+    const f = foundRun(c, 'aoi', 'aoi_a', 1);
+    expect(areaTag(f, c, 'residential')).toBe('活路あり');
+    // 活路を終えて、寄り道だけが残った時
+    let only = 0;
+    for (const q of c.quests)
+      for (const st of q.sub?.stages ?? []) {
+        const one: RunState = { ...f, quests: [{ questId: q.id, stageId: null, sub: 'active', subStageId: st.id, done: true, endingId: null }] };
+        expect(areaTag(one, c, st.area), st.label).toBe('寄り道あり');
+        only++;
+      }
+    expect(only).toBeGreaterThan(0);
   });
 
   it('ボタンの文字：その場なら「先へ進む」、離れていれば「活路へ向かう」', () => {

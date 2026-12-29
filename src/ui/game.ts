@@ -79,7 +79,7 @@ import { areaText, arrivalIllust, arrivalOf, epilogueOf, type EndingPage, type P
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
 import { endingTitleOf, lastPlace, type RecordRow, recordMain, recordMore, routeOf } from './result';
 import { isNote, logParts, resultExtra, resultMain, type ResultRow, resultText, voiceParts, voiceShakes } from './combatLog';
-import { INK, inkify } from './art/ink';
+import { INK, inkify, TONE_RGB } from './art/ink';
 import { artReady, bustReady, bustUrl, closeFaceUrl, enemySprite, faceUrl, fallenSprite, hasScene, itemIconUrl, materialIconUrl, sceneImage } from './art/images';
 import { type ArtOpts, ART_W, drawArtRain, sceneArt } from './art/sceneArt';
 import { drawShade } from './art/shade';
@@ -95,11 +95,12 @@ import { applyMusic } from './audio/music';
 import { type ActScreen, actScreen, newsArtId, newsScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
 import { areaTiles, choiceTiles, clinicTiles, homeButton, isModRecipe, levelTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
 import { hudHintDone, markHudHint } from './hints';
+import { cityMap, MAP_H, MAP_W, PLACE_ICON, type Point, type Road } from './art/cityMap';
 import { type CmdIcon, iconSvg } from './art/cmdIcons';
 import { openDice } from './dice';
 import { fxClasses, jumpLevel, jumpSeen, markJump } from './pages';
 import { markPrologue, prologueRead } from './prologue';
-import { areaMarks, foundTitle, noteLine, pathCommand, PLAN_NAME, planCount, planRows, type PlanRow } from './plan';
+import { areaMarks, areaName, areaTag, foundTitle, pathCommand, PLAN_NAME, planCount, planRows, type PlanRow } from './plan';
 import { holdOthers, releaseAll } from './overlay';
 import { settings } from './settings';
 import { clearRun, exportRun, saveRun } from './store';
@@ -1382,7 +1383,7 @@ export function mountGame(
     const cost = here ? null : travelCost(s, c, st.stage.area);
     const title = foundTitle(s, c, st.questId);
     const lowHp = s.player.hp <= Math.floor(maxHp(s, c) * 0.3);
-    const where = here ? `ここで始める・${QUEST_SCENE_MINUTES}分` : `${byId(c.locations, st.stage.area).name}・${(cost?.minutes ?? 0) + QUEST_SCENE_MINUTES}分・絶望+${cost?.despair ?? 0}`;
+    const where = here ? `ここで始める・${QUEST_SCENE_MINUTES}分` : `${label ? '' : `${byId(c.locations, st.stage.area).name}・`}${(cost?.minutes ?? 0) + QUEST_SCENE_MINUTES}分・絶望+${cost?.despair ?? 0}`;
     return {
       label: label ?? `${st.sub ? '［寄り道］' : ''}${title ? `${title}：` : ''}${st.stage.label}`,
       sub: `${label && title ? `${title}・` : ''}${where}${st.stage.boss ? '・活路をふさぐ者' : ''}${lowHp ? '・体力が少ない' : ''}`,
@@ -2317,6 +2318,20 @@ export function mountGame(
   // ---------------------------------------------------------------- 都市マップ（CITY MAP）
   // 探索の画面から切り離した専用の画面。上に日付・時刻・現在地、まん中に地図、
   // 地図のすぐ下に選んだ地点の詳しい情報と行き先のボタン、いちばん下に脱出計画（たたむ）。
+  /** 街のドット絵（緑の4段階の番号）を、画面に出す絵にする */
+  const cityCanvas = (px: Uint8Array): HTMLCanvasElement => {
+    const cv = document.createElement('canvas');
+    cv.className = 'cm-city';
+    cv.width = MAP_W;
+    cv.height = MAP_H;
+    cv.setAttribute('aria-hidden', 'true');
+    const g = cv.getContext('2d');
+    if (!g) return cv;
+    const im = g.createImageData(MAP_W, MAP_H);
+    px.forEach((v, i) => im.data.set([...(TONE_RGB[v] ?? TONE_RGB[0]), 255], i * 4));
+    g.putImageData(im, 0, 0);
+    return cv;
+  };
   const renderMap = (): void => {
     const s = state;
     const locs = c.locations;
@@ -2331,7 +2346,7 @@ export function mountGame(
     const cost = sel && sel.id !== s.locationId ? travelCost(s, c, sel.id) : null;
     const here = byId(c.locations, s.locationId);
     mapHeadEl.innerHTML = `<div class="mh-top"><span class="mh-title">CITY MAP</span><span>${clockLabel(s.clock)}</span></div>
-      <div class="mh-here">現在地：<b>${esc(here.name)}</b></div>`;
+      <div class="mh-here"><span>現在地：<b>${esc(areaName(c, here.id))}</b></span></div>`;
     // 拠点へは、どこを選んでいても、ここから1回で帰れる
     const back = homeButton(s, c);
     if (back) {
@@ -2339,45 +2354,40 @@ export function mountGame(
       b.classList.add('mh-home');
       b.dataset.key = 'home';
       b.insertAdjacentHTML('afterbegin', iconSvg('home'));
-      mapHeadEl.appendChild(b);
+      mapHeadEl.querySelector('.mh-here')?.appendChild(b);
     }
 
     const box = document.createElement('div');
     box.className = 'citymap card';
     const grid = document.createElement('div');
     grid.className = 'cm-grid';
-    grid.style.setProperty('--cols', String(cols));
-    grid.style.setProperty('--rows', String(rows));
-    // つながり（点線）。選んだ地点までの道すじは太い実線で強調する
+    // 背景の街と道。選んだ地点までの道すじは、太く黒い線で強調する
     const route = new Set<string>();
     const path = cost?.path ?? [];
     for (let i = 0; i + 1 < path.length; i++) route.add([path[i], path[i + 1]].sort().join('-'));
-    const pos = (l: LocationDef): [number, number] => [((l.map.x + 0.5) / cols) * 100, ((l.map.y + 0.5) / rows) * 100];
-    const drawn = new Set<string>();
-    let lines = '';
-    for (const l of locs) {
+    // 下に名前の札が付くので、まん中より少し上に置く
+    const pos = (l: LocationDef): [number, number] => [((l.map.x + 0.5) / cols) * 100, ((l.map.y + 0.42) / rows) * 100];
+    const dot = (l: LocationDef): Point => [(pos(l)[0] * MAP_W) / 100, (pos(l)[1] * MAP_H) / 100];
+    const roads = new Map<string, Road>();
+    for (const l of locs)
       for (const to of l.edges) {
         const key = [l.id, to].sort().join('-');
-        if (drawn.has(key)) continue;
-        drawn.add(key);
         const m = byId(c.locations, to);
-        const [x1, y1] = pos(l);
-        const [x2, y2] = pos(m);
         const open = l.kind !== 'locked' && m.kind !== 'locked' && !blocked.includes(key);
-        lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${open ? 'open' : 'closed'}${route.has(key) ? ' route' : ''}" />`;
+        roads.set(key, { a: dot(l), b: dot(m), state: route.has(key) ? 'route' : open ? 'open' : 'closed' });
       }
-    }
-    grid.innerHTML = `<svg class="cm-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`;
+    grid.appendChild(cityCanvas(cityMap(Object.fromEntries(locs.map((l) => [l.id, dot(l)])), [...roads.values()])));
     for (const l of locs) {
       const [x, y] = pos(l);
       const b = document.createElement('button');
       b.type = 'button';
       const isHere = l.id === s.locationId;
-      b.className = `cm-node${l.kind === 'locked' ? ' locked' : l.kind === 'base' ? ' base' : ''}${isHere ? ' here' : ''}${l.id === mapSel ? ' sel' : ''}${path.includes(l.id) && !isHere && l.id !== mapSel ? ' via' : ''}`;
+      const icon = PLACE_ICON[l.id];
+      b.className = `cm-node${l.kind === 'locked' ? ' locked' : l.kind === 'base' ? ' base' : ''}${isHere ? ' here' : ''}${l.id === mapSel ? ' sel' : ''}${l.map.y === 0 ? ' top' : ''}${path.includes(l.id) && !isHere && l.id !== mapSel ? ' via' : ''}`;
       b.style.left = `${x}%`;
       b.style.top = `${y}%`;
       b.setAttribute('aria-pressed', l.id === mapSel ? 'true' : 'false');
-      b.innerHTML = `<span class="cm-icon">${l.kind === 'base' ? iconSvg('home') : esc(l.map.icon)}${marks.has(l.id) ? `<b class="cm-mark">${marks.get(l.id)}</b>` : ''}</span><span class="cm-name">${esc(l.name.replace(/（.*）/, ''))}${isHere ? '（現在地）' : ''}</span>`;
+      b.innerHTML = `<span class="cm-icon">${l.kind !== 'locked' && icon ? iconSvg(icon) : esc(l.map.icon)}${marks.has(l.id) ? `<b class="cm-mark">${marks.get(l.id)}</b>` : ''}</span><span class="cm-name">${esc(l.name.replace(/（.*）/, ''))}${isHere ? '<span class="cm-here">（現在地）</span>' : ''}</span>`;
       b.addEventListener('click', () => {
         mapSel = l.id;
         sfx.move();
@@ -2394,34 +2404,28 @@ export function mountGame(
       const info = document.createElement('div');
       info.className = 'sel card';
       const r = areaRisk(s, c, sel.id);
-      const risk = sel.kind === 'base' ? '—' : `${'★'.repeat(Math.min(5, r))}${'☆'.repeat(Math.max(0, 5 - r))}${r > sel.risk ? '<span class="bad">（崩壊で上昇）</span>' : ''}`;
       const selStages = stages.filter((st) => st.stage.area === sel.id);
-      const status =
-        sel.kind === 'locked' ? '封鎖中（P4以降で行けるようになる）' : sel.id === s.locationId ? 'ここにいる' : cost ? '' : '道がふさがれている';
-      const rows: [string, string][] = [['危険度', risk]];
-      if (sel.kind === 'area') rows.push(['気配', noiseText(s.areaNoise[sel.id] ?? 0)]);
-      if (sel.kind === 'area') rows.push(['見つかる物', `${esc(easyFinds(s, c, sel.id).join('・'))}など`]);
-      if (cost) {
-        const via = cost.path.slice(1, -1).map((id) => byId(c.locations, id).name.replace(/（.*）/, ''));
-        rows.push(['移動時間', `${cost.minutes}分${via.length ? `<span class="dim">（${esc(via.join('→'))} 経由）</span>` : ''}`]);
-        rows.push(['絶望値', `<span class="bad">+${cost.despair}</span>`]);
-        rows.push(['到着予定', clockLabel(s.clock + cost.minutes)]);
+      const tag = areaTag(s, c, sel.id);
+      const status = sel.kind === 'locked' ? '封鎖中' : sel.id === s.locationId ? 'ここにいる' : cost ? '' : '道がふさがれている';
+      const rows: [string, string][] = [];
+      if (sel.kind === 'area') {
+        rows.push(['危険度', `${'★'.repeat(Math.min(5, r))}${'☆'.repeat(Math.max(0, 5 - r))}${r > sel.risk ? '<span class="bad">（崩壊で上昇）</span>' : ''}`]);
+        rows.push(['気配', noiseText(s.areaNoise[sel.id] ?? 0)]);
       }
-      const paths = [
-        ...selStages.map((st) => `<span class="bad">！</span>${st.sub ? '［寄り道］' : ''}${esc([foundTitle(s, c, st.questId), st.stage.label].filter(Boolean).join('：'))}`),
-        ...openLeads(s).map((q) => byId(c.quests, q.questId)).filter((q) => q.area === sel.id).map((q) => `<span class="bad">？</span>${esc(noteLine(q.note))}`),
-      ];
-      rows.push(['活路', paths.join('<br>') || '<span class="dim">なし</span>']);
-      info.innerHTML = `<div class="sel-name">${esc(sel.name)}${status ? `<span class="dim small">　${status}</span>` : ''}</div>
-        <dl class="sel-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+      if (cost) {
+        const via = cost.path.slice(1, -1).map((id) => areaName(c, id));
+        rows.push(['移動時間', `${cost.minutes}分・絶望+${cost.despair}${via.length ? `<span class="dim">（${esc(via.join('→'))} 経由）</span>` : ''}`]);
+      }
+      if (sel.kind === 'area') rows.push(['見つかる物', `${esc(easyFinds(s, c, sel.id).join('・'))}など`]);
+      info.innerHTML = `<div class="sel-name">${esc(sel.name)}${tag ? `<span class="sel-tag">${tag}</span>` : ''}${status ? `<span class="dim small">${status}</span>` : ''}</div>
+        ${rows.length ? `<dl class="sel-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}`;
       infoEl.appendChild(info);
       const first = selStages.length > 0;
       for (const st of selStages) cmds.push(questCmd(st, pathCommand(st, sel.id === s.locationId)));
-      if (sel.id !== s.locationId)
+      if (sel.id !== s.locationId && sel.kind !== 'locked')
         cmds.push({
           label: first ? '移動だけする' : `${sel.name.replace(/（.*）/, '')}へ移動する ▶`,
           wide: !first,
-          sub: cost ? `${cost.minutes}分・絶望+${cost.despair}` : undefined,
           primary: !first,
           disabled: !cost || !canManage(),
           run: () => act({ type: 'travel', to: sel.id }),

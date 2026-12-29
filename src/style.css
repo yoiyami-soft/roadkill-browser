@@ -1212,29 +1212,14 @@ button.chip.meal:focus-visible {
   position: relative;
   aspect-ratio: 1 / 1;
   border: 2px solid var(--ink);
-  background-color: var(--g0);
-  background-image:
-    linear-gradient(var(--g1) 2px, transparent 2px),
-    linear-gradient(90deg, var(--g1) 2px, transparent 2px);
-  background-size: calc(100% / var(--cols) / 2) calc(100% / var(--rows) / 2);
+  background: var(--g0);
 }
-.cm-lines {
+.cm-city {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.cm-lines line {
-  stroke: var(--ink);
-  stroke-width: 0.8;
-  stroke-dasharray: 2 1.5;
-  vector-effect: non-scaling-stroke;
-}
-.cm-lines line.open {
-  stroke-width: 2;
-}
-.cm-lines line.closed {
-  stroke: var(--g2);
+  image-rendering: pixelated;
 }
 .cm-node {
   all: unset;
@@ -1887,10 +1872,6 @@ button.chip.meal:focus-visible {
 .game-screen[data-view='map'] .cm-grid {
   width: min(100%, 600px);
   margin: 0 auto;
-}
-.cm-lines line.route {
-  stroke-width: 4;
-  stroke-dasharray: none;
 }
 .cm-node.via .cm-icon {
   outline: 2px solid var(--ink);
@@ -3659,10 +3640,6 @@ span.detail-icon.empty-icon {
     transform: translateY(-3px);
   }
 }
-.cm-node.here .cm-name {
-  background: var(--g3);
-  color: var(--g0);
-}
 .cm-mark {
   background: var(--g3);
   color: var(--g0);
@@ -4409,10 +4386,6 @@ span.detail-icon.empty-icon {
   align-items: baseline;
   gap: 8px;
 }
-.cm-node.base .cm-icon {
-  width: 40px;
-  height: 40px;
-}
 .cm-node.base .cm-name {
   font-weight: 700;
   border-width: 2px;
@@ -4502,7 +4475,7 @@ span.detail-icon.empty-icon {
 /* 地図の全体が見えるように、画面の高さにも合わせる */
 .game-screen[data-view='map'] .cm-grid {
   aspect-ratio: 5 / 4;
-  width: min(100%, 600px, max(300px, calc((100vh - 330px) * 1.25)));
+  width: min(100%, 600px, max(300px, calc((100vh - 372px) * 1.25)));
 }
 
 /* ---- 背の低いスマホ：顔・絵・タイルを少しずつ縮めて、1画面に近づける ---- */
@@ -4834,4 +4807,182 @@ span.detail-icon.empty-icon {
   .tile-face ~ .cmd-body .cmd-sub > span:nth-child(2) {
     display: none;
   }
+}
+
+/* ---- 地図：街の絵の上に、場所の絵を置く。黒くぬるのは、選んだ場所だけ（GDD C114） ---- */
+.cm-node .cm-icon,
+.cm-node.base .cm-icon,
+.cm-node.here .cm-icon {
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--g3);
+  background: var(--g0);
+  color: var(--g3);
+}
+.cm-icon .px-icon {
+  width: 26px;
+  height: 26px;
+}
+.cm-node.locked .cm-icon {
+  border: 2px dashed var(--g2);
+  color: var(--g2);
+}
+.cm-node.via .cm-icon {
+  outline: 2px solid var(--g3);
+  outline-offset: 0;
+}
+.cm-node.sel {
+  z-index: 2;
+  transform: translate(-50%, -34%);
+}
+.cm-node.sel .cm-icon {
+  width: 40px;
+  height: 40px;
+  border-style: solid;
+  border-color: var(--g3);
+  outline: none;
+  background: var(--g3);
+  color: var(--g0);
+  font-size: 24px;
+  box-shadow: 0 0 0 2px var(--g0), 0 0 0 5px var(--g3);
+}
+.cm-node.sel .cm-icon .px-icon {
+  width: 32px;
+  height: 32px;
+}
+.cm-node.sel .cm-name {
+  margin-top: 4px;
+  padding: 0 6px;
+  border-color: var(--g3);
+  background: var(--g3);
+  color: var(--g0);
+  font-size: 12px;
+  font-weight: 700;
+}
+.cm-node.sel .cm-mark {
+  top: -13px;
+  right: -13px;
+  background: var(--g0);
+  color: var(--g3);
+  box-shadow: 0 0 0 2px var(--g3);
+}
+.cm-node.sel:focus-visible .cm-icon {
+  outline: 2px dashed var(--g3);
+  outline-offset: 7px;
+}
+@media (min-width: 600px) {
+  .cm-node .cm-icon,
+  .cm-node.base .cm-icon,
+  .cm-node.here .cm-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .cm-icon .px-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .cm-node.sel .cm-icon {
+    width: 52px;
+    height: 52px;
+  }
+  .cm-node.sel .cm-icon .px-icon {
+    width: 40px;
+    height: 40px;
+  }
+  .cm-node.sel .cm-name {
+    margin-top: 7px;
+    font-size: 14px;
+  }
+  /* 選んだ場所を指す「▼」（せまい画面では上の場所の名前に、いちばん上の段では地図の枠に重なるので出さない） */
+  .cm-node.sel:not(.top)::before {
+    content: '';
+    position: absolute;
+    top: -26px;
+    border: 10px solid transparent;
+    border-top: 13px solid var(--g3);
+    border-bottom: 0;
+    animation: here-hop 1s steps(2, jump-none) infinite alternate;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm-node.sel::before {
+    animation: none;
+  }
+}
+/* 幅の細いスマホ：上下の場所の名前に重ならないように、絵を小さくする */
+@media (max-width: 359px) {
+  .cm-node .cm-icon,
+  .cm-node.base .cm-icon,
+  .cm-node.here .cm-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 15px;
+  }
+  .cm-icon .px-icon {
+    width: 22px;
+    height: 22px;
+  }
+  .cm-node {
+    gap: 1px;
+  }
+  /* 人型の印と、上の「現在地：」で分かる */
+  .cm-here {
+    display: none;
+  }
+  .cm-name {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+  .cm-node.sel .cm-icon {
+    width: 32px;
+    height: 32px;
+    box-shadow: 0 0 0 1px var(--g0), 0 0 0 4px var(--g3);
+  }
+  .cm-node.sel .cm-icon .px-icon {
+    width: 26px;
+    height: 26px;
+  }
+  .cm-node.sel .cm-name {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+}
+/* 選んだ場所の情報：項目を横に並べて、短くする */
+.sel-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.sel-tag {
+  padding: 1px 7px;
+  background: var(--g2);
+  color: var(--g0);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.sel-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+.sel-rows div {
+  display: flex;
+  gap: 8px;
+}
+.sel-rows dt {
+  flex: none;
+}
+/* 現在地と「拠点へ帰る」を1行に */
+.mh-here {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mh-here .mh-home.cmd {
+  flex: none;
+  width: auto;
+  margin: 0;
 }
