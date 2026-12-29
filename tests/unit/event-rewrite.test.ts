@@ -10,7 +10,7 @@ import type { EventDef, RunState } from '../../src/core/types';
 const mates = c.events.filter((e) => e.companion);
 const rewritten = c.events.filter((e) => e.companion || e.id === 'ev_comp_danger' || e.fragment || e.kind === 'escape' || e.id === 'ev_hosp_call' || e.id.startsWith('ev_res_'));
 /** 挿絵を待っている出来事（届いたら、ここから外す） */
-const noArt = (e: EventDef): boolean => e.id.startsWith('ev_res_');
+const noArt = (e: EventDef): boolean => e.id.startsWith('ev_none_');
 
 const ctxOf = (s: RunState): Ctx => ({ s, c, rng: Rng.fromState(s.rng), changes: [] });
 
@@ -95,14 +95,14 @@ describe('仲間の勧誘（GDD C111）', () => {
 });
 
 describe('作り直した文章（GDD C112）', () => {
-  it('挿絵36枚が、どれも1回は使われ、選択肢の文にも必ず挿絵がある', () => {
+  it('挿絵が、どれも1回は使われ、選択肢の文にも必ず挿絵がある', () => {
     const used = new Set<string>();
     for (const ev of rewritten.filter((e) => !noArt(e)))
       for (const [id, n] of Object.entries(ev.nodes)) {
         expect(n.illust, `${ev.id}/${id}`).toBeTruthy();
         for (const x of [n.illust, ...(n.pages ?? []).map((p) => p.illust), ...n.choices.flatMap((ch) => [ch.success?.illust, ch.failure?.illust])]) if (x) used.add(x);
       }
-    expect(used.size).toBe(36);
+    expect(used.size).toBe(36 + 11);
   });
   it('どの文も1行19字・4行まで。地の文に「……」「——」がない', () => {
     expect(rewritten).toHaveLength(20);

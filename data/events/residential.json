@@ -29,17 +29,21 @@
         "pages": [
           {
             "text": "一軒の家の戸に、板が\n打ちつけてあった。\n窓も、縁側も、全部だ。\nどれも、外から打ってある。",
-            "next": "戸に近づく"
+            "next": "戸に近づく",
+            "illust": "res_door_boards"
           },
           {
             "text": "板に、紙が貼ってある。\n『開けないでください』\n急いで書いた字だった。\n誰かを、中に閉じこめたのだ。",
-            "next": "耳をすます"
+            "next": "耳をすます",
+            "illust": "res_door_boards"
           },
           {
-            "text": "「……開けて」と、声がした。\n「……お願い。開けて」\n戸のすぐ向こうで、小さく\n板をひっかく音がしている。"
+            "text": "「……開けて」と、声がした。\n「……お願い。開けて」\n戸のすぐ向こうで、小さく\n板をひっかく音がしている。",
+            "illust": "res_door_boards"
           }
         ],
         "text": "中にいるのが感染者なら、\n閉じこめた理由は分かる。\nだが、声は、ふつうに聞こえた。",
+        "illust": "res_door_boards",
         "choices": [
           {
             "id": "peek",
@@ -63,7 +67,8 @@
                   "survivor": "peek_survivor",
                   "homecomer": "peek_homecomer"
                 }
-              }
+              },
+              "illust": "res_door_boards"
             },
             "failure": {
               "text": "板が、大きくきしんだ。\n中の声が、ぴたりとやむ。\n息をひそめて、待っているのだ。\nこちらの指が、ふるえてきた。",
@@ -78,7 +83,8 @@
                 }
               ],
               "fx": "shake",
-              "next": "silent"
+              "next": "silent",
+              "illust": "res_door_boards"
             }
           },
           {
@@ -110,13 +116,15 @@
                   "type": "despair",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "res_door_boards"
             }
           }
         ]
       },
       "silent": {
         "text": "もう、声はしない。\nひっかく音も、止まった。\nだが、戸のすぐ裏に、まだいる。",
+        "illust": "res_door_boards",
         "choices": [
           {
             "id": "open",
@@ -147,13 +155,15 @@
                   "type": "despair",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "res_door_boards"
             }
           }
         ]
       },
       "peek_survivor": {
         "text": "台所のすみに、女の人がいた。\n包丁を、両手で握っている。\n目は、赤くない。\n指の先が、血でよごれていた。",
+        "illust": "res_door_wife",
         "choices": [
           {
             "id": "call",
@@ -168,13 +178,14 @@
             "label": "そっと離れる",
             "kind": "auto",
             "success": {
-              "text": "女の人が、顔を上げた。\n「……誰か、いるの？」\n返事をしないで、窓を離れた。",
+              "text": "女の人が、顔を上げた。\n「……誰か、いるの？」\n返事をしないで、戸を離れた。",
               "effects": [
                 {
                   "type": "mind",
                   "value": -1
                 }
-              ]
+              ],
+              "illust": "res_door_wife"
             }
           }
         ]
@@ -182,10 +193,12 @@
       "peek_homecomer": {
         "pages": [
           {
-            "text": "背広の男が、戸に向かって\n立っている。目が赤い。感染者だ。\n「…タダイマァ……アケテェェ…」\n指の先が、血でよごれていた。"
+            "text": "背広の男が、戸に向かって\n立っている。目が赤い。感染者だ。\n「…タダイマァ……アケテェェ…」\n指の先が、血でよごれていた。",
+            "illust": "res_door_man"
           }
         ],
         "text": "家族が、閉じこめたのだろう。\n殺すことも、連れていくことも、\nできなかったのだ。",
+        "illust": "res_door_man",
         "choices": [
           {
             "id": "answer",
@@ -209,7 +222,8 @@
                   "type": "loot",
                   "pool": "house_small"
                 }
-              ]
+              ],
+              "illust": "res_door_man"
             }
           },
           {
@@ -244,7 +258,8 @@
                   "type": "despair",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "res_door_boards"
             }
           }
         ]
@@ -252,10 +267,12 @@
       "open_survivor": {
         "pages": [
           {
-            "text": "板をはがすと、女の人が\n倒れるように出てきた。\n「主人が、打ったんです。\n　噛まれたのは、あの人なの」"
+            "text": "板をはがすと、女の人が\n倒れるように出てきた。\n「主人が、打ったんです。\n　噛まれたのは、あの人なの」",
+            "illust": "res_door_paper"
           }
         ],
         "text": "「自分が帰ってきても、\n　開けられないようにって。\n　……捜しに、行かないと」",
+        "illust": "res_door_paper",
         "choices": [
           {
             "id": "receive",
@@ -272,7 +289,8 @@
                   "type": "despair",
                   "value": -2
                 }
-              ]
+              ],
+              "illust": "res_door_paper"
             }
           },
           {
@@ -298,7 +316,8 @@
                   "type": "despair",
                   "value": -3
                 }
-              ]
+              ],
+              "illust": "res_door_paper"
             }
           }
         ]
@@ -306,10 +325,12 @@
       "open_homecomer": {
         "pages": [
           {
-            "text": "板をはがすと、戸が開いた。\n背広の男が、立っている。\n「…タダイマァ……アケテェェ…」\n目が赤い。感染していた。"
+            "text": "板をはがすと、戸が開いた。\n背広の男が、立っている。\n「…タダイマァ……アケテェェ…」\n目が赤い。感染していた。",
+            "illust": "res_door_man"
           }
         ],
         "text": "あの紙は、外を通る人のために、\n家族が残していった物だった。",
+        "illust": "res_door_man",
         "choices": [
           {
             "id": "fight",
@@ -325,7 +346,8 @@
                   ],
                   "start": "random"
                 }
-              ]
+              ],
+              "illust": "res_door_man"
             }
           },
           {
@@ -343,7 +365,8 @@
                   "type": "noise",
                   "value": 1
                 }
-              ]
+              ],
+              "illust": "res_door_boards"
             },
             "failure": {
               "text": "戸は、もう閉まらなかった。\n「…タダイマァ……タダイマァァ…」\n熱い手が、肩をつかんだ。",
@@ -356,7 +379,8 @@
                   "start": "ambush"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "res_door_man"
             },
             "alone": true
           }
@@ -381,21 +405,26 @@
         "pages": [
           {
             "text": "どの家の戸にも、小さな紙が\n貼ってある。\n『お留守でしたので、また来ます』\n配達の、不在の知らせだ。",
-            "next": "一枚読む"
+            "next": "一枚読む",
+            "illust": "res_slip_door"
           },
           {
             "text": "『三時五分。お留守でした』\n『三時六分。お留守でした』\n『三時七分。お留守でした』\n一軒に、何十枚も重なっていた。",
-            "next": "次の紙を読む"
+            "next": "次の紙を読む",
+            "illust": "res_slip_door"
           },
           {
             "text": "『三時八分。\n　押し入れに、いらっしゃいました。\n　また来ます』",
-            "next": "顔を上げる"
+            "next": "顔を上げる",
+            "illust": "res_slip_door"
           },
           {
-            "text": "隣の家の前に、制服の男がいた。\n「…オ届ケェ……物デスゥゥ……」\n感染している。戸に耳を当てて、\n紙に、何か書いている。"
+            "text": "隣の家の前に、制服の男がいた。\n「…オ届ケェ……物デスゥゥ……」\n感染している。戸に耳を当てて、\n紙に、何か書いている。",
+            "illust": "res_slip_man"
           }
         ],
         "text": "隠れている人の居場所を、\n一軒ずつ、書いてまわっているのだ。\n悪気は、まるでない。",
+        "illust": "res_slip_man",
         "choices": [
           {
             "id": "observe",
@@ -413,7 +442,8 @@
                   "enemyId": "EN04"
                 }
               ],
-              "next": "observed"
+              "next": "observed",
+              "illust": "res_slip_man"
             },
             "failure": {
               "text": "足もとで、落ちた紙が鳴った。\n男が振り向いて、鉛筆をなめる。\n『三時十分。塀の裏に、\n　いらっしゃいました』",
@@ -425,7 +455,8 @@
                   ],
                   "start": "ambush"
                 }
-              ]
+              ],
+              "illust": "res_slip_man"
             }
           },
           {
@@ -442,7 +473,8 @@
                   ],
                   "start": "first"
                 }
-              ]
+              ],
+              "illust": "res_slip_man"
             }
           },
           {
@@ -460,13 +492,15 @@
                   "type": "despair",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "res_slip_door"
             }
           }
         ]
       },
       "observed": {
         "text": "戸の前に、ぬれた段ボール箱がある。\n出てこない人の、荷物だった。\n両手がふさがれば、もう\n紙には、書けないはずだ。",
+        "illust": "res_slip_man",
         "choices": [
           {
             "id": "parcel",
@@ -490,7 +524,8 @@
                   "type": "despair",
                   "value": -2
                 }
-              ]
+              ],
+              "illust": "res_slip_box"
             }
           },
           {
@@ -507,7 +542,8 @@
                   ],
                   "start": "first"
                 }
-              ]
+              ],
+              "illust": "res_slip_man"
             }
           },
           {
@@ -525,7 +561,8 @@
                   "type": "despair",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "res_slip_door"
             }
           }
         ]
@@ -549,20 +586,25 @@
         "pages": [
           {
             "text": "公園に、炊き出しのテントがある。\n大きな鍋は、からっぽだった。\n掲示板には、人をさがす紙が\n何十枚も、重ねて貼ってある。",
-            "next": "紙を読む"
+            "next": "紙を読む",
+            "illust": "res_note_board"
           },
           {
-            "text": "『母をさがしています』\n『むすめ、八さい。きいろい傘』\nどの紙のすみにも、鉛筆で、\n返事が書いてあった。"
+            "text": "『母をさがしています』\n『むすめ、八さい。きいろい傘』\nどの紙のすみにも、鉛筆で、\n返事が書いてあった。",
+            "illust": "res_note_board"
           },
           {
             "text": "『見ました。元気でした』\nとなりの紙にも。その下の紙にも。\n『見ました。元気でした』\n全部、同じ人の字だ。",
-            "next": "振り返る"
+            "next": "振り返る",
+            "illust": "res_note_board"
           },
           {
-            "text": "ベンチで、女の人が眠っていた。\n炊き出しの、前掛けをしている。\n手に、短い鉛筆を握っていた。\n感染は、していないようだ。"
+            "text": "ベンチで、女の人が眠っていた。\n炊き出しの、前掛けをしている。\n手に、短い鉛筆を握っていた。\n感染は、していないようだ。",
+            "illust": "res_note_woman"
           }
         ],
         "text": "本当に、見たわけではないのだ。\nそれでも、紙を見に来た人は、\nこの返事を読んで、帰っていく。",
+        "illust": "res_note_woman",
         "choices": [
           {
             "id": "tent",
@@ -585,7 +627,8 @@
                   "materialId": "food",
                   "qty": 1
                 }
-              ]
+              ],
+              "illust": "res_note_woman"
             },
             "failure": {
               "text": "ぬれた布に、足を取られた。\n倒れた鍋が、大きな音を立てる。\n女の人は、飛び起きて逃げていった。\n鉛筆だけが、残っている。",
@@ -623,7 +666,8 @@
                   "type": "mind",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "res_note_board"
             }
           },
           {
@@ -637,7 +681,8 @@
                   "type": "despair",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "res_note_board"
             }
           }
         ]
@@ -660,20 +705,25 @@
       "start": {
         "pages": [
           {
-            "text": "生け垣に、空き缶がつるしてある。\n糸は、道の向こうへのびていた。\nとなりの家。その先の家。\n五本の糸が、五軒につながっている。",
-            "next": "庭をのぞく"
+            "text": "庭の竿に、空き缶がつるしてある。\n糸は、道の向こうへのびていた。\nとなりの家。その先の家。\n五本の糸が、五軒につながっている。",
+            "next": "庭をのぞく",
+            "illust": "res_can_hedge"
           },
           {
-            "text": "縁側に、老人が座っていた。\n目は、赤くない。\n「そこの糸、踏まんでくれ。\n　みんなの返事が、来るんだ」"
+            "text": "縁側に、老人が座っていた。\n目は、赤くない。\n「そこの糸、踏まんでくれ。\n　みんなの返事が、来るんだ」",
+            "illust": "res_can_man"
           },
           {
-            "text": "「こっちが生きとるよ、と引く。\n　向こうも生きとったら、\n　引き返してきて、缶が鳴る」\n糸は、指の跡で黒くなっていた。"
+            "text": "「こっちが生きとるよ、と引く。\n　向こうも生きとったら、\n　引き返してきて、缶が鳴る」\n糸は、指の跡で黒くなっていた。",
+            "illust": "res_can_man"
           },
           {
-            "text": "「はじめは、五つ鳴った。\n　けさは、一つだけだ」\n老人は、鳴らない缶も四つ、\nきれいに、布でふいていた。"
+            "text": "「はじめは、五つ鳴った。\n　けさは、一つだけだ」\n老人は、鳴らない缶も四つ、\nきれいに、布でふいていた。",
+            "illust": "res_can_man"
           }
         ],
         "text": "どの缶にも、墨で名前がある。\n近所の人の、名前だった。",
+        "illust": "res_can_man",
         "choices": [
           {
             "id": "ask",
@@ -694,7 +744,8 @@
                   "type": "time",
                   "minutes": 30
                 }
-              ]
+              ],
+              "illust": "res_can_hedge"
             },
             "failure": {
               "text": "「よその人に引いてもらって、\n　もし、一つも鳴らなかったら、\n　わしは、どうすりゃいい」\n老人は、糸を引きよせた。",
@@ -703,7 +754,8 @@
                   "type": "despair",
                   "value": 1
                 }
-              ]
+              ],
+              "illust": "res_can_man"
             },
             "mates": {
               "kato": {
@@ -718,7 +770,8 @@
             "kind": "auto",
             "success": {
               "text": "「気をつけてな。\n　音を立てずに来るのも、いる」\nうしろで、缶が一つ鳴った。\n老人が、すぐに糸を引き返す。",
-              "effects": []
+              "effects": [],
+              "illust": "res_can_hedge"
             }
           },
           {
@@ -736,7 +789,8 @@
                   "type": "despair",
                   "value": -1
                 }
-              ]
+              ],
+              "illust": "res_can_man"
             }
           }
         ]

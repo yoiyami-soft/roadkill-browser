@@ -57,8 +57,7 @@ GROUPS = [('脱出の最後の場面', pick('escape/escape.json', ('ev_escape_no
           ('住宅街の出来事', pick('events/residential.json'))]
 L = ['# 作り直した出来事：全部の文章（読む用）', '',
      '- `scripts/event-doc.py` で作る。文章を直す時は `data/` のほうを直す。**ネタバレがあります。**',
-     '- 住宅街の4本（GDD C113）は、組み込み済み・未公開。ほかは公開済み。',
-     '- ［　］はページをめくるボタン、▶は選択肢。案と、測った結果は `docs/event-review.md`。',
+         '- ［　］はページをめくるボタン、▶は選択肢。案と、測った結果は `docs/event-review.md`。',
      '- 仲間になるのは、魅力の判定に成功した時か、物を渡した時だけ。失敗したら、その周はもう会えない（GDD C111）。']
 for title, evs in GROUPS:
     L += ['', '---', '', f'# {title}（{len(evs)}本）']
