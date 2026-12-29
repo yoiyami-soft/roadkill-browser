@@ -10,7 +10,7 @@ import type { EventDef, RunState } from '../../src/core/types';
 const mates = c.events.filter((e) => e.companion);
 const rewritten = c.events.filter((e) => e.companion || e.id === 'ev_comp_danger' || e.fragment || e.kind === 'escape' || /^ev_(hosp|res|sch|shop)_/.test(e.id));
 /** 挿絵を待っている出来事（届いたら、ここから外す） */
-const noArt = (e: EventDef): boolean => e.id.startsWith('ev_sch_');
+const noArt = (e: EventDef): boolean => e.id.startsWith('ev_none_');
 
 const ctxOf = (s: RunState): Ctx => ({ s, c, rng: Rng.fromState(s.rng), changes: [] });
 
@@ -102,7 +102,7 @@ describe('作り直した文章（GDD C112）', () => {
         expect(n.illust, `${ev.id}/${id}`).toBeTruthy();
         for (const x of [n.illust, ...(n.pages ?? []).map((p) => p.illust), ...n.choices.flatMap((ch) => [ch.success?.illust, ch.failure?.illust])]) if (x) used.add(x);
       }
-    expect(used.size).toBe(36 + 11 + 12 + 10);
+    expect(used.size).toBe(36 + 11 + 12 + 10 + 11);
   });
   it('どの文も1行19字・4行まで。地の文に「……」「——」がない', () => {
     expect(rewritten).toHaveLength(32);
