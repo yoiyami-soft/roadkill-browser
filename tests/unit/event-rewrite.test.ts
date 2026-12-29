@@ -93,6 +93,15 @@ describe('仲間の勧誘（GDD C111）', () => {
 });
 
 describe('作り直した文章（GDD C112）', () => {
+  it('挿絵36枚が、どれも1回は使われ、選択肢の文にも必ず挿絵がある', () => {
+    const used = new Set<string>();
+    for (const ev of rewritten)
+      for (const [id, n] of Object.entries(ev.nodes)) {
+        expect(n.illust, `${ev.id}/${id}`).toBeTruthy();
+        for (const x of [n.illust, ...(n.pages ?? []).map((p) => p.illust), ...n.choices.flatMap((ch) => [ch.success?.illust, ch.failure?.illust])]) if (x) used.add(x);
+      }
+    expect(used.size).toBe(36);
+  });
   it('どの文も1行19字・4行まで。地の文に「……」「——」がない', () => {
     expect(rewritten).toHaveLength(16);
     for (const ev of rewritten)

@@ -123,14 +123,17 @@
       "start": {
         "pages": [
           {
-            "text": "病室の上で、ランプが点滅している。\n誰かが、ナースコールを\n押しているのだ。\n来る看護婦は、もういないのに。"
+            "text": "病室の上で、ランプが点滅している。\n誰かが、ナースコールを\n押しているのだ。\n来る看護婦は、もういないのに。",
+            "illust": "hosp_call_lamp"
           },
           {
             "text": "扉の向こうから、声がした。\n「……誰か……」\nかすれていて、男か女かも\n分からない。",
-            "next": "扉の前に立つ"
+            "next": "扉の前に立つ",
+            "illust": "hosp_call_lamp"
           }
         ],
         "text": "声が、ぴたりとやんだ。\n足音に、気づいたらしい。\nランプが、急に速く\n点滅しはじめた。",
+        "illust": "hosp_call_lamp",
         "choices": [
           {
             "id": "peek",
@@ -149,7 +152,8 @@
                   "alive": "alive",
                   "echo": "echo"
                 }
-              }
+              },
+              "illust": "hosp_call_lamp"
             },
             "failure": {
               "text": "扉が、小さくきしんだ。\n廊下の奥で、白い帽子の頭が\nゆっくり、こちらを向いた。",
@@ -162,7 +166,8 @@
                   "start": "ambush"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "hosp_call_lamp"
             }
           },
           {
@@ -191,7 +196,8 @@
                   "type": "mind",
                   "value": -1
                 }
-              ]
+              ],
+              "illust": "hosp_call_lamp"
             }
           }
         ]
@@ -199,10 +205,12 @@
       "alive": {
         "pages": [
           {
-            "text": "ベッドに、老人が寝ていた。\n点滴の袋は、とうに空だ。\n目は、赤くない。\n「来てくれたのは、あんたが最初だ」"
+            "text": "ベッドに、老人が寝ていた。\n点滴の袋は、とうに空だ。\n目は、赤くない。\n「来てくれたのは、あんたが最初だ」",
+            "illust": "hosp_call_patient"
           }
         ],
         "text": "「水を……少しで、いい」",
+        "illust": "hosp_call_patient",
         "choices": [
           {
             "id": "water",
@@ -227,7 +235,8 @@
                   "type": "despair",
                   "value": -3
                 }
-              ]
+              ],
+              "illust": "hosp_call_patient"
             }
           },
           {
@@ -245,7 +254,8 @@
                   "type": "mind",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "hosp_call_patient"
             }
           },
           {
@@ -259,7 +269,8 @@
                   "type": "mind",
                   "value": -1
                 }
-              ]
+              ],
+              "illust": "hosp_call_lamp"
             }
           }
         ]
@@ -267,10 +278,12 @@
       "echo": {
         "pages": [
           {
-            "text": "ベッドに、看護婦が座っていた。\n感染している。赤い目で、\n患者のボタンを握りしめて、\n何度も、何度も押している。"
+            "text": "ベッドに、看護婦が座っていた。\n感染している。赤い目で、\n患者のボタンを握りしめて、\n何度も、何度も押している。",
+            "illust": "hosp_call_nurse"
           }
         ],
         "text": "「…ダレカァ……出テアゲテェェ…」\n鳴っているのに、誰も出ない。\nそれが、がまんできないのだ。\n押しているのは、自分なのに。",
+        "illust": "hosp_call_nurse",
         "choices": [
           {
             "id": "fight",
@@ -286,7 +299,8 @@
                   ],
                   "start": "first"
                 }
-              ]
+              ],
+              "illust": "hosp_call_nurse"
             }
           },
           {
@@ -300,13 +314,15 @@
                   "type": "despair",
                   "value": 1
                 }
-              ]
+              ],
+              "illust": "hosp_call_lamp"
             }
           }
         ]
       },
       "echo_open": {
         "text": "ベッドの看護婦と、目が合った。\n感染している。赤い目が輝いた。\n「…ヤットォ……来テクレタァァ…」",
+        "illust": "hosp_call_found",
         "choices": [
           {
             "id": "fight",
@@ -322,7 +338,8 @@
                   ],
                   "start": "normal"
                 }
-              ]
+              ],
+              "illust": "hosp_call_found"
             }
           },
           {
@@ -340,7 +357,8 @@
                   "type": "noise",
                   "value": 1
                 }
-              ]
+              ],
+              "illust": "hosp_call_lamp"
             },
             "failure": {
               "text": "扉が、内側から押し返された。\n「…オソイィ……オソイィィ…」\n熱い手が、すき間から出てきた。",
@@ -353,7 +371,8 @@
                   "start": "ambush"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "hosp_call_found"
             },
             "alone": true
           }

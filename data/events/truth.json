@@ -20,13 +20,16 @@
           },
           {
             "text": "入院患者の一覧だった。\n看護婦が打った記録も、読める。\n『七号室。一晩中「ただいま」と\n　言う。目が赤い。熱、三十九度』",
-            "next": "次の行を読む"
+            "next": "次の行を読む",
+            "illust": "tf_records"
           },
           {
-            "text": "『八号室。「発車します」と言う。\n　目が赤い。熱、三十九度』\nその下にも、よく似た行が\nまだ続いていた。"
+            "text": "『八号室。「発車します」と言う。\n　目が赤い。熱、三十九度』\nその下にも、よく似た行が\nまだ続いていた。",
+            "illust": "tf_records"
           }
         ],
         "text": "いちばん上の日付は、三週間前だ。\n街で騒ぎが起きる、ずっと前から、\nこの病院では始まっていたのだ。",
+        "illust": "tf_records",
         "choices": [
           {
             "id": "read",
@@ -43,7 +46,8 @@
                   "type": "fragment",
                   "id": "tf_delirium"
                 }
-              ]
+              ],
+              "illust": "tf_records"
             },
             "failure": {
               "text": "画面が、ふっと暗くなった。\n非常用の電源が、落ちたのだ。\n廊下の奥で、足音が止まった。",
@@ -84,7 +88,8 @@
                   "type": "time",
                   "minutes": 60
                 }
-              ]
+              ],
+              "illust": "tf_records"
             }
           },
           {
@@ -93,7 +98,8 @@
             "kind": "auto",
             "success": {
               "text": "画面は、つけたままにした。\n患者の名前が、まだ光っている。",
-              "effects": []
+              "effects": [],
+              "illust": "tf_records"
             }
           }
         ]
@@ -118,16 +124,20 @@
         "pages": [
           {
             "text": "玄関の戸が、開いたままの家。\n暗い廊下の奥で、小さな光が\nついたり消えたりしている。",
-            "next": "廊下を進む"
+            "next": "廊下を進む",
+            "illust": "tf_voicemail_hall"
           },
           {
-            "text": "留守番電話の、ランプだった。\nまだ聞いていない伝言が、\n一件、残っている。"
+            "text": "留守番電話の、ランプだった。\nまだ聞いていない伝言が、\n一件、残っている。",
+            "illust": "tf_voicemail_phone"
           },
           {
-            "text": "電話の横に、書き置きがあった。\n『娘の様子がおかしいので、\n　病院へ見に行ってきます』\n伝言は、そのあとに入ったのだ。"
+            "text": "電話の横に、書き置きがあった。\n『娘の様子がおかしいので、\n　病院へ見に行ってきます』\n伝言は、そのあとに入ったのだ。",
+            "illust": "tf_voicemail_phone"
           }
         ],
         "text": "ランプが、点滅を続けている。\n伝言を聞くはずだった母親は、\nまだ、帰ってきていない。",
+        "illust": "tf_voicemail_phone",
         "choices": [
           {
             "id": "play",
@@ -145,7 +155,8 @@
                   "value": 1
                 }
               ],
-              "next": "tape"
+              "next": "tape",
+              "illust": "tf_voicemail_phone"
             }
           },
           {
@@ -164,7 +175,8 @@
                   "id": "tf_voicemail"
                 }
               ],
-              "next": "tape"
+              "next": "tape",
+              "illust": "tf_voicemail_phone"
             },
             "failure": {
               "text": "ボタンを、押しまちがえた。\nテープが回り、声の上に\n無音が、重なっていく。\nもう、誰にも聞こえない。",
@@ -173,7 +185,8 @@
                   "type": "mind",
                   "value": -2
                 }
-              ]
+              ],
+              "illust": "tf_voicemail_phone"
             }
           },
           {
@@ -182,7 +195,8 @@
             "kind": "auto",
             "success": {
               "text": "聞かずに、廊下を戻った。\n玄関の戸だけは、閉めてきた。",
-              "effects": []
+              "effects": [],
+              "illust": "tf_voicemail_hall"
             }
           }
         ]
@@ -190,13 +204,16 @@
       "tape": {
         "pages": [
           {
-            "text": "「病棟のこと、誰にも\n　言っちゃだめって言われてるの。\n　でもね、患者さんが、ずっと\n　同じことしか、言わないの」"
+            "text": "「病棟のこと、誰にも\n　言っちゃだめって言われてるの。\n　でもね、患者さんが、ずっと\n　同じことしか、言わないの」",
+            "illust": "tf_voicemail_phone"
           },
           {
-            "text": "「だから、お母さん。\n　絶対に、病院へ来ないでね。\n　……あ、呼ばれてる。行くね」"
+            "text": "「だから、お母さん。\n　絶対に、病院へ来ないでね。\n　……あ、呼ばれてる。行くね」",
+            "illust": "tf_voicemail_phone"
           }
         ],
         "text": "声は、そこで切れた。\n母親は、これを聞かないまま、\n病院へ向かったのだ。",
+        "illust": "tf_voicemail_phone",
         "choices": [
           {
             "id": "go",
@@ -232,10 +249,12 @@
             "next": "印の紙を見る"
           },
           {
-            "text": "太い鉛筆で、大きな丸がしてある。\n薬局の人が、つけたのだろう。\n丸の横に、小さな字があった。\n『こんなに、何に使うのか』"
+            "text": "太い鉛筆で、大きな丸がしてある。\n薬局の人が、つけたのだろう。\n丸の横に、小さな字があった。\n『こんなに、何に使うのか』",
+            "illust": "tf_order"
           }
         ],
         "text": "返事は、どこにも書いていない。\n下にも、伝票が重なっている。",
+        "illust": "tf_order",
         "choices": [
           {
             "id": "take",
@@ -248,7 +267,8 @@
                   "type": "fragment",
                   "id": "tf_order"
                 }
-              ]
+              ],
+              "illust": "tf_order"
             }
           },
           {
@@ -271,7 +291,8 @@
                   "materialId": "medicine",
                   "qty": 1
                 }
-              ]
+              ],
+              "illust": "tf_order"
             },
             "failure": {
               "text": "伝票の束が、床に散らばった。\n集めるうちに、印のある紙を\n見失ってしまった。\n店の外で、足音が止まる。",
@@ -323,17 +344,21 @@
       "start": {
         "pages": [
           {
-            "text": "白い車が、斜めに止まっていた。\nドアに『灰見市』とある。\n市役所の車だった。"
+            "text": "白い車が、斜めに止まっていた。\nドアに『灰見市』とある。\n市役所の車だった。",
+            "illust": "tf_report_window"
           },
           {
-            "text": "運転席の窓が、割れている。\nガラスは、全部外に落ちていた。\n内側から、割ったのだ。",
-            "next": "車内をのぞく"
+            "text": "横の窓が、割れている。\nガラスは、全部外に落ちていた。\n内側から、割ったのだ。",
+            "next": "車内をのぞく",
+            "illust": "tf_report_window"
           },
           {
-            "text": "助手席のベルトが、伸びきっている。\nとなりの人が、走っている途中で\nおかしくなったのだろう。\n運転していた人は、窓から逃げたのだ。"
+            "text": "助手席のベルトが、伸びきっている。\nとなりの人が、走っている途中で\nおかしくなったのだろう。\n運転していた人は、窓から逃げたのだ。",
+            "illust": "tf_report_seat"
           }
         ],
         "text": "足もとに、書類かばんがあった。\n『県庁行き』と札がついている。\n届ける途中だったのだ。",
+        "illust": "tf_report_seat",
         "choices": [
           {
             "id": "reach",
@@ -350,7 +375,8 @@
                   "type": "fragment",
                   "id": "tf_report"
                 }
-              ]
+              ],
+              "illust": "tf_report_seat"
             },
             "failure": {
               "text": "ガラスの縁で、腕を深く切った。\n血で、かばんの持ち手がすべる。\n座席の奥へ、落ちてしまった。",
@@ -364,7 +390,8 @@
                   "conditionId": "bleeding"
                 }
               ],
-              "fx": "shake"
+              "fx": "shake",
+              "illust": "tf_report_seat"
             }
           },
           {
@@ -382,7 +409,8 @@
                   "type": "noise",
                   "value": 2
                 }
-              ]
+              ],
+              "illust": "tf_report_seat"
             }
           },
           {
@@ -391,7 +419,8 @@
             "kind": "auto",
             "success": {
               "text": "かばんは、そのままにした。\n県の人は、まだ届くのを\n待っているのだろうか。",
-              "effects": []
+              "effects": [],
+              "illust": "tf_report_window"
             }
           }
         ]
