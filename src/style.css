@@ -2167,7 +2167,7 @@ details.plan > summary:focus-visible {
 }
 
 /* =================================================================
-   装備画面（data-view="equip"）：装備中3つ・所持品8マス・素材袋・下に詳しい欄
+   装備画面（data-view="equip"、GDD C119）：左に装備中・右に所持品、素材、下に詳しい欄。1画面に収める
    ================================================================= */
 .eq-head {
   display: none;
@@ -2197,12 +2197,30 @@ details.plan > summary:focus-visible {
   color: var(--g1);
   white-space: nowrap;
 }
+/* 画面の高さに合わせる。余った高さは、下の詳しい欄が使う */
+.game-screen[data-view='equip'] {
+  --row: 84px;
+  --pic: 48px;
+  --pic-eq: 36px;
+  gap: 6px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 560px;
+  padding-top: 6px;
+  padding-bottom: calc(62px + env(safe-area-inset-bottom));
+}
 .game-screen[data-view='equip'] .cmd-window {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding: 0;
 }
 .game-screen[data-view='equip'] .cmd-info {
+  flex: none;
   display: grid;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
 }
 .game-screen[data-view='equip'] .cmds:empty {
@@ -2229,16 +2247,6 @@ details.plan > summary:focus-visible {
   border-radius: 0;
   font-size: clamp(15px, 4.2vw, 18px);
   font-weight: 700;
-}
-.eq-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.inv-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
 }
 .slot {
   all: unset;
@@ -2274,120 +2282,221 @@ details.plan > summary:focus-visible {
     0 0 0 2px var(--bg),
     0 0 0 5px var(--ink);
 }
-.slot-band {
-  align-self: stretch;
+.eq-box {
+  min-width: 0;
+  border: 2px solid var(--ink);
+  background: var(--card);
+}
+.eq-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  padding: 1px 8px;
   background: var(--ink);
   color: var(--card);
-  font-size: clamp(13px, 3.6vw, 15px);
+  font-size: 13px;
   font-weight: 700;
-  padding: 2px 0;
+  line-height: 20px;
+  white-space: nowrap;
 }
+.eq-bar small {
+  font-size: 12px;
+  font-weight: 400;
+}
+.eq-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 3fr);
+  gap: 6px;
+}
+.eq-cells {
+  display: grid;
+  grid-auto-rows: var(--row);
+  gap: 6px;
+  padding: 6px;
+}
+.eq-cells.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.eq-cells.many {
+  /* 4段を、3段ぶんの高さに入れる */
+  grid-auto-rows: calc((var(--row) * 3 - 6px) / 4);
+}
+.eq-slot,
+.inv-slot {
+  position: relative;
+  min-height: 0;
+  padding: 3px 2px 2px;
+  border-width: 2px;
+}
+.eq-slot {
+  padding-top: 0;
+}
+.slot-band {
+  align-self: stretch;
+  margin: 0 -2px;
+  border-bottom: 1px solid var(--ink);
+  background: var(--g1);
+  font-size: 11px;
+  line-height: 14px;
+}
+/* 名前が2行の時は、絵のほうが縮む */
 .slot-icon {
+  flex: 0 1 var(--pic);
+  min-height: 0;
   display: block;
-  width: 64px;
-  height: 64px;
-  margin-top: 4px;
+  width: var(--pic);
+  object-fit: contain;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-.slot-icon.empty-icon {
-  width: 44px;
-  height: 44px;
-  margin: 14px 0 6px;
-  border: 2px dashed var(--dim);
-  border-radius: 0;
+.eq-slot .slot-icon {
+  flex-basis: var(--pic-eq);
+  width: var(--pic-eq);
 }
 .slot-name {
+  flex: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   line-break: strict;
   text-wrap: balance;
-  font-size: clamp(12px, 3.4vw, 14px);
-  line-height: 1.25;
+  font-size: 12px;
+  line-height: 1.15;
   word-break: break-all;
 }
-.slot-sub {
-  font-size: clamp(10px, 2.9vw, 12px);
-  color: var(--dim);
+/* 耐久・個数・大事な物の札 */
+.slot-num {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 4px;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 11px;
+  line-height: 15px;
 }
-.slot.none .slot-name {
-  color: var(--dim);
+.eq-slot .slot-num {
+  top: 15px;
 }
-.eq-slot {
-  min-height: 130px;
-}
-.inv-slot {
-  min-height: 112px;
-  padding-top: 4px;
-}
+.eq-slot.none,
 .slot.vacant {
   border-style: dashed;
   border-color: var(--dim);
   color: var(--dim);
+}
+.eq-slot.none .slot-name,
+.vacant .slot-name {
+  margin: auto;
+}
+.slot.vacant {
   cursor: default;
   background: transparent;
 }
+.game-screen[data-view='equip'] .slot.selected {
+  border-width: 2px;
+  box-shadow:
+    0 0 0 1px var(--card),
+    0 0 0 4px var(--ink);
+  z-index: 1;
+}
 .slot.candidate {
-  background: var(--g0);
+  outline: 3px dashed var(--ink);
+  outline-offset: -6px;
 }
-.slot-mark {
-  font-size: 10px;
-  font-weight: 400;
-  background: var(--ink);
-  color: var(--card);
-  padding: 0 4px;
-  border-radius: 0;
-}
-.eq-summary {
-  margin-top: 6px;
-  border: 1px solid var(--ink);
-  border-radius: 0;
-  padding: 4px 6px;
-  text-align: center;
-  font-size: clamp(12px, 3.4vw, 14px);
+.slot.candidate:focus-visible {
+  outline-offset: 2px;
 }
 .mat-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px;
 }
 .mat-slot {
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 4px 10px 4px 6px;
+  gap: 0 2px;
+  min-height: 44px;
+  padding: 2px 3px;
+  border-width: 1px;
 }
 .mat-icon {
-  width: 32px;
-  height: 32px;
-  flex: none;
+  width: 24px;
+  height: 24px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-.mat-slot .slot-name {
-  text-align: left;
-}
 .mat-qty {
-  margin-left: auto;
-  font-size: clamp(13px, 3.6vw, 15px);
+  text-align: right;
+  font-size: 14px;
 }
-.eq-none {
-  margin: 4px 2px;
+.mat-slot .slot-name {
+  grid-column: 1 / -1;
+  display: block;
+  font-size: 11px;
+  white-space: nowrap;
 }
-/* 下の詳しい欄：下のタブのすぐ上に貼りつく（スクロールしても操作できる） */
+.mat-slot.zero {
+  border-color: var(--dim);
+  color: var(--dim);
+  cursor: default;
+}
+.mat-slot.zero .mat-icon {
+  opacity: 0.4;
+}
+.eq-unfold.slot {
+  display: none;
+}
+/* 下の詳しい欄：残りの高さを全部使う。選ぶ物が変わっても、大きさは変わらない */
 .game-screen[data-view='equip'] .cmd-foot {
-  position: sticky;
-  bottom: calc(56px + env(safe-area-inset-bottom));
-  z-index: 9;
-  margin-top: 10px;
-  padding: 6px 0 4px;
-  background: var(--bg);
+  flex: 1;
+  min-height: 0;
+  display: flex;
 }
-.eq-detail.card {
-  padding: 8px 10px;
+.eq-detail {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--ink);
+  background: var(--card);
+}
+.eq-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 9px 3px;
+}
+/* 続きがある印。字に重ならないように、ボタンの上のふち（ボタンがなければ、欄の下のふち）に付ける */
+.eq-actions {
   position: relative;
 }
-.eq-detail.card:has(.eq-close) :is(.detail-text, .eq-note) {
-  padding-right: 36px;
+.eq-detail.more:not(:has(.eq-actions))::after,
+.eq-detail.more .eq-actions::before {
+  content: '▼';
+  position: absolute;
+  left: calc(50% - 12px);
+  bottom: -3px;
+  z-index: 1;
+  width: 24px;
+  border: 1px solid var(--card);
+  background: var(--ink);
+  color: var(--card);
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+.eq-detail.more .eq-actions::before {
+  top: -4px;
+  bottom: auto;
+}
+.eq-detail:has(.eq-close) :is(.detail-text, .eq-note) {
+  padding-right: 32px;
 }
 /* 説明の欄の右上の「×」。見た目は小さく、押せる広さは44px */
 .eq-close {
@@ -2418,43 +2527,76 @@ details.plan > summary:focus-visible {
 }
 .eq-detail-body {
   display: flex;
-  gap: 10px;
+  gap: 9px;
   align-items: flex-start;
 }
 .detail-icon {
   flex: none;
-  width: 64px;
-  height: 64px;
-  padding: 2px;
+  width: 48px;
+  height: 48px;
   box-sizing: content-box;
   border: 2px solid var(--ink);
-  border-radius: 0;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-span.detail-icon.empty-icon {
-  border-style: dashed;
-  border-color: var(--dim);
-}
 .detail-text {
   min-width: 0;
-  padding-left: 10px;
-  border-left: 1px solid var(--ink);
 }
 .detail-name {
-  font-size: clamp(15px, 4.4vw, 19px);
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.3;
 }
 .detail-desc {
-  margin-top: 2px;
-  font-size: clamp(12px, 3.4vw, 14px);
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.4;
 }
 .detail-hint {
-  font-size: clamp(12px, 3.4vw, 14px);
+  margin: 4px 0 0;
+  font-size: 12px;
   color: var(--dim);
   line-height: 1.5;
+}
+/* いまの装備とくらべた数字。悪くなる所は、白黒を反転させる */
+.gear-head {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding-top: 2px;
+  border-top: 1px dashed var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+.gear-head small {
+  font-size: 11px;
+}
+.gear-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px 12px;
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 17px;
+}
+.gear-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  white-space: nowrap;
+}
+.gear-rows dt {
+  color: var(--dim);
+}
+.gear-rows dd {
+  position: relative;
+  margin: 0;
+  font-weight: 700;
+}
+.gear-rows .worse {
+  padding: 0 4px;
+  background: var(--ink);
+  color: var(--card);
 }
 .eq-note {
   margin-bottom: 6px;
@@ -2474,30 +2616,108 @@ span.detail-icon.empty-icon {
   font-weight: 700;
 }
 .foot-cmds.eq-actions {
-  margin-top: 8px;
+  flex: none;
+  gap: 6px;
+  padding: 3px 9px 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.eq-actions.n2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.eq-actions .cmd {
-  min-height: 48px;
+.eq-actions.n2.lead {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
-@media (max-width: 359px) {
-  .slot-icon {
-    width: 48px;
-    height: 48px;
+.eq-actions.n3 {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+}
+.eq-actions .cmd {
+  min-height: 46px;
+}
+@media (max-height: 700px) {
+  .game-screen[data-view='equip'] {
+    --row: 74px;
+    --pic: 36px;
+    --pic-eq: 28px;
   }
-  .eq-slot {
-    min-height: 112px;
+  /* 物を選んでいるあいだは、素材を1行にたたむ */
+  .eq-picked .eq-mats > :not(.eq-unfold) {
+    display: none;
   }
-  .inv-slot {
-    min-height: 96px;
+  .eq-picked .eq-unfold.slot {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    display: flex;
+    background: var(--ink);
+    color: var(--card);
+    font-size: 13px;
   }
-  .inv-grid,
-  .eq-row {
-    gap: 4px;
+}
+@media (max-height: 620px) {
+  .game-screen[data-view='equip'] {
+    --row: 62px;
+    --pic: 26px;
+    --pic-eq: 20px;
   }
   .detail-icon {
-    width: 48px;
-    height: 48px;
+    width: 32px;
+    height: 32px;
+  }
+  /* 10個より多い時は、絵を省いて名前だけにする */
+  .many .slot-icon {
+    display: none;
+  }
+  .many .slot-name {
+    margin-top: auto;
+  }
+  .gear-head {
+    height: 0;
+    overflow: hidden;
+    padding: 0;
+  }
+}
+@media (min-width: 600px) and (min-height: 780px) {
+  .game-screen[data-view='equip'] {
+    --row: 96px;
+    --pic: 56px;
+    --pic-eq: 48px;
+  }
+  .game-screen[data-view='equip'] :is(.slot-name, .detail-desc, .detail-hint, .gear-rows) {
+    font-size: 14px;
+  }
+}
+@media (min-width: 600px) {
+  .gear-rows {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+@media (max-width: 359px) {
+  .eq-cells {
+    gap: 5px;
+    padding: 5px;
+  }
+  .slot-name,
+  .mat-slot .slot-name {
+    font-size: 11px;
+  }
+  .mat-slot {
+    padding: 2px 1px;
+  }
+  .mat-grid {
+    gap: 3px;
+    padding: 4px;
+  }
+  .gear-rows {
+    gap: 2px 8px;
+    font-size: 11px;
+  }
+  .gear-rows .worse {
+    padding: 0 2px;
   }
 }
 
@@ -4768,11 +4988,6 @@ span.detail-icon.empty-icon {
   .in-trade .cmds.tiles > .tile.wide {
     grid-column: auto;
   }
-}
-
-/* 装備のまとめ：「筋力+1」が途中で折れないようにする */
-.eq-summary span {
-  display: inline-block;
 }
 
 /* 選ぶものが並ぶ所は、字を左にそろえる（1つだけの「次へ」や、下の「もどる」は真ん中のまま） */
