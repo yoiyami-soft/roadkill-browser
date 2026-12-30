@@ -3,12 +3,31 @@ import { describe, expect, it } from 'vitest';
 import { byId } from '../../src/core/content';
 import { availableQuestStages, newRun } from '../../src/core/engine';
 import type { RunState } from '../../src/core/types';
-import { areaMarks, areaName, areaTag, foundTitle, noteLine, pathCommand, pathsLabel, planCount, planRows } from '../../src/ui/plan';
+import { areaMarks, areaName, areaTag, foundTitle, notebookRows, noteLine, pathCommand, pathsLabel, planCount, planRows } from '../../src/ui/plan';
 import { recordMore } from '../../src/ui/result';
 import { BASE_CONTENT as c, foundRun } from './fixtures';
 
 const fresh = (): RunState => newRun(c, 'aoi', 'aoi_a', 1);
 const quest = (s: RunState, id: string) => s.quests.find((q) => q.questId === id)!;
+
+describe('手帳', () => {
+  it('まだ見つけていない活路だけを、場所・部品・場所の絵といっしょに出す。題名は出さない（GDD C122）', () => {
+    const s = fresh();
+    const rows = notebookRows(s, c);
+    expect(rows).toHaveLength(5);
+    expect(new Set(rows.map((r) => r.part)).size).toBe(5);
+    for (const [i, r] of rows.entries()) {
+      const q = byId(c.quests, s.quests[i]!.questId);
+      expect(r).toEqual({ area: areaName(c, q.area), part: byId(c.parts, q.partId).name, lines: r.lines, art: q.noteArt });
+      expect(`『${r.lines.join('\n　')}』`).toBe(q.note);
+      expect(r.lines.join('')).not.toContain(q.title);
+    }
+    expect(notebookRows(foundRun(c, 'aoi', 'aoi_a', 1), c)).toEqual([]);
+  });
+  it('場所の絵は、10本とも違う', () => {
+    expect(new Set(c.quests.map((q) => q.noteArt)).size).toBe(c.quests.length);
+  });
+});
 
 describe('脱出計画', () => {
   it('始めたばかりなら、どの行にも題名が出ない。場所の名前と、部品のありそうな訳を書いた手帳の文だけ', () => {

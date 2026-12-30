@@ -250,6 +250,26 @@ export interface ArtOpts {
   rainy: boolean;
 }
 
+const thumbCache = new Map<string, string>();
+/** 手帳に貼る、昼の場面の小さな絵（256×144のdata URL）。まだ読めていなければ空 */
+export function sceneThumbUrl(sceneId: string): string {
+  const hit = thumbCache.get(sceneId);
+  if (hit !== undefined) return hit;
+  const art = sceneArt(sceneId, { period: '昼', blackout: false, fire: false, blockade: false, rainy: false });
+  if (!art) return '';
+  // 絵は2×2のまとまりで描いてあるので、半分にしても形は変わらない
+  const cv = document.createElement('canvas');
+  cv.width = ART_W / 2;
+  cv.height = ART_H / 2;
+  const g = cv.getContext('2d');
+  if (!g) return '';
+  g.imageSmoothingEnabled = false;
+  g.drawImage(art.cv, 0, 0, cv.width, cv.height);
+  const url = cv.toDataURL();
+  thumbCache.set(sceneId, url);
+  return url;
+}
+
 const cache = new Map<string, { cv: HTMLCanvasElement; dark: boolean }>();
 const CACHE_MAX = 8;
 

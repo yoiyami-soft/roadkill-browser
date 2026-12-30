@@ -1480,6 +1480,7 @@ function completeQuest(ctx: Ctx, qs: QuestState, endingId: QuestEndingId): void 
     // 崩壊そのものでは絶望値は動かない。かわりに、探索で上がる量が増える（GDD C73）
     const was = exploreDespair(s, c);
     s.worldChanges.push(wc.id);
+    s.log.push(`街の崩壊：${wc.name}`);
     const now = exploreDespair(s, c);
     const cost = now > was ? `\n探索で上がる絶望値が＋${now}になった。` : '';
     const notice: Notice = { title: `街の崩壊：${wc.name}`, text: `${wc.noticeText}\n\n${wc.description}${cost}`, changes: ctx.changes, illust: wc.illust };

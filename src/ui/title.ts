@@ -1,3 +1,4 @@
+import { CONTENT } from '../core/content';
 import type { RunState } from '../core/types';
 import { GAME_VERSION, PHASE } from '../core/version';
 import { LEVEL_MAX } from './audio/output';
@@ -6,7 +7,10 @@ import { playMusic } from './audio/music';
 import { FX_LABEL, type FxLevel, JUMP_LABEL, saveSettings, settings } from './settings';
 import { sfx } from './audio/sound';
 import { exportRun, type LoadResult, pickImportFile, saveRun } from './store';
-import { artReady, HAS_TITLE_IMAGE, titleImage } from './art/images';
+import { ask } from './ask';
+import { IGNORED_KEYS } from './boot';
+import { saveCard } from './saveCard';
+import { artReady, bustReady, closeFaceUrl, HAS_TITLE_IMAGE, titleImage } from './art/images';
 import { TitleScene } from './titleScene';
 
 interface MenuItem {
@@ -16,7 +20,12 @@ interface MenuItem {
   run: () => void;
   /** 左右キーで値を変えられる項目（音量） */
   adjust?: (delta: number) => void;
+  /** 横に2つ並べる項目 */
+  half?: boolean;
 }
+
+/** 「PRESS ANY BUTTON」を押した2回目のタップで、出たばかりのメニューを押さないようにする（ミリ秒） */
+const TAP_GUARD = 350;
 
 /** 音量の表示：■■■□□。0は「なし」 */
 function levelText(level: number): string {
@@ -26,12 +35,12 @@ function levelText(level: number): string {
 /** タイトル画面。背景はCanvas、文字とメニューはDOM（可読性とキーボード操作のため）。 */
 export function mountTitle(
   root: HTMLElement,
-  opts: { loaded: LoadResult; onNew: () => void; onContinue: (s: RunState) => void; onRecords: () => void },
+  opts: { loaded: LoadResult; /** メニューの前に「PRESS ANY BUTTON」を出す（GDD C123） */ gated: boolean; onNew: () => void; onContinue: (s: RunState) => void; onRecords: () => void },
   signal: AbortSignal,
 ): void {
   const saved = opts.loaded.run;
   root.innerHTML = `
-    <main class="screen title-screen">
+    <main class="screen title-screen${opts.gated ? ' gated' : ''}">
       <div class="scene-frame">
         <canvas class="scene" aria-hidden="true"></canvas>
         <div class="logo${HAS_TITLE_IMAGE ? ' visually-hidden' : ''}">
@@ -39,6 +48,8 @@ export function mountTitle(
           <p class="logo-sub">-狂人街-</p>
         </div>
       </div>
+      <div class="title-body">
+      ${opts.gated ? '<button type="button" class="press-any" aria-label="何かボタンを押すと始まる"><span lang="en">PRESS ANY BUTTON</span></button>' : ''}
       <div class="window menu-window">
         <h2 class="menu-head" hidden>オプション</h2>
         <ul class="menu" role="menu" aria-label="タイトルメニュー"></ul>
@@ -46,6 +57,7 @@ export function mountTitle(
       <div class="window message-window" hidden>
         <p class="message" aria-live="polite"></p>
         <span class="message-next" aria-hidden="true">▼</span>
+      </div>
       </div>
       <footer class="title-footer">
         <span>v${GAME_VERSION} ${PHASE}</span>
@@ -57,9 +69,10 @@ export function mountTitle(
   const canvas = root.querySelector<HTMLCanvasElement>('canvas.scene');
   const menuEl = root.querySelector<HTMLUListElement>('ul.menu');
   const headEl = root.querySelector<HTMLHeadingElement>('.menu-head');
+  const screenEl = root.querySelector<HTMLElement>('.title-screen');
   const messageWin = root.querySelector<HTMLDivElement>('.message-window');
   const messageEl = root.querySelector<HTMLParagraphElement>('.message');
-  if (!canvas || !menuEl || !headEl || !messageWin || !messageEl) throw new Error('タイトル画面の要素が見つかりません');
+  if (!canvas || !menuEl || !headEl || !screenEl || !messageWin || !messageEl) throw new Error('タイトル画面の要素が見つかりません');
 
   // 背景のアニメーション
   const scene = new TitleScene(canvas);
@@ -124,65 +137,20 @@ export function mountTitle(
   };
   const mainItems: MenuItem[] = [
     {
-      id: 'continue',
-      label: 'つづきから',
-      enabled: () => saved !== null,
-      run: () => saved && opts.onContinue(saved),
-    },
-    {
       id: 'new',
       label: 'はじめから',
       enabled: () => true,
       run: () => {
-        if (saved && !window.confirm('保存中のランは消えます。はじめからにしますか？')) return;
-        opts.onNew();
+        if (!saved) opts.onNew();
+        else void ask(root, { title: 'はじめから', text: '保存してある続きは、消えます。\nはじめから遊びますか？', yes: '消してはじめる', no: 'やめる' }, signal).then((yes) => (yes ? opts.onNew() : focusItem(cursor)));
       },
     },
-    {
-      id: 'records',
-      label: '記録（図鑑・結末・解放）',
-      enabled: () => true,
-      run: () => opts.onRecords(),
-    },
-    {
-      id: 'export',
-      label: '書き出す（ファイルに保存）',
-      enabled: () => saved !== null,
-      run: () => {
-        if (!saved) return;
-        exportRun(saved);
-        showMessage(SAVE_NOTE);
-      },
-    },
-    {
-      id: 'import',
-      label: '読み込む（ファイルから）',
-      enabled: () => true,
-      run: () => {
-        void pickImportFile().then(async (r) => {
-          if (signal.aborted || !r) return;
-          if ('error' in r) {
-            sfx.cancel();
-            showMessage(`読み込めませんでした。\n${r.error}`);
-            return;
-          }
-          if (saved && !window.confirm('いまの保存を、読み込んだランで置き換えますか？')) return;
-          if (!(await saveRun(r.run))) {
-            showMessage('保存に失敗しました。ブラウザの容量や設定を確認してください。');
-            return;
-          }
-          opts.onContinue(r.run);
-        });
-      },
-    },
-    {
-      id: 'options',
-      label: 'オプション',
-      enabled: () => true,
-      run: () => showItems(optionItems, 0),
-    },
+    { id: 'records', label: '記録', half: true, enabled: () => true, run: () => opts.onRecords() },
+    { id: 'options', label: 'オプション', half: true, enabled: () => true, run: () => showItems(optionItems, 0) },
   ];
-  /** 「オプション」の中。音量・演出・文字送り */
+  // 保存がないときは「つづきから」を出さない（はじめての人に、押せない項目を見せない）
+  if (saved) mainItems.unshift({ id: 'continue', label: 'つづきから', enabled: () => true, run: () => opts.onContinue(saved) });
+  /** 「オプション」の中。音量・演出・文字送り・保存の書き出しと読み込み */
   const optionItems: MenuItem[] = [
     {
       id: 'bgm',
@@ -204,6 +172,43 @@ export function mountTitle(
     { id: 'blink', label: '', enabled: () => settings.fx !== 'off', run: change(() => (settings.blink = !settings.blink)) },
     { id: 'dice', label: '', enabled: () => true, run: change(() => (settings.dice = !settings.dice)) },
     { id: 'text', label: '', enabled: () => true, run: change(() => (settings.fastText = !settings.fastText)) },
+    {
+      id: 'export',
+      label: '書き出す',
+      half: true,
+      enabled: () => saved !== null,
+      run: () => {
+        if (!saved) return;
+        exportRun(saved);
+        showMessage(SAVE_NOTE);
+      },
+    },
+    {
+      id: 'import',
+      label: '読み込む',
+      half: true,
+      enabled: () => true,
+      run: () => {
+        void pickImportFile().then(async (r) => {
+          if (signal.aborted || !r) return;
+          if ('error' in r) {
+            sfx.cancel();
+            showMessage(`読み込めませんでした。\n${r.error}`);
+            return;
+          }
+          if (saved && !(await ask(root, { title: '読み込む', text: 'いまの保存は消えて、\n読み込んだ続きに置きかわります。', yes: '置きかえる', no: 'やめる' }, signal))) {
+            focusItem(cursor);
+            return;
+          }
+          if (signal.aborted) return;
+          if (!(await saveRun(r.run))) {
+            showMessage('保存に失敗しました。ブラウザの容量や設定を確認してください。');
+            return;
+          }
+          opts.onContinue(r.run);
+        });
+      },
+    },
     { id: 'back', label: 'もどる', enabled: () => true, run: () => closeOptions() },
   ];
   let items = mainItems;
@@ -226,7 +231,7 @@ export function mountTitle(
     if (kind === 'sfx') sfx.decide();
   }
 
-  let cursor = saved ? 0 : 1;
+  let cursor = 0;
   const buttons: HTMLButtonElement[] = [];
 
   const labelOf = (item: MenuItem): string => {
@@ -241,25 +246,55 @@ export function mountTitle(
     return item.label;
   };
 
+  /** 「つづきから」：顔・名前・レベル・日時・部品の数 */
+  const fillCard = (btn: HTMLButtonElement, run: RunState): void => {
+    const card = saveCard(run, CONTENT);
+    btn.classList.add('save-card');
+    const img = document.createElement('img');
+    img.alt = '';
+    const show = (): void => {
+      const src = closeFaceUrl(card.characterId);
+      if (src) img.src = src;
+    };
+    show();
+    void Promise.all([artReady, bustReady(card.characterId)]).then(show);
+    const text = document.createElement('span');
+    for (const [cls, line] of [['sc-title', 'つづきから'], ['', card.who], ['', `${card.when}　${card.parts}`]]) {
+      const row = document.createElement('span');
+      if (cls) row.className = cls;
+      row.textContent = line ?? '';
+      text.appendChild(row);
+    }
+    btn.replaceChildren(img, text);
+  };
+
   const render = (): void => {
     menuEl.innerHTML = '';
-    menuEl.setAttribute('aria-label', items === optionItems ? 'オプション' : 'タイトルメニュー');
-    headEl.hidden = items !== optionItems;
+    const inOptions = items === optionItems;
+    menuEl.setAttribute('aria-label', inOptions ? 'オプション' : 'タイトルメニュー');
+    headEl.hidden = !inOptions;
+    // オプションでは絵をしまって、項目を1画面に収める
+    screenEl.classList.toggle('in-options', inOptions);
     buttons.length = 0;
     items.forEach((item, index) => {
       const li = document.createElement('li');
       li.setAttribute('role', 'none');
+      if (item.half) li.className = 'half';
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.setAttribute('role', 'menuitem');
       btn.className = 'menu-item';
       btn.textContent = labelOf(item);
+      if (item.id === 'continue' && saved) fillCard(btn, saved);
+      if (item.id === 'records') btn.setAttribute('aria-label', '記録（図鑑・結末・解放）');
+      if (item.id === 'export' || item.id === 'import') btn.setAttribute('aria-label', item.id === 'export' ? '保存をファイルに書き出す' : 'ファイルから保存を読み込む');
       if (item.id === 'bgm' || item.id === 'sfx') {
         btn.setAttribute('aria-label', `${item.id === 'bgm' ? 'BGM' : '効果音'}の音量 ${settings[item.id]}／${LEVEL_MAX}（左右キーで変える）`);
       }
       btn.disabled = !item.enabled();
       btn.setAttribute('aria-current', index === cursor ? 'true' : 'false');
-      btn.addEventListener('mouseenter', () => {
+      // mouseenter は、止まっているマウスの下に項目が出ただけでも起きるので使わない
+      btn.addEventListener('mousemove', () => {
         if (!btn.disabled && cursor !== index) {
           cursor = index;
           updateCursor();
@@ -286,7 +321,9 @@ export function mountTitle(
     buttons[index]?.focus({ preventScroll: true });
   };
 
+  let openedAt = Number.NEGATIVE_INFINITY;
   const select = (index: number): void => {
+    if (performance.now() - openedAt < TAP_GUARD) return;
     const item = items[index];
     if (!item || !item.enabled()) {
       sfx.cancel();
@@ -311,8 +348,14 @@ export function mountTitle(
     }
   };
 
+  /** 上下：横に並んだ2つは、1段として動く */
+  const moveRow = (d: number): void => {
+    const pair = items[cursor]?.half && items[cursor + d]?.half && items[cursor + d]?.enabled();
+    move(pair ? d * 2 : d);
+  };
+
   window.addEventListener('keydown', (e) => {
-    if (signal.aborted) return;
+    if (signal.aborted || pressEl) return;
     if (!messageWin.hidden) {
       if (['Enter', ' ', 'z', 'Z', 'Escape', 'x', 'X'].includes(e.key)) {
         e.preventDefault();
@@ -325,13 +368,13 @@ export function mountTitle(
       case 'w':
       case 'W':
         e.preventDefault();
-        move(-1);
+        moveRow(-1);
         break;
       case 'ArrowDown':
       case 's':
       case 'S':
         e.preventDefault();
-        move(1);
+        moveRow(1);
         break;
       case 'ArrowLeft':
       case 'ArrowRight':
@@ -340,10 +383,10 @@ export function mountTitle(
       case 'd':
       case 'D': {
         const item = items[cursor];
-        if (item?.adjust) {
-          e.preventDefault();
-          item.adjust(e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' ? -1 : 1);
-        }
+        const d = /^(ArrowLeft|a)$/i.test(e.key) ? -1 : 1;
+        e.preventDefault();
+        if (item?.adjust) item.adjust(d);
+        else if (item?.half && items[cursor + d]?.half) move(d);
         break;
       }
       case 'Escape':
@@ -370,12 +413,53 @@ export function mountTitle(
     }
   }, { signal });
 
+  /** メニューを出す。保存についてのお知らせがあれば、先に見せる */
+  const openMenu = (): void => {
+    focusItem(cursor);
+    if (opts.loaded.fromBackup) showMessage('保存データが壊れていたため、1つ前の保存から戻しました。');
+    else if (opts.loaded.problem) showMessage(`保存データを読めませんでした。\n${opts.loaded.problem}`);
+  };
+
+  // PRESS ANY BUTTON：どこを押しても、どのキーでも進む
+  let pressEl = root.querySelector<HTMLButtonElement>('.press-any');
+  const pass = (): void => {
+    if (!pressEl) return;
+    pressEl.remove();
+    pressEl = null;
+    openedAt = performance.now();
+    screenEl.classList.remove('gated');
+    sfx.decide();
+    openMenu();
+  };
+  if (pressEl) {
+    if (settings.fx === 'off' || !settings.blink) pressEl.classList.add('still');
+    const gate = new AbortController();
+    signal.addEventListener('abort', () => gate.abort(), { signal: gate.signal });
+    const on = <K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void): void => window.addEventListener(type, fn, { signal: gate.signal });
+    const done = (): void => {
+      gate.abort();
+      pass();
+    };
+    on('click', done);
+    // キーは、押して離したところで進む（押しっぱなしのキーが、メニューの「決定」にならないように）
+    let held: string | null = null;
+    on('keydown', (e) => {
+      if (IGNORED_KEYS.has(e.key) || /^F\d+$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      if (!e.repeat) held = e.key;
+    });
+    on('keyup', (e) => {
+      if (held === null || held !== e.key) return;
+      e.preventDefault();
+      done();
+    });
+  }
+
   render();
-  focusItem(cursor);
+  if (pressEl) pressEl.focus({ preventScroll: true });
+  else openMenu();
   playMusic('title');
   setRain('off');
-  if (opts.loaded.fromBackup) showMessage('保存データが壊れていたため、1つ前の保存から戻しました。');
-  else if (opts.loaded.problem) showMessage(`保存データを読めませんでした。\n${opts.loaded.problem}`);
 }
 
 const SAVE_NOTE =

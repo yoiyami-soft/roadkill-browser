@@ -49,10 +49,14 @@ function recordProgress(run: RunState): string[] {
   return r.newlyUnlocked;
 }
 
+/** 「PRESS ANY BUTTON」は、開いたときに1回だけ（途中でタイトルに戻ったときは、すぐメニューを出す） */
+let gate = true;
 function showTitle(): void {
   const signal = next();
+  const gated = gate;
+  gate = false;
   void Promise.all([loadRun(), metaReady]).then(([loaded]) => {
-    if (!signal.aborted) mountTitle(app, { loaded, onNew: showSelect, onContinue: showGame, onRecords: showRecords }, signal);
+    if (!signal.aborted) mountTitle(app, { loaded, gated, onNew: showSelect, onContinue: showGame, onRecords: showRecords }, signal);
   });
 }
 

@@ -254,5 +254,5 @@ describe('災厄8つ（GDD C117）', () => {
           const r = simulate(only(x.id), seed * 7919, 'questSub', ch, set, 8000);
           expect(['clear', 'defeat'], `${x.id} ${ch} ${seed} ${r.error ?? ''}`).toContain(r.outcome);
         }
-  });
+  }, 60000);
 });

@@ -461,11 +461,6 @@ body {
   font-size: 1.2em;
   color: var(--paper);
 }
-.queue {
-  margin-top: 4px;
-  color: var(--dim);
-}
-
 /* ---- キャラ選択 ---- */
 .select-title {
   margin: 8px 0 0;
@@ -509,8 +504,7 @@ body {
   color: var(--dim);
 }
 p.ch-quote,
-.select-detail p.ch-quote,
-.pv-fold-body p.ch-quote {
+.select-detail p.ch-quote {
   margin: 10px 0;
   font-size: 1.1em;
   font-weight: 700;
@@ -522,8 +516,7 @@ p.ch-quote,
   display: inline-block;
 }
 .ch-profile p,
-.select-detail .ch-profile p,
-.pv-fold-body .ch-profile p {
+.select-detail .ch-profile p {
   margin: 0 0 8px;
   line-height: 1.65;
 }
@@ -1167,30 +1160,9 @@ button.chip.meal:focus-visible {
 .ap-bar i.on {
   background: var(--ink);
 }
-.queue {
-  margin-top: 8px;
-  padding: 8px 10px;
-}
-.q-head {
-  margin-bottom: 4px;
-}
 .q-empty {
   color: var(--dim);
   font-size: 0.9em;
-}
-.q-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 32px;
-}
-.q-del {
-  all: unset;
-  cursor: pointer;
-  min-width: 36px;
-  min-height: 32px;
-  text-align: center;
-  font-size: 18px;
 }
 .answer-box {
   border-style: dashed;
@@ -1408,7 +1380,6 @@ button.chip.meal:focus-visible {
 .cb-head,
 .cb-enemies,
 .cb-status,
-.cb-mid,
 .map-head {
   display: none;
 }
@@ -1416,32 +1387,45 @@ button.chip.meal:focus-visible {
   display: none;
 }
 
-/* ---- 戦闘専用 ---- */
+/* ---- 戦闘専用（GDD C118）：1画面に収める。余った高さは、敵の絵が使う ---- */
 .game-screen[data-view='combat'] {
   gap: 6px;
-  /* 下のタブ（56px）と、ターン実行の操作領域のぶん */
-  padding-bottom: calc(132px + env(safe-area-inset-bottom));
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: 6px;
+  /* 下のタブ（56px）と、行動予約・ターン実行の帯のぶん */
+  padding-bottom: calc(198px + env(safe-area-inset-bottom));
+}
+.game-screen[data-view='combat'] > * {
+  flex: none;
 }
 .game-screen[data-view='combat'] .hud,
-.game-screen[data-view='combat'] .scene-head {
+.game-screen[data-view='combat'] .scene-card,
+.game-screen[data-view='combat'] .text-window {
   display: none;
 }
-.game-screen[data-view='combat'] .cb-head {
-  display: block;
-  padding: 6px 10px 8px;
+.game-screen[data-view='combat'] .cmd-window {
+  padding: 0;
 }
-.cb-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: 2px;
-  margin-bottom: 4px;
-  font-size: clamp(12px, 3.3vw, 14px);
+/* 上の欄：ターンと、体力・精神・絶望を1行に */
+.game-screen[data-view='combat'] .cb-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
 }
 .cb-turn {
-  font-size: clamp(16px, 4.4vw, 19px);
+  padding-right: 10px;
+  border-right: 1px solid var(--ink);
+  text-align: center;
+  font-size: clamp(15px, 4.2vw, 18px);
+  line-height: 1.1;
   font-weight: 700;
+}
+.cb-turn small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
 }
 .cb-vitals {
   display: grid;
@@ -1451,109 +1435,221 @@ button.chip.meal:focus-visible {
 .cb-vitals .bar-row {
   font-size: clamp(11px, 3.1vw, 14px);
 }
-.game-screen[data-view='combat'] .scene-card {
-  display: none;
-}
-/* ---- 敵の欄：狙う相手の切り替え（複数のとき）と、絵と情報を1枚にしたパネル ---- */
+/* 敵の欄は枠を作らず、中の絵とくわしい欄を、そのまま画面の並びに入れる */
 .game-screen[data-view='combat'] .cb-enemies {
+  display: contents;
+}
+.foe-art,
+.cbp-art {
+  position: relative;
+  overflow: hidden;
+  background: var(--g0);
+}
+/* 絵は欄いっぱいに広げる。はみ出す分は、顔が残るように下と左右を切る */
+.foe-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+/* ---- 敵が2体から：横に並べて、絵を押して狙う ---- */
+.cb-stage {
+  flex: 1 1 auto !important;
   display: grid;
-  gap: 6px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  max-height: 320px;
 }
-.cb-enemies:empty {
-  display: none !important;
-}
-.cb-targets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.cb-target {
+.cb-foe {
   all: unset;
   box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1 1 0;
+  display: grid;
+  grid-template-rows: minmax(76px, 1fr) auto;
   min-width: 0;
-  min-height: 44px;
-  padding: 0 10px;
   border: 2px solid var(--ink);
-  border-radius: 0;
   background: var(--card);
   color: var(--ink);
   font-family: var(--font);
-  font-size: clamp(13px, 3.8vw, 16px);
-  line-height: 1.2;
   cursor: pointer;
 }
-.cb-target:hover {
-  background: var(--g0);
-}
-.cb-target:focus-visible {
+.cb-foe:focus-visible {
   outline: 2px dashed var(--ink);
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
 /* 選んでいる相手：黒い二重の枠（装備画面と同じ） */
-.cb-target.selected {
-  border-width: 3px;
+.cb-foe.selected {
   box-shadow:
-    0 0 0 2px var(--bg),
-    0 0 0 5px var(--ink);
+    0 0 0 1px var(--bg),
+    0 0 0 4px var(--ink);
 }
-.ct-name {
+.foe-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 2px 6px;
+  background: var(--ink);
+  color: var(--g0);
+  font-size: clamp(12px, 3.5vw, 15px);
+  line-height: 1.35;
   font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-.cbp-intent .danger {
-  color: var(--accent);
+.cb-foe.selected .foe-name {
+  background: var(--g0);
+  color: var(--ink);
 }
-.cb-panel.card {
+.foe-tags {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  gap: 2px;
+}
+.foe-tags span {
+  padding: 1px 5px;
+  background: var(--g0);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.foe-tags .hot {
+  background: var(--red);
+  color: var(--g0);
+}
+.foe-body {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 4px;
+  padding: 5px 6px 6px;
+  border-top: 2px solid var(--ink);
+}
+.foe-hp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(12px, 3.4vw, 14px);
+  line-height: 1.2;
+}
+.foe-hp .bar {
+  display: block;
+  height: 9px;
+  margin: 0;
+}
+.foe-hp b {
+  font-size: 1.2em;
+}
+.foe-hp small {
+  font-size: 1em;
+}
+.foe-next {
+  justify-self: start;
+  font-size: clamp(12px, 3.5vw, 15px);
+  line-height: 1.35;
+  font-weight: 700;
+}
+.foe-next.danger {
+  padding: 0 5px;
+  background: var(--ink);
+  color: var(--g0);
+}
+.cb-stage.n3 .foe-hp small,
+.cb-stage.n4 .foe-hp small {
+  display: none;
+}
+.cb-stage.n3,
+.cb-stage.n4 {
+  gap: 7px;
+}
+@media (max-width: 599px) {
+  .cb-stage.n3 .foe-next,
+  .cb-stage.n4 .foe-next {
+    font-size: 12px;
+  }
+  .cb-stage.n3 .foe-next.danger,
+  .cb-stage.n4 .foe-next.danger {
+    padding: 0 3px;
+  }
+  .cb-stage.n4 .foe-body {
+    padding: 4px;
+  }
+}
+/* 次の動きの前の矢印（せまい欄では、反転した札に付けない） */
+.cb-stage.n2 .foe-next::before,
+.cb-stage.n3 .foe-next:not(.danger)::before,
+.cb-stage.n4 .foe-next:not(.danger)::before {
+  content: '→';
+}
+/* 選んだ1体のくわしい欄 */
+.cb-detail.card {
+  margin: 0;
+  padding: 3px 9px 5px;
+  font-size: clamp(12px, 3.4vw, 14px);
+  line-height: 1.4;
+}
+.cbd-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+/* 次の動きの様子と台詞：いつも2行分を空ける（相手を替えても、下のボタンが動かないように） */
+.cbd-line {
+  min-height: 2.8em;
+}
+.cbd-sign {
+  margin-right: 0.3em;
+}
+/* ---- 敵が1体：左に絵、右に情報 ---- */
+.cb-panel.card {
+  flex: 1 1 auto !important;
+  display: grid;
+  grid-template-columns: clamp(118px, 41%, 230px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 190px;
+  max-height: 340px;
+  margin: 0;
   padding: 0;
   overflow: hidden;
 }
+.cb-panel.card.open {
+  max-height: none;
+}
 .cbp-art {
   border-right: 2px solid var(--ink);
-  /* 絵の紙の色（INK.paper）と同じにして、絵の上の余白とつなげる */
-  background: var(--g0);
-  display: grid;
-  place-items: center;
-}
-/* 256×384の絵を半分（2:3のまま）。スマホの2倍の画面では元の画素のまま映る */
-.cbp-canvas {
-  display: block;
-  width: 128px;
-  height: 192px;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
 }
 .cbp-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
-  padding: 6px 10px 6px;
+  padding: 7px 10px 4px;
   font-size: clamp(12px, 3.4vw, 14px);
   line-height: 1.35;
 }
 .cbp-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
   font-size: clamp(16px, 4.8vw, 20px);
   font-weight: 700;
   line-height: 1.2;
 }
-.cbp-hp {
-  text-align: right;
-  font-size: clamp(12px, 3.4vw, 14px);
+.cb-detail .cbp-name {
+  font-size: clamp(15px, 4.2vw, 18px);
 }
-.cbp-hp b {
-  font-size: 1.3em;
-}
-.cbp-info .cbp-bar {
-  height: 9px;
-  margin: 0 0 2px;
+.chip.boss {
+  padding: 1px 6px;
+  background: var(--ink);
+  color: var(--g0);
+  font-size: 12px;
+  line-height: 1.3;
 }
 .cbp-intent b {
   display: block;
@@ -1567,24 +1663,20 @@ button.chip.meal:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 0 8px;
-  font-size: 0.92em;
-}
-.cbp-row .bad {
-  color: var(--accent);
 }
 .cbp-line {
   color: var(--dim);
-  font-size: 0.92em;
 }
-/* エコーズの台詞：いつも2行分を空ける。行は「……」のところで変える */
+/* エコーズの台詞：1体の欄では、いつも2行分を空ける。行は「……」のところで変える */
+.cb-panel .cbp-line.voice {
+  min-height: 2.7em;
+}
 .cbp-line.voice {
   color: inherit;
-  min-height: 2.7em;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.cbp-line.voice,
-.cb-log {
+.cbp-line.voice {
   font-family: var(--font);
 }
 .voice .hot {
@@ -1617,15 +1709,26 @@ button.chip.meal:focus-visible {
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
-  margin-top: 2px;
+  position: relative;
+  min-height: 32px;
+  margin-top: auto;
   padding: 0 2px;
   border-top: 1px solid var(--ink);
-  border-bottom: 1px solid var(--ink);
   font-family: var(--font);
-  font-size: 0.92em;
   color: var(--ink);
   cursor: pointer;
+}
+/* 押せる範囲は44px以上 */
+.cbp-echo::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px -6px;
+}
+.cb-detail .cbp-echo {
+  flex: none;
+  min-height: 28px;
+  margin: 0;
+  border: 0;
 }
 .cbp-echo:hover {
   background: var(--g0);
@@ -1638,6 +1741,7 @@ button.chip.meal:focus-visible {
 .cbp-echo-body {
   grid-column: 1 / -1;
   border-top: 2px solid var(--ink);
+  background: var(--card);
   font-size: clamp(12px, 3.5vw, 15px);
   line-height: 1.45;
 }
@@ -1663,30 +1767,34 @@ button.chip.meal:focus-visible {
   color: var(--dim);
 }
 .cbp-echo-static {
-  margin-top: 2px;
-  padding: 4px 2px;
+  margin-top: auto;
+  padding: 6px 2px 4px;
   border-top: 1px solid var(--ink);
-  font-size: 0.92em;
 }
-/* 騒音は戦闘全体の値（どの敵を選んでも同じ） */
+.cb-detail .cbp-echo-static {
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  text-align: right;
+}
+/* 騒音は戦闘全体の値なので、敵の欄ではなく、状態と同じ行に置く */
 .cbp-noise {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
-  margin-top: auto;
-  padding-top: 4px;
+  justify-content: flex-end;
+  gap: 2px 6px;
 }
 .cbp-noise-label {
   font-weight: 700;
-  font-size: clamp(13px, 3.8vw, 16px);
+  font-size: clamp(12px, 3.4vw, 15px);
 }
 .noise-boxes {
   display: flex;
-  gap: 2px;
+  gap: 1px;
 }
 .noise-boxes i {
-  width: 9px;
+  width: 8px;
   height: 11px;
   border: 1px solid var(--ink);
   box-sizing: border-box;
@@ -1702,13 +1810,42 @@ button.chip.meal:focus-visible {
   color: var(--accent);
   font-size: 0.9em;
 }
-.game-screen[data-view='combat'] .cb-status:empty {
-  display: none;
-}
 .game-screen[data-view='combat'] .cb-status {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
+}
+.cb-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.cb-logbtn {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  min-height: 28px;
+  padding: 0 11px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  cursor: pointer;
+}
+/* 押せる範囲は44px以上 */
+.cb-logbtn::after {
+  content: '';
+  position: absolute;
+  inset: -14px -6px -8px;
+}
+.cb-logbtn:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
 }
 .cb-status .chip {
   display: inline-flex;
@@ -1720,58 +1857,65 @@ button.chip.meal:focus-visible {
 .cb-status .chip.alert {
   background: var(--accent);
 }
-.game-screen[data-view='combat'] .cmd-window {
-  padding: 0;
-}
-/* 行動予約 */
+/* 行動予約の帯：ターン実行のすぐ上。残りのAPと、予約した行動の札 */
 .queue.card {
   margin: 0;
-  padding: 6px 10px;
+}
+.cmd-foot .queue.card {
+  margin-bottom: 6px;
+  padding: 5px 8px 0;
+  border: 2px solid var(--ink);
 }
 .q-head {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0 8px;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  font-size: clamp(12px, 3.3vw, 14px);
-}
-.q-head b {
-  font-size: 1.3em;
-}
-.q-head > span:last-child {
-  margin-left: auto;
+  font-size: 13px;
+  line-height: 18px;
   white-space: nowrap;
 }
+.q-head b {
+  font-size: 17px;
+}
+.q-head .ap-bar {
+  flex: 1;
+  margin: 0;
+}
+/* 札は1行に並べ、入りきらない分は横に送る（帯の高さを変えない） */
 .q-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  margin-top: -5px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.queue .q-row {
-  justify-content: flex-start;
-  gap: 0;
-  min-height: 44px;
-  padding-left: 8px;
-  border: 1px solid var(--ink);
-  border-radius: 0;
-  background: var(--g0);
-  font-size: clamp(12px, 3.4vw, 15px);
-}
-.q-row small {
-  margin-left: 4px;
-  color: var(--dim);
-}
-.queue .q-del {
-  min-width: 40px;
-  min-height: 44px;
+.q-chip {
+  all: unset;
+  flex: none;
   display: grid;
-  place-items: center;
+  align-items: center;
+  min-width: 44px;
+  height: 44px;
+  font-family: var(--font);
+  font-size: 13px;
+  cursor: pointer;
 }
-.queue .q-del:focus-visible {
-  outline: 2px solid var(--ink);
+.q-chip > span {
+  padding: 5px 9px;
+  background: var(--ink);
+  color: var(--g0);
+  line-height: 18px;
+  white-space: nowrap;
+}
+.q-chip b {
+  margin-left: 8px;
+}
+.q-chip:focus-visible > span {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
 }
 /* 戦闘のコマンド：3列。APは2行目の頭に太字で */
 .cmds.grid3 {
@@ -1781,9 +1925,14 @@ button.chip.meal:focus-visible {
 .cmd.wide {
   grid-column: 1 / -1;
 }
+.game-screen[data-view='combat'] .cmds.grid3 {
+  align-content: start;
+  /* 「その他」と入れかえても、高さを変えない（--rows は、ふだんの行動の段の数） */
+  min-height: calc(var(--rows, 3) * 54px - 6px);
+}
 .cmds.grid3 .cmd {
-  padding: 4px 6px;
-  min-height: 52px;
+  padding: 3px 6px;
+  min-height: 48px;
   font-size: clamp(13px, 3.7vw, 16px);
   line-height: 1.25;
 }
@@ -2016,7 +2165,7 @@ details.plan > summary:focus-visible {
 }
 
 /* =================================================================
-   装備画面（data-view="equip"）：装備中3つ・所持品8マス・素材袋・下に詳しい欄
+   装備画面（data-view="equip"、GDD C119）：左に装備中・右に所持品、素材、下に詳しい欄。1画面に収める
    ================================================================= */
 .eq-head {
   display: none;
@@ -2046,48 +2195,34 @@ details.plan > summary:focus-visible {
   color: var(--g1);
   white-space: nowrap;
 }
+/* 画面の高さに合わせる。余った高さは、下の詳しい欄が使う */
+.game-screen[data-view='equip'] {
+  --row: 84px;
+  --pic: 48px;
+  --pic-eq: 36px;
+  gap: 6px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 560px;
+  padding-top: 6px;
+  padding-bottom: calc(62px + env(safe-area-inset-bottom));
+}
 .game-screen[data-view='equip'] .cmd-window {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   padding: 0;
 }
 .game-screen[data-view='equip'] .cmd-info {
+  flex: none;
   display: grid;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
 }
 .game-screen[data-view='equip'] .cmds:empty {
   display: none;
-}
-/* 見出しはカードの上に乗った「つまみ」の形 */
-.eq-sec.card {
-  position: relative;
-  margin-top: 26px;
-  padding: 8px;
-  border-top-left-radius: 0;
-}
-.eq-tab {
-  position: absolute;
-  left: -2px;
-  top: -28px;
-  margin: 0;
-  height: 28px;
-  padding: 0 14px;
-  line-height: 26px;
-  background: var(--card);
-  border: 2px solid var(--ink);
-  border-bottom: none;
-  border-radius: 0;
-  font-size: clamp(15px, 4.2vw, 18px);
-  font-weight: 700;
-}
-.eq-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.inv-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
 }
 .slot {
   all: unset;
@@ -2123,120 +2258,221 @@ details.plan > summary:focus-visible {
     0 0 0 2px var(--bg),
     0 0 0 5px var(--ink);
 }
-.slot-band {
-  align-self: stretch;
+.eq-box {
+  min-width: 0;
+  border: 2px solid var(--ink);
+  background: var(--card);
+}
+.eq-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  padding: 1px 8px;
   background: var(--ink);
   color: var(--card);
-  font-size: clamp(13px, 3.6vw, 15px);
+  font-size: 13px;
   font-weight: 700;
-  padding: 2px 0;
+  line-height: 20px;
+  white-space: nowrap;
 }
+.eq-bar small {
+  font-size: 12px;
+  font-weight: 400;
+}
+.eq-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 3fr);
+  gap: 6px;
+}
+.eq-cells {
+  display: grid;
+  grid-auto-rows: var(--row);
+  gap: 6px;
+  padding: 6px;
+}
+.eq-cells.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.eq-cells.many {
+  /* 4段を、3段ぶんの高さに入れる */
+  grid-auto-rows: calc((var(--row) * 3 - 6px) / 4);
+}
+.eq-slot,
+.inv-slot {
+  position: relative;
+  min-height: 0;
+  padding: 3px 2px 2px;
+  border-width: 2px;
+}
+.eq-slot {
+  padding-top: 0;
+}
+.slot-band {
+  align-self: stretch;
+  margin: 0 -2px;
+  border-bottom: 1px solid var(--ink);
+  background: var(--g1);
+  font-size: 11px;
+  line-height: 14px;
+}
+/* 名前が2行の時は、絵のほうが縮む */
 .slot-icon {
+  flex: 0 1 var(--pic);
+  min-height: 0;
   display: block;
-  width: 64px;
-  height: 64px;
-  margin-top: 4px;
+  width: var(--pic);
+  object-fit: contain;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-.slot-icon.empty-icon {
-  width: 44px;
-  height: 44px;
-  margin: 14px 0 6px;
-  border: 2px dashed var(--dim);
-  border-radius: 0;
+.eq-slot .slot-icon {
+  flex-basis: var(--pic-eq);
+  width: var(--pic-eq);
 }
 .slot-name {
+  flex: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   line-break: strict;
   text-wrap: balance;
-  font-size: clamp(12px, 3.4vw, 14px);
-  line-height: 1.25;
+  font-size: 12px;
+  line-height: 1.15;
   word-break: break-all;
 }
-.slot-sub {
-  font-size: clamp(10px, 2.9vw, 12px);
-  color: var(--dim);
+/* 耐久・個数・大事な物の札 */
+.slot-num {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 4px;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 11px;
+  line-height: 15px;
 }
-.slot.none .slot-name {
-  color: var(--dim);
+.eq-slot .slot-num {
+  top: 15px;
 }
-.eq-slot {
-  min-height: 130px;
-}
-.inv-slot {
-  min-height: 112px;
-  padding-top: 4px;
-}
+.eq-slot.none,
 .slot.vacant {
   border-style: dashed;
   border-color: var(--dim);
   color: var(--dim);
+}
+.eq-slot.none .slot-name,
+.vacant .slot-name {
+  margin: auto;
+}
+.slot.vacant {
   cursor: default;
   background: transparent;
 }
+.game-screen[data-view='equip'] .slot.selected {
+  border-width: 2px;
+  box-shadow:
+    0 0 0 1px var(--card),
+    0 0 0 4px var(--ink);
+  z-index: 1;
+}
 .slot.candidate {
-  background: var(--g0);
+  outline: 3px dashed var(--ink);
+  outline-offset: -6px;
 }
-.slot-mark {
-  font-size: 10px;
-  font-weight: 400;
-  background: var(--ink);
-  color: var(--card);
-  padding: 0 4px;
-  border-radius: 0;
-}
-.eq-summary {
-  margin-top: 6px;
-  border: 1px solid var(--ink);
-  border-radius: 0;
-  padding: 4px 6px;
-  text-align: center;
-  font-size: clamp(12px, 3.4vw, 14px);
+.slot.candidate:focus-visible {
+  outline-offset: 2px;
 }
 .mat-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px;
 }
 .mat-slot {
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 4px 10px 4px 6px;
+  gap: 0 2px;
+  min-height: 44px;
+  padding: 2px 3px;
+  border-width: 1px;
 }
 .mat-icon {
-  width: 32px;
-  height: 32px;
-  flex: none;
+  width: 24px;
+  height: 24px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-.mat-slot .slot-name {
-  text-align: left;
-}
 .mat-qty {
-  margin-left: auto;
-  font-size: clamp(13px, 3.6vw, 15px);
+  text-align: right;
+  font-size: 14px;
 }
-.eq-none {
-  margin: 4px 2px;
+.mat-slot .slot-name {
+  grid-column: 1 / -1;
+  display: block;
+  font-size: 11px;
+  white-space: nowrap;
 }
-/* 下の詳しい欄：下のタブのすぐ上に貼りつく（スクロールしても操作できる） */
+.mat-slot.zero {
+  border-color: var(--dim);
+  color: var(--dim);
+  cursor: default;
+}
+.mat-slot.zero .mat-icon {
+  opacity: 0.4;
+}
+.eq-unfold.slot {
+  display: none;
+}
+/* 下の詳しい欄：残りの高さを全部使う。選ぶ物が変わっても、大きさは変わらない */
 .game-screen[data-view='equip'] .cmd-foot {
-  position: sticky;
-  bottom: calc(56px + env(safe-area-inset-bottom));
-  z-index: 9;
-  margin-top: 10px;
-  padding: 6px 0 4px;
-  background: var(--bg);
+  flex: 1;
+  min-height: 0;
+  display: flex;
 }
-.eq-detail.card {
-  padding: 8px 10px;
+.eq-detail {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--ink);
+  background: var(--card);
+}
+.eq-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 9px 3px;
+}
+/* 続きがある印。字に重ならないように、ボタンの上のふち（ボタンがなければ、欄の下のふち）に付ける */
+.eq-actions {
   position: relative;
 }
-.eq-detail.card:has(.eq-close) :is(.detail-text, .eq-note) {
-  padding-right: 36px;
+.eq-detail.more:not(:has(.eq-actions))::after,
+.eq-detail.more .eq-actions::before {
+  content: '▼';
+  position: absolute;
+  left: calc(50% - 12px);
+  bottom: -3px;
+  z-index: 1;
+  width: 24px;
+  border: 1px solid var(--card);
+  background: var(--ink);
+  color: var(--card);
+  font-size: 10px;
+  line-height: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+.eq-detail.more .eq-actions::before {
+  top: -4px;
+  bottom: auto;
+}
+.eq-detail:has(.eq-close) :is(.detail-text, .eq-note) {
+  padding-right: 32px;
 }
 /* 説明の欄の右上の「×」。見た目は小さく、押せる広さは44px */
 .eq-close {
@@ -2267,43 +2503,76 @@ details.plan > summary:focus-visible {
 }
 .eq-detail-body {
   display: flex;
-  gap: 10px;
+  gap: 9px;
   align-items: flex-start;
 }
 .detail-icon {
   flex: none;
-  width: 64px;
-  height: 64px;
-  padding: 2px;
+  width: 48px;
+  height: 48px;
   box-sizing: content-box;
   border: 2px solid var(--ink);
-  border-radius: 0;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-span.detail-icon.empty-icon {
-  border-style: dashed;
-  border-color: var(--dim);
-}
 .detail-text {
   min-width: 0;
-  padding-left: 10px;
-  border-left: 1px solid var(--ink);
 }
 .detail-name {
-  font-size: clamp(15px, 4.4vw, 19px);
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.3;
 }
 .detail-desc {
-  margin-top: 2px;
-  font-size: clamp(12px, 3.4vw, 14px);
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.4;
 }
 .detail-hint {
-  font-size: clamp(12px, 3.4vw, 14px);
+  margin: 4px 0 0;
+  font-size: 12px;
   color: var(--dim);
   line-height: 1.5;
+}
+/* いまの装備とくらべた数字。悪くなる所は、白黒を反転させる */
+.gear-head {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding-top: 2px;
+  border-top: 1px dashed var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+.gear-head small {
+  font-size: 11px;
+}
+.gear-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px 12px;
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 17px;
+}
+.gear-rows div {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  white-space: nowrap;
+}
+.gear-rows dt {
+  color: var(--dim);
+}
+.gear-rows dd {
+  position: relative;
+  margin: 0;
+  font-weight: 700;
+}
+.gear-rows .worse {
+  padding: 0 4px;
+  background: var(--ink);
+  color: var(--card);
 }
 .eq-note {
   margin-bottom: 6px;
@@ -2323,35 +2592,113 @@ span.detail-icon.empty-icon {
   font-weight: 700;
 }
 .foot-cmds.eq-actions {
-  margin-top: 8px;
+  flex: none;
+  gap: 6px;
+  padding: 3px 9px 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.eq-actions.n2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.eq-actions .cmd {
-  min-height: 48px;
+.eq-actions.n2.lead {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
-@media (max-width: 359px) {
-  .slot-icon {
-    width: 48px;
-    height: 48px;
+.eq-actions.n3 {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+}
+.eq-actions .cmd {
+  min-height: 46px;
+}
+@media (max-height: 700px) {
+  .game-screen[data-view='equip'] {
+    --row: 74px;
+    --pic: 36px;
+    --pic-eq: 28px;
   }
-  .eq-slot {
-    min-height: 112px;
+  /* 物を選んでいるあいだは、素材を1行にたたむ */
+  .eq-picked .eq-mats > :not(.eq-unfold) {
+    display: none;
   }
-  .inv-slot {
-    min-height: 96px;
+  .eq-picked .eq-unfold.slot {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 0;
+    display: flex;
+    background: var(--ink);
+    color: var(--card);
+    font-size: 13px;
   }
-  .inv-grid,
-  .eq-row {
-    gap: 4px;
+}
+@media (max-height: 620px) {
+  .game-screen[data-view='equip'] {
+    --row: 62px;
+    --pic: 26px;
+    --pic-eq: 20px;
   }
   .detail-icon {
-    width: 48px;
-    height: 48px;
+    width: 32px;
+    height: 32px;
+  }
+  /* 10個より多い時は、絵を省いて名前だけにする */
+  .many .slot-icon {
+    display: none;
+  }
+  .many .slot-name {
+    margin-top: auto;
+  }
+  .gear-head {
+    height: 0;
+    overflow: hidden;
+    padding: 0;
+  }
+}
+@media (min-width: 600px) and (min-height: 780px) {
+  .game-screen[data-view='equip'] {
+    --row: 96px;
+    --pic: 56px;
+    --pic-eq: 48px;
+  }
+  .game-screen[data-view='equip'] :is(.slot-name, .detail-desc, .detail-hint, .gear-rows) {
+    font-size: 14px;
+  }
+}
+@media (min-width: 600px) {
+  .gear-rows {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+@media (max-width: 359px) {
+  .eq-cells {
+    gap: 5px;
+    padding: 5px;
+  }
+  .slot-name,
+  .mat-slot .slot-name {
+    font-size: 11px;
+  }
+  .mat-slot {
+    padding: 2px 1px;
+  }
+  .mat-grid {
+    gap: 3px;
+    padding: 4px;
+  }
+  .gear-rows {
+    gap: 2px 8px;
+    font-size: 11px;
+  }
+  .gear-rows .worse {
+    padding: 0 2px;
   }
 }
 
 /* =================================================================
-   人物画面（data-view="person"）：本人／仲間のタブ。装備画面と同じ枠と色
+   人物画面（data-view="person"、GDD C120）：能力・状態・過去・仲間の4ページ。装備画面と同じ枠で、1画面に収める
    ================================================================= */
 .game-screen[data-view='person'] .hud,
 .game-screen[data-view='person'] .scene-card,
@@ -2368,16 +2715,38 @@ span.detail-icon.empty-icon {
   border-radius: 0;
   padding: 6px 12px;
 }
-.game-screen[data-view='person'] .cmd-window {
+:is(.game-screen[data-view='person'], .game-screen[data-view='record'], .game-screen[data-view='notebook']) {
+  gap: 6px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 560px;
+  padding-top: 6px;
+  padding-bottom: calc(62px + env(safe-area-inset-bottom));
+}
+:is(.game-screen[data-view='person'], .game-screen[data-view='record'], .game-screen[data-view='notebook']) .cmd-window {
+  flex: 1;
+  min-height: 0;
+  display: flex;
   padding: 0;
 }
-.game-screen[data-view='person'] .cmd-info {
-  display: grid;
-  gap: 8px;
+:is(.game-screen[data-view='person'], .game-screen[data-view='record'], .game-screen[data-view='notebook']) .cmd-info {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   margin: 0;
 }
-.game-screen[data-view='person'] .cmds:empty,
-.game-screen[data-view='person'] .cmd-foot:empty {
+:is(.game-screen[data-view='person'], .game-screen[data-view='record'], .game-screen[data-view='notebook']) .cmd-info > * {
+  flex: none;
+}
+:is(.game-screen[data-view='person'], .game-screen[data-view='record'], .game-screen[data-view='notebook']) .cmd-info > .pv-pane {
+  flex: 1;
+  min-height: 0;
+}
+:is(.game-screen[data-view='person'], .game-screen[data-view='record'], .game-screen[data-view='notebook']) .cmds:empty,
+:is(.game-screen[data-view='person'], .game-screen[data-view='record'], .game-screen[data-view='notebook']) .cmd-foot:empty {
   display: none;
 }
 .pv-btn {
@@ -2418,260 +2787,45 @@ span.detail-icon.empty-icon {
   color: var(--card);
   box-shadow: inset 0 -4px 0 var(--card), inset 0 -6px 0 var(--ink);
 }
-/* 顔・名前・レベル */
-.pv-profile.card {
-  padding: 10px;
+/* 4つのページのボタン */
+.pv-tabs.four {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
 }
-.pv-top {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
+.pv-tabs.four .pv-tab {
+  gap: 5px;
+  min-height: 44px;
+  font-size: 15px;
+  letter-spacing: 0.05em;
 }
-.pv-face {
-  flex: none;
-  /* 枠は外側に付ける（絵が半端な大きさに縮んで、網点がむらにならないように） */
-  box-sizing: content-box;
-  width: 144px;
-  height: 144px;
-  border: 2px solid var(--ink);
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-.pv-id {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-  align-content: start;
-}
-.pv-name {
-  font-size: clamp(20px, 6vw, 26px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.04em;
-}
-.pv-job {
-  font-size: clamp(12px, 3.5vw, 15px);
-}
-.pv-lv {
-  margin-top: 2px;
-  font-size: clamp(16px, 4.6vw, 20px);
-}
-.pv-lv b {
-  font-size: clamp(22px, 6.4vw, 28px);
-}
-.pv-up {
-  margin-left: 8px;
-  font-size: clamp(11px, 3vw, 13px);
+.pv-count {
+  min-width: 18px;
   background: var(--ink);
   color: var(--card);
-  padding: 0 4px;
-  vertical-align: middle;
-}
-.pv-xp {
-  font-size: clamp(12px, 3.4vw, 14px);
-}
-.pv-id .bar {
-  height: 10px;
-  margin: 1px 0;
-}
-.pv-vitals {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 10px;
-  border-top: 2px solid var(--ink);
-  padding-top: 6px;
-}
-.pv-vital {
-  min-width: 0;
-  padding: 0 8px;
-}
-.pv-vital + .pv-vital {
-  border-left: 2px solid var(--ink);
-}
-.pv-vital-label {
-  font-size: clamp(13px, 3.6vw, 15px);
-}
-.pv-vital-num {
+  font-size: 13px;
+  line-height: 18px;
   text-align: center;
-  font-size: clamp(13px, 3.6vw, 15px);
-  white-space: nowrap;
+  letter-spacing: 0;
 }
-.pv-vital-num b {
-  font-size: clamp(18px, 5.2vw, 22px);
-}
-.pv-vital .bar {
-  height: 10px;
-}
-/* 能力値（2列×3段） */
-.pv-stat-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin: -8px;
-}
-.pv-stat {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 48px;
-  padding: 6px 12px;
-  border-top: 2px solid var(--ink);
-}
-.pv-stat:nth-child(-n + 2) {
-  border-top: none;
-}
-.pv-stat:nth-child(odd) {
-  border-right: 2px solid var(--ink);
-}
-.pv-stat-name {
-  font-size: clamp(15px, 4.4vw, 19px);
-  font-weight: 700;
-  line-height: 1.2;
-}
-.pv-stat-notes {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 6px;
-  font-size: clamp(11px, 3vw, 13px);
-  font-weight: 400;
-}
-.pv-stat-notes .bad {
-  color: var(--accent);
-}
-.pv-stat-val {
-  font-size: clamp(24px, 7vw, 30px);
-  font-weight: 700;
-}
-/* 特性 */
-.pv-trait + .pv-trait {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px dashed var(--ink);
-}
-.pv-trait-name {
-  font-size: clamp(15px, 4.4vw, 19px);
-  font-weight: 700;
-}
-.pv-trait-desc {
-  font-size: clamp(12px, 3.5vw, 15px);
-  line-height: 1.5;
-}
-.pv-tag {
-  display: inline-block;
-  margin-right: 6px;
-  padding: 0 4px;
-  border: 1px solid var(--ink);
-  font-size: 11px;
-  font-weight: 400;
-  vertical-align: middle;
-}
-/* 状態（感染は差し色で強調） */
-.pv-infect {
-  display: grid;
-  gap: 4px;
-}
-.pv-infect-head {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  background: var(--accent);
-  color: var(--card);
-  padding: 4px 10px;
-}
-.pv-infect-head b {
-  font-size: clamp(18px, 5.4vw, 24px);
-}
-.pv-infect-head span {
-  padding-left: 10px;
-  border-left: 2px solid var(--card);
-  font-size: clamp(13px, 3.8vw, 16px);
-}
-.pv-infect .bar {
-  height: 10px;
-}
-.pv-clean {
-  font-size: clamp(14px, 4vw, 17px);
-}
-.pv-cond {
-  margin-top: 6px;
-  padding: 4px 0 0 8px;
-  border-left: 4px solid var(--accent);
-  font-size: clamp(12px, 3.5vw, 14px);
-  line-height: 1.45;
-}
-.pv-cond-name {
-  font-weight: 700;
-  color: var(--accent);
-  font-size: clamp(14px, 4vw, 17px);
-}
-.pv-none {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid var(--ink);
-  font-size: clamp(12px, 3.5vw, 15px);
-}
-/* 折りたたみ（プロフィール・感染の詳しいこと・判定のしくみ） */
-.pv-folds {
-  display: grid;
-  gap: 8px;
-}
-.pv-fold {
-  border: 2px solid var(--ink);
-  border-radius: 0;
+.on .pv-count:not(.red) {
   background: var(--card);
+  color: var(--ink);
 }
-.pv-more {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 12px;
-  font-size: clamp(14px, 4.2vw, 18px);
-  font-weight: 700;
+.pv-tab small {
+  font-size: 12px;
+  font-weight: 400;
 }
-.pv-more:hover {
-  background: var(--g0);
-  border-radius: 0;
-}
-.pv-fold-body {
-  padding: 2px 12px 10px;
-  border-top: 1px dashed var(--ink);
-  font-size: clamp(12px, 3.5vw, 15px);
-  line-height: 1.55;
-}
-.pv-fold-body p {
-  margin: 6px 0 0;
-}
-.pv-conds .pv-fold,
-.pv-fold.pv-fold-in {
-  margin-top: 8px;
-  border-width: 1px;
-}
-/* 仲間のカード */
-.pv-mates-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 0 4px;
-  font-size: clamp(14px, 4vw, 17px);
-}
-.pv-mates-head b {
-  font-size: clamp(18px, 5vw, 22px);
-}
-.pv-mate.card {
-  padding: 10px;
-}
-.pv-mate.gone {
-  opacity: 0.75;
-}
-.pv-mate-top {
+/* 顔・名前・ゲージ */
+.pv-card {
   display: flex;
   gap: 10px;
-  align-items: flex-start;
+  align-items: center;
+  padding: 7px;
 }
-.pv-mate-face {
+.pv-pane .pv-card {
+  padding: 1px 0 7px;
+}
+.pv-face {
   flex: none;
   /* 枠は外側に付ける（絵が半端な大きさに縮んで、網点がむらにならないように） */
   box-sizing: content-box;
@@ -2679,58 +2833,203 @@ span.detail-icon.empty-icon {
   height: 96px;
   border: 2px solid var(--ink);
 }
-.pv-mate.gone .pv-mate-face {
-  filter: grayscale(1) contrast(0.6);
+.pv-card.gone .pv-face {
+  opacity: 0.6;
 }
-.pv-mate-id {
+.pv-id {
   flex: 1;
   min-width: 0;
-  display: grid;
-  gap: 3px;
 }
-.pv-mate-name {
-  font-size: clamp(17px, 5vw, 22px);
+.pv-name {
+  font-size: 19px;
   font-weight: 700;
+  line-height: 25px;
+  white-space: nowrap;
+}
+.pv-name small {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dim);
+}
+.pv-job {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.pv-up {
+  background: var(--ink);
+  color: var(--card);
+  padding: 0 4px;
+}
+.pv-line {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 54px;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 19px;
+  white-space: nowrap;
+}
+.pv-line .bar {
+  height: 9px;
+  margin: 0;
+}
+.pv-num {
+  text-align: right;
+  font-size: 12px;
+}
+.pv-num b {
+  font-size: 15px;
+}
+/* 能力値（2列×3段） */
+.pv-stats {
+  --stat: 50px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: var(--stat);
+}
+.pv-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 12px;
+  border-top: 1px solid var(--ink);
+}
+.pv-stat:nth-child(-n + 2) {
+  border-top: 0;
+}
+.pv-stat:nth-child(odd) {
+  border-right: 1px solid var(--ink);
+}
+.pv-stat span {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.pv-stat small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--dim);
+}
+.pv-stat b {
+  font-size: 26px;
+}
+/* 特性・状態の行 */
+.pv-row {
+  padding: 4px 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.pv-row:first-child:not(.infect) {
+  padding-top: 0;
+}
+.pv-row + .pv-row,
+.pv-abil + .pv-row {
+  border-top: 1px dashed var(--ink);
+}
+.pv-row b {
+  font-size: 15px;
+}
+.pv-row .sub {
+  color: var(--dim);
+}
+.pv-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 4px;
+  border: 1px solid currentcolor;
+  font-size: 11px;
+  line-height: 1.4;
+}
+b + .pv-tag {
+  margin: 0 0 0 8px;
+}
+/* 感染だけは赤（異常なとき） */
+.pv-row.infect {
+  margin: -6px -9px 0;
+  padding: 7px 9px 6px;
+  color: var(--card);
+}
+.pv-row.infect .sub {
+  color: inherit;
+}
+.pv-row.infect + .pv-row {
+  border-top: 0;
+}
+/* 過去 */
+.pv-past {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.pv-past .ch-quote {
+  margin: 6px 0;
+}
+.pv-past .ch-profile p {
+  margin: 0 0 6px;
+}
+/* 仲間：顔を押して選ぶ。下に、選んだ人のくわしいこと */
+.pv-mates {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+}
+.pv-mate {
+  position: relative;
+  min-height: 0;
+  padding: 3px 2px;
+  border-width: 1px;
+  font-size: 12px;
+  line-height: 14px;
+}
+.pv-mate.selected {
+  border-width: 1px;
+  box-shadow:
+    0 0 0 1px var(--card),
+    0 0 0 4px var(--ink);
+  z-index: 1;
+}
+.pv-mate img {
+  width: 48px;
+  height: 48px;
+}
+.pv-mate small {
+  font-size: 10px;
+  color: var(--dim);
+}
+.pv-mate .danger {
+  padding: 0 3px;
+  color: var(--card);
+}
+.pv-mate.gone {
+  border-style: dashed;
+}
+.pv-mate.gone img {
+  opacity: 0.55;
 }
 .pv-state {
-  justify-self: start;
+  display: inline-block;
   padding: 0 6px;
   background: var(--ink);
   color: var(--card);
-  font-size: clamp(12px, 3.4vw, 14px);
+  font-size: 12px;
 }
 .pv-state.off {
   background: transparent;
   color: var(--dim);
   border: 1px solid var(--dim);
 }
-.pv-state.danger {
-  background: var(--accent);
-}
-.pv-meter {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 6px;
-  font-size: clamp(12px, 3.4vw, 14px);
-}
-.pv-meter .bar {
-  height: 9px;
-  margin: 0;
-}
-.pv-meter-num {
-  min-width: 2.2em;
-  text-align: right;
-  white-space: nowrap;
-}
 .pv-abil {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 3px 8px;
-  margin: 8px 0 0;
-  padding-top: 6px;
+  gap: 4px 9px;
+  margin: 0;
+  padding: 7px 0;
   border-top: 1px solid var(--ink);
-  font-size: clamp(12px, 3.5vw, 14px);
+  font-size: 13px;
   line-height: 1.45;
 }
 .pv-abil dt {
@@ -2743,57 +3042,77 @@ span.detail-icon.empty-icon {
 .pv-abil .bad {
   color: var(--accent);
 }
+@media (max-height: 700px) {
+  .pv-face {
+    width: 80px;
+    height: 80px;
+  }
+  .pv-card {
+    padding: 4px 7px;
+  }
+  .pv-name {
+    font-size: 17px;
+    line-height: 22px;
+  }
+  .pv-line {
+    line-height: 16px;
+  }
+  .pv-stats {
+    --stat: 42px;
+  }
+}
+@media (max-height: 620px) {
+  .pv-stats {
+    --stat: 36px;
+  }
+  .pv-stat span {
+    font-size: 15px;
+  }
+  .pv-stat b {
+    font-size: 22px;
+  }
+  .pv-mate img {
+    width: 36px;
+    height: 36px;
+  }
+}
 @media (max-width: 359px) {
   .pv-face {
-    width: 96px;
-    height: 96px;
-    image-rendering: auto;
-  }
-  .pv-mate-face {
     width: 72px;
     height: 72px;
   }
-  .pv-vital {
-    padding: 0 4px;
+  .pv-tabs.four .pv-tab {
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  .pv-line {
+    grid-template-columns: 28px minmax(0, 1fr) 52px;
+  }
+  /* 年齢と仕事は「過去」のページにも書いてある */
+  .pv-card .pv-name small:not(:has(.pv-up)) {
+    display: none;
   }
 }
-@media (min-width: 600px) {
+@media (min-width: 600px) and (min-height: 780px) {
   .pv-face {
-    width: 192px;
-    height: 192px;
-    image-rendering: auto;
+    width: 120px;
+    height: 120px;
+  }
+  .pv-line {
+    line-height: 23px;
+  }
+  :is(.pv-row, .pv-abil, .pv-line) {
+    font-size: 15px;
+  }
+  .pv-past {
+    font-size: 16px;
   }
 }
 
 /* ---- 戦闘の行動予約：残りAPとAPのゲージ（上の欄から移した） ---- */
-.queue .q-title {
-  font-size: clamp(14px, 4vw, 17px);
-  font-weight: 700;
-}
-.queue .q-left b {
-  font-size: 1.5em;
-}
-.queue .ap-bar {
-  margin: 4px 0 2px;
-  padding-top: 4px;
-  border-top: 2px solid var(--ink);
-}
-.queue .q-empty {
-  font-size: clamp(11px, 3.1vw, 13px);
-}
 @media (max-width: 359px) {
-  .cbp-canvas {
-    width: 104px;
-    height: 156px;
-  }
   .cbp-info {
     padding: 4px 6px;
-  }
-}
-@media (min-width: 600px) {
-  .cbp-canvas {
-    width: 192px;
-    height: 288px;
   }
 }
 
@@ -2812,6 +3131,7 @@ span.detail-icon.empty-icon {
 .game-screen[data-view='act'] .scene-head,
 .game-screen[data-view='record'] .hud,
 .game-screen[data-view='record'] .scene-head,
+.game-screen[data-view='record'] .scene-card,
 .game-screen[data-view='record'] .text-window {
   display: none;
 }
@@ -2888,60 +3208,273 @@ span.detail-icon.empty-icon {
 .part-list .has {
   font-weight: 700;
 }
-.game-screen[data-view='record'] .cmd-info {
-  display: grid;
+/* 手帳（GDD C122）：とじ穴のある1ページに、行き先を場所の絵といっしょに並べる */
+.game-screen[data-view='notebook'] .hud,
+.game-screen[data-view='notebook'] .scene-card,
+.game-screen[data-view='notebook'] .text-window {
+  display: none;
+}
+.game-screen[data-view='notebook'] .eq-head {
+  display: flex;
+  align-items: baseline;
   gap: 8px;
-  margin: 0;
-}
-.rec-item {
-  padding: 6px 4px;
-  font-size: clamp(12px, 3.6vw, 15px);
-  line-height: 1.5;
-}
-.rec-item + .rec-item {
-  border-top: 1px dashed var(--ink);
-}
-.rec-name {
-  font-size: clamp(14px, 4vw, 17px);
-  font-weight: 700;
-}
-.rec-tag {
-  display: inline-block;
-  margin-right: 8px;
-  padding: 0 6px;
-  border-radius: 0;
   background: var(--ink);
   color: var(--card);
-  font-size: 0.75em;
-  font-weight: 400;
-  vertical-align: 0.1em;
+  border-radius: 0;
+  padding: 6px 12px;
 }
-.rec-item.fall .rec-name {
-  color: var(--accent);
+.game-screen[data-view='notebook'] .cmd-window {
+  flex-direction: column;
+  gap: 8px;
 }
-.rec-item.fall .rec-tag {
-  background: var(--accent);
+.nb-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px 4px 36px;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--g2);
+  /* 影が画面の外に出ないように */
+  margin-right: 4px;
 }
-.rec-none {
-  margin: 4px;
-  font-size: clamp(12px, 3.6vw, 15px);
+.game-screen[data-view='notebook'] .cmd-info > .nb-page {
+  flex: 1;
+  min-height: 0;
+}
+.game-screen[data-view='notebook'] .cmds {
+  flex: none;
+  grid-template-columns: 1fr;
+}
+/* とじ穴と、けい線 */
+.nb-page::before {
+  content: '';
+  position: absolute;
+  inset: 12px auto 12px 9px;
+  width: 11px;
+  background: radial-gradient(circle at 50% 50%, var(--ink) 0 4.5px, transparent 5px) 0 0 / 11px 26px repeat-y;
+  background-repeat: round;
+}
+.nb-page::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 28px;
+  border-left: 1px solid var(--g2);
+}
+.nb-intro {
+  flex: none;
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.nb-intro span:first-child,
+.nb-note span {
+  display: block;
+}
+.nb-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-auto-rows: minmax(min-content, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nb-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 4px 0;
+}
+.nb-list li + li {
+  border-top: 1px dashed var(--dim);
+}
+.nb-list img,
+.nb-blank {
+  display: block;
+  box-sizing: border-box;
+  width: 92px;
+  aspect-ratio: 16 / 9;
+  border: 2px solid var(--ink);
+}
+.nb-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.nb-place .pv-tag {
+  margin: 0;
+}
+.nb-note {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+@media (max-width: 389px), (max-height: 620px) {
+  .nb-intro {
+    font-size: 12px;
+  }
+  .nb-list img,
+  .nb-blank {
+    width: 78px;
+  }
+  .nb-list li {
+    gap: 8px;
+    padding: 2px 0;
+  }
+  .nb-place {
+    font-size: 14px;
+  }
+  .nb-note {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+}
+/* いちばん細い画面では、1行ずつに分けると字が1つだけ余るので、続けて流す */
+@media (max-width: 359px) {
+  .nb-note span {
+    display: inline;
+  }
+}
+@media (min-width: 600px) and (min-height: 700px) {
+  .nb-intro {
+    font-size: 18px;
+  }
+  .nb-list img,
+  .nb-blank {
+    width: 142px;
+  }
+  .nb-place {
+    font-size: 19px;
+  }
+  .nb-note {
+    font-size: 16px;
+  }
+  .nb-note span {
+    display: inline;
+  }
+}
+/* 記録画面（GDD C121）：街・出来事・真相・正体の4ページ。並びと欄は人物画面と同じ */
+.rec-city {
+  display: block;
+  width: 100%;
+  height: 132px;
+  border: 2px solid var(--ink);
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+.rec-gauge {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 6px;
+}
+.rec-gauge i {
+  height: 14px;
+  border: 1px solid var(--ink);
+}
+.rec-gauge .on {
+  background: var(--ink);
+}
+.pv-tag.full {
+  background: var(--ink);
+  color: var(--card);
 }
 .rec-lines {
   margin: 0;
-  padding: 0 4px;
+  padding: 0;
   list-style: none;
-  font-size: clamp(12px, 3.6vw, 15px);
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
 }
 .rec-lines li {
-  padding: 3px 0 3px 1em;
-  text-indent: -1em;
-}
-.rec-lines li::before {
-  content: '・';
+  padding: 4px 0;
 }
 .rec-lines li + li {
   border-top: 1px dotted var(--dim);
+}
+.rec-lines .big {
+  font-weight: 700;
+}
+.rec-unknown {
+  margin-top: 5px;
+  padding: 6px 8px;
+  border: 1px dashed var(--dim);
+  color: var(--dim);
+  font-size: 13px;
+}
+/* 顔が2段をこえたら、並びの中だけを送る */
+.rec-foes {
+  max-height: 190px;
+  overflow-y: auto;
+}
+.rec-foes .pv-mate {
+  min-height: 82px;
+}
+.rec-foes .pv-mate img {
+  width: 56px;
+  height: 56px;
+}
+.rec-foe {
+  flex: none;
+  box-sizing: content-box;
+  width: 112px;
+  height: 112px;
+  border: 2px solid var(--ink);
+}
+.pv-name.wrap {
+  white-space: normal;
+}
+.rec-voice {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.pv-row.lined {
+  border-top: 1px solid var(--ink);
+}
+@media (max-height: 700px) {
+  .rec-city {
+    height: 96px;
+  }
+}
+@media (max-height: 620px) {
+  .rec-city {
+    height: 64px;
+  }
+  .rec-foes {
+    max-height: 142px;
+  }
+  .rec-foes .pv-mate {
+    min-height: 62px;
+  }
+  .rec-foes .pv-mate img {
+    width: 40px;
+    height: 40px;
+  }
+  .rec-foe {
+    width: 80px;
+    height: 80px;
+  }
+}
+@media (min-width: 600px) and (min-height: 780px) {
+  .rec-city {
+    height: 200px;
+  }
+  .rec-lines {
+    font-size: 15px;
+  }
+  .rec-voice {
+    font-size: 15px;
+  }
 }
 .game-screen[data-view='act'] .foot-cmds .cmd {
   width: 100%;
@@ -3006,84 +3539,8 @@ span.detail-icon.empty-icon {
 }
 
 /* =================================================================
-   戦闘：行動予約（左）と戦闘ログ（右）の2列、大きく開いたログ、戦闘の結果
+   大きく開いた戦闘ログ、戦闘の結果
    ================================================================= */
-.game-screen[data-view='combat'] .text-window {
-  display: none;
-}
-.game-screen[data-view='combat'] .cb-mid {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 6px;
-  height: 184px;
-}
-.cb-queue {
-  min-width: 0;
-  min-height: 0;
-}
-.cb-queue .queue.card {
-  box-sizing: border-box;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  padding: 5px 8px 6px;
-}
-.cb-queue .q-head {
-  align-items: baseline;
-}
-.cb-queue .q-left {
-  font-size: clamp(11px, 3vw, 14px);
-}
-.cb-queue .q-left b {
-  font-size: 1.35em;
-}
-.cb-queue .q-list {
-  flex: 1;
-  min-height: 0;
-  flex-wrap: nowrap;
-  flex-direction: column;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  position: relative;
-}
-.cb-queue .q-row {
-  flex: none;
-  justify-content: space-between;
-  padding-left: 6px;
-  line-height: 1.2;
-  font-size: clamp(12px, 3.2vw, 15px);
-}
-.cb-queue .q-row > span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.cb-queue .q-row small {
-  white-space: nowrap;
-}
-.cb-log.card {
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.cbl-head {
-  flex: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 28px;
-  padding-left: 8px;
-  border-bottom: 2px solid var(--ink);
-}
-.cbl-title {
-  font-size: clamp(13px, 3.6vw, 16px);
-  font-weight: 700;
-}
-.cbl-zoom,
 .clf-close {
   all: unset;
   box-sizing: border-box;
@@ -3092,30 +3549,13 @@ span.detail-icon.empty-icon {
   font-family: var(--font);
   color: var(--ink);
 }
-.cbl-zoom {
-  height: 28px;
-  padding: 0 12px;
-  display: grid;
-  place-items: center;
-  border-left: 2px solid var(--ink);
-  font-size: clamp(12px, 3.3vw, 14px);
-}
-/* 押せる範囲は44px以上（下へ広げる） */
-.cbl-zoom::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 -18px -4px;
-}
-.cbl-zoom:hover,
 .clf-close:hover {
   background: var(--g0);
 }
-.cbl-zoom:focus-visible,
 .clf-close:focus-visible {
   outline: 2px dashed var(--ink);
   outline-offset: -4px;
 }
-.cbl-body,
 .clf-body {
   position: relative;
   flex: 1;
@@ -3123,24 +3563,12 @@ span.detail-icon.empty-icon {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.cbl-body {
-  font-size: clamp(12px, 3.2vw, 15px);
-  line-height: 1.45;
-}
-.cbl-body:focus-visible {
-  outline: 2px dashed var(--ink);
-  outline-offset: -4px;
-}
 .clf-body:focus-visible {
   outline: none;
 }
 .cbl-turn {
   box-sizing: border-box;
   padding: 3px 8px 6px;
-}
-/* 最新のターンの頭を、いつも枠のいちばん上に合わせられるように */
-.cbl-turn:last-child {
-  min-height: 100%;
 }
 .cbl-turn + .cbl-turn {
   border-top: 1px dashed var(--ink);
@@ -3168,35 +3596,6 @@ span.detail-icon.empty-icon {
 }
 .cbl-turn b.hurt {
   color: var(--accent);
-}
-.cbl-body.fresh .cbl-turn:last-child p {
-  animation: cbl-line 1ms steps(1) both;
-  animation-delay: calc(var(--i) * 110ms);
-}
-@keyframes cbl-line {
-  from {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cbl-body.fresh .cbl-turn:last-child p {
-    animation: none;
-  }
-}
-/* とても狭い画面では上下に並べる（ログが上、予約が下） */
-@media (max-width: 359px) {
-  .game-screen[data-view='combat'] .cb-mid {
-    display: flex;
-    flex-direction: column-reverse;
-    height: auto;
-  }
-  .cb-log.card {
-    height: 96px;
-  }
-  .cb-queue .q-list {
-    flex-flow: row wrap;
-    overflow: visible;
-  }
 }
 /* 自分の行は左に線、相手の行は右に寄せて下地と線（B案）。激昂した相手だけ赤 */
 .cbl-turn p.me,
@@ -3379,8 +3778,96 @@ span.detail-icon.empty-icon {
 
 /* ---- 残響に応える ---- */
 .answer-note {
-  margin-top: 2px;
   font-size: 0.92em;
+}
+.game-screen[data-view='combat'].answering .cb-status {
+  display: none;
+}
+.game-screen[data-view='combat'] .answer-box {
+  margin: 0 0 6px;
+  padding: 5px 9px;
+}
+.game-screen[data-view='combat'].answering .foot-cmds {
+  grid-template-columns: auto auto minmax(0, 1fr);
+}
+.answering .foot-cmds .cmd:not(.primary) .cmd-label {
+  white-space: nowrap;
+}
+.game-screen[data-view='combat'].answering .cmds .cmd {
+  min-height: 46px;
+  padding: 3px 8px;
+}
+.answering .foot-cmds .cmd.primary {
+  order: 1;
+}
+@media (min-width: 600px) {
+  .game-screen[data-view='combat'] {
+    padding-bottom: calc(202px + env(safe-area-inset-bottom));
+  }
+}
+/* 背の低い画面：すき間をつめて、行動のボタンまで見えるようにする */
+@media (max-height: 700px) {
+  .game-screen[data-view='combat'] {
+    gap: 4px;
+    padding-top: 4px;
+    padding-bottom: calc(193px + env(safe-area-inset-bottom));
+  }
+  .game-screen[data-view='combat'] .cmd-foot {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .cmd-foot .queue.card {
+    margin-bottom: 5px;
+  }
+  .cb-panel.card {
+    grid-template-columns: clamp(104px, 34%, 230px) minmax(0, 1fr);
+    min-height: 170px;
+  }
+}
+/* とても背の低い画面：予約の帯を1行にする（残りの数と札だけ） */
+@media (max-height: 600px) {
+  .game-screen[data-view='combat'] {
+    padding-bottom: calc(156px + env(safe-area-inset-bottom));
+  }
+  .cmd-foot .queue.card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+    padding: 0 8px;
+  }
+  .cmd-foot .queue .ap-bar {
+    display: none;
+  }
+  .cmd-foot .queue .q-list {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+  .game-screen[data-view='combat'] .foot-cmds .cmd {
+    min-height: 46px;
+  }
+  .cb-foe {
+    grid-template-rows: minmax(56px, 1fr) auto;
+  }
+  .foe-body {
+    padding: 3px 5px 4px;
+    gap: 2px;
+  }
+}
+@media (max-width: 359px) {
+  .noise-boxes i {
+    width: 6px;
+  }
+  .cb-side {
+    gap: 5px;
+  }
+  .cb-logbtn {
+    padding: 0 7px;
+  }
+  .cb-status .chip {
+    padding: 0 5px;
+  }
 }
 
 /* ---- 戦闘の結果 ---- */
@@ -3477,28 +3964,205 @@ span.detail-icon.empty-icon {
    ================================================================= */
 /* ---- 二重線の枠（中の文が送られても、線に重ならない） ---- */
 .hud.card,
-.cb-head.card,
 .map-head.card,
 .text-window.card,
-.queue.card,
 .window {
   border: 6px double var(--g3);
   outline: none;
 }
 .hud.card,
-.cb-head.card,
-.map-head.card,
-.queue.card {
+.map-head.card {
   padding: 4px 6px;
 }
-.queue.card {
-  padding: 2px 5px;
+.cb-head.card {
+  padding: 4px 8px 6px;
 }
 .text-window.card {
   padding: 6px 10px;
 }
 .title-footer {
   color: var(--g3);
+}
+
+/* ---- PRESS ANY BUTTON（GDD C123）：メニューの場所を空けたまま、文字だけを出す（押した時に絵が動かないように） ---- */
+.title-body {
+  position: relative;
+}
+.gated,
+.gated .press-any {
+  cursor: pointer;
+}
+.gated .menu-window,
+.gated .title-footer {
+  visibility: hidden;
+}
+.press-any {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  font-family: var(--font);
+  font-size: clamp(20px, 6.2vw, 32px);
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--g3);
+  -webkit-tap-highlight-color: transparent;
+}
+/* 液晶の4段階で、ゆっくり薄くなって消え、また戻る */
+.press-any span {
+  animation: press-any 2.8s step-end infinite;
+}
+.press-any.still span {
+  animation: none;
+}
+@keyframes press-any {
+  0% {
+    color: var(--g3);
+  }
+  50% {
+    color: var(--g2);
+  }
+  60% {
+    color: transparent;
+  }
+  90% {
+    color: var(--g2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .press-any span {
+    animation: none;
+  }
+}
+
+/* ---- タイトルのメニュー（GDD C124）：枠の中の一覧をやめ、ボタンを並べる ---- */
+.title-screen .menu {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: auto;
+}
+.title-screen .menu li {
+  grid-column: 1 / -1;
+}
+.title-screen .menu li.half {
+  grid-column: auto;
+}
+.title-screen:not(.in-options) .menu-window {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.title-screen:not(.in-options) .menu-item {
+  min-height: 48px;
+  padding: 10px 2em;
+  border: 2px solid var(--g3);
+  background: var(--g0);
+  color: var(--g3);
+  text-align: center;
+}
+.title-screen:not(.in-options) .menu-item[aria-current='true'] {
+  background: var(--g3);
+  color: var(--g0);
+  box-shadow: inset 0 0 0 2px var(--g3), inset 0 0 0 3px var(--g0);
+}
+.title-screen .menu-item.save-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  text-align: left;
+}
+.save-card img {
+  box-sizing: border-box;
+  width: 68px;
+  height: 68px;
+  border: 2px solid currentColor;
+  image-rendering: pixelated;
+}
+.save-card span {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.save-card .sc-title {
+  font-size: 20px;
+  line-height: 1.35;
+}
+.title-screen .save-card[aria-current='true']::before {
+  content: none;
+}
+.save-card[aria-current='true'] .sc-title::before {
+  content: '▶ ';
+}
+.in-options .scene-frame,
+.in-options .title-footer {
+  display: none;
+}
+.in-options .menu-window {
+  padding: 8px 12px;
+}
+.in-options .menu {
+  gap: 2px 8px;
+}
+.in-options .menu-head {
+  margin-bottom: 4px;
+}
+/* 画面が低い時は、絵を小さくして、メニューまで1画面に収める（290px＝メニューと余白の高さ） */
+@media (min-width: 600px) {
+  .title-screen:not(.in-options) {
+    max-width: clamp(480px, calc((100dvh - 290px) * 16 / 9), 768px);
+  }
+}
+
+/* ---- はい・いいえを聞くウィンドウ（src/ui/ask.ts） ---- */
+.ask {
+  cursor: default;
+}
+.ask-title {
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--g3);
+  font-size: 18px;
+}
+.dice .ask-text {
+  margin: 12px 0;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.ask-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ask-row button {
+  all: unset;
+  box-sizing: border-box;
+  min-height: 48px;
+  border: 2px solid var(--g3);
+  font-family: var(--font);
+  font-size: 16px;
+  cursor: pointer;
+}
+@media (max-width: 359px) {
+  .ask-row button {
+    font-size: 14px;
+  }
+}
+.ask-row button:focus {
+  background: var(--g3);
+  color: var(--g0);
+  box-shadow: inset 0 0 0 2px var(--g3), inset 0 0 0 3px var(--g0);
+}
+
+/* ---- 付近を探索中（GDD C125）：ボタンは、場所を空けたまま隠す ---- */
+.searching :is(.cmd-window, .room-tabs, .text-next, .quest-mark) {
+  visibility: hidden;
+}
+.searching {
+  cursor: pointer;
 }
 
 /* ---- 目盛りつきの棒。絶望値は市松模様、75以上で赤 ---- */
@@ -3590,7 +4254,6 @@ span.detail-icon.empty-icon {
 .cbp-noise-note,
 .cbl-turn b.hurt,
 .eq-note .bad,
-.pv-stat-notes .bad,
 .pv-abil .bad,
 .af-extra dd.bad {
   background: var(--g3);
@@ -3605,10 +4268,14 @@ span.detail-icon.empty-icon {
 }
 
 /* ---- 赤：異常なときだけ ---- */
+.cb-foe.enraged,
+.cb-foe.enraged .foe-body,
+.cb-detail.enraged,
 .cb-panel.enraged,
 .cb-panel.enraged .cbp-art {
   border-color: var(--red);
 }
+.cb-detail.enraged .cbd-sign,
 .cb-panel.enraged .cbp-intent b,
 .voice .hot {
   color: var(--red);
@@ -3616,7 +4283,10 @@ span.detail-icon.empty-icon {
 .cbp-row .bad.hot,
 .chip.alert[data-cond='infection'],
 .chip.alert[data-cond='bleeding'],
-.pv-infect-head {
+.pv-count.red,
+.pv-row.infect,
+.pv-mate .danger,
+.pv-state.danger {
   background: var(--red);
   border-color: var(--red);
 }
@@ -4005,22 +4675,16 @@ span.detail-icon.empty-icon {
   color: var(--g0);
 }
 
-/* ---- 手帳：書き出しの文と5本を、スマホの1画面に収める ---- */
-.game-screen.in-notebook .scene-card {
+/* ---- 脱出計画・手がかり・レベルアップの選択：場面の絵をしまう ---- */
+.game-screen.in-list .scene-card {
   display: none;
 }
-.game-screen.in-notebook[data-view='explore'] .text-window {
+.game-screen.in-list[data-view='explore'] .text-window {
   height: auto;
   min-height: 0;
 }
-.game-screen.in-notebook .message {
+.game-screen.in-list .message {
   line-height: 1.5;
-}
-.notebook .plan-row {
-  line-height: 1.45;
-}
-.notebook .plan-row + .plan-row {
-  margin-top: 4px;
 }
 
 /* ---- レベルアップの演出：大きな字と、一度だけの白い光 ---- */
@@ -4596,31 +5260,31 @@ span.detail-icon.empty-icon {
   margin-top: 6px;
 }
 .fit > .cmd-window .foot-cmds,
-.in-notebook .foot-cmds {
+.in-list .foot-cmds {
   grid-template-columns: 1fr;
 }
 /* 脱出計画：行き先を先に、部品の一覧はその下。「閉じる」はいつも下に見える */
-.in-notebook > .cmd-window {
+.in-list > .cmd-window {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 0;
 }
-.in-notebook .cmds:not(.tiles) > .cmd:only-child {
+.in-list .cmds:not(.tiles) > .cmd:only-child {
   grid-column: 1 / -1;
 }
-.in-notebook .cmds.grid {
+.in-list .cmds.grid {
   position: sticky;
   bottom: calc(56px + env(safe-area-inset-bottom));
   z-index: 8;
   padding: 6px 0;
   background: var(--bg);
 }
-.in-notebook .cmds:empty {
+.in-list .cmds:empty {
   display: none;
 }
-.in-notebook .cmds.tiles + .cmd-foot,
-.in-notebook .cmd-foot {
+.in-list .cmds.tiles + .cmd-foot,
+.in-list .cmd-foot {
   order: 2;
   position: sticky;
   bottom: calc(56px + env(safe-area-inset-bottom));
@@ -4628,11 +5292,11 @@ span.detail-icon.empty-icon {
   padding: 6px 0;
   background: var(--bg);
 }
-.in-notebook .cmd-info:has(.plan:not(.notebook)) {
+.in-list .cmd-info:has(.plan) {
   order: 1;
   margin: 0;
 }
-.game-screen.in-notebook {
+.game-screen.in-list {
   gap: 8px;
 }
 @media (min-width: 760px) {
@@ -4688,11 +5352,6 @@ span.detail-icon.empty-icon {
   .in-trade .cmds.tiles > .tile.wide {
     grid-column: auto;
   }
-}
-
-/* 装備のまとめ：「筋力+1」が途中で折れないようにする */
-.eq-summary span {
-  display: inline-block;
 }
 
 /* 選ぶものが並ぶ所は、字を左にそろえる（1つだけの「次へ」や、下の「もどる」は真ん中のまま） */

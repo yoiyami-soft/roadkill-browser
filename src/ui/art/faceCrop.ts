@@ -28,3 +28,10 @@ export const FACE_CROP: Record<string, FaceCrop> = {
   kato: { x: 34, y: 14, size: 168 },
   ritsu: { x: 56, y: 8, size: 148 },
 };
+
+/**
+ * 戦闘で敵を横に並べる時、絵（256×384）は横幅いっぱいに出し、上下を切る。
+ * どの高さを残すか（0＝上の端、100＝下の端）。ふつうは16で顔が入る。顔の低い絵だけ、ここに書く。
+ */
+const FOE_FACE_Y: Record<string, number> = { looter: 38, otsuka: 28, ritsu: 28, mio: 28, kato: 26, makoto: 24, gen: 24, vigilante: 24 };
+export const foeFaceY = (spriteId: string): number => FOE_FACE_Y[spriteId] ?? 16;

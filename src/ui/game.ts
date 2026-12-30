@@ -3,7 +3,7 @@
  * 体力などの数値をUIが直接書き換えることはない（GDD 15.3）。
  * 見た目は「紙とインクのカード」＋差し色1色（GDD 4.1）。
  */
-import { ACTION_DEFS, actionAp, apMax, canReserve, combatTurns, eatable, EDGE_LABEL, enemyLine, intentLabel, OPENING_LABEL, talkReady, UNARMED, weaponRange, weaponWeightText, biteCount, bossGuarded, threats } from '../core/combat';
+import { ACTION_DEFS, actionAp, apMax, canReserve, combatTurns, eatable, EDGE_LABEL, enemyLine, intentLabel, OPENING_LABEL, talkReady, weaponRange, weaponWeightText, biteCount, bossGuarded, threats } from '../core/combat';
 import { clinicCost, cureCheck, inClinic, waitingText } from '../core/clinic';
 import { buyCheck, goodsName, isWanted, shopPrice, shopStock, shopWanted, takeInValue, tradeable } from '../core/shop';
 import { ASK_REFUSE_FEAR, askPercent, companionDef, presentCompanions } from '../core/companions';
@@ -20,7 +20,6 @@ import {
   currentSideStages,
   currentSubStage,
   escapeRoutes,
-  knownFragments,
   QUEST_SCENE_MINUTES,
   REST_MINUTES,
   step,
@@ -33,29 +32,21 @@ import {
   type QuestStageRef,
 } from '../core/engine';
 import { openLeads } from '../core/leads';
-import { mealEffectText, mealText, swapText } from './meal';
+import { type EquipSlot, gearCompare, gearOf, type GearRow, gearSummary, isSlot, SLOTS } from './equip';
+import { mealText, swapText } from './meal';
 import {
   activeMeal,
   areaRisk,
-  checkMod,
-  clockText,
-  cureText,
-  dayOf,
   despairStage,
-  echoText,
   effectiveStat,
-  infectionCheckMod,
   infectionStage,
-  nightPenalty,
   hasTrait,
-  hourOf,
   individualKnown,
   maxHp,
   nextLevelXp,
   periodOf,
   neededForQuest,
   shaken,
-  SHAKEN_AT,
 } from '../core/rules';
 import {
   type CombatAction,
@@ -65,27 +56,31 @@ import {
   type EnemyState,
   type InvEntry,
   type ItemDef,
-  type LocationDef,
+  type LocationDef, Notice,
   type QuestState,
   type ResultView,
   type RunState,
-  type Stat,
   STATS,
   type PageDef,
   type PrologueScene,
 } from '../core/types';
 import { type ClueNote, clueNotes } from '../core/mystery';
 import { areaText, arrivalIllust, arrivalOf, calamityPages, epilogueOf, type EndingPage, type PageView, endingPages, levelCard, nodeIllust, nodeText, pageView, prologueScenes, shownPages } from '../core/story';
+import { signed, stateRows, statSheet, troubleCount } from './person';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
+import { cityRows, echoRows, logRows, truthRows } from './record';
+import { clockLabel } from './saveCard';
+import { SEARCH_GUARD, SEARCH_MS, searchFrame } from './search';
 import { endingTitleOf, lastPlace, type RecordRow, recordMain, recordMore, routeOf } from './result';
 import { isNote, logParts, resultExtra, resultMain, type ResultRow, resultText, voiceParts, voiceShakes } from './combatLog';
 import { INK, inkify, TONE_RGB } from './art/ink';
-import { artReady, bustReady, bustUrl, closeFaceUrl, enemySprite, faceUrl, fallenSprite, hasScene, itemIconUrl, materialIconUrl, sceneImage } from './art/images';
-import { type ArtOpts, ART_W, drawArtRain, sceneArt } from './art/sceneArt';
+import { artReady, bustReady, bustUrl, closeFaceUrl, foeFaceUrl, enemySprite, faceUrl, fallenSprite, hasScene, itemIconUrl, materialIconUrl, sceneImage } from './art/images';
+import { type ArtOpts, ART_W, drawArtRain, sceneArt, sceneThumbUrl } from './art/sceneArt';
 import { drawShade } from './art/shade';
 import { drawNews } from './art/newsArt';
 import { drawScene, H as SCENE_H, W as SCENE_W } from './art/scenes';
 import { BLOOD_H, BLOOD_W, drawBlood } from './art/blood';
+import { foeFaceY } from './art/faceCrop';
 import { drawSpriteBig, SPRITE_H, SPRITE_W } from './art/sprites';
 import { setRain } from './audio/ambience';
 import { chooseMusic, chooseRain } from './audio/choose';
@@ -100,9 +95,10 @@ import { type CmdIcon, iconSvg } from './art/cmdIcons';
 import { openDice } from './dice';
 import { fxClasses, jumpLevel, jumpSeen, markJump } from './pages';
 import { markPrologue, prologueRead } from './prologue';
-import { areaMarks, areaName, areaTag, foundTitle, pathCommand, PLAN_NAME, planCount, planRows, type PlanRow } from './plan';
+import { areaMarks, areaName, areaTag, foundTitle, notebookRows, pathCommand, PLAN_NAME, planCount, planRows, type PlanRow } from './plan';
 import { holdOthers, releaseAll } from './overlay';
 import { settings } from './settings';
+import { IGNORED_KEYS } from './boot';
 import { clearRun, exportRun, saveRun } from './store';
 import { playCues, playSound, sfx, stopCues } from './audio/sound';
 
@@ -131,11 +127,26 @@ function itemDesc(def: ItemDef): string {
 
 /** 装備・物置の画面で選んだもの：持ち物・装備中・素材・物置・空いた装備の欄 */
 type PickKind = 'inv' | 'eq' | 'mat' | 'store' | 'slot';
-type EquipSlot = 'weapon' | 'armor' | 'accessory';
 const SLOT_NAME: Record<EquipSlot, string> = { weapon: '武器', armor: '防具', accessory: '装身具' };
-const SLOTS: EquipSlot[] = ['weapon', 'armor', 'accessory'];
 /** 持ち物の枠の数 */
 const INV_SLOTS = 8;
+
+/** 人物画面のページ */
+const PERSON_TABS = [
+  ['stats', '能力'],
+  ['conds', '状態'],
+  ['past', '過去'],
+  ['mates', '仲間'],
+] as const;
+type PersonTab = (typeof PERSON_TABS)[number][0];
+/** 記録画面のページ */
+const RECORD_TABS = [
+  ['city', '街'],
+  ['log', '出来事'],
+  ['truth', '真相'],
+  ['echo', '正体'],
+] as const;
+type RecordTab = (typeof RECORD_TABS)[number][0];
 
 type Panel = null | 'map' | 'equip' | 'person' | 'record' | 'craft' | 'kitchen' | 'modify' | 'storage' | 'mates' | 'quest' | 'escape' | 'clues' | 'trade' | 'care';
 
@@ -223,17 +234,20 @@ export function mountGame(
   let equipNote: ResultView | null = null;
   /** 都市マップで選んでいる地点 */
   let mapSel: string | null = null;
-  /** 戦闘の「ほかの行動」を開いているか（画面だけの状態。戦闘が終わると閉じる） */
+  /** 戦闘の「その他」を開いているか（画面だけの状態。戦闘が終わると閉じる） */
   let combatMore = false;
   /** 都市マップの「脱出計画」を開いているか */
   let planOpen = false;
-  /** 人物画面：本人と仲間のどちらを見ているか、開いている折りたたみ */
-  let personTab: 'self' | 'mates' = 'self';
+  /** 人物画面：見ているページ、選んでいる仲間 */
+  let personTab: PersonTab = 'stats';
+  let mateAt: string | null = null;
   /** 質店の取引：もらう・渡すのどちらを見ているか */
   let tradeTab: 'buy' | 'sell' = 'sell';
   /** 診療所で渡す素材 */
   let carePay = '';
-  const personOpen = new Set<string>();
+  /** 記録画面：見ているページ、選んでいるエコー */
+  let recordTab: RecordTab = 'city';
+  let echoAt: string | null = null;
   /** 上の欄を、顔・能力値まで開いているか（ふだんは2行に縮める） */
   let hudOpen = false;
   /** 拠点で見ている部屋（画面だけの状態。拠点を出ると居間に戻る） */
@@ -275,13 +289,6 @@ export function mountGame(
       </section>
       <section class="cb-enemies" aria-label="敵"></section>
       <section class="cb-status" aria-label="騒音と状態"></section>
-      <section class="cb-mid" aria-label="行動予約と戦闘ログ">
-        <div class="cb-queue"></div>
-        <div class="card cb-log">
-          <div class="cbl-head"><span class="cbl-title">戦闘ログ</span><button type="button" class="cbl-zoom" aria-label="戦闘ログを大きく開く">拡大</button></div>
-          <div class="cbl-body" role="log" aria-live="polite" aria-label="戦闘ログ" tabindex="0"></div>
-        </div>
-      </section>
       <section class="card text-window" aria-live="polite">
         <div class="text-body">
           <h2 class="msg-head"></h2>
@@ -304,7 +311,7 @@ export function mountGame(
         <div class="clf-body" tabindex="0"></div>
       </section>
       <section class="cb-tell card" role="dialog" aria-modal="true" aria-label="このターンの出来事" hidden>
-        <div class="cbt-body" tabindex="-1"></div>
+        <div class="cbt-body" role="log" aria-live="polite" tabindex="-1"></div>
         <button type="button" class="cbt-next">次へ ▶</button>
       </section>
     </main>
@@ -326,8 +333,6 @@ export function mountGame(
   const eqHeadEl = q<HTMLElement>('.eq-head');
   const cbEnemiesEl = q<HTMLElement>('.cb-enemies');
   const cbStatusEl = q<HTMLElement>('.cb-status');
-  const cbQueueEl = q<HTMLElement>('.cb-queue');
-  const logEl = q<HTMLElement>('.cbl-body');
   const logFullEl = q<HTMLElement>('.cb-logfull');
   const logFullBody = q<HTMLElement>('.clf-body');
   const portrait = q<HTMLImageElement>('img.portrait');
@@ -621,6 +626,10 @@ export function mountGame(
       return;
     }
     toast = '';
+    if (cmd.type === 'explore' && settings.fx !== 'off') {
+      startSearch(next, () => commit(cmd, next, from));
+      return;
+    }
     if (!next.lastRoll || !settings.dice) {
       persist(next);
       commit(cmd, next, from);
@@ -638,6 +647,71 @@ export function mountGame(
       commit(cmd, next, from);
     });
   };
+  /** 「付近を探索中…」（GDD C125）。何が起きるかはもう決まっているので、先に保存する（閉じて開き直しても、やり直しにはならない） */
+  let search: { at: number; nth: number; dots: number; end: () => void } | null = null;
+  const startSearch = (next: RunState, done: () => void): void => {
+    rolled = next;
+    const over = next.phase === 'result';
+    if (!over) persist(next);
+    const timer = window.setTimeout(() => search?.end(), SEARCH_MS);
+    const stop = (): void => window.clearTimeout(timer);
+    signal.addEventListener('abort', stop);
+    search = {
+      at: performance.now(),
+      nth: next.stats.explores,
+      dots: 0,
+      end: () => {
+        stop();
+        signal.removeEventListener('abort', stop);
+        search = null;
+        rolled = null;
+        screenEl.classList.remove('searching');
+        if (over) persist(next);
+        done();
+      },
+    };
+    showSearch();
+    drawFrame();
+  };
+  const searchNow = (): ReturnType<typeof searchFrame> | null => (search ? searchFrame(performance.now() - search.at, search.nth, reduce || settings.fx === 'weak') : null);
+  /** 本文を「付近を探索中…」にする。ボタンは、場所を空けたまま見えなくする（画面が上下に動かないように） */
+  const showSearch = (): void => {
+    const f = searchNow();
+    if (!search || !f) return;
+    screenEl.classList.add('searching');
+    const text = `${c.text.explore.searching}${'…'.repeat(f.dots)}`;
+    if (f.dots !== search.dots) {
+      search.dots = f.dots;
+      playSound('step');
+    }
+    if (msgEl.textContent === text) return;
+    skipTyping();
+    headEl.hidden = true;
+    thinkerEl.hidden = true;
+    changesEl.innerHTML = '';
+    shownText = fullText = text;
+    msgEl.textContent = text;
+    textBody.scrollTop = 0;
+    markOverflow();
+  };
+  /** 探索中は、どこを押しても・どのキーでも、すぐ結果へ進む。ほかの操作は受け付けない */
+  const skipSearch = (e: Event): void => {
+    if (!search) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (performance.now() - search.at > SEARCH_GUARD) search.end();
+  };
+  screenEl.addEventListener('click', skipSearch, { capture: true });
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (!search || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.repeat || IGNORED_KEYS.has(e.key)) e.preventDefault();
+      else skipSearch(e);
+    },
+    { signal, capture: true },
+  );
+
   /** 操作のあとの状態に進めて、音と画面を出す */
   const commit = (cmd: Command, next: RunState, from: string | null): void => {
     const before = state;
@@ -692,10 +766,6 @@ export function mountGame(
   const bar = (label: string, value: string, pct: number, accent = false, hot = false): string =>
     `<div class="bar-row"><span>${label}</span><span>${value}</span></div><div class="bar${accent ? ' accent' : ''}${hot ? ' hot' : ''}"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
 
-  /** 「DAY 03 / 17:13 夕」 */
-  const clockLabel = (clock: number): string =>
-    `DAY ${String(dayOf(clock)).padStart(2, '0')} / ${String(hourOf(clock)).padStart(2, '0')}:${String(clock % 60).padStart(2, '0')} ${periodOf(clock)}`;
-
   /** 体力・精神・絶望（現在値／最大値）。通常のHUDと戦闘の上の欄で使う */
   /** 気配（騒音の残り）の出し方：目盛り。［数字で分かる］特性があれば数字 */
   const noiseText = (noise: number): string => {
@@ -715,7 +785,7 @@ export function mountGame(
   };
 
   /** 重要な状態（感染・疲労・動揺・負傷などの状態異常）。差し色と文字で強調し、タップで「人物」を開く */
-  const alertChips = (): string => {
+  const alertChips = (short = false): string => {
     const s = state;
     const p = s.player;
     const chips: string[] = [];
@@ -729,7 +799,7 @@ export function mountGame(
     for (const x of p.conditions) chips.push(`<button type="button" class="chip alert cond" data-cond="${x.id}">${esc(byId(c.conditions, x.id).name)}</button>`);
     // 効いている料理（良いことなので、反転させない）
     const meal = activeMeal(s, c);
-    if (meal) chips.push(`<button type="button" class="chip cond meal">${mealText(meal)}</button>`);
+    if (meal) chips.push(`<button type="button" class="chip cond meal" aria-label="${mealText(meal)}">${short ? esc(meal.label) : mealText(meal)}</button>`);
     return chips.join('');
   };
   const bindAlerts = (el: HTMLElement): void => {
@@ -737,7 +807,7 @@ export function mountGame(
       b.addEventListener('click', () => {
         sfx.move();
         panel = 'person';
-        personTab = 'self';
+        personTab = 'conds';
         render();
         focusFirst();
       }),
@@ -896,7 +966,7 @@ export function mountGame(
   /** 絵の中に字を描くときの書体 */
   const artFont = getComputedStyle(screenEl).fontFamily;
   let frame = 0;
-  const drawFrame = (): void => {
+  const paintFrame = (): void => {
     const s = state;
     // 戦闘の画面では場面の絵を隠し、敵の欄の絵だけを描く
     if (screenEl.dataset.view === 'combat') {
@@ -914,7 +984,7 @@ export function mountGame(
     // 影のイベントと発生の場面は、終わるまで同じ絵を出しておく
     const steady = screenEl.dataset.view === 'explore' && s.phase !== 'result' && s.event ? byId(c.events, s.event.eventId).illust : undefined;
     const shade = steady?.startsWith('shade_') ? steady : undefined;
-    const illustId = levelIllust() ?? endingIllust() ?? (screenEl.dataset.view === 'explore' ? (page?.illust ?? steady ?? (currentPages()?.pages[pageAt] ? null : nodeIllust(s, c)) ?? arrivalIllust(s, c)) : undefined);
+    const illustId = search ? undefined : levelIllust() ?? endingIllust() ?? (screenEl.dataset.view === 'explore' ? (page?.illust ?? steady ?? (currentPages()?.pages[pageAt] ? null : nodeIllust(s, c)) ?? arrivalIllust(s, c)) : undefined);
     const illust = illustId ? sceneArt(ILLUST + illustId, ILLUST_OPTS) : null;
     if (illust) {
       big.drawImage(illust.cv, 0, 0, canvas.width, canvas.height);
@@ -946,6 +1016,22 @@ export function mountGame(
     inkify(g, SCENE_W, SCENE_H, { lo: 0.06, hi: 0.42 });
     big.drawImage(small, 0, 0, canvas.width, canvas.height);
     if (shade && !hasScene(ILLUST + shade)) drawShade(big, shade, canvas.width, canvas.height);
+  };
+  const drawFrame = (): void => {
+    const look = searchNow();
+    if (look) {
+      // 探索中：場所の絵の一部を、2倍に大きくして見せる
+      const k = canvas.width / ART_W;
+      big.setTransform(2, 0, 0, 2, -look.x * k * 2, -look.y * k * 2);
+      paintFrame();
+      big.setTransform(1, 0, 0, 1, 0, 0);
+      showSearch();
+      return;
+    }
+    paintFrame();
+    // 記録画面の「街」：同じ絵を、欄の中に小さく出す
+    const city = screenEl.dataset.view === 'record' ? infoEl.querySelector<HTMLCanvasElement>('.rec-city') : null;
+    city?.getContext('2d')?.drawImage(canvas, 0, 0, city.width, city.height);
   };
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let last = 0;
@@ -1284,17 +1370,29 @@ export function mountGame(
     return true;
   };
 
+  /** 手帳：画面いっぱいの1ページに、まだ見つけていない活路を、場所の絵といっしょに並べる（GDD C122） */
+  const renderNotebook = (n: Notice): void => {
+    eqHeadEl.innerHTML = `<span class="eh-brand">ROADKILL</span><span class="eh-vitals">${clockLabel(state.clock)}</span><span class="eh-title">${esc(n.title)}</span>`;
+    const page = document.createElement('section');
+    page.className = 'nb-page';
+    page.innerHTML = `<p class="nb-intro">${n.text.split('\n').map((x) => `<span>${esc(x)}</span>`).join('')}</p><ul class="nb-list">${notebookRows(state, c)
+      .map((r) => {
+        const src = sceneThumbUrl(r.art);
+        return `<li>${src ? `<img src="${src}" alt="">` : '<i class="nb-blank"></i>'}<div><div class="nb-place"><b>${esc(r.area)}</b><span class="pv-tag">${esc(r.part)}</span></div><div class="nb-note">${r.lines.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></li>`;
+      })
+      .join('')}</ul>`;
+    infoEl.appendChild(page);
+    renderCmds([{ label: '手帳をしまう ▶', primary: true, run: () => act({ type: 'ackNotice' }) }]);
+  };
+
   const renderNotice = (): void => {
     const n = state.notices[0];
     if (!n || renderPage()) return;
-    typeText(n.title, n.text, n.changes, n.who);
-    // 手帳：書き出しの文の下に、まだ見つけていない活路を1画面で並べる
     if (n.view === 'notebook') {
-      const box = document.createElement('div');
-      box.className = 'plan card notebook';
-      box.innerHTML = planRows(state, c).filter((r) => r.area !== null).map((r) => planRowHtml(r)).join('');
-      infoEl.appendChild(box);
+      renderNotebook(n);
+      return;
     }
+    typeText(n.title, n.text, n.changes, n.who);
     renderCmds([{ label: '次へ ▶', primary: true, run: () => (readOn() ? undefined : act({ type: 'ackNotice' })) }]);
   };
 
@@ -1676,36 +1774,35 @@ export function mountGame(
     return known > 0 ? `${known}/${e.answer.length}手判明（${shown}→？）` : `未解読（${e.answer.length}手）`;
   };
 
-  /** 戦闘の上の欄：ターン数と、自分の体力・精神・絶望（APは行動予約の欄に出す） */
+  /** 戦闘の上の欄：ターン数と、自分の体力・精神・絶望を1行に（APは、下の行動予約の帯に出す） */
   const renderCombatHead = (): void => {
     const cs = state.combat;
     if (!cs) return;
-    const kind = cs.bossFight ? 'ENCOUNTER・主' : 'ENCOUNTER';
-    cbHeadEl.innerHTML = `<div class="cb-top"><span>${kind}</span><span class="cb-turn">TURN ${String(cs.round).padStart(2, '0')}</span></div>
-      <div class="cb-vitals">${vitalBars()}</div>`;
+    cbHeadEl.innerHTML = `<div class="cb-turn"><small>TURN</small> ${String(cs.round).padStart(2, '0')}</div><div class="cb-vitals">${vitalBars()}</div>`;
   };
 
-  /** 重要な状態（掴まれている・命中の補正・感染や負傷など）。騒音は敵の欄に、戦闘全体の値として出す */
+  /** 重要な状態（掴まれている・命中の補正・感染や負傷など）と、戦闘全体の騒音、戦闘ログを開くボタン */
   const renderCombatStatus = (): void => {
     const cs = state.combat;
     if (!cs) return;
     const extra = [
       cs.restrained ? '<span class="chip alert">掴まれている</span>' : '',
       cs.aim > 0 ? `<span class="chip">命中+${cs.aim}</span>` : '',
-      // 影の場面で付いた効果のうち、ほかの欄で分からないもの（声を聞いた・響いた音は、敵の欄と騒音に出る）
+      // 影の場面で付いた効果のうち、ほかの欄で分からないもの（声を聞いた・響いた音は、残響と騒音に出る）
       cs.edge === 'sprained' || (cs.edge === 'braced' && cs.round === 1) ? `<span class="chip">${EDGE_LABEL[cs.edge].name}</span>` : '',
     ].join('');
-    cbStatusEl.innerHTML = extra + alertChips();
+    cbStatusEl.innerHTML = `${extra}${alertChips(true)}<div class="cb-side">${noiseHtml(cs.noise)}<button type="button" class="cb-logbtn" aria-label="戦闘ログを開く">ログ</button></div>`;
     bindAlerts(cbStatusEl);
+    cbStatusEl.querySelector('.cb-logbtn')?.addEventListener('click', openLog);
   };
 
-  /** 騒音（戦闘全体）：10マス。8以上で差し色と「増援が来やすい」 */
+  /** 騒音（戦闘全体）：10マス。8以上で反転と「増援注意」 */
   const noiseHtml = (noise: number): string => {
     const loud = noise >= 8;
-    return `<div class="cbp-noise${loud ? ' loud' : ''}" aria-label="騒音 ${noise}/10"><span class="cbp-noise-label">騒音</span><span class="noise-boxes" aria-hidden="true">${Array.from(
+    return `<div class="cbp-noise${loud ? ' loud' : ''}" role="img" aria-label="騒音 ${noise}/10${loud ? '（増援が来やすい）' : ''}"><span class="cbp-noise-label">騒音</span><span class="noise-boxes" aria-hidden="true">${Array.from(
       { length: 10 },
       (_, i) => `<i class="${i < noise ? 'on' : ''}"></i>`,
-    ).join('')}</span>${loud ? '<span class="cbp-noise-note">増援が来やすい</span>' : ''}</div>`;
+    ).join('')}</span>${loud ? '<span class="cbp-noise-note">増援注意</span>' : ''}</div>`;
   };
 
   /** 残響のひとこと（たたんだ見出しに出す） */
@@ -1727,107 +1824,154 @@ export function mountGame(
       .join('')}</ol>`;
   };
 
-  /** 敵の絵（選んでいる敵を1体、2:3の欄に）。用意された絵は256×384をそのまま、なければドット絵を4倍に */
-  const enemyCanvas = document.createElement('canvas');
-  enemyCanvas.width = SPRITE_W * 16;
-  enemyCanvas.height = SPRITE_H * 16;
-  enemyCanvas.className = 'cbp-canvas';
-  enemyCanvas.setAttribute('aria-hidden', 'true');
-  const enemyCtx = enemyCanvas.getContext('2d', { willReadFrequently: true });
+  /** いま並んでいる敵の絵。用意された絵は256×384をそのまま、なければドット絵を4倍に */
+  interface FoeArt {
+    e: EnemyState;
+    cv: HTMLCanvasElement;
+    /** 狙っていない敵は、1段暗くする */
+    dim: boolean;
+    /** 用意された絵を描き終えたか（動かないので、1回だけ描く） */
+    done: boolean;
+  }
+  let foeArts: FoeArt[] = [];
+  const foeCanvas = (e: EnemyState, dim = false): HTMLCanvasElement => {
+    const cv = document.createElement('canvas');
+    cv.width = SPRITE_W * 16;
+    cv.height = SPRITE_H * 16;
+    cv.className = 'foe-canvas';
+    cv.style.objectPosition = `50% ${foeFaceY(byId(c.enemies, e.enemyId).spriteId)}%`;
+    cv.setAttribute('aria-hidden', 'true');
+    foeArts.push({ e, cv, dim, done: false });
+    return cv;
+  };
   const artSmall = document.createElement('canvas');
   artSmall.width = SPRITE_W * 4;
   artSmall.height = SPRITE_H * 4;
   const artSmallCtx = artSmall.getContext('2d', { willReadFrequently: true });
-  const drawEnemyArt = (): void => {
-    const cs = state.combat;
-    if (!enemyCtx || !artSmallCtx || !cs || !enemyCanvas.isConnected) return;
-    const e = cs.enemies.find((x) => x.uid === target && !x.dead);
-    const W = enemyCanvas.width;
-    const H = enemyCanvas.height;
-    enemyCtx.imageSmoothingEnabled = false;
-    enemyCtx.fillStyle = INK.paper;
-    enemyCtx.fillRect(0, 0, W, H);
-    if (!e) return;
+  const drawFoe = (x: FoeArt): void => {
+    const g2 = x.cv.getContext('2d', { willReadFrequently: true });
+    if (!g2 || !artSmallCtx) return;
+    const { width: W, height: H } = x.cv;
+    const { e } = x;
+    g2.imageSmoothingEnabled = false;
+    g2.globalCompositeOperation = 'source-over';
     const spriteId = byId(c.enemies, e.enemyId).spriteId;
-    const attacking = e.intent === 'bite' || e.intent === 'grab';
     // 激昂した敵だけ、赤の混ざった絵にする
     const art = enemySprite(spriteId, e.rage > 0);
-    if (!art && enemyCanvas.parentElement) enemyCanvas.parentElement.style.background = '';
+    const box = x.cv.parentElement;
     if (art) {
       // 用意された絵は1枚（動かさない）。欄の余白は、絵の上の端の色にそろえる（黒い背景の絵が浮かないように）
-      enemyCtx.drawImage(art, 0, 0, W, H);
-      const [r, gg, b] = enemyCtx.getImageData(1, 1, 1, 1).data;
-      const box = enemyCanvas.parentElement;
+      g2.drawImage(art, 0, 0, W, H);
+      const [r, gg, b] = g2.getImageData(1, 1, 1, 1).data;
       if (box) box.style.background = `rgb(${r ?? 0}, ${gg ?? 0}, ${b ?? 0})`;
-      return;
+      x.done = true;
+    } else {
+      const attacking = e.intent === 'bite' || e.intent === 'grab';
+      const f: 0 | 1 = settings.fx === 'off' ? 0 : attacking ? (Math.floor(frame / 3) % 2 === 0 ? 1 : 0) : Math.floor(frame / 8) % 4 === 0 ? 1 : 0;
+      if (box) box.style.background = '';
+      artSmallCtx.fillStyle = '#ffffff';
+      artSmallCtx.fillRect(0, 0, artSmall.width, artSmall.height);
+      drawSpriteBig(artSmallCtx, spriteId, 0, 0, artSmall.width, artSmall.height, f);
+      inkify(artSmallCtx, artSmall.width, artSmall.height, { lo: 0.06, hi: 0.42 });
+      g2.drawImage(artSmall, 0, 0, W, H);
     }
-    const f: 0 | 1 = settings.fx === 'off' ? 0 : attacking ? (Math.floor(frame / 3) % 2 === 0 ? 1 : 0) : Math.floor(frame / 8) % 4 === 0 ? 1 : 0;
-    artSmallCtx.fillStyle = '#ffffff';
-    artSmallCtx.fillRect(0, 0, artSmall.width, artSmall.height);
-    drawSpriteBig(artSmallCtx, spriteId, 0, 0, artSmall.width, artSmall.height, f);
-    inkify(artSmallCtx, artSmall.width, artSmall.height, { lo: 0.06, hi: 0.42 });
-    enemyCtx.drawImage(artSmall, 0, 0, W, H);
+    // いちばん明るい緑を1段暗い緑に置きかえる（緑の4段階からは外れない）。激昂の赤は残す
+    if (x.dim && e.rage === 0) {
+      g2.globalCompositeOperation = 'darken';
+      g2.fillStyle = INK.light;
+      g2.fillRect(0, 0, W, H);
+    }
+  };
+  const drawEnemyArt = (): void => {
+    for (const x of foeArts) if (!x.done && x.cv.isConnected) drawFoe(x);
   };
 
-  /** 敵の欄：複数いるときは上に狙う相手の切り替え。下に、選んでいる敵の絵と情報を1枚のパネルで */
+  /** 敵の次の動き。短い形では、かっこの中（「感染のおそれ」など）を省く */
+  const nextMove = (cs: CombatState, e: EnemyState, short: boolean): string => {
+    const action = intentLabel(c, e).action;
+    const n = e.intent === 'bite' ? biteCount(c, cs, e) : 1;
+    return `${short ? action.replace(/（.*?）/g, '') : action}${n > 1 ? `×${n}` : ''}`;
+  };
+  const dangerous = (e: EnemyState): boolean => e.intent === 'bite' || e.intent === 'grab';
+  /** 敵の体力のバーと数字 */
+  const foeHp = (e: EnemyState): string => {
+    const max = byId(c.enemies, e.enemyId).hp;
+    const hp = Math.max(0, e.hp);
+    return `<span class="foe-hp"><span class="bar"><i style="width:${(hp / max) * 100}%"></i></span><span><b>${hp}</b><small>/${max}</small></span></span>`;
+  };
+  /** 敵ごとの注意（主の守り・激昂・叫び・けがのおそれ） */
+  const foeNotes = (e: EnemyState): string => {
+    const def = byId(c.enemies, e.enemyId);
+    const fear = threats(state, c, e);
+    return `${bossGuarded(c, e) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}${
+      e.rage || def.screamNoise
+        ? `<div class="cbp-row">${e.rage ? `<span class="bad hot">激昂 攻撃+${e.rage}</span>` : ''}${def.screamNoise ? (e.silenced ? '<span>叫べない</span>' : `<span class="bad">叫ぶ 騒音+${def.screamNoise}（狙って当てると止まる）</span>`) : ''}</div>`
+        : ''
+    }${fear ? `<div class="cbp-row"><span>おそれ：${esc(fear)}</span></div>` : ''}`;
+  };
+  const BOSS_CHIP = '<span class="chip boss">主</span>';
+  /** 残響の見出し（押すと、手順の表が開く） */
+  const echoButton = (short: string): string =>
+    `<button type="button" class="cbp-echo" aria-expanded="${echoOpen}"><span>残響：${esc(short)}</span><span aria-hidden="true">${echoOpen ? '▲' : '▼'}</span></button>`;
+
+  /**
+   * 敵の欄。1体なら、左に絵、右に情報。
+   * 2体からは全員を横に並べ、絵を押して狙う相手を選ぶ。くわしい情報は、選んだ1体だけを下に出す（GDD C118）
+   */
   const renderEnemyPanel = (living: EnemyState[]): void => {
     const cs = state.combat;
     cbEnemiesEl.innerHTML = '';
+    foeArts = [];
     const sel = living.find((e) => e.uid === target);
     if (!cs || !sel) return;
-    if (living.length > 1) {
-      const row = document.createElement('div');
-      row.className = 'cb-targets';
-      row.setAttribute('role', 'tablist');
-      row.setAttribute('aria-label', '狙う相手');
+    const def = byId(c.enemies, sel.enemyId);
+    const intent = intentLabel(c, sel);
+    const voice = enemyLine(state, c, sel);
+    const short = def.human ? '' : echoShort(sel);
+    const title = `<div class="cbp-name">${esc(def.epithet ?? def.name + letterOf(c, cs, sel))}${def.isBoss ? BOSS_CHIP : ''}</div>`;
+    const human = def.human ? `<div class="cbp-echo-static">${esc(echoStatus(sel))}</div>` : '';
+    const steps = short && echoOpen ? `<div class="cbp-echo-body">${echoDetail(sel)}</div>` : '';
+    const line = `<span class="cbp-line${def.human ? '' : ' voice'}"></span>`;
+    const panel = document.createElement('div');
+    if (living.length === 1) {
+      panel.className = `cb-panel card${sel.rage > 0 ? ' enraged' : ''}${steps ? ' open' : ''}`;
+      panel.innerHTML = `<div class="cbp-art"></div><div class="cbp-info">${title}${def.epithet ? `<div class="cbp-who">${esc(whoOf(c, cs, sel))}</div>` : ''}${foeHp(sel)}
+        <div class="cbp-intent"><b>${esc(intent.sign)}</b><span class="${dangerous(sel) ? 'danger' : ''}">→ ${esc(nextMove(cs, sel, false))}</span></div>
+        ${foeNotes(sel)}${line}${human}${short ? echoButton(short) : ''}</div>${steps}`;
+      panel.querySelector('.cbp-art')?.appendChild(foeCanvas(sel));
+    } else {
+      const stage = document.createElement('div');
+      stage.className = `cb-stage n${Math.min(4, living.length)}`;
+      stage.setAttribute('role', 'tablist');
+      stage.setAttribute('aria-label', '狙う相手');
       for (const e of living) {
-        const def = byId(c.enemies, e.enemyId);
-        const intent = intentLabel(c, e);
+        const d = byId(c.enemies, e.enemyId);
         const on = e.uid === target;
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = `cb-target${on ? ' selected' : ''}`;
+        b.className = `cb-foe${on ? ' selected' : ''}${e.rage > 0 ? ' enraged' : ''}`;
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-selected', on ? 'true' : 'false');
-        b.setAttribute('aria-label', `${titleOf(def)}（${whoOf(c, cs, e)}）を狙う（HP ${Math.max(0, e.hp)}/${def.hp}・${intent.action}）`);
-        // 名前だけ（HPと予兆は、選ぶと下のパネルに出る。読み上げには残す）
-        b.innerHTML = `<span class="ct-name">${on ? '▶' : ''}${esc(whoOf(c, cs, e))}</span>`;
+        b.setAttribute('aria-label', `${titleOf(d)}（${whoOf(c, cs, e)}）を狙う（HP ${Math.max(0, e.hp)}/${d.hp}・${nextMove(cs, e, false)}）`);
+        const tags = `${e.rage > 0 ? '<span class="hot">激昂</span>' : ''}${d.screamNoise && !e.silenced ? '<span>叫ぶ</span>' : ''}`;
+        b.innerHTML = `<span class="foe-art"><span class="foe-name">${on ? '▶' : ''}${esc(whoOf(c, cs, e))}</span>${tags ? `<span class="foe-tags">${tags}</span>` : ''}</span>
+          <span class="foe-body">${foeHp(e)}<span class="foe-next${dangerous(e) ? ' danger' : ''}">${esc(nextMove(cs, e, true))}</span></span>`;
+        b.querySelector('.foe-art')?.prepend(foeCanvas(e, !on));
         b.addEventListener('click', () => {
           if (target === e.uid) return;
           target = e.uid;
           sfx.move();
           render();
         });
-        row.appendChild(b);
+        stage.appendChild(b);
       }
-      cbEnemiesEl.appendChild(row);
+      cbEnemiesEl.appendChild(stage);
+      // 絵の下では省いた、次の動きの注意（「感染のおそれ」など）
+      const care = /（(.*?)）/.exec(intent.action)?.[1];
+      panel.className = `cb-detail card${sel.rage > 0 ? ' enraged' : ''}`;
+      panel.innerHTML = `<div class="cbd-head">${title}${short ? echoButton(short) : human}</div>
+        <div class="cbd-line"><b class="cbd-sign">${esc(intent.sign)}${care ? `（${esc(care)}）` : ''}</b> ${line}</div>${foeNotes(sel)}${steps}`;
     }
-    const def = byId(c.enemies, sel.enemyId);
-    const intent = intentLabel(c, sel);
-    const danger = sel.intent === 'bite' || sel.intent === 'grab';
-    const voice = enemyLine(state, c, sel);
-    const short = def.human ? '' : echoShort(sel);
-    const panel = document.createElement('div');
-    panel.className = `cb-panel card${sel.rage > 0 ? ' enraged' : ''}`;
-    panel.innerHTML = `<div class="cbp-art"></div><div class="cbp-info">
-        <div class="cbp-name">${esc(def.epithet ?? def.name + letterOf(c, cs, sel))}</div>${def.epithet ? `<div class="cbp-who">${esc(whoOf(c, cs, sel))}</div>` : ''}
-        <div class="cbp-hp">HP <b>${Math.max(0, sel.hp)}</b>/${def.hp}</div>
-        <span class="bar cbp-bar"><i style="width:${Math.max(0, (sel.hp / def.hp) * 100)}%"></i></span>
-        <div class="cbp-intent"><b>予兆：${esc(intent.sign)}</b><span class="${danger ? 'danger' : ''}">→ ${esc(intent.action)}${sel.intent === 'bite' && biteCount(c, cs, sel) > 1 ? `×${biteCount(c, cs, sel)}` : ''}</span></div>
-        ${bossGuarded(c, sel) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}
-        ${sel.rage || def.screamNoise ? `<div class="cbp-row">${sel.rage ? `<span class="bad hot">激昂 攻撃+${sel.rage}</span>` : ''}${def.screamNoise ? (sel.silenced ? '<span>叫べない</span>' : `<span class="bad">叫ぶ 騒音+${def.screamNoise}（狙って当てると止まる）</span>`) : ''}</div>` : ''}
-        ${threats(state, c, sel) ? `<div class="cbp-row"><span>おそれ：${esc(threats(state, c, sel))}</span></div>` : ''}
-        <div class="cbp-line${def.human ? '' : ' voice'}"></div>
-        ${
-          def.human
-            ? `<div class="cbp-echo-static">${esc(echoStatus(sel))}</div>`
-            : short
-              ? `<button type="button" class="cbp-echo" aria-expanded="${echoOpen}"><span>残響：${esc(short)}</span><span aria-hidden="true">${echoOpen ? '▲' : '▼'}</span></button>`
-              : ''
-        }
-        ${noiseHtml(cs.noise)}
-      </div>${short && echoOpen ? `<div class="cbp-echo-body">${echoDetail(sel)}</div>` : ''}`;
-    (panel.querySelector('.cbp-art') as HTMLElement).appendChild(enemyCanvas);
     const lineEl = panel.querySelector<HTMLElement>('.cbp-line');
     if (lineEl && def.human) lineEl.textContent = `「${voice.text}」`;
     else if (lineEl) showVoice(lineEl, `${sel.uid}:${cs.round}:${voice.kind}`, voice.text, voice.kind === 'rage' && sel.rage > 0);
@@ -1841,14 +1985,9 @@ export function mountGame(
   };
 
   // ---------------------------------------------------------------- 戦闘ログ
-  // 高さを決めた枠の中で送って読む。新しいターンが来たら、そのターンの頭が見えるところに合わせる。
-  // 予約・取り消しでは作り直さないので、読んでいた位置はそのまま。
+  // ターンの出来事は語りの欄で読むので、画面には置かない。「ログ」で、これまでの全部を大きく開く。
   let shownQueue = 0;
-  let logKey = '';
-  let logScroll = 0;
-  logEl.addEventListener('scroll', () => {
-    if (logEl.clientHeight > 0) logScroll = logEl.scrollTop;
-  });
+  let queueScroll = 0;
   const turnLabel = (cs: CombatState, round: number): string => (round > 0 ? `TURN ${String(round).padStart(2, '0')}` : cs.opening !== 'normal' ? OPENING_LABEL[cs.opening] : 'ENCOUNTER');
   const lineHtml = ({ side, text }: { side: Side; text: string }, i: number): string =>
     `<p class="${side}${isNote(text) ? ' note' : ''}" style="--i:${i}">${logParts(text).map((p) => (p.tone ? `<b class="${p.tone}">${esc(p.text)}</b>` : esc(p.text))).join('')}</p>`;
@@ -1863,19 +2002,6 @@ export function mountGame(
       )
       .join('');
   const lastTurnTop = (box: HTMLElement): number => box.querySelector<HTMLElement>('.cbl-turn:last-child')?.offsetTop ?? 0;
-  const renderLog = (cs: CombatState): void => {
-    const turns = combatTurns(cs);
-    const key = JSON.stringify([turns.length, turns[turns.length - 1]]);
-    if (key === logKey) {
-      if (logEl.scrollTop !== logScroll) logEl.scrollTop = logScroll; // ほかの画面から戻ったとき
-      return;
-    }
-    logKey = key;
-    logEl.innerHTML = turnsHtml(cs);
-    logEl.classList.toggle('fresh', !settings.fastText && settings.fx !== 'off');
-    logEl.scrollTop = lastTurnTop(logEl);
-    logScroll = logEl.scrollTop;
-  };
   /** 大きく開いた戦闘ログ（結果の画面からも開く） */
   let logOpener: string | null = null;
   const openLog = (): void => {
@@ -1896,7 +2022,7 @@ export function mountGame(
     releaseAll(screenEl);
     sfx.cancel();
     if (logOpener !== null) focusKey(logOpener);
-    else if (screenEl.dataset.view === 'combat') zoomBtn.focus({ preventScroll: true });
+    else if (screenEl.dataset.view === 'combat') cbStatusEl.querySelector<HTMLElement>('.cb-logbtn')?.focus({ preventScroll: true });
     else focusFirst();
   };
   /**
@@ -1941,7 +2067,7 @@ export function mountGame(
       if (shown < rows.length) tellTimer = window.setTimeout(tick, 650);
     };
     window.scrollTo(0, 0); // 敵の絵と名前が見えるところに合わせる
-    tellEl.style.top = `${Math.max(0, cbEnemiesEl.getBoundingClientRect().bottom + 4)}px`;
+    tellEl.style.top = `${Math.max(0, (cbEnemiesEl.lastElementChild?.getBoundingClientRect().bottom ?? 0) + 4)}px`;
     tellEl.hidden = false;
     holdOthers(screenEl, tellEl);
     if (settings.fastText || settings.fx === 'off') show(rows.length);
@@ -1954,8 +2080,6 @@ export function mountGame(
     };
     tellNext.focus({ preventScroll: true });
   };
-  const zoomBtn = q<HTMLButtonElement>('.cbl-zoom');
-  zoomBtn.addEventListener('click', openLog);
   q<HTMLButtonElement>('.clf-close').addEventListener('click', closeLog);
 
   /** 戦闘の結果：絵・描写・変わったこと */
@@ -1984,6 +2108,9 @@ export function mountGame(
     renderFoot([next, { label: '戦闘ログ', run: openLog }]); // 見た目は「次へ」が右（style.css）。キー操作では「次へ」が先
   };
 
+  /** 押せない理由（ボタンの2行目に入る長さにする） */
+  const whyNot = (reason: string | undefined): string => (reason === 'APが足りない' ? 'AP不足' : reason === '掴まれていてできない' ? '掴まれている' : (reason ?? ''));
+
   const renderCombat = (): void => {
     const cs = state.combat;
     if (!cs) return;
@@ -1992,26 +2119,24 @@ export function mountGame(
     if (target === null || !living.some((e) => e.uid === target)) target = living.find((e) => e.intent !== 'stunned')?.uid ?? living[0]?.uid ?? null;
     renderCombatHead();
     renderCombatStatus();
-    renderLog(cs);
+    screenEl.classList.toggle('answering', answering !== null);
 
     // 敵の欄（狙う相手の切り替えと、選んでいる敵のパネル）
     renderEnemyPanel(living);
 
-    // 行動予約（1つずつ×で消せる）
+    // 行動予約の帯：残りのAPと、予約した行動の札（押すと取り消す）。「ターン実行」といっしょに、いつも下に出す
     const used = queue.reduce((n, a) => n + actionAp(state, c, a.action), 0);
     const max = apMax(state, c);
+    const left = max - used;
     const qBox = document.createElement('div');
     qBox.className = 'queue card';
-    const left = max - used;
-    qBox.innerHTML = `<div class="q-head"><span class="q-title">行動予約</span><span class="q-left">残り <b>${left}</b>/${max} AP</span></div>
-      <span class="ap-bar" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span>${
-        queue.length ? '' : '<div class="q-empty">行動を選んで予約する</div>'
-      }`;
+    qBox.setAttribute('role', 'group');
+    qBox.setAttribute('aria-label', '行動予約');
+    qBox.innerHTML = `<div class="q-head"><span class="q-left">残り <b>${left}</b>/${max}AP</span><span class="ap-bar" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span></div>`;
     const qList = document.createElement('div');
     qList.className = 'q-list';
+    if (!queue.length) qList.innerHTML = '<span class="q-empty">行動を選んで予約する</span>';
     queue.forEach((a, i) => {
-      const row = document.createElement('div');
-      row.className = 'q-row';
       const en = a.target !== undefined ? cs.enemies.find((x) => x.uid === a.target) : undefined;
       const name =
         a.action === 'answer'
@@ -2019,30 +2144,30 @@ export function mountGame(
           : a.action === 'ask' && a.companionId
             ? `${companionDef(c, a.companionId).name}に頼む`
             : ACTION_DEFS[a.action].label;
-      row.innerHTML = `<span>${i + 1}. ${esc(name)}${en && living.length > 1 ? `→${esc(whoOf(c, cs, en))}` : ''}<small>${actionAp(state, c, a.action)}AP</small></span>`;
       const x = document.createElement('button');
       x.type = 'button';
-      x.className = 'q-del';
-      x.textContent = '×';
+      x.className = 'q-chip';
       x.setAttribute('aria-label', `${name}を取り消す`);
+      x.innerHTML = `<span>${i + 1} ${esc(name)}${en && living.length > 1 ? `→${esc(whoOf(c, cs, en))}` : ''}<b>×</b></span>`;
       x.addEventListener('click', () => {
         queue.splice(i, 1);
         sfx.cancel();
         render();
       });
-      row.appendChild(x);
-      qList.appendChild(row);
+      qList.appendChild(x);
     });
-    if (queue.length) qBox.appendChild(qList);
+    qBox.appendChild(qList);
     const grew = queue.length > shownQueue;
     shownQueue = queue.length;
-    const listTop = cbQueueEl.querySelector('.q-list')?.scrollTop ?? 0;
-    cbQueueEl.replaceChildren(qBox);
-    // 予約を足したら、足した行が見えるところまで送る
-    if (queue.length) qList.scrollTop = grew ? qList.scrollHeight : listTop;
+    const showQueue = (): void => {
+      footEl.prepend(qBox);
+      // 予約を足したら、足した札が見えるところまで送る
+      qList.scrollLeft = grew ? qList.scrollWidth : queueScroll;
+    };
 
     if (answering !== null) {
       renderAnswer();
+      showQueue();
       return;
     }
     const order: CombatActionId[] = ['attack', 'strong', 'push', 'guard', 'aim', 'flee', 'shake', 'talk', 'observe', 'answer', 'heal', 'eat', 'throw', 'ask', 'decoy'];
@@ -2072,7 +2197,7 @@ export function mountGame(
           const dish = byId(c.items, iid);
           (ck.ok && lowHp && dish.use?.hp ? main : more).push({
             label: `${dish.name}を食べる`,
-            sub: ck.ok ? byId(c.recipes, `r_${iid.slice(2)}`).description.replace(/。$/, '') : (ck.reason ?? ''),
+            sub: ck.ok ? byId(c.recipes, `r_${iid.slice(2)}`).description.replace(/。$/, '') : whyNot(ck.reason),
             ap: actionAp(state, c, 'eat'),
             disabled: !ck.ok,
             run: () => {
@@ -2098,7 +2223,7 @@ export function mountGame(
           const odds = req.biteChance > 0 ? `成功${askPercent(st)}%・噛まれる${Math.round(req.biteChance * 100)}%` : `成功${askPercent(st)}%`;
           more.push({
             label: `${cdef.name}に頼む（${req.short}）`,
-            sub: ck.ok ? odds : (ck.reason ?? ''),
+            sub: ck.ok ? odds : whyNot(ck.reason),
             ap: actionAp(state, c, 'ask'),
             disabled: !ck.ok,
             run: () => {
@@ -2112,7 +2237,7 @@ export function mountGame(
       if (id === 'flee' && cs.bossFight) continue;
       const cmd: Cmd = {
         label: def.label,
-        sub: check.ok ? (id === 'attack' || id === 'strong' ? weaponRange(state, c, id === 'strong').join('〜') : ACTION_KIND[id]) : (check.reason ?? ''),
+        sub: check.ok ? (id === 'attack' || id === 'strong' ? weaponRange(state, c, id === 'strong').join('〜') : ACTION_KIND[id]) : whyNot(check.reason),
         ap: actionAp(state, c, id),
         disabled: !check.ok,
         run: () => {
@@ -2133,22 +2258,17 @@ export function mountGame(
         (check.ok && (id === 'talk' || id === 'observe' || id === 'answer' || (id === 'heal' && lowHp) || (id === 'throw' && living.length > 1)));
       (BASIC.includes(id) || important ? main : more).push(cmd);
     }
-    const cmds = [...main];
-    if (more.length) {
-      const names = [...new Set(more.map((m) => m.label.replace(/（.*$/, '')))].join('・');
-      cmds.push({
-        label: combatMore ? 'ほかの行動を閉じる ▲' : `ほかの行動 ▼（${more.length}）`,
-        sub: combatMore ? '' : names,
-        wide: true,
-        toggle: combatMore,
-        run: () => {
-          combatMore = !combatMore;
-          render();
-        },
-      });
-      if (combatMore) cmds.push(...more);
-    }
+    // 「その他」は、同じ場所で中身を入れかえる（画面の高さが変わらないように）。1つ予約すると、もとに戻る
+    if (!more.length) combatMore = false;
+    const flip = (to: boolean) => (): void => {
+      combatMore = to;
+      render();
+    };
+    const cmds: Cmd[] = combatMore
+      ? [...more.map((m) => ({ ...m, run: () => ((combatMore = false), m.run()) })), { label: 'もどる', sub: '攻撃・守りへ', key: 'more', toggle: true, run: flip(false) }]
+      : [...main, ...(more.length ? [{ label: 'その他 ▼', sub: state.companions.some((x) => x.status === 'with') ? '道具・仲間など' : '道具など', key: 'more', toggle: false, run: flip(true) }] : [])];
     renderCmds(cmds, 'grid3');
+    cmdsEl.style.setProperty('--rows', String(Math.ceil((main.length + (more.length ? 1 : 0)) / 3)));
     renderFoot([
       {
         label: '全取消',
@@ -2170,6 +2290,7 @@ export function mountGame(
         },
       },
     ]);
+    showQueue();
   };
 
   /** 残響に応える：応え方を順番に選ぶ（お祓い型） */
@@ -2195,25 +2316,40 @@ export function mountGame(
     });
     const box = document.createElement('div');
     box.className = 'answer-box card';
-    box.innerHTML = `<div>${esc(def.narration.who)}に応える（必要 ${actionAp(state, c, 'answer')}AP）</div><div class="answer-note">間違えると激昂する</div><div class="answer-steps"></div>`;
+    box.innerHTML = `<div>${esc(def.narration.who)}に応える<span class="answer-note">（間違えると激昂する）</span></div><div class="answer-steps"></div>`;
     (box.querySelector('.answer-steps') as HTMLElement).textContent = steps.join('　');
     infoEl.appendChild(box);
     const full = seq.length >= en.answer.length;
     const cmds: Cmd[] = [];
-    if (!full) ans.options.forEach((opt, i) => cmds.push({ label: opt, sub: `${seq.length + 1}手目`, run: () => ((answering = [...seq, i]), render()) }));
-    cmds.push({ label: '1手戻す', disabled: seq.length <= known, run: () => ((answering = seq.slice(0, -1)), render()) });
-    cmds.push({
-      label: `この順で応える（${actionAp(state, c, 'answer')}AP）`,
-      primary: true,
-      disabled: !full || !canReserve(state, c, queue, { action: 'answer', target: en.uid, sequence: seq }).ok,
-      run: () => {
-        queue.push({ action: 'answer', target: en.uid, sequence: seq });
-        answering = null;
-        render();
-      },
-    });
-    cmds.push({ label: 'やめる', run: () => ((answering = null), render()) });
+    if (!full)
+      ans.options.forEach((opt, i) =>
+        cmds.push({
+          label: opt,
+          sub: `${seq.length + 1}手目`,
+          run: () => {
+            answering = [...seq, i];
+            render();
+            if (answering.length >= en.answer.length) focusKey('answer-go');
+          },
+        }),
+      );
     renderCmds(cmds);
+    // 決める・戻すは、ふだんの「ターン実行」と同じ場所に出す（見た目は「この順で応える」が右。style.css）
+    renderFoot([
+      {
+        label: `この順で応える（${actionAp(state, c, 'answer')}AP）`,
+        key: 'answer-go',
+        primary: true,
+        disabled: !full || !canReserve(state, c, queue, { action: 'answer', target: en.uid, sequence: seq }).ok,
+        run: () => {
+          queue.push({ action: 'answer', target: en.uid, sequence: seq });
+          answering = null;
+          render();
+        },
+      },
+      { label: '1手戻す', disabled: seq.length <= known, run: () => ((answering = seq.slice(0, -1)), render()) },
+      { label: 'やめる', run: () => ((answering = null), render()) },
+    ]);
   };
 
   /** 結末の文の、読んでいるところ。全部読むと、文が記録の表に入れかわる（文と数字は同時に出さない。GDD C71） */
@@ -2499,216 +2635,180 @@ export function mountGame(
     renderFoot([{ label: '閉じる', run: () => openPanel(null) }]);
   };
 
-  // ---------------------------------------------------------------- 人物（本人・仲間）
-  /** 人物画面の見出しタブと、開いている折りたたみ（描き直しても保つ） */
-  const personTabButtons = (): HTMLElement => {
-    const row = document.createElement('div');
-    row.className = 'pv-tabs';
-    row.setAttribute('role', 'tablist');
-    for (const [id, label] of [
-      ['self', '本人'],
-      ['mates', '仲間'],
-    ] as const) {
+  // ---------------------------------------------------------------- 人物（能力・状態・過去・仲間の4ページ。GDD C120）
+  /** 矢印キーで、中を送る欄（なければ画面）を動かす */
+  const scrollOn = (dy: number): void => {
+    const el = cmdWin.querySelector<HTMLElement>('.eq-scroll');
+    if (el && el.scrollHeight > el.clientHeight) el.scrollBy(0, dy * 80);
+    else window.scrollBy(0, dy * 160);
+  };
+  /** 文が欄に入りきらない時は、続きの印（▼）を出す */
+  const watchMore = (root: HTMLElement): void => {
+    const scroll = root.querySelector<HTMLElement>('.eq-scroll');
+    const box = scroll?.closest('.eq-detail');
+    if (!scroll || !box) return;
+    const mark = (): void => void box.classList.toggle('more', scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 8);
+    scroll.addEventListener('scroll', mark, { passive: true });
+    new ResizeObserver(mark).observe(scroll);
+  };
+  /** 余った高さを全部使う欄。中身が入りきらない時は、中だけを送る（続きの印は watchMore） */
+  const pane = (title: string, html: string, note = ''): HTMLElement => {
+    const el = document.createElement('section');
+    el.className = 'eq-detail pv-pane';
+    el.innerHTML = `${title ? `<h3 class="eq-bar">${title}${note ? `<small>${note}</small>` : ''}</h3>` : ''}<div class="eq-scroll" tabindex="-1">${html}</div>`;
+    return el;
+  };
+  const meter = (label: string, now: number, max: number, cls = ''): string =>
+    `<div class="pv-line"><span>${label}</span><div class="bar${cls}"><i style="width:${Math.max(0, Math.min(100, (now / max) * 100))}%"></i></div><span class="pv-num"><b>${now}</b>/${max}</span></div>`;
+
+  /** 人物・記録の画面：4つのページを切り替えるボタン */
+  const pageTabs = <T extends string>(pages: readonly (readonly [T, string])[], at: T, go: (id: T) => void, notes: Partial<Record<T, string>>): void => {
+    const tabs = document.createElement('div');
+    tabs.className = 'pv-tabs four';
+    tabs.setAttribute('role', 'tablist');
+    for (const [id, label] of pages) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = `pv-btn pv-tab${personTab === id ? ' on' : ''}`;
+      b.className = `pv-btn pv-tab${at === id ? ' on' : ''}`;
       b.dataset.key = `tab:${id}`;
       b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', personTab === id ? 'true' : 'false');
-      b.textContent = label;
+      b.setAttribute('aria-selected', at === id ? 'true' : 'false');
+      b.innerHTML = `${label}${notes[id] ?? ''}`;
       b.addEventListener('click', () => {
-        if (personTab === id) return;
+        if (at === id) return;
         sfx.move();
-        personTab = id;
+        go(id);
         render();
-        window.scrollTo(0, 0);
       });
-      row.appendChild(b);
+      tabs.appendChild(b);
     }
-    return row;
+    infoEl.appendChild(tabs);
   };
-
-  /** 折りたたみ：押すと中身が出る（▼／▲）。中身はボタンのすぐ下 */
-  const foldHtml = (key: string, title: string, body: string, cls = ''): string => {
-    const open = personOpen.has(key);
-    return `<div class="pv-fold${cls ? ` ${cls}` : ''}${open ? ' open' : ''}"><button type="button" class="pv-btn pv-more" data-key="fold:${key}" data-fold="${key}" aria-expanded="${open}"><span>${title}</span><span class="pv-arrow" aria-hidden="true">${open ? '▲' : '▼'}</span></button>${
-      open ? `<div class="pv-fold-body">${body}</div>` : ''
-    }</div>`;
-  };
-  const bindFolds = (root: HTMLElement): void => {
-    root.querySelectorAll<HTMLButtonElement>('button[data-fold]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const k = b.dataset.fold ?? '';
-        if (personOpen.has(k)) personOpen.delete(k);
-        else personOpen.add(k);
-        sfx.move();
-        render();
-      }),
-    );
-  };
-
-  const signed = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0');
 
   const renderPerson = (): void => {
+    const s = state;
+    const troubles = troubleCount(s, c);
     eqHeadEl.innerHTML = `<span class="eh-brand">ROADKILL</span><span class="eh-title">人物</span>`;
-    infoEl.appendChild(personTabButtons());
-    if (personTab === 'self') renderSelf();
-    else renderMates();
-    bindFolds(infoEl);
+    pageTabs(PERSON_TABS, personTab, (id) => (personTab = id), {
+      conds: troubles ? `<b class="pv-count${s.player.infection !== null ? ' red' : ''}" aria-label="${troubles}つ">${troubles}</b>` : '',
+      mates: s.companions.length ? `<small>${presentCompanions(s).length}/${byId(c.vehicles, s.vehicleId).seats}</small>` : '',
+    });
+    if (personTab === 'mates') renderMates();
+    else renderSelf(personTab);
+    watchMore(infoEl);
     cmdsEl.innerHTML = '';
     cmdsEl.className = 'cmds list';
   };
 
-  const renderSelf = (): void => {
+  const renderSelf = (tab: Exclude<PersonTab, 'mates'>): void => {
     const s = state;
     const p = s.player;
     const ch = byId(c.characters, p.characterId);
-    const set = ch.traitSets.find((t) => t.id === p.traitSetId);
-    const next = nextLevelXp(p.level);
-    const hpMax = maxHp(s, c);
     const face = closeFaceUrl(p.characterId);
-    const vital = (label: string, now: number, max: number, accent = false): string =>
-      `<div class="pv-vital"><div class="pv-vital-label">${label}</div><div class="pv-vital-num"><b>${now}</b>/${max}</div><div class="bar${accent ? ` accent${despairStage(now) >= 3 ? ' hot' : ''}` : ''}"><i style="width:${Math.max(0, Math.min(100, (now / max) * 100))}%"></i></div></div>`;
 
-    // 顔・名前・年齢と職業・レベル・経験値／体力・精神・絶望
-    const prof = document.createElement('section');
-    prof.className = 'pv-profile card';
-    prof.innerHTML = `<div class="pv-top">${face ? `<img class="pv-face" src="${face}" alt="${esc(ch.name)}" width="96" height="96">` : ''}<div class="pv-id">
-        <div class="pv-name">${esc(ch.name)}</div>
-        ${kanaHtml(ch)}
-        <div class="pv-job">${ch.age}歳／${esc(ch.job)}</div>
-        <div class="pv-lv">Lv <b>${p.level}</b>${p.pendingLevelUps ? '<span class="pv-up">↑ 特性を選べる</span>' : ''}</div>
-        <div class="pv-xp">経験値 ${p.xp}/${next}</div>
-        <div class="bar"><i style="width:${Math.max(0, Math.min(100, (p.xp / next) * 100))}%"></i></div>
-        <div class="pv-xp dim">次のレベルまで ${Math.max(0, next - p.xp)}</div>
-      </div></div>
-      <div class="pv-vitals">${vital('体力', p.hp, hpMax)}${vital('精神', p.mind, p.mindMax)}${vital('絶望', s.despair, 100, true)}</div>`;
-    infoEl.appendChild(prof);
+    // どのページでも、上に同じ1枚：顔・名前・レベルと経験値・体力・精神・絶望
+    const top = document.createElement('section');
+    top.className = 'eq-box pv-card';
+    top.innerHTML = `${face ? `<img class="pv-face" src="${face}" alt="" width="96" height="96">` : ''}<div class="pv-id">
+        <div class="pv-name">${esc(ch.name)}<small>${p.pendingLevelUps ? '<span class="pv-up">↑ 特性を選べる</span>' : `${ch.age}歳・${esc(ch.job)}`}</small></div>
+        ${meter(`Lv ${p.level}`, p.xp, nextLevelXp(p.level))}${meter('体力', p.hp, maxHp(s, c))}${meter('精神', p.mind, p.mindMax)}${meter('絶望', s.despair, 100, ` accent${despairStage(s.despair) >= 3 ? ' hot' : ''}`)}
+      </div>`;
+    infoEl.appendChild(top);
 
-    // 能力値（2列×3段）。大きい数字は装備を足した値。判定の補正は別の行に
-    const statSec = section('能力値', 'pv-stats');
-    const grid = document.createElement('div');
-    grid.className = 'pv-stat-grid';
-    for (const st of STATS) {
-      const eff = effectiveStat(s, c, st);
-      const gear = eff - p.stats[st];
-      const mod = checkMod(s, c, st) - eff;
-      const notes = [
-        gear ? `<span>装備 ${signed(gear)}</span>` : '',
-        mod ? `<span class="${mod < 0 ? 'bad' : ''}">判定 ${signed(mod)}</span>` : '',
-      ].join('');
-      grid.insertAdjacentHTML(
-        'beforeend',
-        `<div class="pv-stat"><div class="pv-stat-name">${STAT_NAME[st]}${notes ? `<div class="pv-stat-notes">${notes}</div>` : ''}</div><div class="pv-stat-val">${eff}</div></div>`,
-      );
+    if (tab === 'conds') {
+      const rows = stateRows(s, c)
+        .map((r) => `<div class="pv-row ${r.kind}"><b>${esc(r.name)}</b>${r.tag ? `<span class="pv-tag">${r.tag}</span>` : ''}${r.lines.map(([k, v], i) => `<div${i ? ' class="sub"' : ''}>${k}：${esc(v)}</div>`).join('')}</div>`)
+        .join('');
+      const well = troubleCount(s, c) ? '' : '<div class="pv-row"><b>悪いところはない</b><div>けがも、感染もしていない。</div></div>';
+      infoEl.appendChild(pane('状態', well + rows, `状態異常 ${p.conditions.length}/4`));
+      return;
     }
-    statSec.appendChild(grid);
-    infoEl.appendChild(statSec);
-
-    // 特性（はじめから持っている特性と、レベルアップで身につけた特性）
-    const traitSec = section('特性', 'pv-traits');
-    const traitRow = (tag: string, name: string, desc: string): string =>
-      `<div class="pv-trait"><div class="pv-trait-name"><span class="pv-tag">${tag}</span>${esc(name)}</div><div class="pv-trait-desc">${esc(desc)}</div></div>`;
-    let traits = set ? traitRow('固有', set.name, (set.description.split('\n')[0] ?? '')) : '';
-    for (const id of p.levelTraits) {
-      const d = byId(c.levelTraits, id);
-      traits += traitRow('習得', d.name, d.description);
+    if (tab === 'past') {
+      infoEl.appendChild(pane('', `<div class="pv-past">${kanaHtml(ch)}<div class="pv-job">${ch.age}歳・${esc(ch.job)}</div>${quoteHtml(ch)}${profileHtml(ch)}</div>`));
+      return;
     }
-    if (!p.levelTraits.length) traits += '<div class="pv-trait dim small">レベルが上がると、特性を身につけられる。</div>';
-    traitSec.insertAdjacentHTML('beforeend', traits);
-    infoEl.appendChild(traitSec);
 
-    // 状態（感染は赤で強調。ほかの状態異常は影響と治し方）
-    const condSec = section(`状態 ${p.conditions.length}/4`, 'pv-conds');
-    let html = '';
-    if (p.infection !== null) {
-      const st = infectionStage(s);
-      const stage = { none: '', latent: '潜伏', fever: '発熱', late: '末期' }[st];
-      const stopped = p.suppressedUntil > s.clock;
-      const effect = { none: '', latent: '影響なし', fever: '判定−1・残響の解読+1', late: '判定−2・不意打ちを受けにくい・仲間の信頼が1時間ごとに下がる' }[st];
-      html += `<div class="pv-infect"><div class="pv-infect-head"><b>感染 ${p.infection}%</b><span>${stage}${stopped ? '・抑制中' : ''}</span></div>
-        <div class="bar accent hot"><i style="width:${Math.min(100, p.infection)}%"></i></div></div>`;
-      html += foldHtml(
-        'infection',
-        '感染の詳しいこと',
-        `<p>いまの影響：${effect}</p><p>1時間ごとに+5。100で発症する（敗北）。</p><p>抑制薬で6時間止められる。効いていないあいだは、拠点で休めない。${stopped ? `いまは ${clockText(p.suppressedUntil)} まで止まっている。` : ''}</p><p class="dim">60%から発熱（判定−1・残響の解読+1）、80%から末期（判定−2）。</p>`,
-      );
-    } else {
-      html += '<div class="pv-clean">感染：なし</div>';
-    }
-    const others: string[] = p.conditions.map((x) => {
-      const d = byId(c.conditions, x.id);
-      return `<div class="pv-cond"><div class="pv-cond-name">${esc(d.name)}</div><div>影響：${esc(d.description)}</div><div class="dim">治し方：${esc(cureText(c, x.id))}</div></div>`;
-    });
-    if (p.fatigue > 0) others.push(`<div class="pv-cond"><div class="pv-cond-name">疲労${p.fatigue}</div><div>影響：すべての判定−${p.fatigue}</div><div class="dim">治し方：休む</div></div>`);
-    if (shaken(s)) others.push(`<div class="pv-cond"><div class="pv-cond-name">動揺</div><div>影響：判定−${shaken(s)}（精神力${SHAKEN_AT[0]}以下で−1、${SHAKEN_AT[1]}以下で−2）</div><div class="dim">治し方：精神力を${SHAKEN_AT[0] + 1}以上に戻す</div></div>`);
-    html += others.length ? others.join('') : '<div class="pv-none">そのほかの状態異常：なし</div>';
-    const meal = activeMeal(s, c);
-    if (meal && p.meal) html += `<div class="pv-cond"><div class="pv-cond-name">${mealText(meal)}</div><div>効き目：${mealEffectText(meal)}</div><div class="dim">しばらく効く料理は、1つだけ効く。</div></div>`;
-    condSec.insertAdjacentHTML('beforeend', html);
-    infoEl.appendChild(condSec);
+    // 能力値（2列×3段）。大きい数字は装備を足した値。全部の判定にかかる分は、見出しに1回だけ書く
+    const sheet = statSheet(s, c);
+    const stats = document.createElement('section');
+    stats.className = 'eq-box';
+    stats.innerHTML = `<h3 class="eq-bar">能力値<small>${sheet.common ? `いま、全部の判定に ${signed(sheet.common)}` : ''}</small></h3><div class="pv-stats">${sheet.rows
+      .map((r) => {
+        const notes = [r.gear ? `装備${signed(r.gear)}` : '', r.extra ? `判定${sheet.common ? 'さらに' : ''}${signed(r.extra)}` : ''].filter(Boolean).join('　');
+        return `<div class="pv-stat"><span>${STAT_NAME[r.stat]}${notes ? `<small>${notes}</small>` : ''}</span><b>${r.value}</b></div>`;
+      })
+      .join('')}</div>`;
+    infoEl.appendChild(stats);
 
-    // 折りたたみ：プロフィールと判定のしくみ
-    const folds = document.createElement('div');
-    folds.className = 'pv-folds';
-    const night = nightPenalty(s, c);
-    const now: string[] = [];
-    if (p.fatigue > 0) now.push(`疲労 −${p.fatigue}`);
-    if (night > 0) now.push(`夜 −${night}`);
-    if (shaken(s)) now.push(`動揺 −${shaken(s)}`);
-    if (infectionCheckMod(s)) now.push(`感染 ${signed(infectionCheckMod(s))}`);
-    folds.innerHTML =
-      foldHtml('profile', '人物プロフィール', quoteHtml(ch) + profileHtml(ch)) +
-      foldHtml(
-        'rules',
-        '判定のしくみ',
-        `<p>10面サイコロ＋能力値が、目標値（ふつう11・難しい14・とても難しい17）以上で成功。出目1は必ず失敗。</p>
-         <p>能力値の大きい数字は、装備の分を足した値。「判定」の行は、状態・疲労・夜・動揺・感染・特性・仲間による増減で、判定のときにさらに足される。</p>
-         <p>いま全部の判定にかかっているもの：${now.length ? now.join('・') : 'なし'}</p>`,
-      );
-    infoEl.appendChild(folds);
+    // 特性（はじめから持っている特性と、レベルアップで身につけた特性）と、判定のしくみ
+    const set = ch.traitSets.find((t) => t.id === p.traitSetId);
+    const trait = (tag: string, name: string, desc: string): string => `<div class="pv-row"><span class="pv-tag">${tag}</span><b>${esc(name)}</b><div>${esc(desc)}</div></div>`;
+    const traits = [
+      set ? trait('固有', set.name, set.description.split('\n')[0] ?? '') : '',
+      ...p.levelTraits.map((id) => trait('習得', byId(c.levelTraits, id).name, byId(c.levelTraits, id).description)),
+      p.levelTraits.length ? '' : '<div class="pv-row dim">レベルが上がると、特性を身につけられる。</div>',
+    ].join('');
+    const rules = `<div class="pv-row"><b>判定のしくみ</b>${sheet.why.length ? `<div>いまかかっているもの：${sheet.why.join('・')}</div>` : ''}<div class="sub">10面サイコロ＋能力値が、目標（ふつう11・難しい14・とても難しい17）以上で成功。出目1は必ず失敗。能力値は、装備の分もふくむ。</div></div>`;
+    infoEl.appendChild(pane('特性', traits + rules));
   };
 
   const renderMates = (): void => {
     const s = state;
-    const seats = byId(c.vehicles, s.vehicleId).seats;
-    const head = document.createElement('div');
-    head.className = 'pv-mates-head';
-    head.innerHTML = `<span>同行 <b>${presentCompanions(s).length}</b>/${seats}</span><span class="dim">出会った ${s.companions.length}人</span>`;
-    infoEl.appendChild(head);
     if (s.companions.length === 0) {
-      infoEl.insertAdjacentHTML('beforeend', '<div class="pv-mate card"><p class="dim">まだいない。街のどこかで、生き残った人に出会えるかもしれない。</p></div>');
+      infoEl.appendChild(pane('仲間', '<div class="pv-row"><b>まだいない</b><div>街のどこかで、生き残った人に出会えるかもしれない。</div></div>', `同行 0/${byId(c.vehicles, s.vehicleId).seats}`));
       return;
     }
     const STATUS = { with: '同行中', bitten: '噛まれている', left: '去った', lost: '感染して去った' } as const;
-    for (const x of s.companions) {
-      const def = companionDef(c, x.id);
-      const here = x.status === 'with' || x.status === 'bitten';
-      const skillOn = here && x.trust >= def.skillTrust;
-      const face = closeFaceUrl(x.id);
-      const card = document.createElement('section');
-      card.className = `pv-mate card${here ? '' : ' gone'}`;
-      const meter = (label: string, v: number, note: string, accent = false): string =>
-        `<div class="pv-meter"><span class="pv-meter-label">${label}</span><div class="bar${accent ? ' accent' : ''}"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></div><span class="pv-meter-num">${v}${note}</span></div>`;
-      const ability = here
-        ? `<dl class="pv-abil">
-            <dt>同行の効果</dt><dd>${esc(def.buffText)}</dd>
-            <dt>専用の力</dt><dd${skillOn ? '' : ' class="dim"'}>${esc(def.skillText)}${skillOn ? '' : `（信頼${def.skillTrust}以上で働く）`}</dd>
-            <dt>戦闘で頼む</dt><dd>${
-              def.request
-                ? `${esc(def.request.label)}（4AP・成功${askPercent(x)}%${def.request.biteChance > 0 ? `・噛まれるおそれ${Math.round(def.request.biteChance * 100)}%` : ''}）${x.fear >= ASK_REFUSE_FEAR ? '<span class="bad">　いまは怖がって動けない</span>' : ''}`
-                : '<span class="dim">頼めない（守る相手）</span>'
-            }</dd>
-          </dl>`
-        : '';
-      card.innerHTML = `<div class="pv-mate-top">${face ? `<img class="pv-mate-face" src="${face}" alt="${esc(def.fullName)}" width="96" height="96">` : ''}<div class="pv-mate-id">
-          <div class="pv-mate-name">${esc(def.fullName)}</div>
-          <div class="pv-job">${def.age}歳／${esc(def.role)}</div>
-          <div class="pv-state${x.status === 'with' ? '' : x.status === 'bitten' ? ' danger' : ' off'}">${STATUS[x.status]}${x.status === 'bitten' ? '（数時間で去る）' : ''}</div>
-          ${here ? meter('信頼', x.trust, '') + meter('恐怖', x.fear, x.warned ? ' 去りそう' : '', true) : ''}
-        </div></div>${ability}${foldHtml(`mate:${x.id}`, 'プロフィール', `<p>${esc(def.profile)}</p>`, 'pv-fold-in')}`;
-      infoEl.appendChild(card);
+    const isHere = (x: (typeof s.companions)[number]): boolean => x.status === 'with' || x.status === 'bitten';
+    // いっしょにいる人を先に並べる
+    const list = [...s.companions].sort((a, b) => Number(isHere(b)) - Number(isHere(a)));
+    const x = list.find((m) => m.id === mateAt) ?? list[0];
+    if (!x) return;
+    const box = document.createElement('section');
+    box.className = 'eq-box';
+    box.innerHTML = `<h3 class="eq-bar">出会った人<small>同行 ${presentCompanions(s).length}/${byId(c.vehicles, s.vehicleId).seats}</small></h3>`;
+    const row = document.createElement('div');
+    row.className = 'pv-mates';
+    for (const m of list) {
+      const def = companionDef(c, m.id);
+      const face = closeFaceUrl(m.id);
+      row.appendChild(
+        slotButton(
+          `mate:${m.id}`,
+          `pv-mate${isHere(m) ? '' : ' gone'}${m.id === x.id ? ' selected' : ''}`,
+          `${face ? `<img src="${face}" alt="">` : ''}<span>${esc(def.name)}</span><small${m.status === 'bitten' ? ' class="danger"' : ''}>${{ ...STATUS, bitten: '噛まれた', lost: '感染した' }[m.status]}</small>`,
+          `${def.fullName}、${STATUS[m.status]}`,
+          () => {
+            mateAt = m.id;
+            render();
+          },
+        ),
+      );
     }
+    row.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.key === `mate:${x.id}` ? 'true' : 'false'));
+    box.appendChild(row);
+    infoEl.appendChild(box);
+
+    const def = companionDef(c, x.id);
+    const here = isHere(x);
+    const skillOn = here && x.trust >= def.skillTrust;
+    const face = closeFaceUrl(x.id);
+    const state2 = x.status === 'with' ? (x.warned ? '<span class="pv-state">去りそう</span>' : '') : `<span class="pv-state${x.status === 'bitten' ? ' danger' : ' off'}">${STATUS[x.status]}${x.status === 'bitten' ? '（数時間で去る）' : ''}</span>`;
+    const ability = here
+      ? `<dl class="pv-abil"><dt>同行の効果</dt><dd>${esc(def.buffText)}</dd><dt>専用の力</dt><dd${skillOn ? '' : ' class="dim"'}>${esc(def.skillText)}${skillOn ? '' : `（信頼${def.skillTrust}以上で働く）`}</dd><dt>戦闘で頼む</dt><dd>${
+          def.request
+            ? `${esc(def.request.label)}（4AP・成功${askPercent(x)}%${def.request.biteChance > 0 ? `・噛まれるおそれ${Math.round(def.request.biteChance * 100)}%` : ''}）${x.fear >= ASK_REFUSE_FEAR ? '<span class="bad">いまは怖がって動けない</span>' : ''}`
+            : '<span class="dim">頼めない（守る相手）</span>'
+        }</dd></dl>`
+      : '';
+    infoEl.appendChild(
+      pane(
+        '',
+        `<div class="pv-card${here ? '' : ' gone'}">${face ? `<img class="pv-face" src="${face}" alt="" width="96" height="96">` : ''}<div class="pv-id"><div class="pv-name">${esc(def.fullName)}</div><div class="pv-job">${def.age}歳・${esc(def.role)}</div>${state2}${
+          here ? meter('信頼', x.trust, 100) + meter('恐怖', x.fear, 100, ' accent') : ''
+        }</div></div>${ability}<div class="pv-row">${esc(def.profile)}</div>`,
+      ),
+    );
   };
 
   // ---------------------------------------------------------------- 装備（持ち物・素材）
@@ -2720,7 +2820,7 @@ export function mountGame(
   };
 
   /** 選んだものの説明と、できる操作（装備画面・物置で共通） */
-  const pickedInfo = (): { title: string; desc: string; icon: string; cmds: Cmd[] } | null => {
+  const pickedInfo = (): { title: string; desc: string; icon: string; cmds: Cmd[]; rows?: GearRow[]; compare?: boolean; keep?: string } | null => {
     const s = state;
     if (!picked) return null;
     const manage = canManage();
@@ -2732,21 +2832,25 @@ export function mountGame(
       const e = list[idx];
       if (!e) return null;
       const def = byId(c.items, e.itemId);
-      const title = `${def.name}${e.qty > 1 ? ` ×${e.qty}` : ''}${e.durability !== undefined ? `（耐久${e.durability}）` : ''}`;
-      let desc = itemDesc(def) + swapText(activeMeal(s, c), def.use?.meal);
+      // 装備画面では、武器の数字と耐久は、いまの装備とくらべる行に出す
+      const gear = panel === 'equip' && isSlot(def.category);
+      const title = `${def.name}${e.qty > 1 ? ` ×${e.qty}` : ''}${!gear && e.durability !== undefined ? `（耐久${e.durability}）` : ''}`;
+      let keep = '';
+      const desc = (gear ? def.description : itemDesc(def)) + swapText(activeMeal(s, c), def.use?.meal);
       if (picked.kind === 'store') cmds.push({ label: '持ち物に出す', sub: s.inventory.length >= INV_SLOTS ? '持ち物がいっぱい' : undefined, disabled: s.inventory.length >= INV_SLOTS, run: () => act({ type: 'withdraw', index: idx }) });
       else {
-        if (['weapon', 'armor', 'accessory'].includes(def.category)) cmds.push({ label: '装備する', sub: note, primary: true, disabled: !manage, run: () => act({ type: 'equip', index: idx }) });
+        if (isSlot(def.category)) cmds.push({ label: '装備する', sub: note, primary: true, disabled: !manage, run: () => act({ type: 'equip', index: idx }) });
         if (def.use) cmds.push({ label: '使う', sub: note, primary: true, disabled: !manage, run: () => act({ type: 'useItem', index: idx }) });
         // 活路の鍵になる物は、その部品を手に入れるまで手放せない（終わったら、捨てても預けてもよい）
         const needed = neededForQuest(s, c, def.id);
         if (s.phase === 'hub' && !(needed && def.category === 'key'))
-          cmds.push({ label: '物置に預ける', sub: s.base.storage.length >= STORAGE_SLOTS ? '物置がいっぱい' : undefined, disabled: s.base.storage.length >= STORAGE_SLOTS, run: () => act({ type: 'deposit', index: idx }) });
+          cmds.push({ label: '預ける', sub: s.base.storage.length >= STORAGE_SLOTS ? '物置がいっぱい' : undefined, disabled: s.base.storage.length >= STORAGE_SLOTS, run: () => act({ type: 'deposit', index: idx }) });
         if (!needed) cmds.push({ label: '捨てる', sub: note, disabled: !manage, run: () => act({ type: 'dropItem', index: idx }) });
-        else desc += '（脱出に関わる大事な物。その部品を手に入れるまで捨てられない）';
-        if (!needed && def.category === 'key') desc += '（もう役目は終えた。手放してもいい）';
+        else keep = '（脱出に関わる大事な物。その部品を手に入れるまで捨てられない）';
+        if (!needed && def.category === 'key') keep = '（もう役目は終えた。手放してもいい）';
       }
-      return { title, desc, icon: itemIconUrl(def.id, def.category), cmds };
+      // 数字の行があるときは、大事な物の断り書きを、その下に回す
+      return { title, desc: gear ? desc : desc + keep, icon: itemIconUrl(def.id, def.category), cmds, ...(gear ? { rows: gearCompare(s, c, e), compare: true, keep } : {}) };
     }
     if (picked.kind === 'eq') {
       const slot = picked.key as EquipSlot;
@@ -2755,16 +2859,22 @@ export function mountGame(
       const def = byId(c.items, e.itemId);
       const full = s.inventory.length >= INV_SLOTS;
       cmds.push({ label: '外す', sub: !manage ? note : full ? '持ち物がいっぱい' : undefined, disabled: !manage || full, run: () => act({ type: 'unequip', slot }) });
-      return { title: `［装備中］${def.name}${e.durability !== undefined ? `（耐久${e.durability}）` : ''}`, desc: itemDesc(def), icon: itemIconUrl(def.id, def.category), cmds };
+      return { title: `［装備中］${def.name}`, desc: def.description, icon: itemIconUrl(def.id, def.category), cmds, rows: gearOf(s, c, slot) };
     }
     if (picked.kind === 'slot') {
       // 空いた装備の欄：装備できる持ち物を並べる（持ち物のマスにも印をつける）
       const slot = picked.key as EquipSlot;
-      s.inventory.forEach((e, i) => {
-        const def = byId(c.items, e.itemId);
-        if (def.category === slot) cmds.push({ label: `装備する：${def.name}`, sub: note, primary: true, disabled: !manage, run: () => act({ type: 'equip', index: i }) });
-      });
-      return { title: `${SLOT_NAME[slot]}：なし`, desc: cmds.length ? '印のついた持ち物を装備できる。' : `持ち物に、${SLOT_NAME[slot]}として装備できる物がない。`, icon: '', cmds };
+      const fits = s.inventory.map((e, i) => ({ e, i, def: byId(c.items, e.itemId) })).filter((x) => x.def.category === slot);
+      // 1つか2つなら、ここで装備できる。もっとあれば、印のついた物を押して見くらべる
+      if (fits.length <= 2) for (const x of fits) cmds.push({ label: `${x.def.name}を装備`, key: `wear:${x.i}`, sub: note, primary: true, disabled: !manage, run: () => act({ type: 'equip', index: x.i }) });
+      const only = fits.length === 1 ? fits[0] : undefined;
+      return {
+        title: `${SLOT_NAME[slot]}：なし`,
+        desc: fits.length ? '点線の印がついた持ち物を、装備できる。' : `持ち物に、${SLOT_NAME[slot]}として装備できる物がない。`,
+        icon: only ? itemIconUrl(only.def.id, only.def.category) : '',
+        cmds,
+        ...(only ? { rows: gearCompare(s, c, only.e), compare: true } : {}),
+      };
     }
     const id = picked.key as string;
     return {
@@ -2775,23 +2885,7 @@ export function mountGame(
     };
   };
 
-  // ---------------------------------------------------------------- 装備（専用の画面：装備中3つ・持ち物8マス・素材袋・下に詳しい欄）
-  /** 装備の効果のまとめ（武器のAP、装備による能力値の上乗せ） */
-  const equipSummary = (): string[] => {
-    const s = state;
-    const parts: string[] = [];
-    const w = s.equipment.weapon ? byId(c.items, s.equipment.weapon.itemId).weapon : undefined;
-    parts.push(w ? weaponWeightText(w) : `素手・${weaponWeightText(UNARMED)}`);
-    const bonus: Partial<Record<Stat, number>> = {};
-    for (const slot of SLOTS) {
-      const e = s.equipment[slot];
-      const sb = e ? byId(c.items, e.itemId).statBonus : undefined;
-      for (const st of STATS) if (sb?.[st]) bonus[st] = (bonus[st] ?? 0) + (sb[st] ?? 0);
-    }
-    for (const st of STATS) if (bonus[st]) parts.push(`${STAT_NAME[st]}${(bonus[st] ?? 0) > 0 ? '+' : ''}${bonus[st]}`);
-    return parts;
-  };
-
+  // ---------------------------------------------------------------- 装備（専用の画面：左に装備中・右に持ち物、素材、下に詳しい欄。GDD C119）
   const slotButton = (key: string, cls: string, inner: string, label: string, onClick: () => void): HTMLButtonElement => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -2806,13 +2900,6 @@ export function mountGame(
     });
     return b;
   };
-  const section = (title: string, cls: string): HTMLElement => {
-    const sec = document.createElement('section');
-    sec.className = `eq-sec card ${cls}`;
-    sec.innerHTML = `<h3 class="eq-tab">${title}</h3>`;
-    return sec;
-  };
-
   const renderEquip = (): void => {
     const s = state;
     const p = s.player;
@@ -2820,90 +2907,124 @@ export function mountGame(
     // 選んでいたものがなくなった（使い切った・捨てた）ら、選ぶのをやめる
     if (picked && picked.kind !== 'slot' && !pickedInfo()) picked = null;
 
-    // 装備中（横3列）
-    const eqSec = section('装備中', 'eq-equipped');
-    const row = document.createElement('div');
-    row.className = 'eq-row';
+    const box = (title: string, cls: string, note = ''): HTMLElement => {
+      const el = document.createElement('section');
+      el.className = `eq-box ${cls}`;
+      el.innerHTML = `<h3 class="eq-bar">${title}${note ? `<small>${note}</small>` : ''}</h3>`;
+      return el;
+    };
+    const shelf = document.createElement('div');
+    shelf.className = 'eq-shelf';
+
+    // 左：装備中（縦に3つ）
+    const eqBox = box('装備中', 'eq-equipped');
+    const col = document.createElement('div');
+    col.className = 'eq-cells';
     for (const slot of SLOTS) {
       const e = s.equipment[slot];
       const def = e ? byId(c.items, e.itemId) : null;
-      const inner = `<span class="slot-band">${SLOT_NAME[slot]}</span>${
-        def ? `<img class="slot-icon" src="${itemIconUrl(def.id, def.category)}" alt="">` : `<span class="slot-icon empty-icon"></span>`
-      }<span class="slot-name">${def ? esc(def.name) : 'なし'}</span>${e?.durability !== undefined ? `<span class="slot-sub">耐久 ${e.durability}</span>` : ''}`;
-      row.appendChild(
-        slotButton(e ? `eq:${slot}` : `slot:${slot}`, `eq-slot${def ? '' : ' none'}`, inner, `${SLOT_NAME[slot]}：${def?.name ?? 'なし'}`, () => (e ? pick('eq', slot) : pick('slot', slot))),
+      const inner = `<span class="slot-band">${SLOT_NAME[slot]}</span>${def ? `<img class="slot-icon" src="${itemIconUrl(def.id, def.category)}" alt="">` : ''}<span class="slot-name">${def ? esc(def.name) : 'なし'}</span>${
+        e?.durability !== undefined ? `<span class="slot-num">${e.durability}</span>` : ''
+      }`;
+      col.appendChild(
+        slotButton(
+          e ? `eq:${slot}` : `slot:${slot}`,
+          `eq-slot${def ? '' : ' none'}`,
+          inner,
+          `${SLOT_NAME[slot]}：${def?.name ?? 'なし'}${e?.durability !== undefined ? `、耐久${e.durability}` : ''}`,
+          () => (e ? pick('eq', slot) : pick('slot', slot)),
+        ),
       );
     }
-    eqSec.appendChild(row);
-    eqSec.insertAdjacentHTML('beforeend', `<div class="eq-summary">${equipSummary().map((x) => `<span>${esc(x)}</span>`).join('　')}</div>`);
-    infoEl.appendChild(eqSec);
+    eqBox.appendChild(col);
+    shelf.appendChild(eqBox);
 
-    // 所持品（4列×2段の8マス）。空いた装備の欄を選んでいるときは、装備できる物に印
+    // 右：所持品（3列）。空いた装備の欄を選んでいるときは、装備できる物に印
     const want = picked?.kind === 'slot' ? (picked.key as string) : null;
-    const invSec = section(`所持品 ${s.inventory.length}/${INV_SLOTS}`, 'eq-inv');
+    const invBox = box(`所持品 ${s.inventory.length}/${INV_SLOTS}`, 'eq-inv');
     const grid = document.createElement('div');
-    grid.className = 'inv-grid';
-    // 大事な物は、いっぱいでも持つので、8マスを超えることがある
+    // 大事な物は、いっぱいでも持つので、8マスを超えることがある。9つを超えたら、1段を低くして4段にする
+    grid.className = `eq-cells three${s.inventory.length > 9 ? ' many' : ''}`;
     for (let i = 0; i < Math.max(INV_SLOTS, s.inventory.length); i++) {
       const e = s.inventory[i];
       if (!e) {
-        grid.insertAdjacentHTML('beforeend', '<div class="slot inv-slot vacant" aria-hidden="true"><span class="slot-icon empty-icon"></span><span class="slot-name">空き</span></div>');
+        grid.insertAdjacentHTML('beforeend', '<div class="slot inv-slot vacant" aria-hidden="true"><span class="slot-name">空き</span></div>');
         continue;
       }
       const def = byId(c.items, e.itemId);
-      const inner = `<img class="slot-icon" src="${itemIconUrl(def.id, def.category)}" alt=""><span class="slot-name">${esc(def.name)}${e.qty > 1 ? ` ×${e.qty}` : ''}</span>${
-        e.durability !== undefined ? `<span class="slot-sub">耐久 ${e.durability}</span>` : def.category === 'key' ? '<span class="slot-sub">大事な物</span>' : ''
-      }${want && def.category === want ? '<b class="slot-mark">装備できる</b>' : ''}`;
-      grid.appendChild(slotButton(`inv:${i}`, `inv-slot${want && def.category === want ? ' candidate' : ''}`, inner, `${def.name}${e.qty > 1 ? ` ${e.qty}個` : ''}`, () => pick('inv', i)));
+      const num = e.durability !== undefined ? `${e.durability}` : e.qty > 1 ? `×${e.qty}` : def.category === 'key' ? '大事' : '';
+      const fits = !!want && def.category === want;
+      const inner = `<img class="slot-icon" src="${itemIconUrl(def.id, def.category)}" alt=""><span class="slot-name">${esc(def.name)}</span>${num ? `<span class="slot-num">${num}</span>` : ''}`;
+      const label = `${def.name}${e.durability !== undefined ? `、耐久${e.durability}` : e.qty > 1 ? ` ${e.qty}個` : def.category === 'key' ? '、大事な物' : ''}${fits ? '、装備できる' : ''}`;
+      grid.appendChild(slotButton(`inv:${i}`, `inv-slot${fits ? ' candidate' : ''}`, inner, label, () => pick('inv', i)));
     }
-    invSec.appendChild(grid);
-    infoEl.appendChild(invSec);
+    invBox.appendChild(grid);
+    shelf.appendChild(invBox);
+    infoEl.appendChild(shelf);
 
-    // 素材袋（所持品とは別。持っている素材だけ）
-    const matSec = section('素材袋', 'eq-mats');
-    const owned = c.materials.filter((m) => (s.materials[m.id] ?? 0) > 0);
-    if (!owned.length) matSec.insertAdjacentHTML('beforeend', '<p class="dim small eq-none">素材はない。探索で見つかる。</p>');
-    else {
-      const list = document.createElement('div');
-      list.className = 'mat-grid';
-      for (const m of owned)
-        list.appendChild(
-          slotButton(`mat:${m.id}`, 'mat-slot', `<img class="mat-icon" src="${materialIconUrl(m.id)}" alt=""><span class="slot-name">${esc(m.name)}</span><span class="mat-qty">×${s.materials[m.id] ?? 0}</span>`, `${m.name} ${s.materials[m.id] ?? 0}個`, () =>
-            pick('mat', m.id),
-          ),
-        );
-      matSec.appendChild(list);
+    // 素材（所持品とは別。持っていない物は薄く）
+    const matBox = box('素材', 'eq-mats', `1種類${Math.max(...c.materials.map((m) => m.stackLimit))}個まで`);
+    const kinds = c.materials.filter((m) => (s.materials[m.id] ?? 0) > 0).length;
+    // 背の低い画面で物を選んでいるあいだは、素材を1行にたたむ（style.css）。押すと、選ぶのをやめて素材を出す
+    const unfold = slotButton('mat:open', 'eq-unfold', `<b>素材</b><span>${kinds}種類　▼</span>`, `素材 ${kinds}種類を見る`, () => {
+      picked = null;
+      render();
+    });
+    unfold.removeAttribute('aria-pressed');
+    matBox.prepend(unfold);
+    const mats = document.createElement('div');
+    mats.className = 'mat-grid';
+    for (const m of c.materials) {
+      const n = s.materials[m.id] ?? 0;
+      const b = slotButton(
+        `mat:${m.id}`,
+        `mat-slot${n ? '' : ' zero'}`,
+        `<img class="mat-icon" src="${materialIconUrl(m.id)}" alt=""><b class="mat-qty">${n}</b><span class="slot-name">${esc(m.name)}</span>`,
+        `${m.name} ${n}個`,
+        () => pick('mat', m.id),
+      );
+      b.disabled = !n;
+      mats.appendChild(b);
     }
-    infoEl.appendChild(matSec);
+    matBox.appendChild(mats);
+    infoEl.appendChild(matBox);
+    screenEl.classList.toggle('eq-picked', !!picked);
 
-    // 下の詳しい欄（画面の下に固定）
+    // 下の詳しい欄（余った高さを全部使う。長い時は、文だけを中で送り、ボタンはいつも見える）
     const info = pickedInfo();
-    const box = document.createElement('div');
-    box.className = 'eq-detail card';
+    const detail = document.createElement('div');
+    detail.className = 'eq-detail';
     const noteHtml = equipNote
       ? `<div class="eq-note">${esc(equipNote.text)}${equipNote.changes.map((ch) => `<span class="${changeTone(ch)}">・${esc(ch)}</span>`).join('')}</div>`
       : '';
+    const arrow = { up: '▲<span class="sr-only">良くなる</span>', down: '▼<span class="sr-only">悪くなる</span>' };
+    const rowsHtml = (rows: GearRow[]): string =>
+      `<dl class="gear-rows">${rows
+        .map((r) => `<div><dt>${r.label}</dt><dd${r.trend === 'down' ? ' class="worse"' : ''}>${r.from !== undefined ? `${r.from}→` : ''}${r.value}${r.trend ? arrow[r.trend] : ''}</dd></div>`)
+        .join('')}</dl>`;
     if (info) {
-      box.innerHTML = `${noteHtml}<div class="eq-detail-body">${info.icon ? `<img class="detail-icon" src="${info.icon}" alt="">` : '<span class="detail-icon empty-icon"></span>'}<div class="detail-text"><div class="detail-name">${esc(info.title)}</div><div class="detail-desc">${esc(info.desc)}</div></div></div>`;
-    } else {
-      box.innerHTML = `${noteHtml}<div class="detail-hint">アイテムをタップすると、説明と操作が出る。空いた装備の欄をタップすると、装備できる物が分かる。</div>`;
-    }
-    if (info) {
+      const same = info.compare && !info.rows?.some((r) => r.from !== undefined);
+      detail.innerHTML = `<div class="eq-scroll">${noteHtml}<div class="eq-detail-body">${info.icon ? `<img class="detail-icon" src="${info.icon}" alt="">` : ''}<div class="detail-text"><div class="detail-name">${esc(info.title)}</div><div class="detail-desc">${esc(info.desc)}</div></div></div>${
+        info.compare ? `<div class="gear-head"><span>いまの装備とくらべて</span><small>${same ? '変わらない' : '▲良くなる　▼悪くなる'}</small></div>` : ''
+      }${info.rows?.length ? rowsHtml(info.rows) : ''}${info.keep ? `<p class="detail-hint">${esc(info.keep)}</p>` : ''}${canManage() || !info.cmds.length ? '' : '<p class="detail-hint">いまは見るだけ。探索中か拠点で使える。</p>'}</div>`;
       const x = document.createElement('button');
       x.type = 'button';
       x.className = 'eq-close';
       x.setAttribute('aria-label', '説明を閉じる');
       x.textContent = '×';
       x.addEventListener('click', () => ((picked = null), (equipNote = null), render()));
-      box.appendChild(x);
+      detail.appendChild(x);
+      if (info.cmds.length) {
+        const actions = document.createElement('div');
+        actions.className = `foot-cmds eq-actions n${info.cmds.length}${info.cmds[0]?.primary && !info.cmds[1]?.primary ? ' lead' : ''}`;
+        for (const cmd of info.cmds) actions.appendChild(cmdButton(canManage() ? cmd : { ...cmd, sub: undefined }));
+        detail.appendChild(actions);
+      }
+    } else {
+      detail.innerHTML = `<div class="eq-scroll">${noteHtml}<div class="detail-name">いまの装備の力</div>${rowsHtml(gearSummary(s, c))}<p class="detail-hint">物を押すと、説明と、できることが出る。</p></div>`;
     }
-    footEl.appendChild(box);
-    if (info?.cmds.length) {
-      const actions = document.createElement('div');
-      actions.className = 'foot-cmds eq-actions';
-      for (const cmd of info.cmds) actions.appendChild(cmdButton(cmd));
-      box.appendChild(actions);
-    }
+    footEl.appendChild(detail);
+    watchMore(detail);
     cmdsEl.innerHTML = '';
     cmdsEl.className = 'cmds list';
   };
@@ -3014,69 +3135,76 @@ export function mountGame(
     renderFoot([{ label: 'もどる', primary: true, run: () => openPanel(null) }]);
   };
 
-  // ---------------------------------------------------------------- 記録（専用の画面：灰見市の全景・いまの崩壊・記録・真相・エコーズ）
-  /** 折りたたまずに出す、新しい出来事の数 */
-  const LOG_SHOWN = 6;
+  // ---------------------------------------------------------------- 記録（街・出来事・真相・正体の4ページ。GDD C121）
   const renderRecord = (): void => {
     const s = state;
+    const br = (t: string): string => esc(t).replaceAll('\n', '<br>');
+    const falls = `${s.worldChanges.length}/${c.worldChanges.length}`;
+    const truth = truthRows(s, c);
+    const echoes = echoRows(s, c);
     eqHeadEl.innerHTML = `<span class="eh-brand">ROADKILL</span><span class="eh-vitals">${clockLabel(s.clock)}</span><span class="eh-title">記録</span>`;
+    pageTabs(RECORD_TABS, recordTab, (id) => (recordTab = id), {
+      city: `<small>${falls}</small>`,
+      truth: `<small>${truth.found.length}/${c.fragments.length}</small>`,
+      echo: `<small>${echoes.length}</small>`,
+    });
 
-    const fallen = section(`街の崩壊 ${s.worldChanges.length}/${c.worldChanges.length}`, 'rec-fall');
-    const cal = s.calamityId ? byId(c.calamities, s.calamityId) : null;
-    const row = (tag: string, name: string, text: string, cls = ''): string =>
-      `<div class="rec-item${cls}"><div class="rec-name"><span class="rec-tag">${tag}</span>${esc(name)}</div><div>${esc(text).replaceAll('\n', '<br>')}</div></div>`;
-    fallen.insertAdjacentHTML(
-      'beforeend',
-      row('天気', c.rain.name, c.rain.summary) +
-        (cal ? row('災厄', cal.name, cal.summary) : '') +
-        (s.worldChanges.length
-          ? s.worldChanges.map((id) => byId(c.worldChanges, id)).map((w) => row('崩壊', w.name, w.description, ' fall')).join('')
-          : '<p class="dim rec-none">まだ何も壊れていない。絶望が深まると、街は少しずつ崩れていく。</p>'),
-    );
-    infoEl.appendChild(fallen);
-
-    const logSec = section('記録', 'rec-log');
-    const lines = [...s.log].reverse();
-    const list = (xs: string[]): string => `<ul class="rec-lines">${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-    logSec.insertAdjacentHTML(
-      'beforeend',
-      lines.length
-        ? list(lines.slice(0, LOG_SHOWN)) + (lines.length > LOG_SHOWN ? foldHtml('rec-log', `前の記録（${lines.length - LOG_SHOWN}件）`, list(lines.slice(LOG_SHOWN)), 'pv-fold-in') : '')
-        : '<p class="dim rec-none">記録はまだない。</p>',
-    );
-    infoEl.appendChild(logSec);
-
-    const truth = section(`真相の断片 ${knownFragments(s).length}/${c.fragments.length}`, 'rec-truth');
-    truth.insertAdjacentHTML(
-      'beforeend',
-      s.fragments.length
-        ? s.fragments
-            .map((id) => byId(c.fragments, id))
-            .map((f) => `<div class="rec-item"><div class="rec-name">${esc(f.title)}</div><div>${esc(f.text).replaceAll('\n', '<br>')}</div></div>`)
-            .join('')
-        : '<p class="dim rec-none">このランでは、まだ見つけていない。</p>',
-    );
-    infoEl.appendChild(truth);
-
-    const decoded = s.decoded.map((id) => byId(c.enemies, id)).flatMap((e) => (e.echo ? [{ id: e.id, name: e.epithet ? `${e.epithet}（${e.narration.who}）` : e.name, echo: e.echo }] : []));
-    const echo = section(`エコーズの正体 ${decoded.length}種`, 'rec-echo');
-    echo.insertAdjacentHTML(
-      'beforeend',
-      decoded.length
-        ? `<div class="pv-folds">${decoded
-            .map((e) =>
-              foldHtml(
-                `rec-${e.id}`,
-                esc(e.name),
-                `<p>「${esc(echoText(s, c, e.echo.speech.meet[0] ?? ''))}」</p><p>${esc(e.echo.revealText).replaceAll('\n', '<br>')}</p><p class="dim">${esc(e.echo.lifeRecord)}</p>`,
-                'pv-fold-in',
-              ),
-            )
-            .join('')}</div>`
-        : '<p class="dim rec-none">戦闘中の「観察する」や探索で、残響を解読できる。</p>',
-    );
-    infoEl.appendChild(echo);
-    bindFolds(infoEl);
+    if (recordTab === 'city') {
+      const view = document.createElement('canvas');
+      view.className = 'rec-city';
+      view.width = canvas.width;
+      view.height = canvas.height;
+      view.setAttribute('role', 'img');
+      view.setAttribute('aria-label', '灰見市の全景');
+      infoEl.appendChild(view);
+      const gauge = document.createElement('section');
+      gauge.className = 'eq-box';
+      gauge.innerHTML = `<h3 class="eq-bar">街の崩壊<small>${falls}</small></h3><div class="rec-gauge" aria-hidden="true">${c.worldChanges.map((_, i) => `<i${i < s.worldChanges.length ? ' class="on"' : ''}></i>`).join('')}</div>`;
+      infoEl.appendChild(gauge);
+      const calm = s.worldChanges.length ? '' : '<div class="pv-row dim">まだ何も壊れていない。絶望が深まると、街は少しずつ崩れていく。</div>';
+      infoEl.appendChild(pane('いまの街', calm + cityRows(s, c).map((r) => `<div class="pv-row"><span class="pv-tag${r.tag === '崩壊' ? ' full' : ''}">${r.tag}</span><b>${esc(r.name)}</b><div>${br(r.text)}</div></div>`).join('')));
+    } else if (recordTab === 'log') {
+      const rows = logRows(s);
+      infoEl.appendChild(pane('出来事', rows.length ? `<ul class="rec-lines">${rows.map((r) => `<li${r.big ? ' class="big"' : ''}>${esc(r.text)}</li>`).join('')}</ul>` : '<div class="pv-row dim">記録はまだない。</div>', '新しい順'));
+    } else if (recordTab === 'truth') {
+      const found = truth.found.map((f) => `<div class="pv-row"><b>${esc(f.title)}</b>${f.before ? '<span class="pv-tag">前の周で見つけた</span>' : ''}<div>${br(f.text)}</div></div>`).join('');
+      infoEl.appendChild(pane('真相の断片', found + '<div class="rec-unknown">？　まだ見つけていない</div>'.repeat(truth.missing), `${truth.found.length}/${c.fragments.length}`));
+    } else {
+      const x = echoes.find((e) => e.id === echoAt) ?? echoes[0];
+      if (!x) {
+        infoEl.appendChild(pane('正体の分かったエコーズ', '<div class="pv-row"><b>まだいない</b><div>戦闘中の「観察する」や探索で、残響を解読できる。</div></div>', '0種'));
+      } else {
+        const foeImg = (id: string, cls = ''): string => {
+          const src = foeFaceUrl(id);
+          return src ? `<img${cls ? ` class="${cls}"` : ''} src="${src}" alt="">` : '';
+        };
+        const box = document.createElement('section');
+        box.className = 'eq-box';
+        box.innerHTML = `<h3 class="eq-bar">正体の分かったエコーズ<small>${echoes.length}種</small></h3>`;
+        const row = document.createElement('div');
+        row.className = 'pv-mates rec-foes';
+        for (const e of echoes) {
+          const b = slotButton(`echo:${e.id}`, `pv-mate${e.id === x.id ? ' selected' : ''}`, `${foeImg(e.spriteId)}<span>${esc(e.who)}</span>`, e.title === e.who ? e.who : `${e.title}、${e.who}`, () => {
+            echoAt = e.id;
+            render();
+          });
+          b.setAttribute('aria-pressed', e.id === x.id ? 'true' : 'false');
+          row.appendChild(b);
+        }
+        box.appendChild(row);
+        infoEl.appendChild(box);
+        // 並びを送って選んだ時も、選んだ顔が見える所に置く
+        const on = row.querySelector<HTMLElement>('.selected');
+        if (on) row.scrollTop = Math.max(0, on.offsetTop - row.offsetTop - (row.clientHeight - on.offsetHeight) / 2);
+        infoEl.appendChild(
+          pane(
+            '',
+            `<div class="pv-card">${foeImg(x.spriteId, 'rec-foe')}<div class="pv-id"><div class="pv-name wrap">${esc(x.title)}</div>${x.title === x.who ? '' : `<div class="pv-job">${esc(x.who)}</div>`}${x.boss ? '<span class="pv-state">活路をふさぐ者</span>' : ''}<div class="rec-voice">「${esc(x.line)}」</div></div></div><div class="pv-row lined">${br(x.reveal)}</div><div class="pv-row"><span class="pv-tag">暮らし</span>${esc(x.life)}</div>`,
+          ),
+        );
+      }
+    }
+    watchMore(infoEl);
     cmdsEl.innerHTML = '';
     cmdsEl.className = 'cmds list';
   };
@@ -3116,7 +3244,7 @@ export function mountGame(
 
   // ---------------------------------------------------------------- 全体
   /** 画面の種類。戦闘と都市マップは専用のレイアウトに切り替える */
-  type View = 'explore' | 'combat' | 'map' | 'equip' | 'person' | 'record' | 'act' | 'after' | 'result';
+  type View = 'explore' | 'notebook' | 'combat' | 'map' | 'equip' | 'person' | 'record' | 'act' | 'after' | 'result';
   const viewOf = (): View => {
     if (saveFailed) return 'explore';
     if (actView || panel === 'craft' || panel === 'kitchen' || panel === 'modify' || panel === 'storage' || panel === 'mates' || panel === 'trade' || panel === 'care') return 'act';
@@ -3125,6 +3253,7 @@ export function mountGame(
     if (panel === 'equip') return 'equip';
     if (panel === 'person') return 'person';
     if (panel === null && state.phase === 'combat' && state.combat) return state.combat.over ? 'after' : 'combat';
+    if (panel === null && state.phase === 'notice' && state.notices[0]?.view === 'notebook') return 'notebook';
     // 結末の文は探索と同じ画面で読み、読み終わると記録の表に変わる
     if (state.phase === 'result' && endAt >= endingRead().length) return 'result';
     return 'explore';
@@ -3132,7 +3261,7 @@ export function mountGame(
 
   /** 描き直しても、ページの位置と選んでいたボタンの位置を保つ（GDD v0.7 4.1） */
   let keptKey = '';
-  const screenKey = (): string => `${state.phase}${state.combat?.over ?? ''}|${panel ?? ''}|${state.shop.inside ? 'shop' : inClinic(state) ? 'clinic' : ''}|${panel === 'person' ? personTab : panel === 'trade' ? tradeTab : panel === 'care' ? carePay : ''}|${room}|${actView?.title ?? ''}|${levelShown()?.to ?? ''}`;
+  const screenKey = (): string => `${state.phase}${state.combat?.over ?? ''}|${panel ?? ''}|${state.shop.inside ? 'shop' : inClinic(state) ? 'clinic' : ''}|${panel === 'person' ? personTab : panel === 'record' ? recordTab : panel === 'trade' ? tradeTab : panel === 'care' ? carePay : ''}|${room}|${actView?.title ?? ''}|${levelShown()?.to ?? ''}`;
   let keptHeight = 0;
   const render = (): void => {
     const y = window.scrollY;
@@ -3143,12 +3272,12 @@ export function mountGame(
     // 同じ画面にいる間は、コマンド欄の高さを縮めない。
     // 縮むとページの下端が上がって、画面が勝手に上へ動いてしまうため。
     const key = screenKey();
-    // （タイルの画面は1画面に収まるので、いらない）
-    keptHeight = key === keptKey && !tiled() ? Math.max(keptHeight, cmdWin.offsetHeight) : 0;
+    // （タイルの画面と戦闘は1画面に収まるので、いらない）
+    keptHeight = key === keptKey && !tiled() && screenEl.dataset.view !== 'combat' ? Math.max(keptHeight, cmdWin.offsetHeight) : 0;
     cmdWin.style.minHeight = keptHeight > 0 ? `${keptHeight}px` : '';
     renderInner();
     const keyAfter = screenKey();
-    if (keyAfter !== key || tiled()) {
+    if (keyAfter !== key || tiled() || screenEl.dataset.view === 'combat') {
       keptHeight = 0;
       cmdWin.style.minHeight = '';
     }
@@ -3164,6 +3293,7 @@ export function mountGame(
     }
     // ボタンまで並べ終わってから、本文の欄の高さで「続き」を数えなおす
     markOverflow();
+    showSearch();
   };
 
   const renderInner = (): void => {
@@ -3175,33 +3305,32 @@ export function mountGame(
     if (state.phase !== 'combat') combatMore = false;
     const view = viewOf();
     screenEl.dataset.view = view;
-    // 手帳・脱出計画・手がかり・レベルアップの選択：場面の絵をしまって、一覧を1画面に収める
+    // 脱出計画・手がかり・レベルアップの選択：場面の絵をしまって、一覧を1画面に収める
     const picking = panel === null && canManage() && state.player.pendingLevelUps > 0 && levelShown() === null;
-    const listed = view === 'explore' && !saveFailed && (panel === 'quest' || panel === 'clues' || picking || (!panel && state.phase === 'notice' && state.notices[0]?.view === 'notebook'));
+    const listed = view === 'explore' && !saveFailed && (panel === 'quest' || panel === 'clues' || picking);
     frameEl.hidden = listed;
-    screenEl.classList.toggle('in-notebook', listed);
+    screenEl.classList.toggle('in-list', listed);
     // 導入のあいだは、能力値と時計を隠して、話だけを読ませる
     screenEl.classList.toggle('in-prologue', state.phase === 'prologue');
     // 結末でも隠す：読んでいる途中で、数字を見せない
     screenEl.classList.toggle('in-result', state.phase === 'result');
     screenEl.classList.toggle('in-levelup', levelShown() !== null);
     // 本文の欄を隠す画面では、文字送りを終わらせておく（隠れた文字送りでキー入力が消えないように）
-    if (view === 'map' || view === 'equip' || view === 'person' || view === 'record' || view === 'combat') skipTyping();
+    if (view === 'map' || view === 'equip' || view === 'person' || view === 'record' || view === 'notebook' || view === 'combat') skipTyping();
     updatePage();
     renderHud();
     labelEl.textContent = state.phase === 'prologue' ? (pro.scenes?.[pro.at]?.title ?? '灰見市') : view === 'after' ? '戦闘終了' : state.phase === 'combat' ? 'ENCOUNTER' : sceneName();
     rightEl.textContent = view === 'after' ? `TURN ${String(state.combat?.round ?? 0).padStart(2, '0')}` : state.phase === 'combat' || state.phase === 'result' ? '' : shownPeriod();
     renderQuestMark();
     cmdWin.classList.toggle('shaken', shaken(state) > 0 && settings.fx !== 'off' && settings.shake);
+    queueScroll = footEl.querySelector('.q-list')?.scrollLeft ?? 0;
     footEl.innerHTML = '';
     if (view !== 'combat') {
       cbHeadEl.innerHTML = '';
       cbEnemiesEl.innerHTML = '';
       cbStatusEl.innerHTML = '';
-      cbQueueEl.innerHTML = '';
       shownQueue = 0;
     }
-    if (state.phase !== 'combat') logKey = '';
     mapHeadEl.innerHTML = '';
     roomTabsEl.innerHTML = '';
     // 話を読む・選ぶ画面は、どれも同じ並びで1画面に収める（一覧を見せる画面だけは、縦に長くてよい）
@@ -3291,7 +3420,7 @@ export function mountGame(
   const onKey = (e: KeyboardEvent): void => {
     // サイコロのウィンドウが開いているあいだのキーは、dice.ts が受け取る
     if (rolled) return;
-    const buttons = cmdButtons().filter((b) => !b.disabled);
+    const buttons = cmdButtons().filter((b) => !b.disabled && b.getClientRects().length > 0);
     const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
     const move = (d: number): void => {
       e.preventDefault();
@@ -3326,8 +3455,6 @@ export function mountGame(
       openLog();
       return;
     }
-    // 戦闘ログの枠を選んでいるあいだの上下は、ログを送る
-    if (document.activeElement === logEl && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return;
     // 戦闘：Q・Eで狙う相手を切り替える（敵が複数のとき）。残響の詳しい欄はRで開く・閉じる
     if (screenEl.dataset.view === 'combat' && state.combat && !state.combat.over && answering === null && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const k = e.key.toLowerCase();
@@ -3390,7 +3517,7 @@ export function mountGame(
       const cur = document.activeElement;
       if (!(cur instanceof HTMLButtonElement) || !buttons.includes(cur)) {
         if (buttons[0]) buttons[0].focus();
-        else if (d2[1]) window.scrollBy(0, d2[1] * 160);
+        else if (d2[1]) scrollOn(d2[1]);
         return;
       }
       const center = (el: Element): [number, number] => {
@@ -3415,7 +3542,7 @@ export function mountGame(
         best.focus({ preventScroll: true });
         best.scrollIntoView({ block: 'nearest' });
         sfx.move();
-      } else if (d2[1]) window.scrollBy(0, d2[1] * 160); // その先にボタンがなければ、画面を送る
+      } else if (d2[1]) scrollOn(d2[1]); // その先にボタンがなければ、画面を送る
       return;
     }
     // 数字キーで番号付きの選択肢を選ぶ
@@ -3462,7 +3589,10 @@ export function mountGame(
           picked = null;
           render();
         } else if (panel) openPanel(null);
-        else if (state.phase === 'combat' && queue.length) {
+        else if (state.phase === 'combat' && combatMore) {
+          combatMore = false;
+          render();
+        } else if (state.phase === 'combat' && queue.length) {
           queue.pop();
           render();
         }
