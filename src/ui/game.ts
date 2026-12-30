@@ -54,7 +54,6 @@ import {
   type InvEntry,
   type ItemDef,
   type LocationDef, Notice,
-  type QuestState,
   type ResultView,
   type RunState,
   STATS,
@@ -72,7 +71,7 @@ import { SEARCH_GUARD, SEARCH_MS, searchFrame } from './search';
 import { endingTitleOf, lastPlace, type RecordRow, recordMain, recordMore, routeOf } from './result';
 import { isNote, logParts, resultExtra, resultMain, type ResultRow, resultText, voiceParts, voiceShakes } from './combatLog';
 import { INK, inkify, TONE_RGB } from './art/ink';
-import { artReady, bustReady, bustUrl, closeFaceUrl, foeFaceUrl, enemySprite, faceUrl, fallenSprite, hasScene, itemIconUrl, materialIconUrl, sceneImage } from './art/images';
+import { artReady, bustReady, bustUrl, closeFaceUrl, foeFaceUrl, enemySprite, faceUrl, fallenSprite, hasScene, itemIconUrl, materialIconUrl, sceneImage, sceneReady } from './art/images';
 import { type ArtOpts, ART_W, drawArtRain, sceneArt, sceneThumbUrl } from './art/sceneArt';
 import { drawShade } from './art/shade';
 import { drawNews } from './art/newsArt';
@@ -93,7 +92,7 @@ import { type CmdIcon, iconSvg } from './art/cmdIcons';
 import { openDice } from './dice';
 import { fxClasses, jumpLevel, jumpSeen, markJump } from './pages';
 import { markPrologue, prologueRead } from './prologue';
-import { areaMarks, areaName, areaTag, foundTitle, notebookRows, pathCommand, PLAN_NAME, planCount, planRows, type PlanRow } from './plan';
+import { areaMarks, areaName, areaTag, carRow, foundTitle, type NotebookRow, notebookRows, pathCommand, PLAN_NAME, planCount, type PlanRow, planRows } from './plan';
 import { holdOthers, releaseAll } from './overlay';
 import { settings } from './settings';
 import { IGNORED_KEYS } from './boot';
@@ -235,7 +234,8 @@ export function mountGame(
   /** 戦闘の「その他」を開いているか（画面だけの状態。戦闘が終わると閉じる） */
   let combatMore = false;
   /** 都市マップの「脱出計画」を開いているか */
-  let planOpen = false;
+  /** 脱出計画を、地図から開いたか（閉じたら地図にもどる） */
+  let planFromMap = false;
   /** 人物画面：見ているページ、選んでいる仲間 */
   let personTab: PersonTab = 'stats';
   let mateAt: string | null = null;
@@ -1124,7 +1124,7 @@ export function mountGame(
   };
   /** キー操作とフォーカスの対象：コマンドと下の操作領域のボタン */
   const cmdButtons = (): HTMLButtonElement[] => [
-    ...cmdWin.querySelectorAll<HTMLButtonElement>('.cmd-info button.slot, .cmd-info button.pv-btn, .cmds button.cmd, .cmd-foot button.cmd'),
+    ...cmdWin.querySelectorAll<HTMLButtonElement>('.cmd-info button.slot, .cmd-info button.pv-btn, .cmd-info button.cmd, .cmds button.cmd, .cmd-foot button.cmd'),
     ...mapHeadEl.querySelectorAll<HTMLButtonElement>('button.cmd'),
     // いまの部屋を先に（押せるタイルがない部屋では、ここに合わせる）
     ...roomTabsEl.querySelectorAll<HTMLButtonElement>('button.active'),
@@ -1152,6 +1152,7 @@ export function mountGame(
     if (p && ROOM_PANELS.includes(p)) actFrom = buttonKey(document.activeElement instanceof HTMLButtonElement ? document.activeElement : undefined);
     panel = panel === p ? null : p;
     if (panel) sfx.menuOpen();
+    planFromMap = panel === 'quest' && was === 'map';
     // 貸しがあれば品物から、なければ渡す物から見せる
     if (panel === 'trade') tradeTab = state.shop.credit > 0 ? 'buy' : 'sell';
     // 足りるほう、どちらも足りるなら多いほうを渡す
@@ -1161,6 +1162,18 @@ export function mountGame(
     craftAt = null;
     render();
     focusKey(crafting() ? craftAt : panel === 'care' ? `care:${carePay}` : panel === 'trade' ? `trade:${tradeTab}` : !panel && was && ROOM_PANELS.includes(was) ? actFrom : null);
+  };
+  /** 脱出計画を閉じる。地図から開いた時は、地図にもどる */
+  const closePlan = (): void => {
+    if (!planFromMap) {
+      openPanel(null);
+      return;
+    }
+    sfx.move();
+    planFromMap = false;
+    panel = 'map';
+    render();
+    focusKey('plan');
   };
   /** 専用の画面を閉じて、部屋（知らせ・戦闘があればそちら）へ */
   const closeAct = (): void => {
@@ -1375,18 +1388,35 @@ export function mountGame(
     return true;
   };
 
-  /** 手帳：画面いっぱいの1ページに、まだ見つけていない活路を、場所の絵といっしょに並べる（GDD C122） */
-  const renderNotebook = (n: Notice): void => {
-    eqHeadEl.innerHTML = `<span class="eh-brand">ROADKILL</span><span class="eh-vitals">${clockLabel(state.clock)}</span><span class="eh-title">${esc(n.title)}</span>`;
+  /** 手帳のページの枠。中の一覧（.nb-list）を返す（GDD C122・C127） */
+  const notebookPage = (title: string, side: string, intro: string): { page: HTMLElement; list: HTMLElement } => {
+    eqHeadEl.innerHTML = `<span class="eh-brand">ROADKILL</span><span class="eh-vitals">${side}</span><span class="eh-title">${esc(title)}</span>`;
     const page = document.createElement('section');
     page.className = 'nb-page';
-    page.innerHTML = `<p class="nb-intro">${n.text.split('\n').map((x) => `<span>${esc(x)}</span>`).join('')}</p><ul class="nb-list">${notebookRows(state, c)
-      .map((r) => {
-        const src = sceneThumbUrl(r.art);
-        return `<li>${src ? `<img src="${src}" alt="">` : '<i class="nb-blank"></i>'}<div><div class="nb-place"><b>${esc(r.area)}</b><span class="pv-tag">${esc(r.part)}</span></div><div class="nb-note">${r.lines.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></li>`;
-      })
-      .join('')}</ul>`;
+    page.innerHTML = `<p class="nb-intro">${intro.split('\n').map((x) => `<span>${esc(x)}</span>`).join('')}</p><ul class="nb-list eq-scroll" tabindex="-1"></ul>`;
     infoEl.appendChild(page);
+    return { page, list: page.querySelector<HTMLElement>('.nb-list')! };
+  };
+  /** 手帳の1行：場所の絵・見出し・部品の札・文 */
+  const notebookRow = (r: NotebookRow, head: string, tag: string, body: string, done = false): HTMLElement => {
+    const src = sceneThumbUrl(r.art);
+    const li = document.createElement('li');
+    if (done) li.className = 'done';
+    li.innerHTML = `${src ? `<img src="${src}" alt="">` : '<i class="nb-blank"></i>'}<div><div class="nb-place"><b>${head}</b><span class="pv-tag${done ? ' full' : ''}">${tag}</span></div><div class="nb-note">${body}</div></div>`;
+    // 絵がまだ読めていなければ、読めた時に入れる
+    if (!src)
+      void sceneReady(r.art).then(() => {
+        const late = sceneThumbUrl(r.art);
+        if (late && li.isConnected) li.querySelector('.nb-blank')?.replaceWith(Object.assign(document.createElement('img'), { src: late, alt: '' }));
+      });
+    return li;
+  };
+  const noteHtml = (r: NotebookRow): string => r.lines.map((x) => `<span>${esc(x)}</span>`).join('');
+
+  /** 手帳：画面いっぱいの1ページに、まだ見つけていない活路を、場所の絵といっしょに並べる（GDD C122） */
+  const renderNotebook = (n: Notice): void => {
+    const { list } = notebookPage(n.title, clockLabel(state.clock), n.text);
+    list.append(...notebookRows(state, c).map((r) => notebookRow(r, esc(r.area), esc(r.part), noteHtml(r))));
     renderCmds([{ label: '手帳をしまう ▶', primary: true, run: () => act({ type: 'ackNotice' }) }]);
   };
 
@@ -2460,7 +2490,7 @@ export function mountGame(
 
   // ---------------------------------------------------------------- 都市マップ（CITY MAP）
   // 探索の画面から切り離した専用の画面。上に日付・時刻・現在地、まん中に地図、
-  // 地図のすぐ下に選んだ地点の詳しい情報と行き先のボタン、いちばん下に脱出計画（たたむ）。
+  // 地図のすぐ下に選んだ地点の詳しい情報と行き先のボタン、いちばん下に脱出計画のボタン。
   /** 街のドット絵（緑の4段階の番号）を、画面に出す絵にする */
   const cityCanvas = (px: Uint8Array): HTMLCanvasElement => {
     const cv = document.createElement('canvas');
@@ -2580,64 +2610,55 @@ export function mountGame(
     // 行けるボタンは、下のメニューのすぐ上に貼りつく。閉じるのは、いちばん左のメニュー（またはEsc）
     renderCmds(cmds, 'grid');
 
-    // 脱出計画。たたんでおき、見たいときに開く
-    const plan = document.createElement('details');
-    plan.className = 'plan card';
-    plan.open = planOpen;
-    plan.innerHTML = `<summary class="cm-head">${planHead()}</summary>${planRows(s, c).map((r) => planRowHtml(r)).join('')}`;
-    plan.addEventListener('toggle', () => {
-      planOpen = plan.open;
-    });
+    // 脱出計画：押すと、手帳のページに切り替わる（GDD C127）
+    const plan = cmdButton({ label: `${PLAN_NAME} ▶`, sub: planCount(s, c), key: 'plan', run: () => openPanel('quest') });
+    plan.classList.add('map-plan');
     footEl.appendChild(plan);
   };
 
-  // ---------------------------------------------------------------- 脱出計画（どこからでも向かえる）
-  const planHead = (): string => `<span>${PLAN_NAME}</span><span>${planCount(state, c)}</span>`;
-  /** 脱出計画の1行（地図の下の欄と共通）。detail は、見つけた活路にだけ付ける */
-  const planRowHtml = (r: PlanRow, detail = ''): string => {
-    if (r.area !== null) return `<div class="plan-row"><span class="box">？</span><span><b>${esc(r.area)}</b><div class="small">${esc(r.text)}</div></span></div>`;
-    const name = !r.quest ? esc(r.text) : `<b>${esc(r.text)}</b><span class="dim">（${esc(r.part ?? '')}）</span>`;
-    return `<div class="plan-row${r.done ? ' done' : ''}"><span class="box">${r.done ? '☑' : '☐'}</span><span>${name}${detail}</span></div>`;
-  };
-  /** 見つけた活路の、今やること・寄り道・手がかり */
-  const planDetail = (qs: QuestState): string => {
+  // ---------------------------------------------------------------- 脱出計画（どこからでも向かえる。手帳と同じ1ページ。GDD C127）
+  /** 見つけた活路の、今やること（向かうボタンがない時だけ）・寄り道・手がかり */
+  const planBody = (r: PlanRow, going: boolean): string => {
     const s = state;
+    const qs = r.quest;
     const qd = byId(c.quests, qs.questId);
+    const at = (st: { label: string; area: string }): string => `${esc(st.label)}（${esc(areaName(c, st.area))}）`;
     const main = currentMainStage(c, qs);
     const sub = currentSubStage(c, qs);
-    const ending = qs.endingId ? qd.endings.find((x) => x.id === qs.endingId) : undefined;
     const now = qs.done
-      ? `結末：${esc(ending?.title ?? '')}`
-      : `今やること：${main ? [...currentSideStages(s, c, qs), main].map((st) => `${esc(st.label)}（${esc(byId(c.locations, st.area).name)}）`).join('／') : '—'}`;
-    const notes = qs.done ? [] : clueNotes(s, c, qs.questId);
-    const subLine =
+      ? `結末：${esc(qd.endings.find((x) => x.id === qs.endingId)?.title ?? '')}`
+      : going
+        ? ''
+        : `今やること：${main ? [...currentSideStages(s, c, qs), main].map(at).join('／') : '—'}`;
+    const side =
       qs.sub === 'hidden' || !qd.sub
         ? ''
-        : `<div class="dim small">寄り道「${esc(qd.sub.title)}」：${
-            { active: sub ? `${esc(sub.label)}（${esc(byId(c.locations, sub.area).name)}）／見返り：${esc(qd.sub.rewardText)}` : '途中', done: '果たした', expired: '果たせなかった' }[qs.sub]
-          }</div>`;
-    return `<div class="small">${now}</div>${subLine}${notes.length ? cluesHtml(notes) : ''}`;
+        : `寄り道「${esc(qd.sub.title)}」：${{ active: sub ? `${at(sub)}／見返り：${esc(qd.sub.rewardText)}` : '途中', done: '果たした', expired: '果たせなかった' }[qs.sub]}`;
+    return [now, side].filter(Boolean).map((x) => `<div>${x}</div>`).join('');
   };
   const renderQuest = (): void => {
     const s = state;
     const stages = availableQuestStages(s, c);
-    typeText('', `部品を${c.parts.length}つ集めて、車を直す。\n${stages.length ? '行き先を選ぶと、今いる場所から現地へ向かう。' : openLeads(s).length ? '「？」の場所で、活路を探す。' : ''}`.trim(), []);
-    infoEl.innerHTML = '';
-    const box = document.createElement('div');
-    box.className = 'plan card';
-    box.innerHTML = `<div class="cm-head">${planHead()}</div>${planRows(s, c)
-      .map((r) => planRowHtml(r, r.quest && r.found ? planDetail(r.quest) : ''))
-      .join('')}`;
-    infoEl.appendChild(box);
-    // 行き先を先に、部品の一覧はその下に
-    renderTiles(
-      stages.map((st): Tile => {
+    const next = stages.length ? '行き先を選ぶと、ここから現地へ向かう。' : openLeads(s).length ? '「？」の場所で、活路を探す。' : '';
+    const { page, list } = notebookPage(PLAN_NAME, planCount(s, c), `部品を${c.parts.length}つ集めて、車を直す。\n${next}`.trim());
+    for (const r of planRows(s, c)) {
+      const mine = stages.filter((st) => st.questId === r.quest.questId);
+      const li = r.title === null ? notebookRow(r, `？ ${esc(r.area)}`, esc(r.part), noteHtml(r)) : notebookRow(r, esc(r.title), `${r.done ? '☑ ' : ''}${esc(r.part)}`, planBody(r, mine.some((st) => !st.sub)), r.done);
+      const more = document.createElement('div');
+      more.className = 'nb-more';
+      const notes = r.title === null || r.done ? [] : clueNotes(s, c, r.quest.questId);
+      for (const st of mine) {
         const q = questCmd(st);
-        return { icon: 'flag', key: `path:${st.questId}:${st.stage.id}`, label: q.label, sub: (q.sub ?? '').split('・活路を').map((x, i) => (i ? `活路を${x}` : x)), primary: !!q.primary, disabled: !!q.disabled, wide: true, run: { do: q.run } };
-      }),
-      2,
-    );
-    renderFoot([{ label: '閉じる', run: () => openPanel(null) }]);
+        more.appendChild(cmdButton({ ...q, label: `${st.sub ? '［寄り道］' : ''}${st.stage.label}`, key: `path:${st.questId}:${st.stage.id}` }));
+      }
+      if (notes.length) more.insertAdjacentHTML('beforeend', cluesHtml(notes));
+      if (more.childElementCount) li.appendChild(more);
+      list.appendChild(li);
+    }
+    const car = carRow(s, c);
+    list.insertAdjacentHTML('beforeend', `<li class="nb-car${car.done ? ' done' : ''}"><div class="nb-place"><b>${car.done ? '☑' : '☐'} ${esc(car.text)}</b></div></li>`);
+    watchMore(page);
+    renderCmds([{ label: planFromMap ? '地図にもどる' : '閉じる', run: closePlan }]);
   };
 
   // ---------------------------------------------------------------- 人物（能力・状態・過去・仲間の4ページ。GDD C120）
@@ -2650,7 +2671,7 @@ export function mountGame(
   /** 文が欄に入りきらない時は、続きの印（▼）を出す */
   const watchMore = (root: HTMLElement): void => {
     const scroll = root.querySelector<HTMLElement>('.eq-scroll');
-    const box = scroll?.closest('.eq-detail');
+    const box = scroll?.closest('.eq-detail, .nb-page');
     if (!scroll || !box) return;
     const mark = (): void => void box.classList.toggle('more', scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 8);
     scroll.addEventListener('scroll', mark, { passive: true });
@@ -3258,10 +3279,12 @@ export function mountGame(
       { id: 'person', icon: 'person', label: '人物' },
       { id: 'record', icon: 'book', label: '記録' },
     ];
+    const at = panel === 'quest' && planFromMap ? 'map' : panel;
     for (const t of tabs) {
       const b = document.createElement('button');
       b.type = 'button';
-      const active = panel === t.id || (t.id === null && (panel === null || ROOM_PANELS.includes(panel)));
+      // 地図から開いた脱出計画では、「地図」を選んだままにする
+      const active = at === t.id || (t.id === null && (at === null || ROOM_PANELS.includes(at)));
       b.className = `tab${active ? ' active' : ''}`;
       b.innerHTML = `${iconSvg(t.icon)}<span>${t.label}</span>`;
       b.addEventListener('click', () => {
@@ -3287,7 +3310,7 @@ export function mountGame(
     if (panel === 'equip') return 'equip';
     if (panel === 'person') return 'person';
     if (panel === null && state.phase === 'combat' && state.combat) return state.combat.over ? 'after' : 'combat';
-    if (panel === null && state.phase === 'notice' && state.notices[0]?.view === 'notebook') return 'notebook';
+    if (panel === 'quest' || (panel === null && state.phase === 'notice' && state.notices[0]?.view === 'notebook')) return 'notebook';
     // 結末の文は探索と同じ画面で読み、読み終わると記録の表に変わる
     if (state.phase === 'result' && endAt >= endingRead().length) return 'result';
     return 'explore';
@@ -3332,16 +3355,17 @@ export function mountGame(
 
   const renderInner = (): void => {
     if ((panel === 'craft' || panel === 'kitchen' || panel === 'modify' || panel === 'storage' || panel === 'mates' || panel === 'escape') && state.phase !== 'hub') panel = null;
-    if (panel === 'quest' && !canManage()) panel = null;
+    // 地図から開いた時は、出来事や戦闘の途中でも読める
+    if (panel === 'quest' && !canManage() && !planFromMap) panel = null;
     if (panel === 'trade' && !(state.phase === 'area' && state.shop.inside)) panel = null;
     if (panel === 'care' && !inClinic(state)) panel = null;
     if (panel === 'clues' && !eventClues().length) panel = null;
     if (state.phase !== 'combat') combatMore = false;
     const view = viewOf();
     screenEl.dataset.view = view;
-    // 脱出計画・手がかり・レベルアップの選択：場面の絵をしまって、一覧を1画面に収める
+    // 手がかり・レベルアップの選択：場面の絵をしまって、一覧を1画面に収める
     const picking = panel === null && canManage() && state.player.pendingLevelUps > 0 && levelShown() === null;
-    const listed = view === 'explore' && !saveFailed && (panel === 'quest' || panel === 'clues' || picking);
+    const listed = view === 'explore' && !saveFailed && (panel === 'clues' || picking);
     frameEl.hidden = listed;
     screenEl.classList.toggle('in-list', listed);
     // 導入のあいだは、能力値と時計を隠して、話だけを読ませる
@@ -3550,7 +3574,7 @@ export function mountGame(
     // タイル・装備・人物の画面：矢印で、見た目の上下左右にあるマスやボタンへ動く
     const dir: Record<string, [number, number]> = { ArrowUp: [0, -1], w: [0, -1], W: [0, -1], ArrowDown: [0, 1], s: [0, 1], S: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
     const d2 = dir[e.key];
-    if (d2 && (tiled() || crafting() || cmdsEl.classList.contains('tiles') || screenEl.dataset.view === 'equip' || screenEl.dataset.view === 'person' || screenEl.dataset.view === 'record')) {
+    if (d2 && (tiled() || crafting() || cmdsEl.classList.contains('tiles') || screenEl.dataset.view === 'equip' || screenEl.dataset.view === 'person' || screenEl.dataset.view === 'record' || screenEl.dataset.view === 'notebook')) {
       e.preventDefault();
       const cur = document.activeElement;
       if (!(cur instanceof HTMLButtonElement) || !buttons.includes(cur)) {
@@ -3626,7 +3650,8 @@ export function mountGame(
         } else if (picked) {
           picked = null;
           render();
-        } else if (panel) openPanel(null);
+        } else if (panel === 'quest') closePlan();
+        else if (panel) openPanel(null);
         else if (state.phase === 'combat' && combatMore) {
           combatMore = false;
           render();

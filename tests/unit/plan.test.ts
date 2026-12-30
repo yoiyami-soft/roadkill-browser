@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { byId } from '../../src/core/content';
 import { availableQuestStages, newRun } from '../../src/core/engine';
 import type { RunState } from '../../src/core/types';
-import { areaMarks, areaName, areaTag, foundTitle, notebookRows, noteLine, pathCommand, pathsLabel, planCount, planRows } from '../../src/ui/plan';
+import { areaMarks, areaName, areaTag, carRow, foundTitle, notebookRows, noteLine, pathCommand, pathsLabel, planCount, planRows } from '../../src/ui/plan';
 import { recordMore } from '../../src/ui/result';
 import { BASE_CONTENT as c, foundRun } from './fixtures';
 
@@ -33,21 +33,33 @@ describe('脱出計画', () => {
   it('始めたばかりなら、どの行にも題名が出ない。場所の名前と、部品のありそうな訳を書いた手帳の文だけ', () => {
     const s = fresh();
     const rows = planRows(s, c);
-    expect(rows).toHaveLength(6);
-    for (const r of rows.slice(0, 5)) {
-      const q = byId(c.quests, r.quest!.questId);
-      expect(r).toMatchObject({ found: false, area: areaName(c, q.area), part: null, text: q.note, done: false });
-      expect(r.text).not.toContain(q.title);
+    expect(rows).toHaveLength(5);
+    // 拠点で最初に見せる手帳と、同じ行（GDD C127）
+    expect(rows.map(({ area, part, lines, art }) => ({ area, part, lines, art }))).toEqual(notebookRows(s, c));
+    for (const r of rows) {
+      const q = byId(c.quests, r.quest.questId);
+      expect(r).toMatchObject({ title: null, area: areaName(c, q.area), done: false });
+      expect(r.lines.join('')).not.toContain(q.title);
       expect(foundTitle(s, c, q.id)).toBeNull();
     }
-    expect(rows[5]!.text).toMatch(/を直す$/);
+    expect(carRow(s, c)).toMatchObject({ done: false });
+    expect(carRow(s, c).text).toMatch(/を直す$/);
     expect(planCount(s, c)).toBe('部品 0／5');
   });
 
-  it('見つけると、部品の名前と題名に変わる。場所の名前は出さない', () => {
+  it('見つけると、題名が出る。進めている活路は上、終わった活路は下', () => {
     const s = foundRun(c, 'aoi', 'aoi_a', 1);
-    const row = planRows(s, c).find((r) => r.quest?.questId === 'q_garage')!;
-    expect(row).toMatchObject({ found: true, area: null, part: 'ファンベルト', text: '閉ざされたガレージ' });
+    const row = planRows(s, c).find((r) => r.quest.questId === 'q_garage')!;
+    expect(row).toMatchObject({ title: '閉ざされたガレージ', part: 'ファンベルト', done: false });
+    // 1本目は終わり、2本目はまだ見つけていない、残りは進めている
+    const ids = s.quests.map((q) => q.questId);
+    const t = structuredClone(s);
+    t.quests[0]!.done = true;
+    t.quests[1]!.lead = structuredClone(fresh().quests.find((q) => q.lead)!.lead!);
+    expect(planRows(t, c).map((r) => r.quest.questId)).toEqual([...ids.slice(2), ids[1], ids[0]]);
+    // 終わっても、寄り道が残っていれば上
+    t.quests[0]!.sub = 'active';
+    expect(planRows(t, c)[0]!.quest.questId).toBe(ids[0]);
   });
 
   it('地図の印：見つけるまでは「？」、行けるようになったら「！」。両方あれば「！」', () => {
