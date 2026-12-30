@@ -872,6 +872,24 @@ export function validate(root) {
     if (it?.category === 'vehicle' && r.basic) errors.push(`recipe ${r.id}: 車両強化は基本レシピにしない`);
   }
 
+  // 災厄（GDD C117）：名前・説明・話・効果。話は4ページまでで、挿絵は cal_○○
+  const CAL_FX = ['worldChange', 'ambush', 'shopStock', 'talkLoot', 'risk', 'finds', 'condition', 'item', 'noFood', 'mate', 'despair', 'xp'];
+  for (const x of world.calamities) {
+    const w = `calamity ${x.id}`;
+    if (x.id === 'CA01') errors.push(`${w}: CA01 は前の版の「長雨」（災厄なしとして読む）なので使わない`);
+    if (!x.name || !x.summary) errors.push(`${w}: 名前と説明が必要`);
+    checkPages(x.pages, w);
+    if (!(x.pages?.length <= 4)) errors.push(`${w}: 話は1〜4ページ`);
+    for (const p of x.pages ?? []) if (p.illust !== undefined && !/^cal_[a-z]+$/.test(p.illust)) errors.push(`${w}: 挿絵（illust）は cal_○○`);
+    if (!x.effects?.mate && (x.pages ?? []).some((p) => p.text.includes('{'))) errors.push(`${w}: {name} は、仲間がいる災厄だけ`);
+    for (const k of Object.keys(x.effects ?? {})) if (!CAL_FX.includes(k)) errors.push(`${w}: 知らない効果 "${k}"`);
+    const e = x.effects ?? {};
+    if (e.worldChange) ref('worldChange', e.worldChange, w);
+    if (e.condition) ref('condition', e.condition, w);
+    if (e.item) ref('item', e.item, w);
+    for (const k of ['risk', 'finds']) if (e[k]) ref('location', e[k].area, w);
+  }
+
   // 崩壊で見つかりにくくなる物（lootScarce）は、素材かアイテム
   for (const w of world.worldChanges) {
     if (w.despairDelta !== undefined) errors.push(`${w.id}: 街の崩壊では絶望値を動かさない`);

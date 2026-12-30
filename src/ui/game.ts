@@ -75,7 +75,7 @@ import {
   type PrologueScene,
 } from '../core/types';
 import { type ClueNote, clueNotes } from '../core/mystery';
-import { areaText, arrivalIllust, arrivalOf, epilogueOf, type EndingPage, type PageView, endingPages, levelCard, nodeIllust, nodeText, pageView, prologueScenes, shownPages } from '../core/story';
+import { areaText, arrivalIllust, arrivalOf, calamityPages, epilogueOf, type EndingPage, type PageView, endingPages, levelCard, nodeIllust, nodeText, pageView, prologueScenes, shownPages } from '../core/story';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
 import { endingTitleOf, lastPlace, type RecordRow, recordMain, recordMore, routeOf } from './result';
 import { isNote, logParts, resultExtra, resultMain, type ResultRow, resultText, voiceParts, voiceShakes } from './combatLog';
@@ -1177,6 +1177,8 @@ export function mountGame(
     // 着いた時の場面（レベルアップがあれば、選んだあとに出す）
     const ar = state.phase === 'area' && state.player.pendingLevelUps === 0 ? arrivalOf(state, c) : null;
     if (ar) return { key: `${state.locationId}/arrive/${ar.id}`, pages: shownPages(state, c, ar.pages) };
+    const cal = state.phase === 'notice' ? calamityPages(state, c) : null;
+    if (cal) return cal;
     const ep = state.phase === 'notice' ? epilogueOf(state, c) : null;
     return ep ? { key: `${ep.questId}/epilogue`, pages: ep.pages } : null;
   };

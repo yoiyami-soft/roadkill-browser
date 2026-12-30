@@ -5,7 +5,10 @@ import type { Content, RunState } from '../../src/core/types';
 /** P2の基本の5本（部品ごとに1本）。クエストが増えても、基本の流れを決まった依頼で確かめるため */
 export const BASE_QUEST_IDS = ['q_garage', 'q_hospital', 'q_delivery', 'q_bus', 'q_gas'];
 
-export const BASE_CONTENT: Content = { ...CONTENT, quests: CONTENT.quests.filter((q) => BASE_QUEST_IDS.includes(q.id)) };
+/** 災厄のない周だけになるデータ。災厄に関係のない、基本のきまりを確かめるため（災厄は calamity.test.ts） */
+export const CALM_CONTENT: Content = { ...CONTENT, calamities: [] };
+
+export const BASE_CONTENT: Content = { ...CALM_CONTENT, quests: CONTENT.quests.filter((q) => BASE_QUEST_IDS.includes(q.id)) };
 
 /** 影の場面で、選ぶところか */
 export const atShade = (s: RunState): boolean => s.phase === 'event' && !s.event?.result && CONTENT.events.some((e) => e.id === s.event?.eventId && e.kind === 'shade');

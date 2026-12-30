@@ -5,16 +5,23 @@
  */
 import { byId } from './content';
 import { Rng } from './rng';
+import { collapseCount } from './rules';
 import type { Content, NewsDef, RunState } from './types';
 
 /** 報道停止のあとの段階 */
 export const LAST_NEWS_STAGE = 7;
+/** ラジオの話（停電のあと）がある、最初の段階 */
+const FIRST_RADIO_STAGE = 2;
 const NEWS_SALT = 0x2e35a11;
 
 const has = (s: RunState, c: Content, key: 'blackout' | 'noNews'): boolean => s.worldChanges.some((id) => byId(c.worldChanges, id).effects[key]);
 
-export const newsStage = (s: RunState, c: Content): number =>
-  has(s, c, 'noNews') ? LAST_NEWS_STAGE : Math.min(LAST_NEWS_STAGE - 1, s.worldChanges.length + 1);
+export const newsStage = (s: RunState, c: Content): number => {
+  if (has(s, c, 'noNews')) return LAST_NEWS_STAGE;
+  const stage = Math.min(LAST_NEWS_STAGE - 1, collapseCount(s, c) + 1);
+  // ラジオの話は2段階目から。災厄で最初から停電していたら、2段階目の話を先に出す
+  return has(s, c, 'blackout') ? Math.max(FIRST_RADIO_STAGE, stage) : stage;
+};
 
 /** いま見られる話。その段階の話をもう見ていれば null */
 export function pickNews(s: RunState, c: Content): NewsDef | null {

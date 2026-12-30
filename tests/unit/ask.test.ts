@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { canReserve, startCombat } from '../../src/core/combat';
 import { ASK_FEAR, ASK_REFUSE_FEAR, ASK_TRUST, askPercent } from '../../src/core/companions';
-import { CONTENT } from '../../src/core/content';
 import { applyEffect, newRun, step } from '../../src/core/engine';
 import { Rng } from '../../src/core/rng';
 import type { Ctx } from '../../src/core/rules';
 import type { CombatAction, RunState } from '../../src/core/types';
+import { CALM_CONTENT } from './fixtures';
 
-const c = CONTENT;
+const c = CALM_CONTENT;
 
 function ctxOf(s: RunState): Ctx {
   return { s, c, rng: Rng.fromState(s.rng), changes: [] };

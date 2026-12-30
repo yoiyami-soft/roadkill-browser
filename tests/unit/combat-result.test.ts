@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { combatTurns, startCombat } from '../../src/core/combat';
-import { CONTENT } from '../../src/core/content';
 import { newRun, step } from '../../src/core/engine';
 import { Rng } from '../../src/core/rng';
 import type { Ctx } from '../../src/core/rules';
 import type { CombatAction, RunState } from '../../src/core/types';
 import { chooseMusic, chooseRain } from '../../src/ui/audio/choose';
 import { logParts, mergeLoot, resultExtra, resultMain, resultText } from '../../src/ui/combatLog';
+import { CALM_CONTENT } from './fixtures';
 
-const c = CONTENT;
+const c = CALM_CONTENT;
 
 function fight(enemies: string[], seed = 3): RunState {
   let s = newRun(c, 'aoi', 'aoi_b', seed);

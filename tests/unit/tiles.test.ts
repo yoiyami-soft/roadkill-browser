@@ -117,7 +117,7 @@ describe('エリアのタイル', () => {
 
   it('探索には、時間と絶望値が書いてある', () => {
     const s = area('residential');
-    expect(areaTiles(s, c)[0]).toMatchObject({ sub: [`30分・絶望+${exploreDespair(s)}`], run: { cmd: { type: 'explore' } } });
+    expect(areaTiles(s, c)[0]).toMatchObject({ sub: [`30分・絶望+${exploreDespair(s, c)}`], run: { cmd: { type: 'explore' } } });
   });
 
   it('ここに行き先が1つあれば直接向かい、なければ一覧を開く', () => {

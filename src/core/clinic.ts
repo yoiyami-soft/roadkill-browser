@@ -3,7 +3,7 @@
  * 治すたびに絶望値が上がり、待合室の人が一人ずつ減っていく。乱数も時間も使わない。
  */
 import { byId } from './content';
-import { changeDespair, type Ctx, hasCondition, removeCondition } from './rules';
+import { changeDespair, collapseCount, type Ctx, hasCondition, removeCondition } from './rules';
 import type { ClinicState, Content, RunState } from './types';
 
 export function clinicState(s: RunState): ClinicState {
@@ -20,7 +20,7 @@ export function canEnterClinic(s: RunState, c: Content): boolean {
 
 /** 1つ治すのに渡す数。街の崩壊が進むと増える */
 export function clinicCost(s: RunState, c: Content): number {
-  return s.worldChanges.length >= c.clinic.lateChanges ? c.clinic.lateCost : c.clinic.cost;
+  return collapseCount(s, c) >= c.clinic.lateChanges ? c.clinic.lateCost : c.clinic.cost;
 }
 
 const nth = (list: string[], i: number): string => list[Math.min(i, list.length - 1)] ?? '';

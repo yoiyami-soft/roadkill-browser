@@ -178,7 +178,7 @@ export function areaTiles(s: RunState, c: Content): Tile[] {
         run: { panel: 'quest' },
       };
   return [
-    { icon: 'search', label: '探索', sub: [cost(EXPLORE_MINUTES, exploreDespair(s))], primary: here.length === 0, run: { cmd: { type: 'explore' } } },
+    { icon: 'search', label: '探索', sub: [cost(EXPLORE_MINUTES, exploreDespair(s, c))], primary: here.length === 0, run: { cmd: { type: 'explore' } } },
     path,
     ...(canEnterShop(s, c) ? [{ icon: 'shop', label: c.shop.shopName, sub: ['物々交換', `貸し${s.shop.credit}`], run: { cmd: { type: 'shop', action: 'enter' } } } satisfies Tile] : []),
     ...(canEnterClinic(s, c) ? [{ icon: 'clinic', label: c.clinic.name, sub: ['状態異常を治す', s.player.conditions.length ? `いま${s.player.conditions.length}つ` : 'いまはなし'], run: { cmd: { type: 'clinic', action: 'enter' } } } satisfies Tile] : []),

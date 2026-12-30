@@ -5,7 +5,7 @@
  */
 import { byId } from './content';
 import { Rng } from './rng';
-import { areaRisk, lootWeights, traitsOf } from './rules';
+import { areaRisk, calamityEffects, lootWeights, traitsOf } from './rules';
 import type { Content, Find, RunState } from './types';
 
 /** 探索1回で、物が見つかる確率 */
@@ -14,9 +14,10 @@ export const FIND_CHANCE = 0.7;
 export const RICH_RISK = 4;
 const FIND_SALT = 0x0f1d5eed;
 
-/** 1回に見つかる数（危険度は、崩壊で上がった分も数える）。地図の画面にも出す */
+/** 1回に見つかる数（危険度は、崩壊で上がった分も数える。災厄で増えることもある）。地図の画面にも出す */
 export function findCount(s: RunState, c: Content, area: string): number {
-  return areaRisk(s, c, area) >= RICH_RISK ? 2 : 1;
+  const cal = calamityEffects(s, c).finds;
+  return (areaRisk(s, c, area) >= RICH_RISK ? 2 : 1) + (cal?.area === area ? cal.value : 0);
 }
 
 /** この場所での、nth 回目（1から）の探索で見つかる物。何もなければ空 */

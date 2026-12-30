@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { actionAp, apMax, canReserve, executeRound, startCombat, useItemEffect } from '../../src/core/combat';
-import { CONTENT } from '../../src/core/content';
 import { applyEffect, canCraft, startEvent, step } from '../../src/core/engine';
 import { Rng } from '../../src/core/rng';
 import { addItem, countItem, type Ctx, isNight, nightPenalty, rollLoot } from '../../src/core/rules';
@@ -8,9 +7,9 @@ import { raidFight } from '../../src/core/raid';
 import { INDOOR_SCENES } from '../../src/core/scenes';
 import { shopPrice } from '../../src/core/shop';
 import type { RunState } from '../../src/core/types';
-import { foundRun } from './fixtures';
+import { CALM_CONTENT, foundRun } from './fixtures';
 
-const c = CONTENT;
+const c = CALM_CONTENT;
 
 function ctxOf(s: RunState): Ctx {
   return { s, c, rng: Rng.fromState(s.rng), changes: [] };

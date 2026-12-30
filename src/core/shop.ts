@@ -5,7 +5,7 @@
  */
 import { byId } from './content';
 import { Rng } from './rng';
-import { addItem, addMaterial, canAddItem, type Ctx } from './rules';
+import { addItem, addMaterial, calamityEffects, canAddItem, type Ctx } from './rules';
 import type { Content, InvEntry, RunState, ShopGoodsRef, ShopState, ShopWantedDef } from './types';
 
 export function emptyShop(): ShopState {
@@ -26,7 +26,8 @@ export function shopLineup(s: RunState, c: Content): ShopGoodsRef[] {
   const rng = roundRng(s, 0x51a7);
   const pool = c.shop.stock.slice();
   const out: ShopGoodsRef[] = [];
-  while (out.length < c.shop.stockSize && pool.length > 0) {
+  const size = c.shop.stockSize + (calamityEffects(s, c).shopStock ?? 0);
+  while (out.length < size && pool.length > 0) {
     const i = rng.weighted(pool.map((g, idx) => ({ value: idx, weight: g.weight })));
     if (i === undefined) break;
     const [g] = pool.splice(i, 1);

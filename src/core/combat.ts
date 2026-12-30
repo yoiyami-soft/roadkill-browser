@@ -59,6 +59,8 @@ import {
   removeItem,
   TARGET,
   tally,
+  calamityEffects,
+  lootWeights,
 } from './rules';
 import type {
   CombatAction,
@@ -333,7 +335,7 @@ export function spawnEnemy(ctx: Ctx, cs: CombatState, enemyId: string, stun = 0)
   return e;
 }
 
-/** 戦闘の始まり方を決める（random は抽選）。探索中か・特性・雨で変わる */
+/** 戦闘の始まり方を決める（random は抽選）。探索中か・特性・雨・災厄で変わる */
 export function rollOpening(ctx: Ctx, start: CombatStart, exploring = false): CombatState['opening'] {
   const { s, c, rng } = ctx;
   let opening: CombatState['opening'];
@@ -345,7 +347,7 @@ export function rollOpening(ctx: Ctx, start: CombatStart, exploring = false): Co
         // ［先読み］：先制が増え、そのぶん「ふつう」が減る
         { value: 'first', weight: (exploring ? 35 : 30) + traitSum(s, c, 'firstStrike') },
         { value: 'normal', weight: Math.max(0, 50 - traitSum(s, c, 'firstStrike')) },
-        { value: 'ambush', weight: Math.max(0, (exploring ? 15 : 20) + c.rain.ambushUp - late) },
+        { value: 'ambush', weight: Math.max(0, (exploring ? 15 : 20) + c.rain.ambushUp + (calamityEffects(s, c).ambush ?? 0) - late) },
       ]) ?? 'normal';
   } else opening = start;
   // ［サバイバーの勘］・大塚の「修羅場慣れ」：不意打ちを防ぐ
@@ -856,7 +858,10 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
       const h = byId(c.enemies, target.enemyId).human;
       if (!h) return;
       log.push(tell(ctx, 'talk', t.talk, { who }));
-      if (d10(ctx, checkMod(s, c, 'CHA'), h.talkDifficulty)) humanLeaves(ctx, target, h.talkText, log);
+      if (d10(ctx, checkMod(s, c, 'CHA'), h.talkDifficulty)) {
+        humanLeaves(ctx, target, h.talkText, log);
+        target.persuaded = true;
+      }
       else log.push(asFoe(h.talkFailText.replaceAll('{who}', who)));
       return;
     }
@@ -978,6 +983,7 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
           log.push(`（体力+${s.player.hp - before}）`);
         } else if (eff.type === 'intimidate' && target) {
           humanLeaves(ctx, target, tell(ctx, 'askFled', t.askFled, { enemy: name }), log);
+          target.persuaded = true;
         } else if (eff.type === 'listen' && target) {
           const echo = byId(c.enemies, target.enemyId).echo;
           const opt = revealStep(ctx, target);
@@ -1290,6 +1296,17 @@ function endCombat(ctx: Ctx, cs: CombatState, result: 'win' | 'fled' | 'lose'): 
       for (const d of byId(c.enemies, e.enemyId).drop) if (rng.next() < d.chance) addMaterial(ctx, d.materialId, d.qty);
       // 呼ぶ者（去った仲間）を倒すと、遺品が手に入る
       onCallerDefeated(ctx, e.enemyId, (id) => addItem(ctx, id, 1));
+    }
+    // 災厄「無法の街」：話して退かせた人は、盗んだ荷物を置いていく
+    const left = (calamityEffects(s, c).talkLoot ?? 0) * talked.filter((e) => e.persuaded).length;
+    if (left) {
+      const here = byId(c.locations, s.locationId);
+      const table = lootWeights(s, c, here.kind === 'area' ? here.lootPool : 'find_residential');
+      for (let i = 0; i < left; i++) {
+        const x = rng.weighted(table);
+        if (x?.kind === 'item') addItem(ctx, x.id, x.qty);
+        else if (x) addMaterial(ctx, x.id, x.qty);
+      }
     }
     loot.push(...summary.slice(picked));
   } else if (result === 'fled') {

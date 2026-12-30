@@ -1,10 +1,11 @@
 /** 活路を街で見つける仕組みと、部品を手に入れた時・探索の絶望値（GDD C73） */
 import { describe, expect, it } from 'vitest';
-import { byId, CONTENT as c } from '../../src/core/content';
+import { byId } from '../../src/core/content';
 import { applyEffect, availableQuestStages, EXPLORE_DESPAIR, exploreDespair, newRun, QUEST_DESPAIR, questState, step, travelCost, visibleChoices } from '../../src/core/engine';
 import { activeLead, callOf, FIRST_LEAD_AREAS, openLeads, questFound } from '../../src/core/leads';
 import { Rng } from '../../src/core/rng';
 import { parseSave, wrapRun } from '../../src/core/save';
+import { CALM_CONTENT as c } from './fixtures';
 import type { QuestEndingId, RunState } from '../../src/core/types';
 
 const start = (seed: number): RunState => newRun(c, 'aoi', 'aoi_a', seed);
@@ -173,8 +174,8 @@ describe('絶望値（C73）', () => {
     for (let n = 0; n <= c.worldChanges.length; n++) {
       const s = about('q_garage', 1);
       s.worldChanges = c.worldChanges.slice(0, n).map((w) => w.id);
-      expect(exploreDespair(s)).toBe([2, 3, 4, 5, 6, 6][Math.min(n, 5)]);
-      expect(explore(s).despair).toBe(s.despair + exploreDespair(s));
+      expect(exploreDespair(s, c)).toBe([2, 3, 4, 5, 6, 6][Math.min(n, 5)]);
+      expect(explore(s).despair).toBe(s.despair + exploreDespair(s, c));
     }
   });
 

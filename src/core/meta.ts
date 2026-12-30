@@ -27,6 +27,8 @@ export interface MetaState {
   unlocked: string[];
   runs: number;
   clears: number;
+  /** いちばん新しい周の災厄（次の周には出さない）。まだなければ null */
+  calamity: string | null;
   /** 回数を数えたラン（同じランを二重に数えない） */
   recordedRuns: string[];
 }
@@ -46,6 +48,7 @@ export function emptyMeta(): MetaState {
     unlocked: [],
     runs: 0,
     clears: 0,
+    calamity: null,
     recordedRuns: [],
   };
 }
@@ -69,8 +72,8 @@ export function unlockProgress(meta: MetaState, ch: CharacterDef): { have: numbe
 }
 
 /** 新しいランに引き継ぐもの */
-export function carryOf(meta: MetaState): RunState['carry'] {
-  return { fragments: meta.fragments.slice(), decoded: meta.decoded.slice() };
+export function carryOf(meta: MetaState): RunState['carry'] & { calamity: string | null } {
+  return { fragments: meta.fragments.slice(), decoded: meta.decoded.slice(), calamity: meta.calamity };
 }
 
 /**
@@ -79,6 +82,7 @@ export function carryOf(meta: MetaState): RunState['carry'] {
  */
 export function mergeRun(meta: MetaState, run: RunState, c: Content): { meta: MetaState; newlyUnlocked: string[] } {
   const m: MetaState = structuredClone(meta);
+  if (run.calamityId) m.calamity = run.calamityId;
   m.decoded = union(m.decoded, run.decoded);
   m.seen = union(m.seen, run.seenEnemies);
   m.fragments = union(m.fragments, run.fragments);
@@ -135,6 +139,7 @@ export function parseMeta(data: unknown, c: Content): MetaState {
     unlocked: strs(data['unlocked'], (id) => c.characters.some((x) => x.id === id)),
     runs: count(data['runs']),
     clears: count(data['clears']),
+    calamity: c.calamities.some((x) => x.id === data['calamity']) ? (data['calamity'] as string) : null,
     recordedRuns: strs(data['recordedRuns']).slice(-50),
   };
 }

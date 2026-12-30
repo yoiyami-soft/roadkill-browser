@@ -3,7 +3,7 @@
  * 起きるかを引いて場面を始めるのは engine.ts、数字は data/escape/escape.json の raid、場面は data/events/raids.json。
  */
 import { byId } from './content';
-import { evalCondition, isNight, maxHp } from './rules';
+import { collapseCount, evalCondition, isNight, maxHp } from './rules';
 import type { ChoiceDef, CombatStart, Content, EventDef, RaidSlot, RaidWhen, RaidWho, RunState } from './types';
 
 /** 休む6時間のまん中が夜なら、「夜に休んだ」と数える */
@@ -39,7 +39,7 @@ export function raidChance(s: RunState, c: Content, slot: RaidSlot): number {
   const r = c.raid;
   if (raidResting(s, c) || !raidEvents(s, c, raidWhen(slot)).some((e) => e.raid?.who !== 'caller')) return 0;
   const step = Math.min(r.despair[slot].length - 1, Math.floor(s.despair / 25));
-  const n = (r.despair[slot][step] ?? 0) + r.perCollapse * s.worldChanges.length - r.perBarricade * s.base.barricade;
+  const n = (r.despair[slot][step] ?? 0) + r.perCollapse * collapseCount(s, c) - r.perBarricade * s.base.barricade;
   return Math.max(0, Math.min(r.max[slot], n));
 }
 
@@ -52,7 +52,7 @@ export function forcedRaid(s: RunState, c: Content, when: RaidWhen): { cause: 'c
   const mate = s.companions.find((x) => x.status === 'lost' && !x.callerDone && x.bittenAt !== null && s.clock - x.bittenAt >= c.raid.callerMinutes);
   if (mate && of('caller').length) return { cause: 'caller', events: of('caller'), mate: mate.id };
   if (s.base.followed && of('human').length) return { cause: 'followed', events: of('human') };
-  if (when === 'back' && s.worldChanges.length >= c.raid.forceCollapses && s.base.lastRaid === undefined && of('echo', 'human').length)
+  if (when === 'back' && collapseCount(s, c) >= c.raid.forceCollapses && s.base.lastRaid === undefined && of('echo', 'human').length)
     return { cause: 'collapse', events: of('echo', 'human') };
   return null;
 }
@@ -77,7 +77,7 @@ export function restDanger(s: RunState, c: Content, restMinutes: number): RestDa
   const reasons = [
     ...(night ? ['夜'] : []),
     ...(s.despair >= 25 ? [`絶望値${s.despair}`] : []),
-    ...(s.worldChanges.length ? [`崩壊${s.worldChanges.length}つ`] : []),
+    ...(collapseCount(s, c) ? [`崩壊${collapseCount(s, c)}つ`] : []),
     ...(s.base.barricade ? [`補強${s.base.barricade}段階`] : []),
   ];
   return { level: n >= 30 ? 'とても高い' : n >= 15 ? '高い' : '低い', reasons };
