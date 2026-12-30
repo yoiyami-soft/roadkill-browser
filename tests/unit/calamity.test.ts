@@ -133,6 +133,13 @@ describe('災厄8つ（GDD C117）', () => {
     expect(calamityPages(two, only('cal_two'))!.pages[1]!.text).toMatch(new RegExp(`^${mate.name}だった。`));
   });
 
+  it('挿絵は1つの災厄に1枚で、8枚とも用意されている', () => {
+    const files = Object.keys(import.meta.glob('../../assets/scenes/scene_ev_cal_*.png')).map((x) => x.replace(/^.*scene_ev_(.+)\.png$/, '$1'));
+    const used = c.calamities.map((x) => [...new Set(x.pages.flatMap((p) => p.illust ?? []))]);
+    expect(used.map((x) => x.length)).toEqual(Array(8).fill(1));
+    expect(used.flat().sort()).toEqual(files.sort());
+  });
+
   it('災厄のある周は、保存して読み込める', () => {
     for (const x of c.calamities) {
       const s = start(x.id);
