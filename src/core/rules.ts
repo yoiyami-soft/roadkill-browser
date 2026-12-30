@@ -5,7 +5,7 @@
 import { byId } from './content';
 import { hasClue, offeredSpots, searchesLeft, truthOf } from './mystery';
 import type { Rng } from './rng';
-import type { CheckResult, CompanionBuff, Condition, ConditionDef, Content, EnemyState, InvEntry, ItemDef, LootPoolDef, MealDef, MealEffect, RunState, RunStats, Stat, TraitEffect } from './types';
+import type { CalamityEffects, CheckResult, CompanionBuff, Condition, ConditionDef, Content, EnemyState, InvEntry, ItemDef, LootPoolDef, MealDef, MealEffect, RunState, RunStats, Stat, TraitEffect } from './types';
 
 export interface Ctx {
   s: RunState;
@@ -477,7 +477,6 @@ export function rollLoot(ctx: Ctx, poolId: string): void {
   }
 }
 
-/** エリアの危険度（崩壊で上がった分を足す） */
 /** 気配が1減るまでの時間 */
 export const NOISE_FADE_MINUTES = 180;
 
@@ -495,6 +494,16 @@ export function encounterChance(s: RunState, c: Content, locId: string, how: 'ex
   return Math.min(x.max, areaRisk(s, c, locId) * x.risk + (s.areaNoise[locId] ?? 0) * x.noise + despairStage(s.despair) * x.despair) / 100;
 }
 
+/** いまの災厄の効果。災厄なしなら空 */
+export const calamityEffects = (s: RunState, c: Content): CalamityEffects => c.calamities.find((x) => x.id === s.calamityId)?.effects ?? {};
+
+/** 起きた崩壊の数。災厄で最初から起きていた分は数えない（始まりから二重に不利になるため。GDD C117） */
+export function collapseCount(s: RunState, c: Content): number {
+  const first = calamityEffects(s, c).worldChange;
+  return s.worldChanges.filter((id) => id !== first).length;
+}
+
+/** エリアの危険度（崩壊と災厄で動いた分を足す） */
 export function areaRisk(s: RunState, c: Content, locId: string): number {
   let risk = byId(c.locations, locId).risk;
   for (const id of s.worldChanges) {
@@ -502,7 +511,8 @@ export function areaRisk(s: RunState, c: Content, locId: string): number {
     if (eff.riskUp && eff.riskUp.area === locId) risk += eff.riskUp.value;
     risk += eff.riskUpAll ?? 0;
   }
-  return risk;
+  const cal = calamityEffects(s, c).risk;
+  return cal?.area === locId ? Math.max(0, risk + cal.value) : risk;
 }
 
 // ---------------------------------------------------------------- 判定（GDD v0.7 5.1：10面サイコロ＋能力値）

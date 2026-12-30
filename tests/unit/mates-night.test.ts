@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ASK_REFUSE_FEAR, ENTRUST_FEAR, ENTRUST_TRUST, entrustOptions, entrustPercent } from '../../src/core/companions';
-import { CONTENT } from '../../src/core/content';
 import { applyEffect, MEET_FROM, newRun, NIGHT_MAX, nightOpen, startEvent, step, visibleChoices } from '../../src/core/engine';
 import { Rng } from '../../src/core/rng';
 import { type Ctx, isNight } from '../../src/core/rules';
 import type { RunState } from '../../src/core/types';
 import { choiceTiles } from '../../src/ui/tiles';
+import { CALM_CONTENT } from './fixtures';
 
-const c = CONTENT;
+const c = CALM_CONTENT;
 const ctxOf = (s: RunState): Ctx => ({ s, c, rng: Rng.fromState(s.rng), changes: [] });
 
 /** 1つの場所で、探索できる状態。活路の発生と、着いた時の場面はなくしておく */

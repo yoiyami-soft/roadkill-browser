@@ -10,7 +10,7 @@ describe('保存と読み込み（T12・GDD 16.3）', () => {
   it('書き出したランを読み込むと、同じ状態に戻る。続きも同じ結果になる', () => {
     let s = foundRun(c, 'takuya', 'takuya_a', 99);
     s = step(s, { type: 'begin' }, c);
-    s = step(s, { type: 'ackNotice' }, c);
+    while (s.phase === 'notice') s = step(s, { type: 'ackNotice' }, c);
     const r = parseSave(roundTrip(wrapRun(s)), c);
     expect(r.ok).toBe(true);
     if (!r.ok) return;

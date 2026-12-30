@@ -74,7 +74,8 @@ describe('振ったサイコロの記録（画面で見せるため）', () => {
   });
 
   it('車の修理でも記録する。記録つきの状態も保存して読み込める', () => {
-    const s = step(run(3), { type: 'ackNotice' }, c);
+    let s = run(3);
+    while (s.phase === 'notice') s = step(s, { type: 'ackNotice' }, c);
     s.parts = c.parts.map((p) => p.id);
     const t = step(s, { type: 'repair' }, c);
     expect(t.lastRoll).toMatchObject({ stat: 'INT', target: vehicleDef(s, c).repairTarget });

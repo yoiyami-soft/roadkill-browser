@@ -674,7 +674,7 @@ export interface PrologueScene {
   title: string;
   period: '朝' | '昼' | '夕' | '夜';
   pages: PageDef[];
-  /** 長雨の回でも、雨を降らせない（雨が降りはじめる前の話） */
+  /** 雨を降らせない（雨が降りはじめる前の話） */
   dry?: boolean;
   /** illust は、選ぶあいだ出しておく挿絵 */
   ask?: { text: string; illust?: string; choices: { label: string; pages: PageDef[] }[] };
@@ -1021,12 +1021,53 @@ export interface RaidDef {
   text: { win: Record<RaidWho, string>; followed: string; lost: string; robbed: string; bitten: string };
 }
 
+/** 災厄：周の始めに1つだけ決まる */
 export interface CalamityDef {
   id: string;
   name: string;
+  /** 悪いことと良いこと（知らせの最後と、記録の画面に出す） */
   summary: string;
+  effects: CalamityEffects;
+  /** 知らせの文章。導入の話のすぐあとに出す。{name} は、最初からいる仲間の名前 */
+  pages: PageDef[];
+}
+
+/** 災厄の効果（GDD C117）。どれも、書かなければ何もしない */
+export interface CalamityEffects {
+  /** 最初から起きている街の崩壊。崩壊の数には数えない（rules.ts の collapseCount） */
+  worldChange?: string;
+  /** 不意打ちされる重みに足す（雨の分とは別） */
+  ambush?: number;
+  /** 八木質店の品物の数に足す */
+  shopStock?: number;
+  /** 話して退かせた人間が置いていく物の数（1人につき） */
+  talkLoot?: number;
+  /** その場所の危険度に足す */
+  risk?: { area: string; value: number };
+  /** その場所の探索で見つかる数に足す */
+  finds?: { area: string; value: number };
+  /** 最初から付いている状態 */
+  condition?: string;
+  /** 最初から持っている物 */
+  item?: string;
+  /** 食材と水を持たずに始まる */
+  noFood?: boolean;
+  /** 仲間が1人、最初からいる（最初から仲間のいるキャラでは、この災厄は出ない） */
+  mate?: boolean;
+  /** 絶望値に足す */
+  despair?: number;
+  /** 最初から入っている経験値（100でレベル2） */
+  xp?: number;
+}
+
+/** 雨：この街のいつもの天気。どの周でも、いつも効く（GDD C116） */
+export interface RainDef {
+  name: string;
+  summary: string;
+  /** 大きな騒音（2以上）が、これだけ減る（1より小さくはならない） */
   noiseReduce: number;
-  ambushUp: boolean;
+  /** 不意打ちされる重みに足す */
+  ambushUp: number;
 }
 
 export interface EndingDef {
@@ -1223,6 +1264,7 @@ export interface Content {
   locations: LocationDef[];
   lootPools: LootPoolDef[];
   worldChanges: WorldChangeDef[];
+  rain: RainDef;
   calamities: CalamityDef[];
   endings: EndingDef[];
   vehicles: VehicleDef[];
@@ -1311,6 +1353,8 @@ export interface EnemyState {
   intent: IntentKind | 'stunned' | 'left';
   stun: number;
   answered: number;
+  /** 話して・頼んで退かせた人間（災厄「無法の街」で、荷物を置いていく） */
+  persuaded?: boolean;
   /** 応えられて戦闘から離れていった（倒したことにはならない） */
   gone?: boolean;
   /** 次の噛みつき・殴りが、力をためた大きな一撃になる（前のターンに前ぶれを出す。古いセーブにはない） */
@@ -1483,8 +1527,8 @@ export interface Notice {
   title: string;
   text: string;
   changes: string[];
-  /** 手帳：文の下に、まだ見つけていない活路の一覧を出す */
-  view?: 'notebook';
+  /** 手帳：文の下に、まだ見つけていない活路の一覧を出す。災厄：先に、災厄の話のページを読ませる */
+  view?: 'notebook' | 'calamity';
   /** この知らせのあいだ出しておく挿絵（街の崩壊） */
   illust?: string;
   /** 仲間の一言：話している仲間（顔と名前の札を出す） */
@@ -1584,7 +1628,8 @@ export interface RunState {
   phase: Phase;
   /** 1日目0:00からの経過分 */
   clock: number;
-  calamityId: string;
+  /** 災厄。null は「災厄なし」（前の版のセーブ） */
+  calamityId: string | null;
   vehicleId: string;
   locationId: string;
   despair: number;

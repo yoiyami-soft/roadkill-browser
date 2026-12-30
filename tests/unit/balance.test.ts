@@ -3,7 +3,7 @@ import { BALANCE, biteCount, bossGuarded, intentLabel, spawnEnemy, startCombat, 
 import { byId, CONTENT } from '../../src/core/content';
 import { applyEffect, bossHint, newRun, repairMod, step } from '../../src/core/engine';
 import { Rng } from '../../src/core/rng';
-import { checkMod, effectiveStat, encounterChance, shaken, type Ctx } from '../../src/core/rules';
+import { areaRisk, checkMod, effectiveStat, encounterChance, shaken, type Ctx } from '../../src/core/rules';
 import type { CombatAction, RunState } from '../../src/core/types';
 import { signLine } from '../../src/core/narrate';
 import { planRound } from '../../src/devtools/sim';
@@ -157,6 +157,19 @@ describe('精神力と遭遇', () => {
       expect(shaken(s)).toBe(n);
       expect(checkMod(s, c, 'STR')).toBe(base - n);
     }
+  });
+
+  it('場所ごとに危険度がちがう。「燃料の枯渇」で上がる幹線道路の危険度は1だけ（C115）', () => {
+    const risks = Object.fromEntries(c.locations.filter((l) => l.kind === 'area').map((l) => [l.id, l.risk]));
+    expect(risks).toEqual({ residential: 1, shopping: 2, school: 2, hospital: 3, station: 3, river: 3, highway: 4, industrial: 4 });
+    const s = newRun(c, 'aoi', 'aoi_a', 1);
+    s.worldChanges = ['WC11'];
+    expect(areaRisk(s, c, 'highway')).toBe(5);
+    expect(areaRisk(s, c, 'industrial')).toBe(4);
+    // 崩壊が重なっても、気配と絶望値がなければ、上限の70%には届かない
+    s.despair = 0;
+    s.worldChanges = ['WC08', 'WC11'];
+    expect(encounterChance(s, c, 'highway', 'explore')).toBeCloseTo(0.6);
   });
 
   it('敵に会う確率は、危険度・気配・絶望値で決まり、70%まで', () => {

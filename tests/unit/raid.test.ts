@@ -1,6 +1,6 @@
 /** 拠点の襲撃（GDD C96、docs/raid-plan.md） */
 import { describe, expect, it } from 'vitest';
-import { CONTENT as c } from '../../src/core/content';
+
 import { applyEffect, REST_MINUTES, startEvent, step, visibleChoices } from '../../src/core/engine';
 import { checkTarget, forcedRaid, hpHalf, raidChance, raidEvents, raidFight, raidWeights, restDanger, sleepsAtNight } from '../../src/core/raid';
 import { Rng } from '../../src/core/rng';
@@ -8,7 +8,7 @@ import { type Ctx, maxHp } from '../../src/core/rules';
 import { parseSave, wrapRun } from '../../src/core/save';
 import { fillMate, nodeText, shownPages } from '../../src/core/story';
 import type { CompanionState, EventDef, RunState } from '../../src/core/types';
-import { foundRun } from './fixtures';
+import { CALM_CONTENT as c, foundRun } from './fixtures';
 
 const RAIDS = c.events.filter((e) => e.kind === 'raid');
 const ev = (id: string): EventDef => c.events.find((e) => e.id === id)!;

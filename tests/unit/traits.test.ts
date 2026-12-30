@@ -19,7 +19,7 @@ function ctxOf(s: RunState): Ctx {
 function inHub(seed = 1, ch = 'aoi', set = 'aoi_a'): RunState {
   let s = foundRun(c, ch, set, seed);
   s = step(s, { type: 'begin' }, c);
-  s = step(s, { type: 'ackNotice' }, c);
+  while (s.phase === 'notice') s = step(s, { type: 'ackNotice' }, c);
   return s;
 }
 

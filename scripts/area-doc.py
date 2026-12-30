@@ -5,6 +5,7 @@ load = lambda p: json.load(open(p, encoding='utf-8'))
 L = next(l for l in load('data/locations/locations.json')['locations'] if l['id'] == lid)
 ch = {x['id']: x['name'] for x in load('data/characters/characters.json')}
 wc = {x['id']: x['name'] for x in load('data/world_changes/world_changes.json')['worldChanges']}
+cal = {x['id']: x['name'] for x in load('data/world_changes/world_changes.json')['calamities']}
 ids = [a['id'] for a in L['arrivals']]
 quest = lambda q: load(f'data/quests/{q}.json')['quest']['title']
 def cond(cs):
@@ -14,7 +15,7 @@ def cond(cs):
         if t == 'period': o.append('・'.join(c['is']))
         elif t == 'night': o.append('夜' if c['value'] else '夜のほか')
         elif t == 'character': o.append(ch[c['id']] + 'のとき')
-        elif t == 'calamity': o.append('長雨の回')
+        elif t == 'calamity': o.append('災厄「' + cal[c['id']] + '」の回')
         elif t == 'worldChange': o.append(wc[c['id']] + ('のあと' if c['value'] else 'の前'))
         elif t == 'despairRange': o.append(f"絶望値{c['min']}〜{c['max']}")
         elif t == 'areaNoise': o.append(f"気配が{c['min']}以上")

@@ -28,7 +28,7 @@ const DANGER_TEMPO = 1.1;
 function songId(s: RunState, c: Content, sceneId: string): string | null {
   if (s.outcome) return s.outcome.kind === 'defeat' ? 'gameover' : 'ending';
   if (s.phase === 'prologue') return 'title';
-  // 戦闘が終わった結果の画面は無音（長雨の回の雨音だけが残る）
+  // 戦闘が終わった結果の画面は無音（雨音だけが残る）
   if (s.phase === 'combat' && s.combat?.over) return null;
   // 脱出ルートの最後の危機（その中の戦闘も含めて同じ曲を続ける）
   if (s.event && c.escapeRoutes.some((r) => r.eventId === s.event?.eventId)) return 'escape';
@@ -59,14 +59,8 @@ export function chooseMusic(s: RunState, c: Content, sceneId: string): MusicChoi
   };
 }
 
-/** 雨の降る災厄（いまは「長雨」だけ） */
-const RAIN_CALAMITIES: ReadonlySet<string> = new Set(['CA01']);
-
-/** 雨の降る回か（雨音と、絵の雨で共通） */
-export const isRainy = (s: RunState): boolean => RAIN_CALAMITIES.has(s.calamityId);
-
 /** 雨音の大きさ。外では曲の下にしき、屋内の場面では小さく。ランが終わったら止める */
 export function chooseRain(s: RunState, sceneId: string): RainLevel {
-  if (s.outcome || !isRainy(s)) return 'off';
+  if (s.outcome) return 'off';
   return INDOOR_SCENES.has(sceneId) ? 'indoor' : 'outdoor';
 }

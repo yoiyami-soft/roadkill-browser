@@ -16,7 +16,7 @@ function checkNarration(o, where, vars, errors) {
     if (o.split('\n').length > 3) errors.push(`${where}: 3行まで（${o}）`);
     for (const l of o.split('\n')) if (l.replace(/\{\w+\}/g, '〇〇').length > 26) errors.push(`${where}: 1行は26字まで（${l}）`);
     for (const m of o.matchAll(/\{(\w+)\}/g)) if (!vars.includes(m[1])) errors.push(`${where}: 使えない印 {${m[1]}}`);
-    if (o.includes('雨') && !where.includes('flee.rain')) errors.push(`${where}: 雨は長雨の回だけなので書かない（${o}）`);
+    if (o.includes('雨') && !where.includes('flee.rain')) errors.push(`${where}: 屋内の戦いでも出る文なので、雨は書かない（${o}）`);
     if (o.includes('冷た')) errors.push(`${where}: 感染者は熱があるので「冷たい」と書かない（${o}）`);
   } else if (Array.isArray(o)) {
     if (!o.length) errors.push(`${where}: 文が1つもない`);
@@ -139,6 +139,10 @@ export function validate(root) {
   register(locFile.lootPools, 'lootPool');
   register(world.worldChanges, 'worldChange');
   register(world.calamities, 'calamity');
+  // 雨は、いつもの天気（GDD C116）
+  const rain = world.rain;
+  if (!rain || !rain.name || !rain.summary) errors.push('world_changes: 雨（rain）の名前と説明が必要');
+  else if (![rain.noiseReduce, rain.ambushUp].every((n) => Number.isInteger(n) && n >= 0)) errors.push('world_changes: 雨の数字は0以上の整数');
   register(world.parts, 'part');
   register(endings, 'ending');
   register(events, 'event');
@@ -247,7 +251,7 @@ export function validate(root) {
     if (e.groupChance !== undefined && e.isBoss) errors.push(`enemy ${e.id}: ボスに groupChance は使わない`);
     if (e.screamNoise !== undefined && !(Number.isInteger(e.screamNoise) && e.screamNoise >= 1 && e.screamNoise <= 3)) errors.push(`enemy ${e.id}: 叫びの騒音（screamNoise）は1〜3の整数`);
     if (typeof e.fallText !== 'string' || !e.fallText || e.fallText.length > 70) errors.push(`enemy ${e.id}: 倒れたときの描写（fallText）は1〜70字`);
-    else if (e.fallText.includes('雨')) errors.push(`enemy ${e.id}: 倒れたときの描写に雨を書かない（雨は長雨の回だけ）`);
+    else if (e.fallText.includes('雨')) errors.push(`enemy ${e.id}: 倒れたときの描写に雨を書かない（屋内の戦いでも出る）`);
     // 二つ名：感染者は必須（呼ぶ者＝元の仲間は、本人の名前のまま）。スマホの敵の欄に入る8文字まで
     if (e.echo && !e.id.startsWith('EN15_') && !e.epithet) errors.push(`enemy ${e.id}: 二つ名（epithet）がない`);
     if (e.epithet && (e.epithet.length > 8 || enemies.some((x) => x !== e && x.epithet === e.epithet))) errors.push(`enemy ${e.id}: 二つ名は8文字まで・重複なし（${e.epithet}）`);
@@ -866,6 +870,24 @@ export function validate(root) {
   for (const r of recipes) {
     const it = items.find((i) => i.id === r.resultItemId);
     if (it?.category === 'vehicle' && r.basic) errors.push(`recipe ${r.id}: 車両強化は基本レシピにしない`);
+  }
+
+  // 災厄（GDD C117）：名前・説明・話・効果。話は4ページまでで、挿絵は cal_○○
+  const CAL_FX = ['worldChange', 'ambush', 'shopStock', 'talkLoot', 'risk', 'finds', 'condition', 'item', 'noFood', 'mate', 'despair', 'xp'];
+  for (const x of world.calamities) {
+    const w = `calamity ${x.id}`;
+    if (x.id === 'CA01') errors.push(`${w}: CA01 は前の版の「長雨」（災厄なしとして読む）なので使わない`);
+    if (!x.name || !x.summary) errors.push(`${w}: 名前と説明が必要`);
+    checkPages(x.pages, w);
+    if (!(x.pages?.length <= 4)) errors.push(`${w}: 話は1〜4ページ`);
+    for (const p of x.pages ?? []) if (p.illust !== undefined && !/^cal_[a-z]+$/.test(p.illust)) errors.push(`${w}: 挿絵（illust）は cal_○○`);
+    if (!x.effects?.mate && (x.pages ?? []).some((p) => p.text.includes('{'))) errors.push(`${w}: {name} は、仲間がいる災厄だけ`);
+    for (const k of Object.keys(x.effects ?? {})) if (!CAL_FX.includes(k)) errors.push(`${w}: 知らない効果 "${k}"`);
+    const e = x.effects ?? {};
+    if (e.worldChange) ref('worldChange', e.worldChange, w);
+    if (e.condition) ref('condition', e.condition, w);
+    if (e.item) ref('item', e.item, w);
+    for (const k of ['risk', 'finds']) if (e[k]) ref('location', e[k].area, w);
   }
 
   // 崩壊で見つかりにくくなる物（lootScarce）は、素材かアイテム

@@ -14,8 +14,7 @@ ART = {m[1]: m[0] for m in re.findall(r'^### (.+)\n\n- ファイル名：`scene_
 
 def pages(ps):
     for p in ps:
-        if p.get('if'):
-            out.extend(['**長雨の回**', ''])
+        assert not p.get('if'), '条件の付いたページの書き方を、この道具に足す'
         out.extend(['> ' + '  \n> '.join(p['text'].split('\n')), ''])
         if p.get('illust'):
             out.extend([f"（絵：{ART[p['illust']]}）", ''])

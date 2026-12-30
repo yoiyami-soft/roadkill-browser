@@ -75,7 +75,7 @@ import {
   type PrologueScene,
 } from '../core/types';
 import { type ClueNote, clueNotes } from '../core/mystery';
-import { areaText, arrivalIllust, arrivalOf, epilogueOf, type EndingPage, type PageView, endingPages, levelCard, nodeIllust, nodeText, pageView, prologueScenes, shownPages } from '../core/story';
+import { areaText, arrivalIllust, arrivalOf, calamityPages, epilogueOf, type EndingPage, type PageView, endingPages, levelCard, nodeIllust, nodeText, pageView, prologueScenes, shownPages } from '../core/story';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
 import { endingTitleOf, lastPlace, type RecordRow, recordMain, recordMore, routeOf } from './result';
 import { isNote, logParts, resultExtra, resultMain, type ResultRow, resultText, voiceParts, voiceShakes } from './combatLog';
@@ -88,9 +88,9 @@ import { drawScene, H as SCENE_H, W as SCENE_W } from './art/scenes';
 import { BLOOD_H, BLOOD_W, drawBlood } from './art/blood';
 import { drawSpriteBig, SPRITE_H, SPRITE_W } from './art/sprites';
 import { setRain } from './audio/ambience';
-import { chooseMusic, chooseRain, isRainy } from './audio/choose';
+import { chooseMusic, chooseRain } from './audio/choose';
 import { type Cue, soundCues } from './audio/cues';
-import { easyFinds, whereToFind } from '../core/finds';
+import { easyFinds, findCount, whereToFind } from '../core/finds';
 import { applyMusic } from './audio/music';
 import { type ActScreen, actScreen, newsArtId, newsScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
 import { areaTiles, choiceTiles, clinicTiles, homeButton, isModRecipe, levelTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
@@ -762,7 +762,7 @@ export function mountGame(
       `<span>XP ${p.xp}/${nextLevelXp(p.level)}</span>`,
       `<span class="meta-noise">気配 ${noiseText(noise)}</span>`,
       `<span>${planCount(s, c)}</span>`,
-      `<span>${esc(byId(c.calamities, s.calamityId).name)}</span>`,
+      ...(s.calamityId ? [`<span>${esc(byId(c.calamities, s.calamityId).name)}</span>`] : []),
     ];
     const comps = presentCompanions(s);
     if (comps.length) meta.push(`<span>同行 ${comps.map((x) => esc(companionDef(c, x.id).name) + (x.status === 'bitten' ? '（傷）' : '')).join('・')}</span>`);
@@ -829,7 +829,7 @@ export function mountGame(
     return (state.phase === 'prologue' ? pro.scenes?.[pro.at]?.period : undefined) ?? periodOf(state.clock);
   };
   /** 雨が降っているか。導入では、雨の前の話だけ降らせない */
-  const rainNow = (): boolean => isRainy(state) && !(state.phase === 'prologue' && pro.scenes?.[pro.at]?.dry);
+  const rainNow = (): boolean => !(state.phase === 'prologue' && pro.scenes?.[pro.at]?.dry);
   /** 絵に出す部屋（専用の画面では、そのコマンドの部屋） */
   const artRoom = (): Room => actView?.room ?? room;
   /** いま描く絵。拠点では部屋か専用の画面の絵、プロローグと記録では灰見市の全景 */
@@ -854,7 +854,7 @@ export function mountGame(
     const down = fallenSprite(spriteId);
     const id = sceneId();
     const blackout = s.worldChanges.some((x) => byId(c.worldChanges, x).effects.blackout);
-    const art = down ? null : sceneArt(id, { period: periodOf(s.clock), blackout, fire: false, rainy: isRainy(s), blockade: false });
+    const art = down ? null : sceneArt(id, { period: periodOf(s.clock), blackout, fire: false, rainy: true, blockade: false });
     const key = `${spriteId}|${down ? 'down' : art ? 'art' : 'code'}|${id}`;
     if (key === afterKey) return true;
     afterKey = key;
@@ -942,7 +942,7 @@ export function mountGame(
       return;
     }
     // 用意された絵がまだ読めていないあいだは、コードで描いた場面を出す
-    drawScene(g, s.phase === 'prologue' ? 'residential' : (page?.art?.startsWith('enemy:') ? null : page?.art) ?? sceneId(), { period, blackout, rain: isRainy(s), frame });
+    drawScene(g, s.phase === 'prologue' ? 'residential' : (page?.art?.startsWith('enemy:') ? null : page?.art) ?? sceneId(), { period, blackout, rain: true, frame });
     inkify(g, SCENE_W, SCENE_H, { lo: 0.06, hi: 0.42 });
     big.drawImage(small, 0, 0, canvas.width, canvas.height);
     if (shade && !hasScene(ILLUST + shade)) drawShade(big, shade, canvas.width, canvas.height);
@@ -1177,6 +1177,8 @@ export function mountGame(
     // 着いた時の場面（レベルアップがあれば、選んだあとに出す）
     const ar = state.phase === 'area' && state.player.pendingLevelUps === 0 ? arrivalOf(state, c) : null;
     if (ar) return { key: `${state.locationId}/arrive/${ar.id}`, pages: shownPages(state, c, ar.pages) };
+    const cal = state.phase === 'notice' ? calamityPages(state, c) : null;
+    if (cal) return cal;
     const ep = state.phase === 'notice' ? epilogueOf(state, c) : null;
     return ep ? { key: `${ep.questId}/epilogue`, pages: ep.pages } : null;
   };
@@ -2416,7 +2418,10 @@ export function mountGame(
         const via = cost.path.slice(1, -1).map((id) => areaName(c, id));
         rows.push(['移動時間', `${cost.minutes}分・絶望+${cost.despair}${via.length ? `<span class="dim">（${esc(via.join('→'))} 経由）</span>` : ''}`]);
       }
-      if (sel.kind === 'area') rows.push(['見つかる物', `${esc(easyFinds(s, c, sel.id).join('・'))}など`]);
+      if (sel.kind === 'area') {
+        const n = findCount(s, c, sel.id);
+        rows.push(['見つかる物', `${esc(easyFinds(s, c, sel.id).join('・'))}など${n > 1 ? ` ${n}つ` : ''}`]);
+      }
       info.innerHTML = `<div class="sel-name">${esc(sel.name)}${tag ? `<span class="sel-tag">${tag}</span>` : ''}${status ? `<span class="dim small">${status}</span>` : ''}</div>
         ${rows.length ? `<dl class="sel-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}`;
       infoEl.appendChild(info);
@@ -3017,12 +3022,13 @@ export function mountGame(
     eqHeadEl.innerHTML = `<span class="eh-brand">ROADKILL</span><span class="eh-vitals">${clockLabel(s.clock)}</span><span class="eh-title">記録</span>`;
 
     const fallen = section(`街の崩壊 ${s.worldChanges.length}/${c.worldChanges.length}`, 'rec-fall');
-    const cal = byId(c.calamities, s.calamityId);
+    const cal = s.calamityId ? byId(c.calamities, s.calamityId) : null;
     const row = (tag: string, name: string, text: string, cls = ''): string =>
       `<div class="rec-item${cls}"><div class="rec-name"><span class="rec-tag">${tag}</span>${esc(name)}</div><div>${esc(text).replaceAll('\n', '<br>')}</div></div>`;
     fallen.insertAdjacentHTML(
       'beforeend',
-      row('災厄', cal.name, cal.summary) +
+      row('天気', c.rain.name, c.rain.summary) +
+        (cal ? row('災厄', cal.name, cal.summary) : '') +
         (s.worldChanges.length
           ? s.worldChanges.map((id) => byId(c.worldChanges, id)).map((w) => row('崩壊', w.name, w.description, ' fall')).join('')
           : '<p class="dim rec-none">まだ何も壊れていない。絶望が深まると、街は少しずつ崩れていく。</p>'),

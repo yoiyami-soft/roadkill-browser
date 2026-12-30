@@ -27,6 +27,7 @@ const ALL: { where: string; pages: PageDef[] }[] = [
   ...c.quests.flatMap((q) => q.endings.flatMap((e) => (e.epilogue ? [{ where: `${q.id}/${e.id}`, pages: e.epilogue }] : []))),
   ...PROLOGUE.flatMap((x) => [x.pages, ...(x.ask?.choices.map((ch) => ch.pages) ?? [])].map((pages) => ({ where: `導入 ${x.title}`, pages }))),
   ...c.locations.flatMap((l) => (l.arrivals ?? []).map((a) => ({ where: a.id, pages: a.pages }))),
+  ...c.calamities.map((x) => ({ where: x.id, pages: x.pages })),
 ];
 
 describe('ページのデータ', () => {

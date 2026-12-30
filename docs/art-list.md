@@ -440,6 +440,10 @@
 
 「雨どいの音」「傘の列」「冠水した道」の挿絵（`scene_ev_rain_（pipe・umb・flood）_○○.png`、512×288）。8つの場所のどこでも出るので、場所の分かる物はかかない。絵の内容とAIへの頼み方は `docs/event-rain-illustrations.md`。
 
+## 災厄の挿絵（8枚、組み込み済み、2026-12-30）と、雨の真相の挿絵（6枚、まだ使っていない）
+
+災厄8つの始まりの話の挿絵（`scene_ev_cal_（dark・bath・police・crowd・highway・wound・two・signal）.png`、512×288）。赤は、感染者の目と「靴の中の血」だけ。雨の真相の6枚（`scene_ev_tf_（bottles・oldman・dolls・pilot）.png`、`scene_ev_ed_truth_（stars・cloud）.png`）は、話を作るまで `assets/pending/` に置く。絵の内容とAIへの頼み方は `docs/calamity-rain-illustrations.md`。
+
 ## 優先順位
 
 アイテムの絵は、すべてそろっている。

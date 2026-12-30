@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { actionAp, apMax, canReserve, executeRound, startCombat, useItemEffect } from '../../src/core/combat';
-import { CONTENT } from '../../src/core/content';
 import { applyEffect, canCraft, startEvent, step } from '../../src/core/engine';
 import { Rng } from '../../src/core/rng';
 import { addItem, countItem, type Ctx, isNight, nightPenalty, rollLoot } from '../../src/core/rules';
@@ -8,9 +7,9 @@ import { raidFight } from '../../src/core/raid';
 import { INDOOR_SCENES } from '../../src/core/scenes';
 import { shopPrice } from '../../src/core/shop';
 import type { RunState } from '../../src/core/types';
-import { foundRun } from './fixtures';
+import { CALM_CONTENT, foundRun } from './fixtures';
 
-const c = CONTENT;
+const c = CALM_CONTENT;
 
 function ctxOf(s: RunState): Ctx {
   return { s, c, rng: Rng.fromState(s.rng), changes: [] };
@@ -19,7 +18,7 @@ function ctxOf(s: RunState): Ctx {
 function inHub(seed = 1, char = 'miho', set = 'miho_a'): RunState {
   let s = foundRun(c, char, set, seed);
   s = step(s, { type: 'begin' }, c);
-  s = step(s, { type: 'ackNotice' }, c);
+  while (s.phase === 'notice') s = step(s, { type: 'ackNotice' }, c);
   s.companions = []; // 美穂は最初から千鶴がいるので、外す
   s.knownRecipes = s.knownRecipes.filter((r) => r !== 'r_hot_meal' || char !== 'miho');
   return s;
@@ -60,9 +59,8 @@ describe('アイテム50個（P4後半⑤）', () => {
     const next = step(s, { type: 'combatExecute', actions: [{ action: 'throw' }] }, c);
     const after = next.combat!.enemies.map((e) => (e.dead ? 0 : e.hp));
     after.forEach((hp, i) => expect(hp).toBeLessThanOrEqual(Math.max(0, before[i]! - 4)));
-    // 騒音は+5（雨などの災厄では少し小さくなる）
-    const cal = c.calamities.find((x) => x.id === s.calamityId)!;
-    expect(next.combat!.noise).toBeGreaterThanOrEqual(5 - cal.noiseReduce);
+    // 騒音は+5（雨で少し小さくなる）
+    expect(next.combat!.noise).toBeGreaterThanOrEqual(5 - c.rain.noiseReduce);
     expect(countItem(next, 't_molotov')).toBe(1);
   });
 

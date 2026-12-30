@@ -93,6 +93,15 @@ export function epilogueOf(s: RunState, c: Content): { questId: string; title: s
   return null;
 }
 
+/** 始まりの、災厄の話のページ。知らせ「災厄：○○」の前に読ませる。ほかの知らせなら null */
+export function calamityPages(s: RunState, c: Content): { key: string; pages: PageDef[] } | null {
+  const def = s.notices[0]?.view === 'calamity' ? c.calamities.find((x) => x.id === s.calamityId) : undefined;
+  if (!def) return null;
+  const mate = s.companions[0];
+  const name = mate ? companionDef(c, mate.id).name : '';
+  return { key: `${def.id}/calamity`, pages: def.pages.map((p) => ({ ...p, text: p.text.replaceAll('{name}', name) })) };
+}
+
 export interface PageView {
   /** null＝もとの場面の絵 */
   art: string | null;

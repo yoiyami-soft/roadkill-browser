@@ -77,6 +77,8 @@ import {
   rollLoot,
   learnRecipe,
   tally,
+  calamityEffects,
+  collapseCount,
 } from './rules';
 import { cure, enterClinic, leaveClinic } from './clinic';
 import { buy, emptyShop, enterShop, leaveShop, sell } from './shop';
@@ -112,15 +114,48 @@ export const START_DESPAIR = 10;
 // ---------------------------------------------------------------- ラン生成
 
 /** 前のランから引き継ぐもの（周回の記録、GDD 14.2）。なければ何も引き継がない */
-export type Carry = RunState['carry'];
+export type Carry = RunState['carry'] & {
+  /** 前の周の災厄（続けて同じ物は出さない） */
+  calamity?: string | null;
+};
+
+/** 災厄を1つ選ぶ。前の周と同じ物は出さない。最初から仲間のいるキャラには「ふたりの家」を出さない。乱数は、いつも1回だけ使う */
+function rollCalamity(c: Content, rng: Rng, last: string | null | undefined, hasMate: boolean): string | null {
+  const pool = c.calamities.filter((x) => x.id !== last && !(hasMate && x.effects.mate));
+  return pool[Math.floor(rng.next() * pool.length)]?.id ?? null;
+}
+
+const CALAMITY_SALT = 0x2ca1a317;
+
+/** 災厄で変わる、始まりの状態。ほかの抽選をずらさないように、別の乱数を使う */
+function applyCalamity(ctx: Ctx): void {
+  const { s, c } = ctx;
+  const x = calamityEffects(s, c);
+  if (x.worldChange) s.worldChanges.push(x.worldChange);
+  if (x.condition) addCondition(ctx, x.condition);
+  if (x.item) addItem(ctx, x.item, 1);
+  if (x.noFood) for (const id of ['food', 'water']) delete s.materials[id];
+  if (x.mate) {
+    const rng = new Rng((s.seed ^ CALAMITY_SALT) >>> 0);
+    // 1つ目の数は、シードの近いもの同士で似るので使わない
+    rng.next();
+    const mate = c.companions[rng.int(0, c.companions.length - 1)];
+    if (mate) recruit(ctx, mate.id);
+  }
+  if (x.despair) {
+    s.despair += x.despair;
+    s.stats.despairMax = s.despair;
+  }
+  gainXp(ctx, x.xp ?? 0);
+}
 
 export function newRun(c: Content, characterId: string, traitSetId: string, seed: number, carry?: Carry): RunState {
   const ch = byId(c.characters, characterId);
   const set = ch.traitSets.find((t) => t.id === traitSetId);
   if (!set) throw new Error(`特性セットが見つかりません: ${traitSetId}`);
   const rng = new Rng(seed);
-  // ラン生成：災厄の型 → 脱出車両 → クエスト5件（GDD 2.1）
-  const calamityId = rng.weighted(c.calamities.map((x) => ({ value: x.id, weight: 1 }))) ?? 'CA01';
+  // ラン生成：災厄 → 脱出車両 → クエスト5件（GDD 2.1）
+  const calamityId = rollCalamity(c, rng, carry?.calamity, !!ch.companion);
   const vehicleId = rng.weighted(c.vehicles.map((v) => ({ value: v.id, weight: 1 }))) ?? 'wagon';
   const questIds = pickQuests(c, rng, calamityId);
   const leads = assignLeads(c, questIds, seed);
@@ -229,6 +264,7 @@ export function newRun(c: Content, characterId: string, traitSetId: string, seed
     if (t.type === 'predecoded') decode(ctx, t.enemyId);
     if (t.type === 'recipes') for (const id of t.ids) if (!s.knownRecipes.includes(id)) s.knownRecipes.push(id);
   }
+  applyCalamity(ctx);
   s.nextWorldChange = rollNextWorldChange(ctx);
   s.rng = rng.toState();
   return s;
@@ -240,10 +276,10 @@ export const BIG_QUESTS = 2;
 /**
  * クエストの制約付き抽選（GDD 9.2）：部品5種それぞれに1件ずつ。
  * 大きな依頼になる部品を2つ選び、残りは小さな依頼から選ぶ（どちらかがなければ、ある方から）。
- * 災厄の型の専用クエストがあれば、その部品の枠に優先して入れる。
+ * 災厄の専用クエストがあれば、その部品の枠に優先して入れる。
  * 候補のない部品があれば、検証済みの固定構成（各部品の最初の1件）に戻す。
  */
-export function pickQuests(c: Content, rng: Rng, calamityId: string): string[] {
+export function pickQuests(c: Content, rng: Rng, calamityId: string | null): string[] {
   const left = c.parts.filter((p) => c.quests.some((q) => q.partId === p.id && !q.calamity && q.mystery)).map((p) => p.id);
   const big = new Set<string>();
   while (big.size < BIG_QUESTS && left.length) big.add(left.splice(rng.int(0, left.length - 1), 1)[0]!);
@@ -330,7 +366,7 @@ export function knownFragments(s: RunState): string[] {
 }
 
 function rollNextWorldChange(ctx: Ctx): string | null {
-  const pool = ctx.c.worldChanges.filter((w) => !ctx.s.worldChanges.includes(w.id) && ctx.s.worldChanges.length + 1 >= (w.from ?? 1));
+  const pool = ctx.c.worldChanges.filter((w) => !ctx.s.worldChanges.includes(w.id) && collapseCount(ctx.s, ctx.c) + 1 >= (w.from ?? 1));
   return ctx.rng.weighted(pool.map((w) => ({ value: w.id, weight: 1 }))) ?? null;
 }
 
@@ -347,14 +383,15 @@ function dispatch(ctx: Ctx, cmd: Command): void {
   switch (cmd.type) {
     case 'begin':
       expectPhase(s, ['prologue']);
-      s.notices.push({
-        title: `災厄の型：${byId(ctx.c.calamities, s.calamityId).name}`,
-        text: byId(ctx.c.calamities, s.calamityId).summary,
-        changes: [],
-      });
+      if (s.calamityId) {
+        const cal = byId(ctx.c.calamities, s.calamityId);
+        const wc = cal.effects.worldChange;
+        s.notices.push({ title: `災厄：${cal.name}`, text: wc ? `${cal.summary}\n\n${byId(ctx.c.worldChanges, wc).description}` : cal.summary, changes: [], view: 'calamity' });
+      }
       // 拠点で最初に、街で見聞きしたことを書いた手帳を見せる（GDD C73）
       if (s.quests.some((q) => q.lead)) s.notices.push({ title: ctx.c.text.notebook.title, text: ctx.c.text.notebook.text, changes: [], view: 'notebook' });
       s.phase = 'notice';
+      if (!s.notices.length) afterNotices(ctx);
       return;
     case 'ackNotice':
       expectPhase(s, ['notice']);
@@ -662,8 +699,8 @@ function finishArrival(ctx: Ctx): void {
 
 /** 探索1回で上がる絶望値。街が壊れるほど増える（起きた崩壊の数 0〜5。GDD C73） */
 export const EXPLORE_DESPAIR = [2, 3, 4, 5, 6, 6] as const;
-export function exploreDespair(s: RunState): number {
-  return EXPLORE_DESPAIR[Math.min(s.worldChanges.length, EXPLORE_DESPAIR.length - 1)] ?? 6;
+export function exploreDespair(s: RunState, c: Content): number {
+  return EXPLORE_DESPAIR[Math.min(collapseCount(s, c), EXPLORE_DESPAIR.length - 1)] ?? 6;
 }
 
 /** 発生の場面を始める。この時点で「見つけた」になる（途中で閉じても、消えない） */
@@ -733,7 +770,7 @@ function explore(ctx: Ctx): void {
   s.lastResult = null;
   s.stats.explores++;
   addTime(ctx, EXPLORE_MINUTES);
-  changeDespair(ctx, exploreDespair(s));
+  changeDespair(ctx, exploreDespair(s, c));
   if (checkDefeat(ctx)) return;
 
   // 何が見つかるかは、出来事より先に決めておく。出来事や戦いがあれば、片づいたあとに拾う（GDD C83）
@@ -1441,9 +1478,9 @@ function completeQuest(ctx: Ctx, qs: QuestState, endingId: QuestEndingId): void 
   const wc = s.nextWorldChange ? byId(c.worldChanges, s.nextWorldChange) : null;
   if (wc) {
     // 崩壊そのものでは絶望値は動かない。かわりに、探索で上がる量が増える（GDD C73）
-    const was = exploreDespair(s);
+    const was = exploreDespair(s, c);
     s.worldChanges.push(wc.id);
-    const now = exploreDespair(s);
+    const now = exploreDespair(s, c);
     const cost = now > was ? `\n探索で上がる絶望値が＋${now}になった。` : '';
     const notice: Notice = { title: `街の崩壊：${wc.name}`, text: `${wc.noticeText}\n\n${wc.description}${cost}`, changes: ctx.changes, illust: wc.illust };
     s.notices.push(notice);

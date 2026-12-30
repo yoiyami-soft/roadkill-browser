@@ -14,7 +14,7 @@ const N = EN01.narration!;
 function fight(seed: number, start: 'first' | 'normal' | 'ambush' = 'normal', weapon: string | null = null, enemies = ['EN01']): RunState {
   let s = newRun(c, 'aoi', 'aoi_a', seed);
   s = step(s, { type: 'begin' }, c);
-  s = step(s, { type: 'ackNotice' }, c);
+  while (s.phase === 'notice') s = step(s, { type: 'ackNotice' }, c);
   s.locationId = 'residential';
   s.companions = [];
   s.player.hp = s.player.hpMax = 99;
