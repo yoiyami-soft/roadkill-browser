@@ -24,7 +24,7 @@
       "id": "residential",
       "name": "住宅街（北町）",
       "kind": "area",
-      "risk": 2,
+      "risk": 1,
       "edges": [
         "base",
         "shopping",
@@ -928,7 +928,7 @@
       "id": "shopping",
       "name": "商店街（駅前通り）",
       "kind": "area",
-      "risk": 3,
+      "risk": 2,
       "edges": [
         "base",
         "residential",
@@ -2707,7 +2707,7 @@
       "id": "highway",
       "name": "幹線道路（国道へ）",
       "kind": "area",
-      "risk": 3,
+      "risk": 4,
       "map": {
         "x": 2,
         "y": 1,
@@ -3567,7 +3567,7 @@
       "id": "industrial",
       "name": "工業地帯",
       "kind": "area",
-      "risk": 3,
+      "risk": 4,
       "edges": [
         "police",
         "station",
@@ -4411,7 +4411,7 @@
       "id": "school",
       "name": "学校地区",
       "kind": "area",
-      "risk": 3,
+      "risk": 2,
       "edges": [
         "base",
         "shelter"

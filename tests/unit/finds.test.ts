@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT as c } from '../../src/core/content';
 import { newRun, step } from '../../src/core/engine';
-import { easyFinds, rollFinds, whereToFind } from '../../src/core/finds';
+import { easyFinds, RICH_RISK, rollFinds, whereToFind } from '../../src/core/finds';
 import { startCombat } from '../../src/core/combat';
 import { Rng } from '../../src/core/rng';
 import type { RunState } from '../../src/core/types';
@@ -47,7 +47,9 @@ describe('探索で見つかる物（GDD C83）', () => {
         for (const x of f) got[x.id] = (got[x.id] ?? 0) + x.qty;
       }
       expect(Math.abs(found / N - 0.7), l.id).toBeLessThan(0.03);
-      for (const e of pool.entries) expect(Math.abs((got[e.id] ?? 0) / found - e.weight / 100), `${l.id} ${e.id}`).toBeLessThan(0.03);
+      // 危険度4からは、1回に2つ見つかる
+      const per = l.risk >= RICH_RISK ? 2 : 1;
+      for (const e of pool.entries) expect(Math.abs((got[e.id] ?? 0) / (found * per) - e.weight / 100), `${l.id} ${e.id}`).toBeLessThan(0.03);
     }
   });
 
@@ -78,6 +80,12 @@ describe('探索で見つかる物（GDD C83）', () => {
     const up = c.worldChanges.find((w) => w.effects.riskUpAll)!;
     s.worldChanges = [up.id];
     expect(count('hospital')).toBe(one * 2);
+    // 幹線道路と工業地帯は、初めから2つ（C115）
+    s.worldChanges = [];
+    for (const area of ['highway', 'industrial']) {
+      expect(count(area) / one, area).toBeGreaterThan(1.9);
+      expect(count(area) / one, area).toBeLessThan(2.1);
+    }
     const half = (area: string, id: string, change: string): void => {
       s.worldChanges = [];
       const base = count(area, id);
