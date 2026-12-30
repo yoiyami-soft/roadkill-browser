@@ -1,5 +1,5 @@
 /**
- * 脱出計画の一覧の中身（純粋な関数）。「脱出計画」の画面と、地図の下の欄で、同じ名前と数を出す。
+ * 脱出計画の中身（純粋な関数）。拠点で最初に見せる手帳と、「脱出計画」の画面で、同じ行を使う（GDD C122・C127）。
  * まだ見つけていない活路は、題名を出さず、場所の名前と手帳の文（どんな部品が、なぜそこにありそうか）を出す。
  */
 import { byId } from '../core/content';
@@ -8,19 +8,6 @@ import { openLeads, questFound } from '../core/leads';
 import type { Content, QuestState, RunState } from '../core/types';
 
 export const PLAN_NAME = '脱出計画';
-
-export interface PlanRow {
-  /** 車を直す行は null */
-  quest: QuestState | null;
-  /** 題名。まだ見つけていなければ、手帳の文 */
-  text: string;
-  /** 場所の名前。まだ見つけていないときだけ */
-  area: string | null;
-  /** 部品の名前。まだ見つけていなければ null */
-  part: string | null;
-  found: boolean;
-  done: boolean;
-}
 
 /** 見出しの右に出す数：「部品 2／5」。車が直っていれば「・車○」 */
 export function planCount(s: RunState, c: Content): string {
@@ -43,12 +30,34 @@ export interface NotebookRow {
   art: string;
 }
 
+const noteRow = (qs: QuestState, c: Content): NotebookRow => {
+  const q = byId(c.quests, qs.questId);
+  return { area: areaName(c, q.area), part: byId(c.parts, q.partId).name, lines: q.note.replace(/[『』]/g, '').split(/\n　*/), art: q.noteArt };
+};
+
 /** 拠点で最初に見せる手帳：まだ見つけていない活路の、場所・部品・文・場所の絵（GDD C122） */
 export function notebookRows(s: RunState, c: Content): NotebookRow[] {
-  return s.quests.filter((qs) => !questFound(qs)).map((qs) => {
-    const q = byId(c.quests, qs.questId);
-    return { area: areaName(c, q.area), part: byId(c.parts, q.partId).name, lines: q.note.replace(/[『』]/g, '').split(/\n　*/), art: q.noteArt };
-  });
+  return s.quests.filter((qs) => !questFound(qs)).map((qs) => noteRow(qs, c));
+}
+
+export interface PlanRow extends NotebookRow {
+  quest: QuestState;
+  /** 題名。まだ見つけていなければ null（画面には手帳の文を出す） */
+  title: string | null;
+  done: boolean;
+}
+
+/** 「脱出計画」の画面：見つけて進めている活路、まだ見つけていない活路、終わった活路の順（GDD C127） */
+export function planRows(s: RunState, c: Content): PlanRow[] {
+  const rows = s.quests.map((qs): PlanRow => ({ ...noteRow(qs, c), quest: qs, title: foundTitle(s, c, qs.questId), done: qs.done }));
+  // 終わっても、寄り道が残っているあいだは上に置く（向かうボタンが出るため）
+  const rank = (r: PlanRow): number => (r.title === null ? 1 : r.done && r.quest.sub !== 'active' ? 2 : 0);
+  return rows.sort((a, b) => rank(a) - rank(b));
+}
+
+/** 最後の行：車を直す */
+export function carRow(s: RunState, c: Content): { text: string; done: boolean } {
+  return { text: `${vehicleDef(s, c).name}を直す`, done: s.vehicle.repaired };
 }
 
 export type AreaMark = '！' | '？';
@@ -65,15 +74,6 @@ export function areaTag(s: RunState, c: Content, id: string): '活路あり' | '
   const stages = availableQuestStages(s, c).filter((st) => st.stage.area === id);
   if (stages.some((st) => !st.sub) || openLeads(s).some((q) => byId(c.quests, q.questId).area === id)) return '活路あり';
   return stages.length ? '寄り道あり' : null;
-}
-
-export function planRows(s: RunState, c: Content): PlanRow[] {
-  const rows = s.quests.map((qs): PlanRow => {
-    const q = byId(c.quests, qs.questId);
-    const found = questFound(qs);
-    return { quest: qs, text: found ? q.title : q.note, area: found ? null : areaName(c, q.area), part: found ? byId(c.parts, q.partId).name : null, found, done: qs.done };
-  });
-  return [...rows, { quest: null, text: `${vehicleDef(s, c).name}を直す`, area: null, part: null, found: true, done: s.vehicle.repaired }];
 }
 
 /** 見つけた活路の題名。まだなら null（ボタンや印には、行き先だけを出す） */
