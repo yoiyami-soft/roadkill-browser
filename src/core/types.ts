@@ -1241,7 +1241,7 @@ export interface SafehouseText {
     garage: { name: string; text: string; ready: string; repaired: string };
   };
   /** 作業台・車の改造・物置の画面の説明 */
-  screens: { workbench: string; kitchen: string; modify: string; storage: string };
+  screens: { kitchen: string; storage: string };
   cook: { fear: string };
   bath: { done: string; noWater: string };
   /** tvAfter・radioAfter は、ニュースの話を読んだあとに続ける文 */

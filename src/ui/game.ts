@@ -13,9 +13,6 @@ import {
   availableQuestStages,
   blockedEdges,
   broadcastText,
-  canCraft,
-  craftCost,
-  craftMinutes,
   currentMainStage,
   currentSideStages,
   currentSubStage,
@@ -67,6 +64,7 @@ import {
 import { type ClueNote, clueNotes } from '../core/mystery';
 import { areaText, arrivalIllust, arrivalOf, calamityPages, epilogueOf, type EndingPage, type PageView, endingPages, levelCard, nodeIllust, nodeText, pageView, prologueScenes, shownPages } from '../core/story';
 import { signed, stateRows, statSheet, troubleCount } from './person';
+import { type CraftCell, type CraftKind, craftBag, craftCells, craftInfo, dishCells, firstCell, nameParts } from './craft';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
 import { cityRows, echoRows, logRows, truthRows } from './record';
 import { clockLabel } from './saveCard';
@@ -85,10 +83,10 @@ import { drawSpriteBig, SPRITE_H, SPRITE_W } from './art/sprites';
 import { setRain } from './audio/ambience';
 import { chooseMusic, chooseRain } from './audio/choose';
 import { type Cue, soundCues } from './audio/cues';
-import { easyFinds, findCount, whereToFind } from '../core/finds';
+import { easyFinds, findCount } from '../core/finds';
 import { applyMusic } from './audio/music';
 import { type ActScreen, actScreen, newsArtId, newsScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
-import { areaTiles, choiceTiles, clinicTiles, homeButton, isModRecipe, levelTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
+import { areaTiles, choiceTiles, clinicTiles, homeButton, levelTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
 import { hudHintDone, markHudHint } from './hints';
 import { cityMap, MAP_H, MAP_W, PLACE_ICON, type Point, type Road } from './art/cityMap';
 import { type CmdIcon, iconSvg } from './art/cmdIcons';
@@ -1147,6 +1145,8 @@ export function mountGame(
   };
   /** 拠点の部屋から開くパネル（閉じたら、開いたボタンを選んでおく） */
   const ROOM_PANELS: Panel[] = ['craft', 'kitchen', 'modify', 'storage', 'mates', 'quest', 'escape', 'trade', 'care'];
+  /** 絵を並べて選ぶ、作る画面か */
+  const crafting = (): boolean => panel === 'craft' || panel === 'kitchen' || panel === 'modify';
   const openPanel = (p: Panel): void => {
     const was = panel;
     if (p && ROOM_PANELS.includes(p)) actFrom = buttonKey(document.activeElement instanceof HTMLButtonElement ? document.activeElement : undefined);
@@ -1158,8 +1158,9 @@ export function mountGame(
     if (panel === 'care') carePay = c.clinic.pay.slice().sort((a, b) => (state.materials[b] ?? 0) - (state.materials[a] ?? 0))[0] ?? '';
     picked = null;
     panelNote = null;
+    craftAt = null;
     render();
-    focusKey(panel === 'care' ? `care:${carePay}` : panel === 'trade' ? `trade:${tradeTab}` : !panel && was && ROOM_PANELS.includes(was) ? actFrom : null);
+    focusKey(crafting() ? craftAt : panel === 'care' ? `care:${carePay}` : panel === 'trade' ? `trade:${tradeTab}` : !panel && was && ROOM_PANELS.includes(was) ? actFrom : null);
   };
   /** 専用の画面を閉じて、部屋（知らせ・戦闘があればそちら）へ */
   const closeAct = (): void => {
@@ -3073,70 +3074,98 @@ export function mountGame(
     renderFoot([{ label: 'もどる', primary: true, run: () => openPanel(null) }]);
   };
 
-  /** 作業台・台所の料理・ガレージの「車の改造」 */
-  const renderCraft = (kind: 'craft' | 'kitchen' | 'modify'): void => {
+  /** 作業台・料理・車の改造で、選んでいるマスと、いま作った（食べた）物 */
+  let craftAt: string | null = null;
+  let craftMade: string | null = null;
+  /** 作業台・台所の料理・ガレージの「車の改造」：絵を並べて選び、下に詳しい中身（GDD C126）。中身は craft.ts */
+  const renderCraft = (kind: CraftKind): void => {
     const s = state;
-    const mod = kind === 'modify';
-    const cook = kind === 'kitchen';
-    const scr = c.text.safehouse.screens;
-    typeText('', panelNote?.text || (mod ? scr.modify : cook ? scr.kitchen : scr.workbench), panelNote?.changes ?? []);
-    skipTyping();
-    const box = document.createElement('div');
-    box.className = 'panel card';
-    box.innerHTML = `${mod ? `<p>${modsHtml()}</p>` : ''}<h3>素材袋</h3><p>${c.materials.map((m) => `${m.name}${s.materials[m.id] ?? 0}`).join('　')}</p>${
-      kind === 'craft' && (s.base.installed ?? []).length ? `<h3>拠点のしかけ</h3><p>${esc((s.base.installed ?? []).map((id) => byId(c.items, id).name).join('・'))}</p>` : ''
-    }${kind === 'craft' && s.knownRecipes.some((x) => isModRecipe(c, x)) ? '<p class="dim">車の改造は、ガレージでできる。</p>' : ''}`;
-    infoEl.appendChild(box);
-    const cmds: Cmd[] = s.knownRecipes
-      .filter((rid) => isModRecipe(c, rid) === mod && !!byId(c.recipes, rid).kitchen === cook)
-      .map((rid) => {
-        const r = byId(c.recipes, rid);
-        const ok = canCraft(s, c, rid);
-        const cost = craftCost(s, c, r.id);
-        const short = cost.filter((m) => (s.materials[m.materialId] ?? 0) < m.qty);
-        // 要る数（持っている数）。足りない素材は、白黒を反転させる
-        const need = cost.map((m) => `<span class="need${short.includes(m) ? ' lack' : ''}">${esc(byId(c.materials, m.materialId).name)}${m.qty}（${s.materials[m.materialId] ?? 0}）</span>`).join('');
-        const item = byId(c.items, r.resultItemId);
-        const minutes = craftMinutes(s, c, rid);
-        const time = minutes ? `${minutes}分` : '0分';
-        return {
-          label: r.name,
-          key: `make:${rid}`,
-          img: itemIconUrl(item.id, item.category),
-          tag: cook || mod ? time : `${r.category}・${time}`,
-          sub: r.description,
-          lines: [
-            need,
-            // 作れないわけ。足りない素材には、見つかりやすい場所を添える
-            ...(ok.ok ? [] : short.length ? short.map((m) => esc(`${byId(c.materials, m.materialId).name}が見つかりやすい場所：${whereToFind(s, c, m.materialId).join('・')}`)) : [esc(ok.reason ?? '')]),
-          ],
-          disabled: !ok.ok || s.phase !== 'hub',
-          run: () => act({ type: 'craft', recipeId: rid }),
-        };
+    const cells = craftCells(s, c, kind);
+    const dishes = kind === 'kitchen' ? dishCells(s, c) : [];
+    let info = craftAt ? craftInfo(s, c, craftAt) : null;
+    if (!info) {
+      craftAt = firstCell(cells);
+      info = craftAt ? craftInfo(s, c, craftAt) : null;
+    }
+    const choose = (key: string): void => {
+      // 選んでいるマスをもう一度押すと、決定ボタンへ動く（まちがえて作らないように、ここでは作らない）
+      if (craftAt === key && !panelNote) return void footEl.querySelector<HTMLElement>('[data-key="craft:go"]:not(:disabled)')?.focus({ preventScroll: true });
+      craftAt = key;
+      panelNote = null;
+      render();
+    };
+    const grid = (list: CraftCell[]): HTMLElement => {
+      const el = document.createElement('div');
+      el.className = 'cr-grid';
+      for (const x of list) {
+        const on = x.key === craftAt;
+        const b = slotButton(
+          x.key,
+          `cr-cell${x.ready ? '' : ' short'}${on ? ' selected' : ''}`,
+          `<img class="slot-icon" src="${itemIconUrl(x.itemId, byId(c.items, x.itemId).category)}" alt=""><span class="slot-name">${nameParts(x.name).map(esc).join('<wbr>')}</span>${x.badge ? `<span class="slot-num${x.ready && !x.badge.startsWith('×') ? ' can' : ''}">${x.badge}</span>` : ''}`,
+          `${x.name}、${x.badge || '作れない'}`,
+          () => choose(x.key),
+        );
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        el.appendChild(b);
+      }
+      return el;
+    };
+    const list = document.createElement('div');
+    list.className = 'cr-list';
+    if (kind === 'modify') list.insertAdjacentHTML('beforeend', `<p class="cr-mods">${modsHtml()}</p>`);
+    list.appendChild(grid(cells));
+    if (dishes.length) {
+      list.insertAdjacentHTML('beforeend', '<h3 class="list-head">持っている料理</h3>');
+      list.appendChild(grid(dishes));
+    }
+    if (!cells.length) list.insertAdjacentHTML('beforeend', '<p class="cr-mods">作り方を、まだ知らない。</p>');
+    const bag = document.createElement('p');
+    bag.className = 'cr-bag';
+    bag.innerHTML = `<b>素材袋</b>${craftBag(s, c, kind)
+      .map((m) => `<span${m.have ? '' : ' class="zero"'}>${esc(m.name)}${m.have}</span>`)
+      .join('')}`;
+    infoEl.append(list, bag);
+
+    const detail = document.createElement('div');
+    detail.className = 'eq-detail';
+    const icon = (id: string): string => `<img class="detail-icon" src="${itemIconUrl(id, byId(c.items, id).category)}" alt="">`;
+    if (panelNote) {
+      const note = panelNote;
+      detail.innerHTML = `<div class="eq-scroll" role="status"><div class="eq-detail-body">${craftMade ? icon(craftMade) : ''}<div class="detail-text"><div class="detail-desc cr-note">${esc(note.text)}</div></div></div>${note.changes.length ? `<p class="cr-changes">${note.changes.map((x) => `<span class="${changeTone(x)}">・${esc(x)}</span>`).join('')}</p>` : ''}</div>`;
+    } else if (info)
+      detail.innerHTML = `<div class="eq-scroll"><div class="eq-detail-body">${icon(info.itemId)}<div class="detail-text"><div class="detail-name">${esc(info.name)}<small>${esc(info.tag)}</small></div><div class="detail-desc">${esc(info.desc)}</div></div></div>${
+        info.needs.length
+          ? `<ul class="cr-needs">${info.needs
+              .map((m) => `<li${m.have < m.qty ? ' class="lack"' : ''}><img src="${materialIconUrl(m.id)}" alt=""><span>${esc(m.name)}</span><b aria-label="${m.qty}ついる。${m.have}つある">${m.have}/${m.qty}</b></li>`)
+              .join('')}</ul>`
+          : ''
+      }${info.hints.map((x) => `<p class="detail-hint">${esc(x)}</p>`).join('')}</div>`;
+    else detail.innerHTML = '<div class="eq-scroll"></div>';
+    footEl.appendChild(detail);
+    watchMore(detail);
+
+    const acts = document.createElement('div');
+    acts.className = 'foot-cmds cr-acts';
+    acts.appendChild(cmdButton({ label: 'もどる', run: () => openPanel(null) }));
+    const at = craftAt;
+    if (info && at) {
+      const go = cmdButton({
+        label: panelNote && info.ready && info.label === '作る' && craftMade === info.itemId ? 'もう1つ作る' : info.label,
+        key: 'craft:go',
+        primary: true,
+        disabled: !info.ready || s.phase !== 'hub',
+        run: () => {
+          craftMade = info.itemId;
+          act(at.startsWith('eat:') ? { type: 'useItem', index: Number(at.slice(4)) } : { type: 'craft', recipeId: at.slice(5) });
+        },
       });
-    const first = cmds[0];
-    if (first) first.head = mod ? '取り付ける' : '作る';
-    // いま効いている料理があれば、入れかわることを知らせる
-    const now = activeMeal(s, c);
-    // 持っている料理は、台所でそのまま食べられる
-    let eatHead = '食べる';
-    if (cook)
-      s.inventory.forEach((e, i) => {
-        const def = byId(c.items, e.itemId);
-        if (!def.dish) return;
-        cmds.push({
-          label: `${def.name}${e.qty > 1 ? ` ×${e.qty}` : ''}`,
-          key: `eat:${i}`,
-          img: itemIconUrl(def.id, def.category),
-          tag: '食べる',
-          sub: `${def.description}${swapText(now, def.use?.meal)}`,
-          ...(eatHead ? { head: eatHead } : {}),
-          run: () => act({ type: 'useItem', index: i }),
-        });
-        eatHead = '';
-      });
-    renderCmds(cmds, 'list');
-    renderFoot([{ label: 'もどる', primary: true, run: () => openPanel(null) }]);
+      if (info.cost) go.querySelector('.cmd-body')?.insertAdjacentHTML('beforeend', `<span class="cmd-sub">${info.cost}</span>`);
+      acts.appendChild(go);
+    }
+    footEl.appendChild(acts);
+    cmdsEl.innerHTML = '';
+    cmdsEl.className = 'cmds list';
   };
 
   // ---------------------------------------------------------------- 記録（街・出来事・真相・正体の4ページ。GDD C121）
@@ -3277,7 +3306,7 @@ export function mountGame(
     // 縮むとページの下端が上がって、画面が勝手に上へ動いてしまうため。
     const key = screenKey();
     // （タイルの画面と戦闘は1画面に収まるので、いらない）
-    keptHeight = key === keptKey && !tiled() && screenEl.dataset.view !== 'combat' ? Math.max(keptHeight, cmdWin.offsetHeight) : 0;
+    keptHeight = key === keptKey && !tiled() && !crafting() && screenEl.dataset.view !== 'combat' ? Math.max(keptHeight, cmdWin.offsetHeight) : 0;
     cmdWin.style.minHeight = keptHeight > 0 ? `${keptHeight}px` : '';
     renderInner();
     const keyAfter = screenKey();
@@ -3344,11 +3373,15 @@ export function mountGame(
     screenEl.classList.toggle('in-story', framed && (!canManage() || currentPages()?.pages[pageAt] !== undefined));
     // 質店の取引：絵をしまって、品物だけを広く並べる
     screenEl.classList.toggle('in-trade', view === 'act' && (panel === 'trade' || panel === 'care'));
+    // 作る画面：本文の欄はしまい、絵・マス・詳しい欄を1画面に収める
+    const making = view === 'act' && !actView && crafting();
+    screenEl.classList.toggle('in-craft', making);
+    if (making) skipTyping();
     eqHeadEl.innerHTML = '';
     if (view === 'act') {
       const p = state.player;
       const title = actView?.title ?? (panel === 'trade' ? c.shop.shopName : panel === 'care' ? c.clinic.name : panel === 'craft' ? '作業台' : panel === 'kitchen' ? '料理' : panel === 'modify' ? '車の改造' : panel === 'storage' ? '物置' : '仲間と話す');
-      eqHeadEl.innerHTML = panel === 'trade' && !actView ? `<span class="eh-title">${esc(title)}</span><span class="eh-credit">帳面の貸し <b>${state.shop.credit}</b></span>` : `<span class="eh-title">${esc(title)}</span><span class="eh-vitals">体力 ${p.hp}/${maxHp(state, c)}　精神 ${p.mind}/${p.mindMax}　絶望 ${state.despair}</span>`;
+      eqHeadEl.innerHTML = panel === 'trade' && !actView ? `<span class="eh-title">${esc(title)}</span><span class="eh-credit">帳面の貸し <b>${state.shop.credit}</b></span>` : `<span class="eh-title">${esc(title)}</span><span class="eh-vitals">${making ? clockLabel(state.clock) : `体力 ${p.hp}/${maxHp(state, c)}　精神 ${p.mind}/${p.mindMax}`}　絶望 ${state.despair}</span>`;
     }
     renderMate();
     if (view !== 'equip') equipNote = null;
@@ -3516,7 +3549,7 @@ export function mountGame(
     // タイル・装備・人物の画面：矢印で、見た目の上下左右にあるマスやボタンへ動く
     const dir: Record<string, [number, number]> = { ArrowUp: [0, -1], w: [0, -1], W: [0, -1], ArrowDown: [0, 1], s: [0, 1], S: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
     const d2 = dir[e.key];
-    if (d2 && (tiled() || cmdsEl.classList.contains('tiles') || screenEl.dataset.view === 'equip' || screenEl.dataset.view === 'person' || screenEl.dataset.view === 'record')) {
+    if (d2 && (tiled() || crafting() || cmdsEl.classList.contains('tiles') || screenEl.dataset.view === 'equip' || screenEl.dataset.view === 'person' || screenEl.dataset.view === 'record')) {
       e.preventDefault();
       const cur = document.activeElement;
       if (!(cur instanceof HTMLButtonElement) || !buttons.includes(cur)) {

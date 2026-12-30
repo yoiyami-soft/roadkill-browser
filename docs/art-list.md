@@ -316,7 +316,7 @@
 | item_m_painkiller.png | 鎮痛剤 | 薬・治療 |
 | item_c_onigiri.png | おにぎり | 料理 |
 | item_c_tea.png | 熱いお茶（湯のみ、湯気） | 料理 |
-| item_c_zosui.png | 具だくさんの雑炊（どんぶり、湯気） | 料理 |
+| item_c_zosui.png | 具入り雑炊（どんぶり、湯気） | 料理 |
 | item_c_bento.png | 力の出る弁当 | 料理 |
 | item_c_miso.png | みそ汁（頼み方は `docs/dish-illustrations.md`） | 料理 |
 | item_c_curry.png | 缶詰のカレー（同じ） | 料理 |
