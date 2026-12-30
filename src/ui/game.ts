@@ -34,20 +34,15 @@ import {
 } from '../core/engine';
 import { openLeads } from '../core/leads';
 import { type EquipSlot, gearCompare, gearOf, type GearRow, gearSummary, isSlot, SLOTS } from './equip';
-import { mealEffectText, mealText, swapText } from './meal';
+import { mealText, swapText } from './meal';
 import {
   activeMeal,
   areaRisk,
-  checkMod,
-  clockText,
-  cureText,
   dayOf,
   despairStage,
   echoText,
   effectiveStat,
-  infectionCheckMod,
   infectionStage,
-  nightPenalty,
   hasTrait,
   hourOf,
   individualKnown,
@@ -56,7 +51,6 @@ import {
   periodOf,
   neededForQuest,
   shaken,
-  SHAKEN_AT,
 } from '../core/rules';
 import {
   type CombatAction,
@@ -76,6 +70,7 @@ import {
 } from '../core/types';
 import { type ClueNote, clueNotes } from '../core/mystery';
 import { areaText, arrivalIllust, arrivalOf, calamityPages, epilogueOf, type EndingPage, type PageView, endingPages, levelCard, nodeIllust, nodeText, pageView, prologueScenes, shownPages } from '../core/story';
+import { signed, stateRows, statSheet, troubleCount } from './person';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
 import { endingTitleOf, lastPlace, type RecordRow, recordMain, recordMore, routeOf } from './result';
 import { isNote, logParts, resultExtra, resultMain, type ResultRow, resultText, voiceParts, voiceShakes } from './combatLog';
@@ -135,6 +130,15 @@ type PickKind = 'inv' | 'eq' | 'mat' | 'store' | 'slot';
 const SLOT_NAME: Record<EquipSlot, string> = { weapon: '武器', armor: '防具', accessory: '装身具' };
 /** 持ち物の枠の数 */
 const INV_SLOTS = 8;
+
+/** 人物画面のページ */
+const PERSON_TABS = [
+  ['stats', '能力'],
+  ['conds', '状態'],
+  ['past', '過去'],
+  ['mates', '仲間'],
+] as const;
+type PersonTab = (typeof PERSON_TABS)[number][0];
 
 type Panel = null | 'map' | 'equip' | 'person' | 'record' | 'craft' | 'kitchen' | 'modify' | 'storage' | 'mates' | 'quest' | 'escape' | 'clues' | 'trade' | 'care';
 
@@ -226,12 +230,14 @@ export function mountGame(
   let combatMore = false;
   /** 都市マップの「脱出計画」を開いているか */
   let planOpen = false;
-  /** 人物画面：本人と仲間のどちらを見ているか、開いている折りたたみ */
-  let personTab: 'self' | 'mates' = 'self';
+  /** 人物画面：見ているページ、選んでいる仲間 */
+  let personTab: PersonTab = 'stats';
+  let mateAt: string | null = null;
   /** 質店の取引：もらう・渡すのどちらを見ているか */
   let tradeTab: 'buy' | 'sell' = 'sell';
   /** 診療所で渡す素材 */
   let carePay = '';
+  /** 開いている折りたたみ（描き直しても保つ） */
   const personOpen = new Set<string>();
   /** 上の欄を、顔・能力値まで開いているか（ふだんは2行に縮める） */
   let hudOpen = false;
@@ -727,7 +733,7 @@ export function mountGame(
       b.addEventListener('click', () => {
         sfx.move();
         panel = 'person';
-        personTab = 'self';
+        personTab = 'conds';
         render();
         focusFirst();
       }),
@@ -2527,35 +2533,7 @@ export function mountGame(
     renderFoot([{ label: '閉じる', run: () => openPanel(null) }]);
   };
 
-  // ---------------------------------------------------------------- 人物（本人・仲間）
-  /** 人物画面の見出しタブと、開いている折りたたみ（描き直しても保つ） */
-  const personTabButtons = (): HTMLElement => {
-    const row = document.createElement('div');
-    row.className = 'pv-tabs';
-    row.setAttribute('role', 'tablist');
-    for (const [id, label] of [
-      ['self', '本人'],
-      ['mates', '仲間'],
-    ] as const) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = `pv-btn pv-tab${personTab === id ? ' on' : ''}`;
-      b.dataset.key = `tab:${id}`;
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', personTab === id ? 'true' : 'false');
-      b.textContent = label;
-      b.addEventListener('click', () => {
-        if (personTab === id) return;
-        sfx.move();
-        personTab = id;
-        render();
-        window.scrollTo(0, 0);
-      });
-      row.appendChild(b);
-    }
-    return row;
-  };
-
+  // ---------------------------------------------------------------- 折りたたみ（記録の画面）
   /** 折りたたみ：押すと中身が出る（▼／▲）。中身はボタンのすぐ下 */
   const foldHtml = (key: string, title: string, body: string, cls = ''): string => {
     const open = personOpen.has(key);
@@ -2575,168 +2553,172 @@ export function mountGame(
     );
   };
 
-  const signed = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0');
+  // ---------------------------------------------------------------- 人物（能力・状態・過去・仲間の4ページ。GDD C120）
+  /** 矢印キーで、中を送る欄（なければ画面）を動かす */
+  const scrollOn = (dy: number): void => {
+    const el = cmdWin.querySelector<HTMLElement>('.eq-scroll');
+    if (el && el.scrollHeight > el.clientHeight) el.scrollBy(0, dy * 80);
+    else window.scrollBy(0, dy * 160);
+  };
+  /** 文が欄に入りきらない時は、続きの印（▼）を出す */
+  const watchMore = (root: HTMLElement): void => {
+    const scroll = root.querySelector<HTMLElement>('.eq-scroll');
+    const box = scroll?.closest('.eq-detail');
+    if (!scroll || !box) return;
+    const mark = (): void => void box.classList.toggle('more', scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 8);
+    scroll.addEventListener('scroll', mark, { passive: true });
+    new ResizeObserver(mark).observe(scroll);
+  };
+  /** 余った高さを全部使う欄。中身が入りきらない時は、中だけを送る（続きの印は watchMore） */
+  const pane = (title: string, html: string, note = ''): HTMLElement => {
+    const el = document.createElement('section');
+    el.className = 'eq-detail pv-pane';
+    el.innerHTML = `${title ? `<h3 class="eq-bar">${title}${note ? `<small>${note}</small>` : ''}</h3>` : ''}<div class="eq-scroll" tabindex="-1">${html}</div>`;
+    return el;
+  };
+  const meter = (label: string, now: number, max: number, cls = ''): string =>
+    `<div class="pv-line"><span>${label}</span><div class="bar${cls}"><i style="width:${Math.max(0, Math.min(100, (now / max) * 100))}%"></i></div><span class="pv-num"><b>${now}</b>/${max}</span></div>`;
 
   const renderPerson = (): void => {
+    const s = state;
+    const troubles = troubleCount(s, c);
     eqHeadEl.innerHTML = `<span class="eh-brand">ROADKILL</span><span class="eh-title">人物</span>`;
-    infoEl.appendChild(personTabButtons());
-    if (personTab === 'self') renderSelf();
-    else renderMates();
-    bindFolds(infoEl);
+    const tabs = document.createElement('div');
+    tabs.className = 'pv-tabs four';
+    tabs.setAttribute('role', 'tablist');
+    for (const [id, label] of PERSON_TABS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `pv-btn pv-tab${personTab === id ? ' on' : ''}`;
+      b.dataset.key = `tab:${id}`;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', personTab === id ? 'true' : 'false');
+      b.innerHTML = `${label}${id === 'conds' && troubles ? `<b class="pv-count${s.player.infection !== null ? ' red' : ''}" aria-label="${troubles}つ">${troubles}</b>` : id === 'mates' && s.companions.length ? `<small>${presentCompanions(s).length}/${byId(c.vehicles, s.vehicleId).seats}</small>` : ''}`;
+      b.addEventListener('click', () => {
+        if (personTab === id) return;
+        sfx.move();
+        personTab = id;
+        render();
+      });
+      tabs.appendChild(b);
+    }
+    infoEl.appendChild(tabs);
+    if (personTab === 'mates') renderMates();
+    else renderSelf(personTab);
+    watchMore(infoEl);
     cmdsEl.innerHTML = '';
     cmdsEl.className = 'cmds list';
   };
 
-  const renderSelf = (): void => {
+  const renderSelf = (tab: Exclude<PersonTab, 'mates'>): void => {
     const s = state;
     const p = s.player;
     const ch = byId(c.characters, p.characterId);
-    const set = ch.traitSets.find((t) => t.id === p.traitSetId);
-    const next = nextLevelXp(p.level);
-    const hpMax = maxHp(s, c);
     const face = closeFaceUrl(p.characterId);
-    const vital = (label: string, now: number, max: number, accent = false): string =>
-      `<div class="pv-vital"><div class="pv-vital-label">${label}</div><div class="pv-vital-num"><b>${now}</b>/${max}</div><div class="bar${accent ? ` accent${despairStage(now) >= 3 ? ' hot' : ''}` : ''}"><i style="width:${Math.max(0, Math.min(100, (now / max) * 100))}%"></i></div></div>`;
 
-    // 顔・名前・年齢と職業・レベル・経験値／体力・精神・絶望
-    const prof = document.createElement('section');
-    prof.className = 'pv-profile card';
-    prof.innerHTML = `<div class="pv-top">${face ? `<img class="pv-face" src="${face}" alt="${esc(ch.name)}" width="96" height="96">` : ''}<div class="pv-id">
-        <div class="pv-name">${esc(ch.name)}</div>
-        ${kanaHtml(ch)}
-        <div class="pv-job">${ch.age}歳／${esc(ch.job)}</div>
-        <div class="pv-lv">Lv <b>${p.level}</b>${p.pendingLevelUps ? '<span class="pv-up">↑ 特性を選べる</span>' : ''}</div>
-        <div class="pv-xp">経験値 ${p.xp}/${next}</div>
-        <div class="bar"><i style="width:${Math.max(0, Math.min(100, (p.xp / next) * 100))}%"></i></div>
-        <div class="pv-xp dim">次のレベルまで ${Math.max(0, next - p.xp)}</div>
-      </div></div>
-      <div class="pv-vitals">${vital('体力', p.hp, hpMax)}${vital('精神', p.mind, p.mindMax)}${vital('絶望', s.despair, 100, true)}</div>`;
-    infoEl.appendChild(prof);
+    // どのページでも、上に同じ1枚：顔・名前・レベルと経験値・体力・精神・絶望
+    const top = document.createElement('section');
+    top.className = 'eq-box pv-card';
+    top.innerHTML = `${face ? `<img class="pv-face" src="${face}" alt="" width="96" height="96">` : ''}<div class="pv-id">
+        <div class="pv-name">${esc(ch.name)}<small>${p.pendingLevelUps ? '<span class="pv-up">↑ 特性を選べる</span>' : `${ch.age}歳・${esc(ch.job)}`}</small></div>
+        ${meter(`Lv ${p.level}`, p.xp, nextLevelXp(p.level))}${meter('体力', p.hp, maxHp(s, c))}${meter('精神', p.mind, p.mindMax)}${meter('絶望', s.despair, 100, ` accent${despairStage(s.despair) >= 3 ? ' hot' : ''}`)}
+      </div>`;
+    infoEl.appendChild(top);
 
-    // 能力値（2列×3段）。大きい数字は装備を足した値。判定の補正は別の行に
-    const statSec = section('能力値', 'pv-stats');
-    const grid = document.createElement('div');
-    grid.className = 'pv-stat-grid';
-    for (const st of STATS) {
-      const eff = effectiveStat(s, c, st);
-      const gear = eff - p.stats[st];
-      const mod = checkMod(s, c, st) - eff;
-      const notes = [
-        gear ? `<span>装備 ${signed(gear)}</span>` : '',
-        mod ? `<span class="${mod < 0 ? 'bad' : ''}">判定 ${signed(mod)}</span>` : '',
-      ].join('');
-      grid.insertAdjacentHTML(
-        'beforeend',
-        `<div class="pv-stat"><div class="pv-stat-name">${STAT_NAME[st]}${notes ? `<div class="pv-stat-notes">${notes}</div>` : ''}</div><div class="pv-stat-val">${eff}</div></div>`,
-      );
+    if (tab === 'conds') {
+      const rows = stateRows(s, c)
+        .map((r) => `<div class="pv-row ${r.kind}"><b>${esc(r.name)}</b>${r.tag ? `<span class="pv-tag">${r.tag}</span>` : ''}${r.lines.map(([k, v], i) => `<div${i ? ' class="sub"' : ''}>${k}：${esc(v)}</div>`).join('')}</div>`)
+        .join('');
+      const well = troubleCount(s, c) ? '' : '<div class="pv-row"><b>悪いところはない</b><div>けがも、感染もしていない。</div></div>';
+      infoEl.appendChild(pane('状態', well + rows, `状態異常 ${p.conditions.length}/4`));
+      return;
     }
-    statSec.appendChild(grid);
-    infoEl.appendChild(statSec);
-
-    // 特性（はじめから持っている特性と、レベルアップで身につけた特性）
-    const traitSec = section('特性', 'pv-traits');
-    const traitRow = (tag: string, name: string, desc: string): string =>
-      `<div class="pv-trait"><div class="pv-trait-name"><span class="pv-tag">${tag}</span>${esc(name)}</div><div class="pv-trait-desc">${esc(desc)}</div></div>`;
-    let traits = set ? traitRow('固有', set.name, (set.description.split('\n')[0] ?? '')) : '';
-    for (const id of p.levelTraits) {
-      const d = byId(c.levelTraits, id);
-      traits += traitRow('習得', d.name, d.description);
+    if (tab === 'past') {
+      infoEl.appendChild(pane('', `<div class="pv-past">${kanaHtml(ch)}<div class="pv-job">${ch.age}歳・${esc(ch.job)}</div>${quoteHtml(ch)}${profileHtml(ch)}</div>`));
+      return;
     }
-    if (!p.levelTraits.length) traits += '<div class="pv-trait dim small">レベルが上がると、特性を身につけられる。</div>';
-    traitSec.insertAdjacentHTML('beforeend', traits);
-    infoEl.appendChild(traitSec);
 
-    // 状態（感染は赤で強調。ほかの状態異常は影響と治し方）
-    const condSec = section(`状態 ${p.conditions.length}/4`, 'pv-conds');
-    let html = '';
-    if (p.infection !== null) {
-      const st = infectionStage(s);
-      const stage = { none: '', latent: '潜伏', fever: '発熱', late: '末期' }[st];
-      const stopped = p.suppressedUntil > s.clock;
-      const effect = { none: '', latent: '影響なし', fever: '判定−1・残響の解読+1', late: '判定−2・不意打ちを受けにくい・仲間の信頼が1時間ごとに下がる' }[st];
-      html += `<div class="pv-infect"><div class="pv-infect-head"><b>感染 ${p.infection}%</b><span>${stage}${stopped ? '・抑制中' : ''}</span></div>
-        <div class="bar accent hot"><i style="width:${Math.min(100, p.infection)}%"></i></div></div>`;
-      html += foldHtml(
-        'infection',
-        '感染の詳しいこと',
-        `<p>いまの影響：${effect}</p><p>1時間ごとに+5。100で発症する（敗北）。</p><p>抑制薬で6時間止められる。効いていないあいだは、拠点で休めない。${stopped ? `いまは ${clockText(p.suppressedUntil)} まで止まっている。` : ''}</p><p class="dim">60%から発熱（判定−1・残響の解読+1）、80%から末期（判定−2）。</p>`,
-      );
-    } else {
-      html += '<div class="pv-clean">感染：なし</div>';
-    }
-    const others: string[] = p.conditions.map((x) => {
-      const d = byId(c.conditions, x.id);
-      return `<div class="pv-cond"><div class="pv-cond-name">${esc(d.name)}</div><div>影響：${esc(d.description)}</div><div class="dim">治し方：${esc(cureText(c, x.id))}</div></div>`;
-    });
-    if (p.fatigue > 0) others.push(`<div class="pv-cond"><div class="pv-cond-name">疲労${p.fatigue}</div><div>影響：すべての判定−${p.fatigue}</div><div class="dim">治し方：休む</div></div>`);
-    if (shaken(s)) others.push(`<div class="pv-cond"><div class="pv-cond-name">動揺</div><div>影響：判定−${shaken(s)}（精神力${SHAKEN_AT[0]}以下で−1、${SHAKEN_AT[1]}以下で−2）</div><div class="dim">治し方：精神力を${SHAKEN_AT[0] + 1}以上に戻す</div></div>`);
-    html += others.length ? others.join('') : '<div class="pv-none">そのほかの状態異常：なし</div>';
-    const meal = activeMeal(s, c);
-    if (meal && p.meal) html += `<div class="pv-cond"><div class="pv-cond-name">${mealText(meal)}</div><div>効き目：${mealEffectText(meal)}</div><div class="dim">しばらく効く料理は、1つだけ効く。</div></div>`;
-    condSec.insertAdjacentHTML('beforeend', html);
-    infoEl.appendChild(condSec);
+    // 能力値（2列×3段）。大きい数字は装備を足した値。全部の判定にかかる分は、見出しに1回だけ書く
+    const sheet = statSheet(s, c);
+    const stats = document.createElement('section');
+    stats.className = 'eq-box';
+    stats.innerHTML = `<h3 class="eq-bar">能力値<small>${sheet.common ? `いま、全部の判定に ${signed(sheet.common)}` : ''}</small></h3><div class="pv-stats">${sheet.rows
+      .map((r) => {
+        const notes = [r.gear ? `装備${signed(r.gear)}` : '', r.extra ? `判定${sheet.common ? 'さらに' : ''}${signed(r.extra)}` : ''].filter(Boolean).join('　');
+        return `<div class="pv-stat"><span>${STAT_NAME[r.stat]}${notes ? `<small>${notes}</small>` : ''}</span><b>${r.value}</b></div>`;
+      })
+      .join('')}</div>`;
+    infoEl.appendChild(stats);
 
-    // 折りたたみ：プロフィールと判定のしくみ
-    const folds = document.createElement('div');
-    folds.className = 'pv-folds';
-    const night = nightPenalty(s, c);
-    const now: string[] = [];
-    if (p.fatigue > 0) now.push(`疲労 −${p.fatigue}`);
-    if (night > 0) now.push(`夜 −${night}`);
-    if (shaken(s)) now.push(`動揺 −${shaken(s)}`);
-    if (infectionCheckMod(s)) now.push(`感染 ${signed(infectionCheckMod(s))}`);
-    folds.innerHTML =
-      foldHtml('profile', '人物プロフィール', quoteHtml(ch) + profileHtml(ch)) +
-      foldHtml(
-        'rules',
-        '判定のしくみ',
-        `<p>10面サイコロ＋能力値が、目標値（ふつう11・難しい14・とても難しい17）以上で成功。出目1は必ず失敗。</p>
-         <p>能力値の大きい数字は、装備の分を足した値。「判定」の行は、状態・疲労・夜・動揺・感染・特性・仲間による増減で、判定のときにさらに足される。</p>
-         <p>いま全部の判定にかかっているもの：${now.length ? now.join('・') : 'なし'}</p>`,
-      );
-    infoEl.appendChild(folds);
+    // 特性（はじめから持っている特性と、レベルアップで身につけた特性）と、判定のしくみ
+    const set = ch.traitSets.find((t) => t.id === p.traitSetId);
+    const trait = (tag: string, name: string, desc: string): string => `<div class="pv-row"><span class="pv-tag">${tag}</span><b>${esc(name)}</b><div>${esc(desc)}</div></div>`;
+    const traits = [
+      set ? trait('固有', set.name, set.description.split('\n')[0] ?? '') : '',
+      ...p.levelTraits.map((id) => trait('習得', byId(c.levelTraits, id).name, byId(c.levelTraits, id).description)),
+      p.levelTraits.length ? '' : '<div class="pv-row dim">レベルが上がると、特性を身につけられる。</div>',
+    ].join('');
+    const rules = `<div class="pv-row"><b>判定のしくみ</b>${sheet.why.length ? `<div>いまかかっているもの：${sheet.why.join('・')}</div>` : ''}<div class="sub">10面サイコロ＋能力値が、目標（ふつう11・難しい14・とても難しい17）以上で成功。出目1は必ず失敗。能力値は、装備の分もふくむ。</div></div>`;
+    infoEl.appendChild(pane('特性', traits + rules));
   };
 
   const renderMates = (): void => {
     const s = state;
-    const seats = byId(c.vehicles, s.vehicleId).seats;
-    const head = document.createElement('div');
-    head.className = 'pv-mates-head';
-    head.innerHTML = `<span>同行 <b>${presentCompanions(s).length}</b>/${seats}</span><span class="dim">出会った ${s.companions.length}人</span>`;
-    infoEl.appendChild(head);
     if (s.companions.length === 0) {
-      infoEl.insertAdjacentHTML('beforeend', '<div class="pv-mate card"><p class="dim">まだいない。街のどこかで、生き残った人に出会えるかもしれない。</p></div>');
+      infoEl.appendChild(pane('仲間', '<div class="pv-row"><b>まだいない</b><div>街のどこかで、生き残った人に出会えるかもしれない。</div></div>', `同行 0/${byId(c.vehicles, s.vehicleId).seats}`));
       return;
     }
     const STATUS = { with: '同行中', bitten: '噛まれている', left: '去った', lost: '感染して去った' } as const;
-    for (const x of s.companions) {
-      const def = companionDef(c, x.id);
-      const here = x.status === 'with' || x.status === 'bitten';
-      const skillOn = here && x.trust >= def.skillTrust;
-      const face = closeFaceUrl(x.id);
-      const card = document.createElement('section');
-      card.className = `pv-mate card${here ? '' : ' gone'}`;
-      const meter = (label: string, v: number, note: string, accent = false): string =>
-        `<div class="pv-meter"><span class="pv-meter-label">${label}</span><div class="bar${accent ? ' accent' : ''}"><i style="width:${Math.max(0, Math.min(100, v))}%"></i></div><span class="pv-meter-num">${v}${note}</span></div>`;
-      const ability = here
-        ? `<dl class="pv-abil">
-            <dt>同行の効果</dt><dd>${esc(def.buffText)}</dd>
-            <dt>専用の力</dt><dd${skillOn ? '' : ' class="dim"'}>${esc(def.skillText)}${skillOn ? '' : `（信頼${def.skillTrust}以上で働く）`}</dd>
-            <dt>戦闘で頼む</dt><dd>${
-              def.request
-                ? `${esc(def.request.label)}（4AP・成功${askPercent(x)}%${def.request.biteChance > 0 ? `・噛まれるおそれ${Math.round(def.request.biteChance * 100)}%` : ''}）${x.fear >= ASK_REFUSE_FEAR ? '<span class="bad">　いまは怖がって動けない</span>' : ''}`
-                : '<span class="dim">頼めない（守る相手）</span>'
-            }</dd>
-          </dl>`
-        : '';
-      card.innerHTML = `<div class="pv-mate-top">${face ? `<img class="pv-mate-face" src="${face}" alt="${esc(def.fullName)}" width="96" height="96">` : ''}<div class="pv-mate-id">
-          <div class="pv-mate-name">${esc(def.fullName)}</div>
-          <div class="pv-job">${def.age}歳／${esc(def.role)}</div>
-          <div class="pv-state${x.status === 'with' ? '' : x.status === 'bitten' ? ' danger' : ' off'}">${STATUS[x.status]}${x.status === 'bitten' ? '（数時間で去る）' : ''}</div>
-          ${here ? meter('信頼', x.trust, '') + meter('恐怖', x.fear, x.warned ? ' 去りそう' : '', true) : ''}
-        </div></div>${ability}${foldHtml(`mate:${x.id}`, 'プロフィール', `<p>${esc(def.profile)}</p>`, 'pv-fold-in')}`;
-      infoEl.appendChild(card);
+    const isHere = (x: (typeof s.companions)[number]): boolean => x.status === 'with' || x.status === 'bitten';
+    // いっしょにいる人を先に並べる
+    const list = [...s.companions].sort((a, b) => Number(isHere(b)) - Number(isHere(a)));
+    const x = list.find((m) => m.id === mateAt) ?? list[0];
+    if (!x) return;
+    const box = document.createElement('section');
+    box.className = 'eq-box';
+    box.innerHTML = `<h3 class="eq-bar">出会った人<small>同行 ${presentCompanions(s).length}/${byId(c.vehicles, s.vehicleId).seats}</small></h3>`;
+    const row = document.createElement('div');
+    row.className = 'pv-mates';
+    for (const m of list) {
+      const def = companionDef(c, m.id);
+      const face = closeFaceUrl(m.id);
+      row.appendChild(
+        slotButton(
+          `mate:${m.id}`,
+          `pv-mate${isHere(m) ? '' : ' gone'}${m.id === x.id ? ' selected' : ''}`,
+          `${face ? `<img src="${face}" alt="">` : ''}<span>${esc(def.name)}</span><small${m.status === 'bitten' ? ' class="danger"' : ''}>${{ ...STATUS, bitten: '噛まれた', lost: '感染した' }[m.status]}</small>`,
+          `${def.fullName}、${STATUS[m.status]}`,
+          () => {
+            mateAt = m.id;
+            render();
+          },
+        ),
+      );
     }
+    row.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.key === `mate:${x.id}` ? 'true' : 'false'));
+    box.appendChild(row);
+    infoEl.appendChild(box);
+
+    const def = companionDef(c, x.id);
+    const here = isHere(x);
+    const skillOn = here && x.trust >= def.skillTrust;
+    const face = closeFaceUrl(x.id);
+    const state2 = x.status === 'with' ? (x.warned ? '<span class="pv-state">去りそう</span>' : '') : `<span class="pv-state${x.status === 'bitten' ? ' danger' : ' off'}">${STATUS[x.status]}${x.status === 'bitten' ? '（数時間で去る）' : ''}</span>`;
+    const ability = here
+      ? `<dl class="pv-abil"><dt>同行の効果</dt><dd>${esc(def.buffText)}</dd><dt>専用の力</dt><dd${skillOn ? '' : ' class="dim"'}>${esc(def.skillText)}${skillOn ? '' : `（信頼${def.skillTrust}以上で働く）`}</dd><dt>戦闘で頼む</dt><dd>${
+          def.request
+            ? `${esc(def.request.label)}（4AP・成功${askPercent(x)}%${def.request.biteChance > 0 ? `・噛まれるおそれ${Math.round(def.request.biteChance * 100)}%` : ''}）${x.fear >= ASK_REFUSE_FEAR ? '<span class="bad">いまは怖がって動けない</span>' : ''}`
+            : '<span class="dim">頼めない（守る相手）</span>'
+        }</dd></dl>`
+      : '';
+    infoEl.appendChild(
+      pane(
+        '',
+        `<div class="pv-card${here ? '' : ' gone'}">${face ? `<img class="pv-face" src="${face}" alt="" width="96" height="96">` : ''}<div class="pv-id"><div class="pv-name">${esc(def.fullName)}</div><div class="pv-job">${def.age}歳・${esc(def.role)}</div>${state2}${
+          here ? meter('信頼', x.trust, 100) + meter('恐怖', x.fear, 100, ' accent') : ''
+        }</div></div>${ability}<div class="pv-row">${esc(def.profile)}</div>`,
+      ),
+    );
   };
 
   // ---------------------------------------------------------------- 装備（持ち物・素材）
@@ -2959,13 +2941,7 @@ export function mountGame(
       detail.innerHTML = `<div class="eq-scroll">${noteHtml}<div class="detail-name">いまの装備の力</div>${rowsHtml(gearSummary(s, c))}<p class="detail-hint">物を押すと、説明と、できることが出る。</p></div>`;
     }
     footEl.appendChild(detail);
-    // 文が欄に入りきらない時は、続きの印を出す
-    const scroll = detail.querySelector<HTMLElement>('.eq-scroll');
-    if (scroll) {
-      const mark = (): void => void detail.classList.toggle('more', scroll.scrollTop + scroll.clientHeight < scroll.scrollHeight - 8);
-      scroll.addEventListener('scroll', mark, { passive: true });
-      new ResizeObserver(mark).observe(scroll);
-    }
+    watchMore(detail);
     cmdsEl.innerHTML = '';
     cmdsEl.className = 'cmds list';
   };
@@ -3449,7 +3425,7 @@ export function mountGame(
       const cur = document.activeElement;
       if (!(cur instanceof HTMLButtonElement) || !buttons.includes(cur)) {
         if (buttons[0]) buttons[0].focus();
-        else if (d2[1]) window.scrollBy(0, d2[1] * 160);
+        else if (d2[1]) scrollOn(d2[1]);
         return;
       }
       const center = (el: Element): [number, number] => {
@@ -3474,7 +3450,7 @@ export function mountGame(
         best.focus({ preventScroll: true });
         best.scrollIntoView({ block: 'nearest' });
         sfx.move();
-      } else if (d2[1]) window.scrollBy(0, d2[1] * 160); // その先にボタンがなければ、画面を送る
+      } else if (d2[1]) scrollOn(d2[1]); // その先にボタンがなければ、画面を送る
       return;
     }
     // 数字キーで番号付きの選択肢を選ぶ
