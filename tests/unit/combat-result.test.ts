@@ -13,7 +13,7 @@ const c = CONTENT;
 function fight(enemies: string[], seed = 3): RunState {
   let s = newRun(c, 'aoi', 'aoi_b', seed);
   s = step(s, { type: 'begin' }, c);
-  s = step(s, { type: 'ackNotice' }, c);
+  while (s.phase === 'notice') s = step(s, { type: 'ackNotice' }, c);
   s.locationId = 'residential';
   s.companions = [];
   const ctx: Ctx = { s, c, rng: Rng.fromState(s.rng), changes: [] };
@@ -144,11 +144,10 @@ describe('戦闘の結果', () => {
     for (const e of c.enemies) expect(resultText({ ...beat(fight(['EN01'])).combat!.result!, enemyId: e.id }, c, '葵').text).toBe(e.fallText);
   });
 
-  it('結果の画面では曲と心音が止まり、長雨の回の雨音だけが残る', () => {
+  it('結果の画面では曲と心音が止まり、雨音だけが残る', () => {
     const s = beat(fight(['EN01']));
     s.player.hp = 1;
     expect(chooseMusic(s, c, 'residential')).toMatchObject({ id: null, heartbeat: 0 });
-    s.calamityId = 'CA01';
     expect(chooseRain(s, 'residential')).toBe('outdoor');
   });
 });

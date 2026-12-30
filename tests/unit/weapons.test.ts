@@ -12,7 +12,7 @@ const c = CONTENT;
 function fight(weaponId: string | null, ch = 'aoi', set = 'aoi_b', enemies = ['EN01']): RunState {
   let s = newRun(c, ch, set, 7);
   s = step(s, { type: 'begin' }, c);
-  s = step(s, { type: 'ackNotice' }, c);
+  while (s.phase === 'notice') s = step(s, { type: 'ackNotice' }, c);
   s.locationId = 'residential';
   if (weaponId) {
     const def = byId(c.items, weaponId);

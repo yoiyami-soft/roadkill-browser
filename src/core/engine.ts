@@ -114,13 +114,18 @@ export const START_DESPAIR = 10;
 /** 前のランから引き継ぐもの（周回の記録、GDD 14.2）。なければ何も引き継がない */
 export type Carry = RunState['carry'];
 
+/** 災厄を1つ選ぶ。乱数は、災厄がまだ1つもない時も1回だけ使う（あとの抽選をずらさないため） */
+function rollCalamity(c: Content, rng: Rng): string | null {
+  return c.calamities[Math.floor(rng.next() * c.calamities.length)]?.id ?? null;
+}
+
 export function newRun(c: Content, characterId: string, traitSetId: string, seed: number, carry?: Carry): RunState {
   const ch = byId(c.characters, characterId);
   const set = ch.traitSets.find((t) => t.id === traitSetId);
   if (!set) throw new Error(`特性セットが見つかりません: ${traitSetId}`);
   const rng = new Rng(seed);
-  // ラン生成：災厄の型 → 脱出車両 → クエスト5件（GDD 2.1）
-  const calamityId = rng.weighted(c.calamities.map((x) => ({ value: x.id, weight: 1 }))) ?? 'CA01';
+  // ラン生成：災厄 → 脱出車両 → クエスト5件（GDD 2.1）
+  const calamityId = rollCalamity(c, rng);
   const vehicleId = rng.weighted(c.vehicles.map((v) => ({ value: v.id, weight: 1 }))) ?? 'wagon';
   const questIds = pickQuests(c, rng, calamityId);
   const leads = assignLeads(c, questIds, seed);
@@ -240,10 +245,10 @@ export const BIG_QUESTS = 2;
 /**
  * クエストの制約付き抽選（GDD 9.2）：部品5種それぞれに1件ずつ。
  * 大きな依頼になる部品を2つ選び、残りは小さな依頼から選ぶ（どちらかがなければ、ある方から）。
- * 災厄の型の専用クエストがあれば、その部品の枠に優先して入れる。
+ * 災厄の専用クエストがあれば、その部品の枠に優先して入れる。
  * 候補のない部品があれば、検証済みの固定構成（各部品の最初の1件）に戻す。
  */
-export function pickQuests(c: Content, rng: Rng, calamityId: string): string[] {
+export function pickQuests(c: Content, rng: Rng, calamityId: string | null): string[] {
   const left = c.parts.filter((p) => c.quests.some((q) => q.partId === p.id && !q.calamity && q.mystery)).map((p) => p.id);
   const big = new Set<string>();
   while (big.size < BIG_QUESTS && left.length) big.add(left.splice(rng.int(0, left.length - 1), 1)[0]!);
@@ -347,14 +352,14 @@ function dispatch(ctx: Ctx, cmd: Command): void {
   switch (cmd.type) {
     case 'begin':
       expectPhase(s, ['prologue']);
-      s.notices.push({
-        title: `災厄の型：${byId(ctx.c.calamities, s.calamityId).name}`,
-        text: byId(ctx.c.calamities, s.calamityId).summary,
-        changes: [],
-      });
+      if (s.calamityId) {
+        const cal = byId(ctx.c.calamities, s.calamityId);
+        s.notices.push({ title: `災厄：${cal.name}`, text: cal.summary, changes: [] });
+      }
       // 拠点で最初に、街で見聞きしたことを書いた手帳を見せる（GDD C73）
       if (s.quests.some((q) => q.lead)) s.notices.push({ title: ctx.c.text.notebook.title, text: ctx.c.text.notebook.text, changes: [], view: 'notebook' });
       s.phase = 'notice';
+      if (!s.notices.length) afterNotices(ctx);
       return;
     case 'ackNotice':
       expectPhase(s, ['notice']);

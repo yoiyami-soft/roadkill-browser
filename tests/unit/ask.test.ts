@@ -17,7 +17,7 @@ function ctxOf(s: RunState): Ctx {
 function fight(companionId: string, seed = 3, enemies = ['EN01']): RunState {
   let s = newRun(c, 'aoi', 'aoi_b', seed);
   s = step(s, { type: 'begin' }, c);
-  s = step(s, { type: 'ackNotice' }, c);
+  while (s.phase === 'notice') s = step(s, { type: 'ackNotice' }, c);
   s.locationId = 'residential';
   applyEffect(ctxOf(s), { type: 'recruit', companionId });
   const ctx = ctxOf(s);
@@ -96,7 +96,7 @@ describe('仲間に頼む（P4）', () => {
     expect(failures).toBeGreaterThan(0);
   });
 
-  it('源さん：成功すると敵が1ターン止まる。騒音は成功・失敗とも+2（長雨で+1）', () => {
+  it('源さん：成功すると敵が1ターン止まる。騒音は成功・失敗とも+2（雨で+1）', () => {
     let stopped = 0;
     for (let seed = 1; seed <= 30; seed++) {
       const s = fight('gen', seed, ['BOSS_OLDMAN']);

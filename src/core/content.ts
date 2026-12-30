@@ -125,6 +125,7 @@ export const CONTENT: Content = {
   locations: as<LocationDef[]>(locations.locations),
   lootPools: as<LootPoolDef[]>(locations.lootPools),
   worldChanges: as<WorldChangeDef[]>(world.worldChanges),
+  rain: world.rain,
   calamities: as<CalamityDef[]>(world.calamities),
   endings: as<EndingDef[]>(endings),
   vehicles: as<VehicleDef[]>(escapeData.vehicles),

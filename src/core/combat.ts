@@ -333,12 +333,11 @@ export function spawnEnemy(ctx: Ctx, cs: CombatState, enemyId: string, stun = 0)
   return e;
 }
 
-/** 戦闘の始まり方を決める（random は抽選）。探索中か・特性・災厄で変わる */
+/** 戦闘の始まり方を決める（random は抽選）。探索中か・特性・雨で変わる */
 export function rollOpening(ctx: Ctx, start: CombatStart, exploring = false): CombatState['opening'] {
   const { s, c, rng } = ctx;
   let opening: CombatState['opening'];
   if (start === 'random') {
-    const ambushUp = byId(c.calamities, s.calamityId).ambushUp;
     // 感染の末期は、エコーズに同類と見なされて不意打ちを受けにくい（GDD 6.3）
     const late = infectionStage(s) === 'late' ? 10 : 0;
     opening =
@@ -346,7 +345,7 @@ export function rollOpening(ctx: Ctx, start: CombatStart, exploring = false): Co
         // ［先読み］：先制が増え、そのぶん「ふつう」が減る
         { value: 'first', weight: (exploring ? 35 : 30) + traitSum(s, c, 'firstStrike') },
         { value: 'normal', weight: Math.max(0, 50 - traitSum(s, c, 'firstStrike')) },
-        { value: 'ambush', weight: Math.max(0, (exploring ? 15 : 20) + (ambushUp ? 10 : 0) - late) },
+        { value: 'ambush', weight: Math.max(0, (exploring ? 15 : 20) + c.rain.ambushUp - late) },
       ]) ?? 'normal';
   } else opening = start;
   // ［サバイバーの勘］・大塚の「修羅場慣れ」：不意打ちを防ぐ
@@ -584,10 +583,8 @@ export function canReserve(s: RunState, c: Content, queue: CombatAction[], next:
 function addNoise(ctx: Ctx, cs: CombatState, value: number): void {
   if (value === 0) return;
   let v = value;
-  if (v >= 2) {
-    const cal = byId(ctx.c.calamities, ctx.s.calamityId);
-    v = Math.max(1, v - cal.noiseReduce);
-  }
+  // 雨音が、大きな音をかき消す
+  if (v >= 2) v = Math.max(1, v - ctx.c.rain.noiseReduce);
   cs.noise = Math.max(0, Math.min(10, cs.noise + v));
 }
 
@@ -1016,7 +1013,7 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
       const mod = checkMod(s, c, 'AGI') + (allStopped ? 3 : 0) + enemyBonus + conditionFleeMod(s, c) + traitSum(s, c, 'fleeBonus') + (cs.edge === 'sprained' ? SPRAINED_FLEE : 0);
       if (d10(ctx, mod, FLEE_TARGET)) {
         cs.over = 'fled';
-        const place = cs.indoor ? 'indoor' : byId(c.calamities, s.calamityId).noiseReduce > 0 ? 'rain' : 'outdoor';
+        const place = cs.indoor ? 'indoor' : 'rain';
         log.push(tell(ctx, 'flee', t.flee[place]));
       } else {
         log.push(tell(ctx, 'fleeFail', t.fleeFail), '（逃げられなかった）');

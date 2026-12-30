@@ -18,7 +18,7 @@ function ctxOf(s: RunState): Ctx {
 function inHub(seed = 1, ch = 'aoi', set = 'aoi_a'): RunState {
   let s = foundRun(c, ch, set, seed);
   s = step(s, { type: 'begin' }, c);
-  s = step(s, { type: 'ackNotice' }, c);
+  while (s.phase === 'notice') s = step(s, { type: 'ackNotice' }, c);
   return s;
 }
 
@@ -341,7 +341,7 @@ describe('周回の記録（GDD 14.2）と解放（GDD 14.1）', () => {
     const known = c.fragments.map((f) => f.id);
     let s = foundRun(c, 'toko', 'toko_a', 9, { fragments: known, decoded: [] });
     s = step(s, { type: 'begin' }, c);
-    s = step(s, { type: 'ackNotice' }, c);
+    while (s.phase === 'notice') s = step(s, { type: 'ackNotice' }, c);
     s.locationId = 'hospital';
     s.phase = 'area';
     for (let i = 0; i < 30; i++) {

@@ -15,10 +15,6 @@
     },
     "conditions": [
       {
-        "type": "calamity",
-        "id": "CA01"
-      },
-      {
         "type": "eventSeen",
         "id": "ev_raid_guest",
         "value": false
@@ -312,10 +308,6 @@
       "maxPerRun": 1
     },
     "conditions": [
-      {
-        "type": "calamity",
-        "id": "CA01"
-      },
       {
         "type": "eventSeen",
         "id": "ev_raid_bed",
@@ -2490,12 +2482,7 @@
     "repeatPolicy": {
       "maxPerRun": 1
     },
-    "conditions": [
-      {
-        "type": "calamity",
-        "id": "CA01"
-      }
-    ],
+    "conditions": [],
     "human": true,
     "sceneId": "safehouse",
     "entryNode": "start",

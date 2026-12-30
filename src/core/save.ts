@@ -115,6 +115,11 @@ function refreshMeals(run: Record<string, unknown>, c: Content): Record<string, 
   return out;
 }
 
+/** 「長雨」（CA01）は災厄ではなくなり、いつもの天気になった（GDD C116）。前のセーブは「災厄なし」として続ける */
+function rainIsWeather(run: Record<string, unknown>): Record<string, unknown> {
+  return run['calamityId'] === 'CA01' ? { ...run, calamityId: null } : run;
+}
+
 /** もう使わなくなった大事な物（前の版のセーブに残っていることがある） */
 const RETIRED_ITEMS = ['k_chime_key'];
 
@@ -181,7 +186,7 @@ export function parseSave(raw: unknown, c: Content): ParseResult {
   if (data['contentVersion'] !== CONTENT_VERSION) return { ok: false, reason: 'ゲームの版が違うため読み込めません' };
   if (data['rngVersion'] !== RNG_VERSION) return { ok: false, reason: '乱数の版が違うため読み込めません' };
   if (!isObj(data['run'])) return { ok: false, reason: 'ランのデータがありません' };
-  const run = refreshMeals(resetRebuiltQuests(data['run'], c), c);
+  const run = rainIsWeather(refreshMeals(resetRebuiltQuests(data['run'], c), c));
   const problem = checkRun(run, c);
   if (problem) return { ok: false, reason: `データが壊れています（${problem}）` };
   return { ok: true, save: { ...data, run } as unknown as SaveFile };
@@ -196,7 +201,7 @@ function checkRun(r: Record<string, unknown>, c: Content): string | null {
   const rng = r['rng'];
   if (!isObj(rng) || rng['algorithm'] !== 'mulberry32' || !isNum(rng['state'])) return 'rng';
   if (!has(c.locations, r['locationId'])) return 'locationId';
-  if (!has(c.calamities, r['calamityId'])) return 'calamityId';
+  if (r['calamityId'] !== null && !has(c.calamities, r['calamityId'])) return 'calamityId';
   if (!has(c.vehicles, r['vehicleId'])) return 'vehicleId';
   const p = r['player'];
   if (!isObj(p) || !isNum(p['hp']) || !isNum(p['mind']) || !isNum(p['level'])) return 'player';

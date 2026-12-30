@@ -16,7 +16,7 @@ function checkNarration(o, where, vars, errors) {
     if (o.split('\n').length > 3) errors.push(`${where}: 3行まで（${o}）`);
     for (const l of o.split('\n')) if (l.replace(/\{\w+\}/g, '〇〇').length > 26) errors.push(`${where}: 1行は26字まで（${l}）`);
     for (const m of o.matchAll(/\{(\w+)\}/g)) if (!vars.includes(m[1])) errors.push(`${where}: 使えない印 {${m[1]}}`);
-    if (o.includes('雨') && !where.includes('flee.rain')) errors.push(`${where}: 雨は長雨の回だけなので書かない（${o}）`);
+    if (o.includes('雨') && !where.includes('flee.rain')) errors.push(`${where}: 屋内の戦いでも出る文なので、雨は書かない（${o}）`);
     if (o.includes('冷た')) errors.push(`${where}: 感染者は熱があるので「冷たい」と書かない（${o}）`);
   } else if (Array.isArray(o)) {
     if (!o.length) errors.push(`${where}: 文が1つもない`);
@@ -139,6 +139,10 @@ export function validate(root) {
   register(locFile.lootPools, 'lootPool');
   register(world.worldChanges, 'worldChange');
   register(world.calamities, 'calamity');
+  // 雨は、いつもの天気（GDD C116）
+  const rain = world.rain;
+  if (!rain || !rain.name || !rain.summary) errors.push('world_changes: 雨（rain）の名前と説明が必要');
+  else if (![rain.noiseReduce, rain.ambushUp].every((n) => Number.isInteger(n) && n >= 0)) errors.push('world_changes: 雨の数字は0以上の整数');
   register(world.parts, 'part');
   register(endings, 'ending');
   register(events, 'event');
@@ -247,7 +251,7 @@ export function validate(root) {
     if (e.groupChance !== undefined && e.isBoss) errors.push(`enemy ${e.id}: ボスに groupChance は使わない`);
     if (e.screamNoise !== undefined && !(Number.isInteger(e.screamNoise) && e.screamNoise >= 1 && e.screamNoise <= 3)) errors.push(`enemy ${e.id}: 叫びの騒音（screamNoise）は1〜3の整数`);
     if (typeof e.fallText !== 'string' || !e.fallText || e.fallText.length > 70) errors.push(`enemy ${e.id}: 倒れたときの描写（fallText）は1〜70字`);
-    else if (e.fallText.includes('雨')) errors.push(`enemy ${e.id}: 倒れたときの描写に雨を書かない（雨は長雨の回だけ）`);
+    else if (e.fallText.includes('雨')) errors.push(`enemy ${e.id}: 倒れたときの描写に雨を書かない（屋内の戦いでも出る）`);
     // 二つ名：感染者は必須（呼ぶ者＝元の仲間は、本人の名前のまま）。スマホの敵の欄に入る8文字まで
     if (e.echo && !e.id.startsWith('EN15_') && !e.epithet) errors.push(`enemy ${e.id}: 二つ名（epithet）がない`);
     if (e.epithet && (e.epithet.length > 8 || enemies.some((x) => x !== e && x.epithet === e.epithet))) errors.push(`enemy ${e.id}: 二つ名は8文字まで・重複なし（${e.epithet}）`);

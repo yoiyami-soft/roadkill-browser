@@ -160,10 +160,10 @@ describe('前ぶれと発生の場面', () => {
     expect(availableQuestStages(s, c)).toEqual([]);
   });
 
-  it('始めに、災厄の知らせの次に手帳を見せる', () => {
+  it('始めに、手帳を見せる', () => {
     const s = step(start(1), { type: 'begin' }, c);
-    expect(s.notices.map((n) => n.view)).toEqual([undefined, 'notebook']);
-    expect(step(step(s, { type: 'ackNotice' }, c), { type: 'ackNotice' }, c).phase).toBe('hub');
+    expect(s.notices.map((n) => n.view)).toEqual(['notebook']);
+    expect(step(s, { type: 'ackNotice' }, c).phase).toBe('hub');
   });
 });
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT } from '../../src/core/content';
 import { newRun } from '../../src/core/engine';
 import type { CombatState, Command, EnemyState, RunState } from '../../src/core/types';
-import { chooseRain, isRainy } from '../../src/ui/audio/choose';
+import { chooseRain } from '../../src/ui/audio/choose';
 import { type Cue, cueTimeline, soundCues } from '../../src/ui/audio/cues';
 import { SFX } from '../../src/sound/data/sfx';
 import { renderRadio, renderRain } from '../../src/ui/audio/noise';
@@ -191,16 +191,10 @@ describe('音を鳴らす順番', () => {
 });
 
 describe('雨音', () => {
-  it('長雨の回だけ、屋内では小さく、ランが終われば止める', () => {
+  it('どの周でも雨が降る。屋内では小さく、ランが終われば止める', () => {
     const s = run();
-    s.calamityId = 'CA01';
     expect(chooseRain(s, 'residential')).toBe('outdoor');
     expect(chooseRain(s, 'safehouse')).toBe('indoor');
-    s.calamityId = 'OTHER';
-    expect(chooseRain(s, 'residential')).toBe('off');
-    expect(isRainy(s)).toBe(false);
-    s.calamityId = 'CA01';
-    expect(isRainy(s)).toBe(true);
     s.outcome = { kind: 'defeat', endingId: 'X' };
     expect(chooseRain(s, 'residential')).toBe('off');
   });

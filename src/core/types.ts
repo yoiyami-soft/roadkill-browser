@@ -674,7 +674,7 @@ export interface PrologueScene {
   title: string;
   period: '朝' | '昼' | '夕' | '夜';
   pages: PageDef[];
-  /** 長雨の回でも、雨を降らせない（雨が降りはじめる前の話） */
+  /** 雨を降らせない（雨が降りはじめる前の話） */
   dry?: boolean;
   /** illust は、選ぶあいだ出しておく挿絵 */
   ask?: { text: string; illust?: string; choices: { label: string; pages: PageDef[] }[] };
@@ -1021,12 +1021,21 @@ export interface RaidDef {
   text: { win: Record<RaidWho, string>; followed: string; lost: string; robbed: string; bitten: string };
 }
 
+/** 災厄：周の始めに1つだけ決まる */
 export interface CalamityDef {
   id: string;
   name: string;
   summary: string;
+}
+
+/** 雨：この街のいつもの天気。どの周でも、いつも効く（GDD C116） */
+export interface RainDef {
+  name: string;
+  summary: string;
+  /** 大きな騒音（2以上）が、これだけ減る（1より小さくはならない） */
   noiseReduce: number;
-  ambushUp: boolean;
+  /** 不意打ちされる重みに足す */
+  ambushUp: number;
 }
 
 export interface EndingDef {
@@ -1223,6 +1232,7 @@ export interface Content {
   locations: LocationDef[];
   lootPools: LootPoolDef[];
   worldChanges: WorldChangeDef[];
+  rain: RainDef;
   calamities: CalamityDef[];
   endings: EndingDef[];
   vehicles: VehicleDef[];
@@ -1584,7 +1594,8 @@ export interface RunState {
   phase: Phase;
   /** 1日目0:00からの経過分 */
   clock: number;
-  calamityId: string;
+  /** 災厄。null は「災厄なし」（前の版のセーブ） */
+  calamityId: string | null;
   vehicleId: string;
   locationId: string;
   despair: number;

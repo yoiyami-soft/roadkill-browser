@@ -12,7 +12,7 @@ const c = CONTENT;
 function atShopping(seed = 5): RunState {
   let s = foundRun(c, 'aoi', 'aoi_b', seed);
   s = step(s, { type: 'begin' }, c);
-  s = step(s, { type: 'ackNotice' }, c);
+  while (s.phase === 'notice') s = step(s, { type: 'ackNotice' }, c);
   s.locationId = 'shopping';
   s.phase = 'area';
   return s;
