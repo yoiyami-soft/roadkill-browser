@@ -1936,7 +1936,7 @@ export function mountGame(
       e.rage || def.screamNoise
         ? `<div class="cbp-row">${e.rage ? `<span class="bad hot">激昂 攻撃+${e.rage}</span>` : ''}${def.screamNoise ? (e.silenced ? '<span>叫べない</span>' : `<span class="bad">叫ぶ 騒音+${def.screamNoise}（狙って当てると止まる）</span>`) : ''}</div>`
         : ''
-    }${grown || fear ? `<div class="cbp-row">${grown ? `<span class="bad">攻撃力+${grown}</span>` : ''}${fear ? `<span>おそれ：${esc(fear)}</span>` : ''}</div>` : ''}`;
+    }${grown || fear ? `<div class="cbp-row"><span>${grown ? `<span class="bad">攻撃力+${grown}</span> ` : ''}${fear ? `おそれ：${esc(fear)}` : ''}</span></div>` : ''}`;
   };
   const BOSS_CHIP = '<span class="chip boss">主</span>';
   /** 残響の見出し（押すと、手順の表が開く） */
@@ -2585,13 +2585,13 @@ export function mountGame(
       }
       if (sel.kind === 'area') {
         const n = findCount(s, c, sel.id) + firstFind(s, c, (s.areaExplores?.[sel.id] ?? 0) + 1);
-        rows.push(['見つかる物', `${esc(easyFinds(s, c, sel.id).join('・'))}など${n > 1 ? ` ${n}つ` : ''}`]);
-        // ［情報網］
         const next = nextFinds(s, c, sel.id);
+        rows.push(['見つかる物', `${esc(easyFinds(s, c, sel.id).join('・'))}など${n > 1 ? ` ${n}つ` : ''}`]);
+        // ［情報網］：背の低い画面では、いつもの「見つかる物」の代わりに出す（style.css の sel-usual）
         if (next) rows.push(['次の探索', next.length ? esc(next.join('・')) : '何も見つからない']);
       }
       info.innerHTML = `<div class="sel-name">${esc(sel.name)}${tag ? `<span class="sel-tag">${tag}</span>` : ''}${status ? `<span class="dim small">${status}</span>` : ''}</div>
-        ${rows.length ? `<dl class="sel-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}`;
+        ${rows.length ? `<dl class="sel-rows">${rows.map(([k, v], i) => `<div${k === '見つかる物' && i < rows.length - 1 ? ' class="sel-usual"' : ''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}`;
       infoEl.appendChild(info);
       const first = selStages.length > 0;
       for (const st of selStages) cmds.push(questCmd(st, pathCommand(st, sel.id === s.locationId)));

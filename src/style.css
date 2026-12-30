@@ -4802,7 +4802,7 @@ b + .pv-tag {
 }
 
 /* ---- 特性を選ぶ前の1枚：大きな字と、一度だけの白い光 ---- */
-.game-screen.in-perk .msg-head {
+.game-screen.in-perk .text-window .msg-head {
   margin: 0 0 10px;
   font-size: clamp(24px, 7.2vw, 36px);
   line-height: 1.25;
@@ -6066,5 +6066,12 @@ b + .pv-tag {
   /* 敵が2体から：絵を少し低くする */
   .game-screen[data-view='combat'] .cb-foe {
     grid-template-rows: minmax(64px, 1fr) auto;
+  }
+}
+
+/* ［情報網］の「次の探索」が出ている時、背の低い画面では、いつもの「見つかる物」をしまう */
+@media (max-width: 759px) and (max-height: 700px) {
+  .sel-rows .sel-usual {
+    display: none;
   }
 }
