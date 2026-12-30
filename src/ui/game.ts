@@ -86,6 +86,7 @@ import { drawShade } from './art/shade';
 import { drawNews } from './art/newsArt';
 import { drawScene, H as SCENE_H, W as SCENE_W } from './art/scenes';
 import { BLOOD_H, BLOOD_W, drawBlood } from './art/blood';
+import { foeFaceY } from './art/faceCrop';
 import { drawSpriteBig, SPRITE_H, SPRITE_W } from './art/sprites';
 import { setRain } from './audio/ambience';
 import { chooseMusic, chooseRain } from './audio/choose';
@@ -223,7 +224,7 @@ export function mountGame(
   let equipNote: ResultView | null = null;
   /** 都市マップで選んでいる地点 */
   let mapSel: string | null = null;
-  /** 戦闘の「ほかの行動」を開いているか（画面だけの状態。戦闘が終わると閉じる） */
+  /** 戦闘の「その他」を開いているか（画面だけの状態。戦闘が終わると閉じる） */
   let combatMore = false;
   /** 都市マップの「脱出計画」を開いているか */
   let planOpen = false;
@@ -275,13 +276,6 @@ export function mountGame(
       </section>
       <section class="cb-enemies" aria-label="敵"></section>
       <section class="cb-status" aria-label="騒音と状態"></section>
-      <section class="cb-mid" aria-label="行動予約と戦闘ログ">
-        <div class="cb-queue"></div>
-        <div class="card cb-log">
-          <div class="cbl-head"><span class="cbl-title">戦闘ログ</span><button type="button" class="cbl-zoom" aria-label="戦闘ログを大きく開く">拡大</button></div>
-          <div class="cbl-body" role="log" aria-live="polite" aria-label="戦闘ログ" tabindex="0"></div>
-        </div>
-      </section>
       <section class="card text-window" aria-live="polite">
         <div class="text-body">
           <h2 class="msg-head"></h2>
@@ -304,7 +298,7 @@ export function mountGame(
         <div class="clf-body" tabindex="0"></div>
       </section>
       <section class="cb-tell card" role="dialog" aria-modal="true" aria-label="このターンの出来事" hidden>
-        <div class="cbt-body" tabindex="-1"></div>
+        <div class="cbt-body" role="log" aria-live="polite" tabindex="-1"></div>
         <button type="button" class="cbt-next">次へ ▶</button>
       </section>
     </main>
@@ -326,8 +320,6 @@ export function mountGame(
   const eqHeadEl = q<HTMLElement>('.eq-head');
   const cbEnemiesEl = q<HTMLElement>('.cb-enemies');
   const cbStatusEl = q<HTMLElement>('.cb-status');
-  const cbQueueEl = q<HTMLElement>('.cb-queue');
-  const logEl = q<HTMLElement>('.cbl-body');
   const logFullEl = q<HTMLElement>('.cb-logfull');
   const logFullBody = q<HTMLElement>('.clf-body');
   const portrait = q<HTMLImageElement>('img.portrait');
@@ -715,7 +707,7 @@ export function mountGame(
   };
 
   /** 重要な状態（感染・疲労・動揺・負傷などの状態異常）。差し色と文字で強調し、タップで「人物」を開く */
-  const alertChips = (): string => {
+  const alertChips = (short = false): string => {
     const s = state;
     const p = s.player;
     const chips: string[] = [];
@@ -729,7 +721,7 @@ export function mountGame(
     for (const x of p.conditions) chips.push(`<button type="button" class="chip alert cond" data-cond="${x.id}">${esc(byId(c.conditions, x.id).name)}</button>`);
     // 効いている料理（良いことなので、反転させない）
     const meal = activeMeal(s, c);
-    if (meal) chips.push(`<button type="button" class="chip cond meal">${mealText(meal)}</button>`);
+    if (meal) chips.push(`<button type="button" class="chip cond meal" aria-label="${mealText(meal)}">${short ? esc(meal.label) : mealText(meal)}</button>`);
     return chips.join('');
   };
   const bindAlerts = (el: HTMLElement): void => {
@@ -1676,36 +1668,35 @@ export function mountGame(
     return known > 0 ? `${known}/${e.answer.length}手判明（${shown}→？）` : `未解読（${e.answer.length}手）`;
   };
 
-  /** 戦闘の上の欄：ターン数と、自分の体力・精神・絶望（APは行動予約の欄に出す） */
+  /** 戦闘の上の欄：ターン数と、自分の体力・精神・絶望を1行に（APは、下の行動予約の帯に出す） */
   const renderCombatHead = (): void => {
     const cs = state.combat;
     if (!cs) return;
-    const kind = cs.bossFight ? 'ENCOUNTER・主' : 'ENCOUNTER';
-    cbHeadEl.innerHTML = `<div class="cb-top"><span>${kind}</span><span class="cb-turn">TURN ${String(cs.round).padStart(2, '0')}</span></div>
-      <div class="cb-vitals">${vitalBars()}</div>`;
+    cbHeadEl.innerHTML = `<div class="cb-turn"><small>TURN</small> ${String(cs.round).padStart(2, '0')}</div><div class="cb-vitals">${vitalBars()}</div>`;
   };
 
-  /** 重要な状態（掴まれている・命中の補正・感染や負傷など）。騒音は敵の欄に、戦闘全体の値として出す */
+  /** 重要な状態（掴まれている・命中の補正・感染や負傷など）と、戦闘全体の騒音、戦闘ログを開くボタン */
   const renderCombatStatus = (): void => {
     const cs = state.combat;
     if (!cs) return;
     const extra = [
       cs.restrained ? '<span class="chip alert">掴まれている</span>' : '',
       cs.aim > 0 ? `<span class="chip">命中+${cs.aim}</span>` : '',
-      // 影の場面で付いた効果のうち、ほかの欄で分からないもの（声を聞いた・響いた音は、敵の欄と騒音に出る）
+      // 影の場面で付いた効果のうち、ほかの欄で分からないもの（声を聞いた・響いた音は、残響と騒音に出る）
       cs.edge === 'sprained' || (cs.edge === 'braced' && cs.round === 1) ? `<span class="chip">${EDGE_LABEL[cs.edge].name}</span>` : '',
     ].join('');
-    cbStatusEl.innerHTML = extra + alertChips();
+    cbStatusEl.innerHTML = `${extra}${alertChips(true)}<div class="cb-side">${noiseHtml(cs.noise)}<button type="button" class="cb-logbtn" aria-label="戦闘ログを開く">ログ</button></div>`;
     bindAlerts(cbStatusEl);
+    cbStatusEl.querySelector('.cb-logbtn')?.addEventListener('click', openLog);
   };
 
-  /** 騒音（戦闘全体）：10マス。8以上で差し色と「増援が来やすい」 */
+  /** 騒音（戦闘全体）：10マス。8以上で反転と「増援注意」 */
   const noiseHtml = (noise: number): string => {
     const loud = noise >= 8;
-    return `<div class="cbp-noise${loud ? ' loud' : ''}" aria-label="騒音 ${noise}/10"><span class="cbp-noise-label">騒音</span><span class="noise-boxes" aria-hidden="true">${Array.from(
+    return `<div class="cbp-noise${loud ? ' loud' : ''}" role="img" aria-label="騒音 ${noise}/10${loud ? '（増援が来やすい）' : ''}"><span class="cbp-noise-label">騒音</span><span class="noise-boxes" aria-hidden="true">${Array.from(
       { length: 10 },
       (_, i) => `<i class="${i < noise ? 'on' : ''}"></i>`,
-    ).join('')}</span>${loud ? '<span class="cbp-noise-note">増援が来やすい</span>' : ''}</div>`;
+    ).join('')}</span>${loud ? '<span class="cbp-noise-note">増援注意</span>' : ''}</div>`;
   };
 
   /** 残響のひとこと（たたんだ見出しに出す） */
@@ -1727,107 +1718,154 @@ export function mountGame(
       .join('')}</ol>`;
   };
 
-  /** 敵の絵（選んでいる敵を1体、2:3の欄に）。用意された絵は256×384をそのまま、なければドット絵を4倍に */
-  const enemyCanvas = document.createElement('canvas');
-  enemyCanvas.width = SPRITE_W * 16;
-  enemyCanvas.height = SPRITE_H * 16;
-  enemyCanvas.className = 'cbp-canvas';
-  enemyCanvas.setAttribute('aria-hidden', 'true');
-  const enemyCtx = enemyCanvas.getContext('2d', { willReadFrequently: true });
+  /** いま並んでいる敵の絵。用意された絵は256×384をそのまま、なければドット絵を4倍に */
+  interface FoeArt {
+    e: EnemyState;
+    cv: HTMLCanvasElement;
+    /** 狙っていない敵は、1段暗くする */
+    dim: boolean;
+    /** 用意された絵を描き終えたか（動かないので、1回だけ描く） */
+    done: boolean;
+  }
+  let foeArts: FoeArt[] = [];
+  const foeCanvas = (e: EnemyState, dim = false): HTMLCanvasElement => {
+    const cv = document.createElement('canvas');
+    cv.width = SPRITE_W * 16;
+    cv.height = SPRITE_H * 16;
+    cv.className = 'foe-canvas';
+    cv.style.objectPosition = `50% ${foeFaceY(byId(c.enemies, e.enemyId).spriteId)}%`;
+    cv.setAttribute('aria-hidden', 'true');
+    foeArts.push({ e, cv, dim, done: false });
+    return cv;
+  };
   const artSmall = document.createElement('canvas');
   artSmall.width = SPRITE_W * 4;
   artSmall.height = SPRITE_H * 4;
   const artSmallCtx = artSmall.getContext('2d', { willReadFrequently: true });
-  const drawEnemyArt = (): void => {
-    const cs = state.combat;
-    if (!enemyCtx || !artSmallCtx || !cs || !enemyCanvas.isConnected) return;
-    const e = cs.enemies.find((x) => x.uid === target && !x.dead);
-    const W = enemyCanvas.width;
-    const H = enemyCanvas.height;
-    enemyCtx.imageSmoothingEnabled = false;
-    enemyCtx.fillStyle = INK.paper;
-    enemyCtx.fillRect(0, 0, W, H);
-    if (!e) return;
+  const drawFoe = (x: FoeArt): void => {
+    const g2 = x.cv.getContext('2d', { willReadFrequently: true });
+    if (!g2 || !artSmallCtx) return;
+    const { width: W, height: H } = x.cv;
+    const { e } = x;
+    g2.imageSmoothingEnabled = false;
+    g2.globalCompositeOperation = 'source-over';
     const spriteId = byId(c.enemies, e.enemyId).spriteId;
-    const attacking = e.intent === 'bite' || e.intent === 'grab';
     // 激昂した敵だけ、赤の混ざった絵にする
     const art = enemySprite(spriteId, e.rage > 0);
-    if (!art && enemyCanvas.parentElement) enemyCanvas.parentElement.style.background = '';
+    const box = x.cv.parentElement;
     if (art) {
       // 用意された絵は1枚（動かさない）。欄の余白は、絵の上の端の色にそろえる（黒い背景の絵が浮かないように）
-      enemyCtx.drawImage(art, 0, 0, W, H);
-      const [r, gg, b] = enemyCtx.getImageData(1, 1, 1, 1).data;
-      const box = enemyCanvas.parentElement;
+      g2.drawImage(art, 0, 0, W, H);
+      const [r, gg, b] = g2.getImageData(1, 1, 1, 1).data;
       if (box) box.style.background = `rgb(${r ?? 0}, ${gg ?? 0}, ${b ?? 0})`;
-      return;
+      x.done = true;
+    } else {
+      const attacking = e.intent === 'bite' || e.intent === 'grab';
+      const f: 0 | 1 = settings.fx === 'off' ? 0 : attacking ? (Math.floor(frame / 3) % 2 === 0 ? 1 : 0) : Math.floor(frame / 8) % 4 === 0 ? 1 : 0;
+      if (box) box.style.background = '';
+      artSmallCtx.fillStyle = '#ffffff';
+      artSmallCtx.fillRect(0, 0, artSmall.width, artSmall.height);
+      drawSpriteBig(artSmallCtx, spriteId, 0, 0, artSmall.width, artSmall.height, f);
+      inkify(artSmallCtx, artSmall.width, artSmall.height, { lo: 0.06, hi: 0.42 });
+      g2.drawImage(artSmall, 0, 0, W, H);
     }
-    const f: 0 | 1 = settings.fx === 'off' ? 0 : attacking ? (Math.floor(frame / 3) % 2 === 0 ? 1 : 0) : Math.floor(frame / 8) % 4 === 0 ? 1 : 0;
-    artSmallCtx.fillStyle = '#ffffff';
-    artSmallCtx.fillRect(0, 0, artSmall.width, artSmall.height);
-    drawSpriteBig(artSmallCtx, spriteId, 0, 0, artSmall.width, artSmall.height, f);
-    inkify(artSmallCtx, artSmall.width, artSmall.height, { lo: 0.06, hi: 0.42 });
-    enemyCtx.drawImage(artSmall, 0, 0, W, H);
+    // いちばん明るい緑を1段暗い緑に置きかえる（緑の4段階からは外れない）。激昂の赤は残す
+    if (x.dim && e.rage === 0) {
+      g2.globalCompositeOperation = 'darken';
+      g2.fillStyle = INK.light;
+      g2.fillRect(0, 0, W, H);
+    }
+  };
+  const drawEnemyArt = (): void => {
+    for (const x of foeArts) if (!x.done && x.cv.isConnected) drawFoe(x);
   };
 
-  /** 敵の欄：複数いるときは上に狙う相手の切り替え。下に、選んでいる敵の絵と情報を1枚のパネルで */
+  /** 敵の次の動き。短い形では、かっこの中（「感染のおそれ」など）を省く */
+  const nextMove = (cs: CombatState, e: EnemyState, short: boolean): string => {
+    const action = intentLabel(c, e).action;
+    const n = e.intent === 'bite' ? biteCount(c, cs, e) : 1;
+    return `${short ? action.replace(/（.*?）/g, '') : action}${n > 1 ? `×${n}` : ''}`;
+  };
+  const dangerous = (e: EnemyState): boolean => e.intent === 'bite' || e.intent === 'grab';
+  /** 敵の体力のバーと数字 */
+  const foeHp = (e: EnemyState): string => {
+    const max = byId(c.enemies, e.enemyId).hp;
+    const hp = Math.max(0, e.hp);
+    return `<span class="foe-hp"><span class="bar"><i style="width:${(hp / max) * 100}%"></i></span><span><b>${hp}</b><small>/${max}</small></span></span>`;
+  };
+  /** 敵ごとの注意（主の守り・激昂・叫び・けがのおそれ） */
+  const foeNotes = (e: EnemyState): string => {
+    const def = byId(c.enemies, e.enemyId);
+    const fear = threats(state, c, e);
+    return `${bossGuarded(c, e) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}${
+      e.rage || def.screamNoise
+        ? `<div class="cbp-row">${e.rage ? `<span class="bad hot">激昂 攻撃+${e.rage}</span>` : ''}${def.screamNoise ? (e.silenced ? '<span>叫べない</span>' : `<span class="bad">叫ぶ 騒音+${def.screamNoise}（狙って当てると止まる）</span>`) : ''}</div>`
+        : ''
+    }${fear ? `<div class="cbp-row"><span>おそれ：${esc(fear)}</span></div>` : ''}`;
+  };
+  const BOSS_CHIP = '<span class="chip boss">主</span>';
+  /** 残響の見出し（押すと、手順の表が開く） */
+  const echoButton = (short: string): string =>
+    `<button type="button" class="cbp-echo" aria-expanded="${echoOpen}"><span>残響：${esc(short)}</span><span aria-hidden="true">${echoOpen ? '▲' : '▼'}</span></button>`;
+
+  /**
+   * 敵の欄。1体なら、左に絵、右に情報。
+   * 2体からは全員を横に並べ、絵を押して狙う相手を選ぶ。くわしい情報は、選んだ1体だけを下に出す（GDD C118）
+   */
   const renderEnemyPanel = (living: EnemyState[]): void => {
     const cs = state.combat;
     cbEnemiesEl.innerHTML = '';
+    foeArts = [];
     const sel = living.find((e) => e.uid === target);
     if (!cs || !sel) return;
-    if (living.length > 1) {
-      const row = document.createElement('div');
-      row.className = 'cb-targets';
-      row.setAttribute('role', 'tablist');
-      row.setAttribute('aria-label', '狙う相手');
+    const def = byId(c.enemies, sel.enemyId);
+    const intent = intentLabel(c, sel);
+    const voice = enemyLine(state, c, sel);
+    const short = def.human ? '' : echoShort(sel);
+    const title = `<div class="cbp-name">${esc(def.epithet ?? def.name + letterOf(c, cs, sel))}${def.isBoss ? BOSS_CHIP : ''}</div>`;
+    const human = def.human ? `<div class="cbp-echo-static">${esc(echoStatus(sel))}</div>` : '';
+    const steps = short && echoOpen ? `<div class="cbp-echo-body">${echoDetail(sel)}</div>` : '';
+    const line = `<span class="cbp-line${def.human ? '' : ' voice'}"></span>`;
+    const panel = document.createElement('div');
+    if (living.length === 1) {
+      panel.className = `cb-panel card${sel.rage > 0 ? ' enraged' : ''}${steps ? ' open' : ''}`;
+      panel.innerHTML = `<div class="cbp-art"></div><div class="cbp-info">${title}${def.epithet ? `<div class="cbp-who">${esc(whoOf(c, cs, sel))}</div>` : ''}${foeHp(sel)}
+        <div class="cbp-intent"><b>${esc(intent.sign)}</b><span class="${dangerous(sel) ? 'danger' : ''}">→ ${esc(nextMove(cs, sel, false))}</span></div>
+        ${foeNotes(sel)}${line}${human}${short ? echoButton(short) : ''}</div>${steps}`;
+      panel.querySelector('.cbp-art')?.appendChild(foeCanvas(sel));
+    } else {
+      const stage = document.createElement('div');
+      stage.className = `cb-stage n${Math.min(4, living.length)}`;
+      stage.setAttribute('role', 'tablist');
+      stage.setAttribute('aria-label', '狙う相手');
       for (const e of living) {
-        const def = byId(c.enemies, e.enemyId);
-        const intent = intentLabel(c, e);
+        const d = byId(c.enemies, e.enemyId);
         const on = e.uid === target;
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = `cb-target${on ? ' selected' : ''}`;
+        b.className = `cb-foe${on ? ' selected' : ''}${e.rage > 0 ? ' enraged' : ''}`;
         b.setAttribute('role', 'tab');
         b.setAttribute('aria-selected', on ? 'true' : 'false');
-        b.setAttribute('aria-label', `${titleOf(def)}（${whoOf(c, cs, e)}）を狙う（HP ${Math.max(0, e.hp)}/${def.hp}・${intent.action}）`);
-        // 名前だけ（HPと予兆は、選ぶと下のパネルに出る。読み上げには残す）
-        b.innerHTML = `<span class="ct-name">${on ? '▶' : ''}${esc(whoOf(c, cs, e))}</span>`;
+        b.setAttribute('aria-label', `${titleOf(d)}（${whoOf(c, cs, e)}）を狙う（HP ${Math.max(0, e.hp)}/${d.hp}・${nextMove(cs, e, false)}）`);
+        const tags = `${e.rage > 0 ? '<span class="hot">激昂</span>' : ''}${d.screamNoise && !e.silenced ? '<span>叫ぶ</span>' : ''}`;
+        b.innerHTML = `<span class="foe-art"><span class="foe-name">${on ? '▶' : ''}${esc(whoOf(c, cs, e))}</span>${tags ? `<span class="foe-tags">${tags}</span>` : ''}</span>
+          <span class="foe-body">${foeHp(e)}<span class="foe-next${dangerous(e) ? ' danger' : ''}">${esc(nextMove(cs, e, true))}</span></span>`;
+        b.querySelector('.foe-art')?.prepend(foeCanvas(e, !on));
         b.addEventListener('click', () => {
           if (target === e.uid) return;
           target = e.uid;
           sfx.move();
           render();
         });
-        row.appendChild(b);
+        stage.appendChild(b);
       }
-      cbEnemiesEl.appendChild(row);
+      cbEnemiesEl.appendChild(stage);
+      // 絵の下では省いた、次の動きの注意（「感染のおそれ」など）
+      const care = /（(.*?)）/.exec(intent.action)?.[1];
+      panel.className = `cb-detail card${sel.rage > 0 ? ' enraged' : ''}`;
+      panel.innerHTML = `<div class="cbd-head">${title}${short ? echoButton(short) : human}</div>
+        <div class="cbd-line"><b class="cbd-sign">${esc(intent.sign)}${care ? `（${esc(care)}）` : ''}</b> ${line}</div>${foeNotes(sel)}${steps}`;
     }
-    const def = byId(c.enemies, sel.enemyId);
-    const intent = intentLabel(c, sel);
-    const danger = sel.intent === 'bite' || sel.intent === 'grab';
-    const voice = enemyLine(state, c, sel);
-    const short = def.human ? '' : echoShort(sel);
-    const panel = document.createElement('div');
-    panel.className = `cb-panel card${sel.rage > 0 ? ' enraged' : ''}`;
-    panel.innerHTML = `<div class="cbp-art"></div><div class="cbp-info">
-        <div class="cbp-name">${esc(def.epithet ?? def.name + letterOf(c, cs, sel))}</div>${def.epithet ? `<div class="cbp-who">${esc(whoOf(c, cs, sel))}</div>` : ''}
-        <div class="cbp-hp">HP <b>${Math.max(0, sel.hp)}</b>/${def.hp}</div>
-        <span class="bar cbp-bar"><i style="width:${Math.max(0, (sel.hp / def.hp) * 100)}%"></i></span>
-        <div class="cbp-intent"><b>予兆：${esc(intent.sign)}</b><span class="${danger ? 'danger' : ''}">→ ${esc(intent.action)}${sel.intent === 'bite' && biteCount(c, cs, sel) > 1 ? `×${biteCount(c, cs, sel)}` : ''}</span></div>
-        ${bossGuarded(c, sel) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}
-        ${sel.rage || def.screamNoise ? `<div class="cbp-row">${sel.rage ? `<span class="bad hot">激昂 攻撃+${sel.rage}</span>` : ''}${def.screamNoise ? (sel.silenced ? '<span>叫べない</span>' : `<span class="bad">叫ぶ 騒音+${def.screamNoise}（狙って当てると止まる）</span>`) : ''}</div>` : ''}
-        ${threats(state, c, sel) ? `<div class="cbp-row"><span>おそれ：${esc(threats(state, c, sel))}</span></div>` : ''}
-        <div class="cbp-line${def.human ? '' : ' voice'}"></div>
-        ${
-          def.human
-            ? `<div class="cbp-echo-static">${esc(echoStatus(sel))}</div>`
-            : short
-              ? `<button type="button" class="cbp-echo" aria-expanded="${echoOpen}"><span>残響：${esc(short)}</span><span aria-hidden="true">${echoOpen ? '▲' : '▼'}</span></button>`
-              : ''
-        }
-        ${noiseHtml(cs.noise)}
-      </div>${short && echoOpen ? `<div class="cbp-echo-body">${echoDetail(sel)}</div>` : ''}`;
-    (panel.querySelector('.cbp-art') as HTMLElement).appendChild(enemyCanvas);
     const lineEl = panel.querySelector<HTMLElement>('.cbp-line');
     if (lineEl && def.human) lineEl.textContent = `「${voice.text}」`;
     else if (lineEl) showVoice(lineEl, `${sel.uid}:${cs.round}:${voice.kind}`, voice.text, voice.kind === 'rage' && sel.rage > 0);
@@ -1841,14 +1879,9 @@ export function mountGame(
   };
 
   // ---------------------------------------------------------------- 戦闘ログ
-  // 高さを決めた枠の中で送って読む。新しいターンが来たら、そのターンの頭が見えるところに合わせる。
-  // 予約・取り消しでは作り直さないので、読んでいた位置はそのまま。
+  // ターンの出来事は語りの欄で読むので、画面には置かない。「ログ」で、これまでの全部を大きく開く。
   let shownQueue = 0;
-  let logKey = '';
-  let logScroll = 0;
-  logEl.addEventListener('scroll', () => {
-    if (logEl.clientHeight > 0) logScroll = logEl.scrollTop;
-  });
+  let queueScroll = 0;
   const turnLabel = (cs: CombatState, round: number): string => (round > 0 ? `TURN ${String(round).padStart(2, '0')}` : cs.opening !== 'normal' ? OPENING_LABEL[cs.opening] : 'ENCOUNTER');
   const lineHtml = ({ side, text }: { side: Side; text: string }, i: number): string =>
     `<p class="${side}${isNote(text) ? ' note' : ''}" style="--i:${i}">${logParts(text).map((p) => (p.tone ? `<b class="${p.tone}">${esc(p.text)}</b>` : esc(p.text))).join('')}</p>`;
@@ -1863,19 +1896,6 @@ export function mountGame(
       )
       .join('');
   const lastTurnTop = (box: HTMLElement): number => box.querySelector<HTMLElement>('.cbl-turn:last-child')?.offsetTop ?? 0;
-  const renderLog = (cs: CombatState): void => {
-    const turns = combatTurns(cs);
-    const key = JSON.stringify([turns.length, turns[turns.length - 1]]);
-    if (key === logKey) {
-      if (logEl.scrollTop !== logScroll) logEl.scrollTop = logScroll; // ほかの画面から戻ったとき
-      return;
-    }
-    logKey = key;
-    logEl.innerHTML = turnsHtml(cs);
-    logEl.classList.toggle('fresh', !settings.fastText && settings.fx !== 'off');
-    logEl.scrollTop = lastTurnTop(logEl);
-    logScroll = logEl.scrollTop;
-  };
   /** 大きく開いた戦闘ログ（結果の画面からも開く） */
   let logOpener: string | null = null;
   const openLog = (): void => {
@@ -1896,7 +1916,7 @@ export function mountGame(
     releaseAll(screenEl);
     sfx.cancel();
     if (logOpener !== null) focusKey(logOpener);
-    else if (screenEl.dataset.view === 'combat') zoomBtn.focus({ preventScroll: true });
+    else if (screenEl.dataset.view === 'combat') cbStatusEl.querySelector<HTMLElement>('.cb-logbtn')?.focus({ preventScroll: true });
     else focusFirst();
   };
   /**
@@ -1941,7 +1961,7 @@ export function mountGame(
       if (shown < rows.length) tellTimer = window.setTimeout(tick, 650);
     };
     window.scrollTo(0, 0); // 敵の絵と名前が見えるところに合わせる
-    tellEl.style.top = `${Math.max(0, cbEnemiesEl.getBoundingClientRect().bottom + 4)}px`;
+    tellEl.style.top = `${Math.max(0, (cbEnemiesEl.lastElementChild?.getBoundingClientRect().bottom ?? 0) + 4)}px`;
     tellEl.hidden = false;
     holdOthers(screenEl, tellEl);
     if (settings.fastText || settings.fx === 'off') show(rows.length);
@@ -1954,8 +1974,6 @@ export function mountGame(
     };
     tellNext.focus({ preventScroll: true });
   };
-  const zoomBtn = q<HTMLButtonElement>('.cbl-zoom');
-  zoomBtn.addEventListener('click', openLog);
   q<HTMLButtonElement>('.clf-close').addEventListener('click', closeLog);
 
   /** 戦闘の結果：絵・描写・変わったこと */
@@ -1984,6 +2002,9 @@ export function mountGame(
     renderFoot([next, { label: '戦闘ログ', run: openLog }]); // 見た目は「次へ」が右（style.css）。キー操作では「次へ」が先
   };
 
+  /** 押せない理由（ボタンの2行目に入る長さにする） */
+  const whyNot = (reason: string | undefined): string => (reason === 'APが足りない' ? 'AP不足' : reason === '掴まれていてできない' ? '掴まれている' : (reason ?? ''));
+
   const renderCombat = (): void => {
     const cs = state.combat;
     if (!cs) return;
@@ -1992,26 +2013,24 @@ export function mountGame(
     if (target === null || !living.some((e) => e.uid === target)) target = living.find((e) => e.intent !== 'stunned')?.uid ?? living[0]?.uid ?? null;
     renderCombatHead();
     renderCombatStatus();
-    renderLog(cs);
+    screenEl.classList.toggle('answering', answering !== null);
 
     // 敵の欄（狙う相手の切り替えと、選んでいる敵のパネル）
     renderEnemyPanel(living);
 
-    // 行動予約（1つずつ×で消せる）
+    // 行動予約の帯：残りのAPと、予約した行動の札（押すと取り消す）。「ターン実行」といっしょに、いつも下に出す
     const used = queue.reduce((n, a) => n + actionAp(state, c, a.action), 0);
     const max = apMax(state, c);
+    const left = max - used;
     const qBox = document.createElement('div');
     qBox.className = 'queue card';
-    const left = max - used;
-    qBox.innerHTML = `<div class="q-head"><span class="q-title">行動予約</span><span class="q-left">残り <b>${left}</b>/${max} AP</span></div>
-      <span class="ap-bar" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span>${
-        queue.length ? '' : '<div class="q-empty">行動を選んで予約する</div>'
-      }`;
+    qBox.setAttribute('role', 'group');
+    qBox.setAttribute('aria-label', '行動予約');
+    qBox.innerHTML = `<div class="q-head"><span class="q-left">残り <b>${left}</b>/${max}AP</span><span class="ap-bar" aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span></div>`;
     const qList = document.createElement('div');
     qList.className = 'q-list';
+    if (!queue.length) qList.innerHTML = '<span class="q-empty">行動を選んで予約する</span>';
     queue.forEach((a, i) => {
-      const row = document.createElement('div');
-      row.className = 'q-row';
       const en = a.target !== undefined ? cs.enemies.find((x) => x.uid === a.target) : undefined;
       const name =
         a.action === 'answer'
@@ -2019,30 +2038,30 @@ export function mountGame(
           : a.action === 'ask' && a.companionId
             ? `${companionDef(c, a.companionId).name}に頼む`
             : ACTION_DEFS[a.action].label;
-      row.innerHTML = `<span>${i + 1}. ${esc(name)}${en && living.length > 1 ? `→${esc(whoOf(c, cs, en))}` : ''}<small>${actionAp(state, c, a.action)}AP</small></span>`;
       const x = document.createElement('button');
       x.type = 'button';
-      x.className = 'q-del';
-      x.textContent = '×';
+      x.className = 'q-chip';
       x.setAttribute('aria-label', `${name}を取り消す`);
+      x.innerHTML = `<span>${i + 1} ${esc(name)}${en && living.length > 1 ? `→${esc(whoOf(c, cs, en))}` : ''}<b>×</b></span>`;
       x.addEventListener('click', () => {
         queue.splice(i, 1);
         sfx.cancel();
         render();
       });
-      row.appendChild(x);
-      qList.appendChild(row);
+      qList.appendChild(x);
     });
-    if (queue.length) qBox.appendChild(qList);
+    qBox.appendChild(qList);
     const grew = queue.length > shownQueue;
     shownQueue = queue.length;
-    const listTop = cbQueueEl.querySelector('.q-list')?.scrollTop ?? 0;
-    cbQueueEl.replaceChildren(qBox);
-    // 予約を足したら、足した行が見えるところまで送る
-    if (queue.length) qList.scrollTop = grew ? qList.scrollHeight : listTop;
+    const showQueue = (): void => {
+      footEl.prepend(qBox);
+      // 予約を足したら、足した札が見えるところまで送る
+      qList.scrollLeft = grew ? qList.scrollWidth : queueScroll;
+    };
 
     if (answering !== null) {
       renderAnswer();
+      showQueue();
       return;
     }
     const order: CombatActionId[] = ['attack', 'strong', 'push', 'guard', 'aim', 'flee', 'shake', 'talk', 'observe', 'answer', 'heal', 'eat', 'throw', 'ask', 'decoy'];
@@ -2072,7 +2091,7 @@ export function mountGame(
           const dish = byId(c.items, iid);
           (ck.ok && lowHp && dish.use?.hp ? main : more).push({
             label: `${dish.name}を食べる`,
-            sub: ck.ok ? byId(c.recipes, `r_${iid.slice(2)}`).description.replace(/。$/, '') : (ck.reason ?? ''),
+            sub: ck.ok ? byId(c.recipes, `r_${iid.slice(2)}`).description.replace(/。$/, '') : whyNot(ck.reason),
             ap: actionAp(state, c, 'eat'),
             disabled: !ck.ok,
             run: () => {
@@ -2098,7 +2117,7 @@ export function mountGame(
           const odds = req.biteChance > 0 ? `成功${askPercent(st)}%・噛まれる${Math.round(req.biteChance * 100)}%` : `成功${askPercent(st)}%`;
           more.push({
             label: `${cdef.name}に頼む（${req.short}）`,
-            sub: ck.ok ? odds : (ck.reason ?? ''),
+            sub: ck.ok ? odds : whyNot(ck.reason),
             ap: actionAp(state, c, 'ask'),
             disabled: !ck.ok,
             run: () => {
@@ -2112,7 +2131,7 @@ export function mountGame(
       if (id === 'flee' && cs.bossFight) continue;
       const cmd: Cmd = {
         label: def.label,
-        sub: check.ok ? (id === 'attack' || id === 'strong' ? weaponRange(state, c, id === 'strong').join('〜') : ACTION_KIND[id]) : (check.reason ?? ''),
+        sub: check.ok ? (id === 'attack' || id === 'strong' ? weaponRange(state, c, id === 'strong').join('〜') : ACTION_KIND[id]) : whyNot(check.reason),
         ap: actionAp(state, c, id),
         disabled: !check.ok,
         run: () => {
@@ -2133,22 +2152,17 @@ export function mountGame(
         (check.ok && (id === 'talk' || id === 'observe' || id === 'answer' || (id === 'heal' && lowHp) || (id === 'throw' && living.length > 1)));
       (BASIC.includes(id) || important ? main : more).push(cmd);
     }
-    const cmds = [...main];
-    if (more.length) {
-      const names = [...new Set(more.map((m) => m.label.replace(/（.*$/, '')))].join('・');
-      cmds.push({
-        label: combatMore ? 'ほかの行動を閉じる ▲' : `ほかの行動 ▼（${more.length}）`,
-        sub: combatMore ? '' : names,
-        wide: true,
-        toggle: combatMore,
-        run: () => {
-          combatMore = !combatMore;
-          render();
-        },
-      });
-      if (combatMore) cmds.push(...more);
-    }
+    // 「その他」は、同じ場所で中身を入れかえる（画面の高さが変わらないように）。1つ予約すると、もとに戻る
+    if (!more.length) combatMore = false;
+    const flip = (to: boolean) => (): void => {
+      combatMore = to;
+      render();
+    };
+    const cmds: Cmd[] = combatMore
+      ? [...more.map((m) => ({ ...m, run: () => ((combatMore = false), m.run()) })), { label: 'もどる', sub: '攻撃・守りへ', key: 'more', toggle: true, run: flip(false) }]
+      : [...main, ...(more.length ? [{ label: 'その他 ▼', sub: state.companions.some((x) => x.status === 'with') ? '道具・仲間など' : '道具など', key: 'more', toggle: false, run: flip(true) }] : [])];
     renderCmds(cmds, 'grid3');
+    cmdsEl.style.setProperty('--rows', String(Math.ceil((main.length + (more.length ? 1 : 0)) / 3)));
     renderFoot([
       {
         label: '全取消',
@@ -2170,6 +2184,7 @@ export function mountGame(
         },
       },
     ]);
+    showQueue();
   };
 
   /** 残響に応える：応え方を順番に選ぶ（お祓い型） */
@@ -2195,25 +2210,40 @@ export function mountGame(
     });
     const box = document.createElement('div');
     box.className = 'answer-box card';
-    box.innerHTML = `<div>${esc(def.narration.who)}に応える（必要 ${actionAp(state, c, 'answer')}AP）</div><div class="answer-note">間違えると激昂する</div><div class="answer-steps"></div>`;
+    box.innerHTML = `<div>${esc(def.narration.who)}に応える<span class="answer-note">（間違えると激昂する）</span></div><div class="answer-steps"></div>`;
     (box.querySelector('.answer-steps') as HTMLElement).textContent = steps.join('　');
     infoEl.appendChild(box);
     const full = seq.length >= en.answer.length;
     const cmds: Cmd[] = [];
-    if (!full) ans.options.forEach((opt, i) => cmds.push({ label: opt, sub: `${seq.length + 1}手目`, run: () => ((answering = [...seq, i]), render()) }));
-    cmds.push({ label: '1手戻す', disabled: seq.length <= known, run: () => ((answering = seq.slice(0, -1)), render()) });
-    cmds.push({
-      label: `この順で応える（${actionAp(state, c, 'answer')}AP）`,
-      primary: true,
-      disabled: !full || !canReserve(state, c, queue, { action: 'answer', target: en.uid, sequence: seq }).ok,
-      run: () => {
-        queue.push({ action: 'answer', target: en.uid, sequence: seq });
-        answering = null;
-        render();
-      },
-    });
-    cmds.push({ label: 'やめる', run: () => ((answering = null), render()) });
+    if (!full)
+      ans.options.forEach((opt, i) =>
+        cmds.push({
+          label: opt,
+          sub: `${seq.length + 1}手目`,
+          run: () => {
+            answering = [...seq, i];
+            render();
+            if (answering.length >= en.answer.length) focusKey('answer-go');
+          },
+        }),
+      );
     renderCmds(cmds);
+    // 決める・戻すは、ふだんの「ターン実行」と同じ場所に出す（見た目は「この順で応える」が右。style.css）
+    renderFoot([
+      {
+        label: `この順で応える（${actionAp(state, c, 'answer')}AP）`,
+        key: 'answer-go',
+        primary: true,
+        disabled: !full || !canReserve(state, c, queue, { action: 'answer', target: en.uid, sequence: seq }).ok,
+        run: () => {
+          queue.push({ action: 'answer', target: en.uid, sequence: seq });
+          answering = null;
+          render();
+        },
+      },
+      { label: '1手戻す', disabled: seq.length <= known, run: () => ((answering = seq.slice(0, -1)), render()) },
+      { label: 'やめる', run: () => ((answering = null), render()) },
+    ]);
   };
 
   /** 結末の文の、読んでいるところ。全部読むと、文が記録の表に入れかわる（文と数字は同時に出さない。GDD C71） */
@@ -3143,12 +3173,12 @@ export function mountGame(
     // 同じ画面にいる間は、コマンド欄の高さを縮めない。
     // 縮むとページの下端が上がって、画面が勝手に上へ動いてしまうため。
     const key = screenKey();
-    // （タイルの画面は1画面に収まるので、いらない）
-    keptHeight = key === keptKey && !tiled() ? Math.max(keptHeight, cmdWin.offsetHeight) : 0;
+    // （タイルの画面と戦闘は1画面に収まるので、いらない）
+    keptHeight = key === keptKey && !tiled() && screenEl.dataset.view !== 'combat' ? Math.max(keptHeight, cmdWin.offsetHeight) : 0;
     cmdWin.style.minHeight = keptHeight > 0 ? `${keptHeight}px` : '';
     renderInner();
     const keyAfter = screenKey();
-    if (keyAfter !== key || tiled()) {
+    if (keyAfter !== key || tiled() || screenEl.dataset.view === 'combat') {
       keptHeight = 0;
       cmdWin.style.minHeight = '';
     }
@@ -3193,15 +3223,14 @@ export function mountGame(
     rightEl.textContent = view === 'after' ? `TURN ${String(state.combat?.round ?? 0).padStart(2, '0')}` : state.phase === 'combat' || state.phase === 'result' ? '' : shownPeriod();
     renderQuestMark();
     cmdWin.classList.toggle('shaken', shaken(state) > 0 && settings.fx !== 'off' && settings.shake);
+    queueScroll = footEl.querySelector('.q-list')?.scrollLeft ?? 0;
     footEl.innerHTML = '';
     if (view !== 'combat') {
       cbHeadEl.innerHTML = '';
       cbEnemiesEl.innerHTML = '';
       cbStatusEl.innerHTML = '';
-      cbQueueEl.innerHTML = '';
       shownQueue = 0;
     }
-    if (state.phase !== 'combat') logKey = '';
     mapHeadEl.innerHTML = '';
     roomTabsEl.innerHTML = '';
     // 話を読む・選ぶ画面は、どれも同じ並びで1画面に収める（一覧を見せる画面だけは、縦に長くてよい）
@@ -3326,8 +3355,6 @@ export function mountGame(
       openLog();
       return;
     }
-    // 戦闘ログの枠を選んでいるあいだの上下は、ログを送る
-    if (document.activeElement === logEl && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return;
     // 戦闘：Q・Eで狙う相手を切り替える（敵が複数のとき）。残響の詳しい欄はRで開く・閉じる
     if (screenEl.dataset.view === 'combat' && state.combat && !state.combat.over && answering === null && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const k = e.key.toLowerCase();
@@ -3462,7 +3489,10 @@ export function mountGame(
           picked = null;
           render();
         } else if (panel) openPanel(null);
-        else if (state.phase === 'combat' && queue.length) {
+        else if (state.phase === 'combat' && combatMore) {
+          combatMore = false;
+          render();
+        } else if (state.phase === 'combat' && queue.length) {
           queue.pop();
           render();
         }

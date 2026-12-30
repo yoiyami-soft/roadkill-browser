@@ -461,11 +461,6 @@ body {
   font-size: 1.2em;
   color: var(--paper);
 }
-.queue {
-  margin-top: 4px;
-  color: var(--dim);
-}
-
 /* ---- キャラ選択 ---- */
 .select-title {
   margin: 8px 0 0;
@@ -1167,30 +1162,9 @@ button.chip.meal:focus-visible {
 .ap-bar i.on {
   background: var(--ink);
 }
-.queue {
-  margin-top: 8px;
-  padding: 8px 10px;
-}
-.q-head {
-  margin-bottom: 4px;
-}
 .q-empty {
   color: var(--dim);
   font-size: 0.9em;
-}
-.q-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 32px;
-}
-.q-del {
-  all: unset;
-  cursor: pointer;
-  min-width: 36px;
-  min-height: 32px;
-  text-align: center;
-  font-size: 18px;
 }
 .answer-box {
   border-style: dashed;
@@ -1408,7 +1382,6 @@ button.chip.meal:focus-visible {
 .cb-head,
 .cb-enemies,
 .cb-status,
-.cb-mid,
 .map-head {
   display: none;
 }
@@ -1416,32 +1389,45 @@ button.chip.meal:focus-visible {
   display: none;
 }
 
-/* ---- 戦闘専用 ---- */
+/* ---- 戦闘専用（GDD C118）：1画面に収める。余った高さは、敵の絵が使う ---- */
 .game-screen[data-view='combat'] {
   gap: 6px;
-  /* 下のタブ（56px）と、ターン実行の操作領域のぶん */
-  padding-bottom: calc(132px + env(safe-area-inset-bottom));
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: 6px;
+  /* 下のタブ（56px）と、行動予約・ターン実行の帯のぶん */
+  padding-bottom: calc(198px + env(safe-area-inset-bottom));
+}
+.game-screen[data-view='combat'] > * {
+  flex: none;
 }
 .game-screen[data-view='combat'] .hud,
-.game-screen[data-view='combat'] .scene-head {
+.game-screen[data-view='combat'] .scene-card,
+.game-screen[data-view='combat'] .text-window {
   display: none;
 }
-.game-screen[data-view='combat'] .cb-head {
-  display: block;
-  padding: 6px 10px 8px;
+.game-screen[data-view='combat'] .cmd-window {
+  padding: 0;
 }
-.cb-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  border-bottom: 2px solid var(--ink);
-  padding-bottom: 2px;
-  margin-bottom: 4px;
-  font-size: clamp(12px, 3.3vw, 14px);
+/* 上の欄：ターンと、体力・精神・絶望を1行に */
+.game-screen[data-view='combat'] .cb-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
 }
 .cb-turn {
-  font-size: clamp(16px, 4.4vw, 19px);
+  padding-right: 10px;
+  border-right: 1px solid var(--ink);
+  text-align: center;
+  font-size: clamp(15px, 4.2vw, 18px);
+  line-height: 1.1;
   font-weight: 700;
+}
+.cb-turn small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
 }
 .cb-vitals {
   display: grid;
@@ -1451,109 +1437,221 @@ button.chip.meal:focus-visible {
 .cb-vitals .bar-row {
   font-size: clamp(11px, 3.1vw, 14px);
 }
-.game-screen[data-view='combat'] .scene-card {
-  display: none;
-}
-/* ---- 敵の欄：狙う相手の切り替え（複数のとき）と、絵と情報を1枚にしたパネル ---- */
+/* 敵の欄は枠を作らず、中の絵とくわしい欄を、そのまま画面の並びに入れる */
 .game-screen[data-view='combat'] .cb-enemies {
+  display: contents;
+}
+.foe-art,
+.cbp-art {
+  position: relative;
+  overflow: hidden;
+  background: var(--g0);
+}
+/* 絵は欄いっぱいに広げる。はみ出す分は、顔が残るように下と左右を切る */
+.foe-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+/* ---- 敵が2体から：横に並べて、絵を押して狙う ---- */
+.cb-stage {
+  flex: 1 1 auto !important;
   display: grid;
-  gap: 6px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  max-height: 320px;
 }
-.cb-enemies:empty {
-  display: none !important;
-}
-.cb-targets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.cb-target {
+.cb-foe {
   all: unset;
   box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1 1 0;
+  display: grid;
+  grid-template-rows: minmax(76px, 1fr) auto;
   min-width: 0;
-  min-height: 44px;
-  padding: 0 10px;
   border: 2px solid var(--ink);
-  border-radius: 0;
   background: var(--card);
   color: var(--ink);
   font-family: var(--font);
-  font-size: clamp(13px, 3.8vw, 16px);
-  line-height: 1.2;
   cursor: pointer;
 }
-.cb-target:hover {
-  background: var(--g0);
-}
-.cb-target:focus-visible {
+.cb-foe:focus-visible {
   outline: 2px dashed var(--ink);
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
 /* 選んでいる相手：黒い二重の枠（装備画面と同じ） */
-.cb-target.selected {
-  border-width: 3px;
+.cb-foe.selected {
   box-shadow:
-    0 0 0 2px var(--bg),
-    0 0 0 5px var(--ink);
+    0 0 0 1px var(--bg),
+    0 0 0 4px var(--ink);
 }
-.ct-name {
+.foe-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 2px 6px;
+  background: var(--ink);
+  color: var(--g0);
+  font-size: clamp(12px, 3.5vw, 15px);
+  line-height: 1.35;
   font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-.cbp-intent .danger {
-  color: var(--accent);
+.cb-foe.selected .foe-name {
+  background: var(--g0);
+  color: var(--ink);
 }
-.cb-panel.card {
+.foe-tags {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  gap: 2px;
+}
+.foe-tags span {
+  padding: 1px 5px;
+  background: var(--g0);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.foe-tags .hot {
+  background: var(--red);
+  color: var(--g0);
+}
+.foe-body {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 4px;
+  padding: 5px 6px 6px;
+  border-top: 2px solid var(--ink);
+}
+.foe-hp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  font-size: clamp(12px, 3.4vw, 14px);
+  line-height: 1.2;
+}
+.foe-hp .bar {
+  display: block;
+  height: 9px;
+  margin: 0;
+}
+.foe-hp b {
+  font-size: 1.2em;
+}
+.foe-hp small {
+  font-size: 1em;
+}
+.foe-next {
+  justify-self: start;
+  font-size: clamp(12px, 3.5vw, 15px);
+  line-height: 1.35;
+  font-weight: 700;
+}
+.foe-next.danger {
+  padding: 0 5px;
+  background: var(--ink);
+  color: var(--g0);
+}
+.cb-stage.n3 .foe-hp small,
+.cb-stage.n4 .foe-hp small {
+  display: none;
+}
+.cb-stage.n3,
+.cb-stage.n4 {
+  gap: 7px;
+}
+@media (max-width: 599px) {
+  .cb-stage.n3 .foe-next,
+  .cb-stage.n4 .foe-next {
+    font-size: 12px;
+  }
+  .cb-stage.n3 .foe-next.danger,
+  .cb-stage.n4 .foe-next.danger {
+    padding: 0 3px;
+  }
+  .cb-stage.n4 .foe-body {
+    padding: 4px;
+  }
+}
+/* 次の動きの前の矢印（せまい欄では、反転した札に付けない） */
+.cb-stage.n2 .foe-next::before,
+.cb-stage.n3 .foe-next:not(.danger)::before,
+.cb-stage.n4 .foe-next:not(.danger)::before {
+  content: '→';
+}
+/* 選んだ1体のくわしい欄 */
+.cb-detail.card {
+  margin: 0;
+  padding: 3px 9px 5px;
+  font-size: clamp(12px, 3.4vw, 14px);
+  line-height: 1.4;
+}
+.cbd-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+/* 次の動きの様子と台詞：いつも2行分を空ける（相手を替えても、下のボタンが動かないように） */
+.cbd-line {
+  min-height: 2.8em;
+}
+.cbd-sign {
+  margin-right: 0.3em;
+}
+/* ---- 敵が1体：左に絵、右に情報 ---- */
+.cb-panel.card {
+  flex: 1 1 auto !important;
+  display: grid;
+  grid-template-columns: clamp(118px, 41%, 230px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 190px;
+  max-height: 340px;
+  margin: 0;
   padding: 0;
   overflow: hidden;
 }
+.cb-panel.card.open {
+  max-height: none;
+}
 .cbp-art {
   border-right: 2px solid var(--ink);
-  /* 絵の紙の色（INK.paper）と同じにして、絵の上の余白とつなげる */
-  background: var(--g0);
-  display: grid;
-  place-items: center;
-}
-/* 256×384の絵を半分（2:3のまま）。スマホの2倍の画面では元の画素のまま映る */
-.cbp-canvas {
-  display: block;
-  width: 128px;
-  height: 192px;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
 }
 .cbp-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
-  padding: 6px 10px 6px;
+  padding: 7px 10px 4px;
   font-size: clamp(12px, 3.4vw, 14px);
   line-height: 1.35;
 }
 .cbp-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
   font-size: clamp(16px, 4.8vw, 20px);
   font-weight: 700;
   line-height: 1.2;
 }
-.cbp-hp {
-  text-align: right;
-  font-size: clamp(12px, 3.4vw, 14px);
+.cb-detail .cbp-name {
+  font-size: clamp(15px, 4.2vw, 18px);
 }
-.cbp-hp b {
-  font-size: 1.3em;
-}
-.cbp-info .cbp-bar {
-  height: 9px;
-  margin: 0 0 2px;
+.chip.boss {
+  padding: 1px 6px;
+  background: var(--ink);
+  color: var(--g0);
+  font-size: 12px;
+  line-height: 1.3;
 }
 .cbp-intent b {
   display: block;
@@ -1567,24 +1665,20 @@ button.chip.meal:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 0 8px;
-  font-size: 0.92em;
-}
-.cbp-row .bad {
-  color: var(--accent);
 }
 .cbp-line {
   color: var(--dim);
-  font-size: 0.92em;
 }
-/* エコーズの台詞：いつも2行分を空ける。行は「……」のところで変える */
+/* エコーズの台詞：1体の欄では、いつも2行分を空ける。行は「……」のところで変える */
+.cb-panel .cbp-line.voice {
+  min-height: 2.7em;
+}
 .cbp-line.voice {
   color: inherit;
-  min-height: 2.7em;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.cbp-line.voice,
-.cb-log {
+.cbp-line.voice {
   font-family: var(--font);
 }
 .voice .hot {
@@ -1617,15 +1711,26 @@ button.chip.meal:focus-visible {
   justify-content: space-between;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
-  margin-top: 2px;
+  position: relative;
+  min-height: 32px;
+  margin-top: auto;
   padding: 0 2px;
   border-top: 1px solid var(--ink);
-  border-bottom: 1px solid var(--ink);
   font-family: var(--font);
-  font-size: 0.92em;
   color: var(--ink);
   cursor: pointer;
+}
+/* 押せる範囲は44px以上 */
+.cbp-echo::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px -6px;
+}
+.cb-detail .cbp-echo {
+  flex: none;
+  min-height: 28px;
+  margin: 0;
+  border: 0;
 }
 .cbp-echo:hover {
   background: var(--g0);
@@ -1638,6 +1743,7 @@ button.chip.meal:focus-visible {
 .cbp-echo-body {
   grid-column: 1 / -1;
   border-top: 2px solid var(--ink);
+  background: var(--card);
   font-size: clamp(12px, 3.5vw, 15px);
   line-height: 1.45;
 }
@@ -1663,30 +1769,34 @@ button.chip.meal:focus-visible {
   color: var(--dim);
 }
 .cbp-echo-static {
-  margin-top: 2px;
-  padding: 4px 2px;
+  margin-top: auto;
+  padding: 6px 2px 4px;
   border-top: 1px solid var(--ink);
-  font-size: 0.92em;
 }
-/* 騒音は戦闘全体の値（どの敵を選んでも同じ） */
+.cb-detail .cbp-echo-static {
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  text-align: right;
+}
+/* 騒音は戦闘全体の値なので、敵の欄ではなく、状態と同じ行に置く */
 .cbp-noise {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
-  margin-top: auto;
-  padding-top: 4px;
+  justify-content: flex-end;
+  gap: 2px 6px;
 }
 .cbp-noise-label {
   font-weight: 700;
-  font-size: clamp(13px, 3.8vw, 16px);
+  font-size: clamp(12px, 3.4vw, 15px);
 }
 .noise-boxes {
   display: flex;
-  gap: 2px;
+  gap: 1px;
 }
 .noise-boxes i {
-  width: 9px;
+  width: 8px;
   height: 11px;
   border: 1px solid var(--ink);
   box-sizing: border-box;
@@ -1702,13 +1812,42 @@ button.chip.meal:focus-visible {
   color: var(--accent);
   font-size: 0.9em;
 }
-.game-screen[data-view='combat'] .cb-status:empty {
-  display: none;
-}
 .game-screen[data-view='combat'] .cb-status {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
+}
+.cb-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.cb-logbtn {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  min-height: 28px;
+  padding: 0 11px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  cursor: pointer;
+}
+/* 押せる範囲は44px以上 */
+.cb-logbtn::after {
+  content: '';
+  position: absolute;
+  inset: -14px -6px -8px;
+}
+.cb-logbtn:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
 }
 .cb-status .chip {
   display: inline-flex;
@@ -1720,58 +1859,65 @@ button.chip.meal:focus-visible {
 .cb-status .chip.alert {
   background: var(--accent);
 }
-.game-screen[data-view='combat'] .cmd-window {
-  padding: 0;
-}
-/* 行動予約 */
+/* 行動予約の帯：ターン実行のすぐ上。残りのAPと、予約した行動の札 */
 .queue.card {
   margin: 0;
-  padding: 6px 10px;
+}
+.cmd-foot .queue.card {
+  margin-bottom: 6px;
+  padding: 5px 8px 0;
+  border: 2px solid var(--ink);
 }
 .q-head {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0 8px;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-  font-size: clamp(12px, 3.3vw, 14px);
-}
-.q-head b {
-  font-size: 1.3em;
-}
-.q-head > span:last-child {
-  margin-left: auto;
+  font-size: 13px;
+  line-height: 18px;
   white-space: nowrap;
 }
+.q-head b {
+  font-size: 17px;
+}
+.q-head .ap-bar {
+  flex: 1;
+  margin: 0;
+}
+/* 札は1行に並べ、入りきらない分は横に送る（帯の高さを変えない） */
 .q-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 4px;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  margin-top: -5px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.queue .q-row {
-  justify-content: flex-start;
-  gap: 0;
-  min-height: 44px;
-  padding-left: 8px;
-  border: 1px solid var(--ink);
-  border-radius: 0;
-  background: var(--g0);
-  font-size: clamp(12px, 3.4vw, 15px);
-}
-.q-row small {
-  margin-left: 4px;
-  color: var(--dim);
-}
-.queue .q-del {
-  min-width: 40px;
-  min-height: 44px;
+.q-chip {
+  all: unset;
+  flex: none;
   display: grid;
-  place-items: center;
+  align-items: center;
+  min-width: 44px;
+  height: 44px;
+  font-family: var(--font);
+  font-size: 13px;
+  cursor: pointer;
 }
-.queue .q-del:focus-visible {
-  outline: 2px solid var(--ink);
+.q-chip > span {
+  padding: 5px 9px;
+  background: var(--ink);
+  color: var(--g0);
+  line-height: 18px;
+  white-space: nowrap;
+}
+.q-chip b {
+  margin-left: 8px;
+}
+.q-chip:focus-visible > span {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
 }
 /* 戦闘のコマンド：3列。APは2行目の頭に太字で */
 .cmds.grid3 {
@@ -1781,9 +1927,14 @@ button.chip.meal:focus-visible {
 .cmd.wide {
   grid-column: 1 / -1;
 }
+.game-screen[data-view='combat'] .cmds.grid3 {
+  align-content: start;
+  /* 「その他」と入れかえても、高さを変えない（--rows は、ふだんの行動の段の数） */
+  min-height: calc(var(--rows, 3) * 54px - 6px);
+}
 .cmds.grid3 .cmd {
-  padding: 4px 6px;
-  min-height: 52px;
+  padding: 3px 6px;
+  min-height: 48px;
   font-size: clamp(13px, 3.7vw, 16px);
   line-height: 1.25;
 }
@@ -2766,34 +2917,9 @@ span.detail-icon.empty-icon {
 }
 
 /* ---- 戦闘の行動予約：残りAPとAPのゲージ（上の欄から移した） ---- */
-.queue .q-title {
-  font-size: clamp(14px, 4vw, 17px);
-  font-weight: 700;
-}
-.queue .q-left b {
-  font-size: 1.5em;
-}
-.queue .ap-bar {
-  margin: 4px 0 2px;
-  padding-top: 4px;
-  border-top: 2px solid var(--ink);
-}
-.queue .q-empty {
-  font-size: clamp(11px, 3.1vw, 13px);
-}
 @media (max-width: 359px) {
-  .cbp-canvas {
-    width: 104px;
-    height: 156px;
-  }
   .cbp-info {
     padding: 4px 6px;
-  }
-}
-@media (min-width: 600px) {
-  .cbp-canvas {
-    width: 192px;
-    height: 288px;
   }
 }
 
@@ -3006,84 +3132,8 @@ span.detail-icon.empty-icon {
 }
 
 /* =================================================================
-   戦闘：行動予約（左）と戦闘ログ（右）の2列、大きく開いたログ、戦闘の結果
+   大きく開いた戦闘ログ、戦闘の結果
    ================================================================= */
-.game-screen[data-view='combat'] .text-window {
-  display: none;
-}
-.game-screen[data-view='combat'] .cb-mid {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 6px;
-  height: 184px;
-}
-.cb-queue {
-  min-width: 0;
-  min-height: 0;
-}
-.cb-queue .queue.card {
-  box-sizing: border-box;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  padding: 5px 8px 6px;
-}
-.cb-queue .q-head {
-  align-items: baseline;
-}
-.cb-queue .q-left {
-  font-size: clamp(11px, 3vw, 14px);
-}
-.cb-queue .q-left b {
-  font-size: 1.35em;
-}
-.cb-queue .q-list {
-  flex: 1;
-  min-height: 0;
-  flex-wrap: nowrap;
-  flex-direction: column;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  position: relative;
-}
-.cb-queue .q-row {
-  flex: none;
-  justify-content: space-between;
-  padding-left: 6px;
-  line-height: 1.2;
-  font-size: clamp(12px, 3.2vw, 15px);
-}
-.cb-queue .q-row > span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.cb-queue .q-row small {
-  white-space: nowrap;
-}
-.cb-log.card {
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.cbl-head {
-  flex: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 28px;
-  padding-left: 8px;
-  border-bottom: 2px solid var(--ink);
-}
-.cbl-title {
-  font-size: clamp(13px, 3.6vw, 16px);
-  font-weight: 700;
-}
-.cbl-zoom,
 .clf-close {
   all: unset;
   box-sizing: border-box;
@@ -3092,30 +3142,13 @@ span.detail-icon.empty-icon {
   font-family: var(--font);
   color: var(--ink);
 }
-.cbl-zoom {
-  height: 28px;
-  padding: 0 12px;
-  display: grid;
-  place-items: center;
-  border-left: 2px solid var(--ink);
-  font-size: clamp(12px, 3.3vw, 14px);
-}
-/* 押せる範囲は44px以上（下へ広げる） */
-.cbl-zoom::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 -18px -4px;
-}
-.cbl-zoom:hover,
 .clf-close:hover {
   background: var(--g0);
 }
-.cbl-zoom:focus-visible,
 .clf-close:focus-visible {
   outline: 2px dashed var(--ink);
   outline-offset: -4px;
 }
-.cbl-body,
 .clf-body {
   position: relative;
   flex: 1;
@@ -3123,24 +3156,12 @@ span.detail-icon.empty-icon {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.cbl-body {
-  font-size: clamp(12px, 3.2vw, 15px);
-  line-height: 1.45;
-}
-.cbl-body:focus-visible {
-  outline: 2px dashed var(--ink);
-  outline-offset: -4px;
-}
 .clf-body:focus-visible {
   outline: none;
 }
 .cbl-turn {
   box-sizing: border-box;
   padding: 3px 8px 6px;
-}
-/* 最新のターンの頭を、いつも枠のいちばん上に合わせられるように */
-.cbl-turn:last-child {
-  min-height: 100%;
 }
 .cbl-turn + .cbl-turn {
   border-top: 1px dashed var(--ink);
@@ -3168,35 +3189,6 @@ span.detail-icon.empty-icon {
 }
 .cbl-turn b.hurt {
   color: var(--accent);
-}
-.cbl-body.fresh .cbl-turn:last-child p {
-  animation: cbl-line 1ms steps(1) both;
-  animation-delay: calc(var(--i) * 110ms);
-}
-@keyframes cbl-line {
-  from {
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cbl-body.fresh .cbl-turn:last-child p {
-    animation: none;
-  }
-}
-/* とても狭い画面では上下に並べる（ログが上、予約が下） */
-@media (max-width: 359px) {
-  .game-screen[data-view='combat'] .cb-mid {
-    display: flex;
-    flex-direction: column-reverse;
-    height: auto;
-  }
-  .cb-log.card {
-    height: 96px;
-  }
-  .cb-queue .q-list {
-    flex-flow: row wrap;
-    overflow: visible;
-  }
 }
 /* 自分の行は左に線、相手の行は右に寄せて下地と線（B案）。激昂した相手だけ赤 */
 .cbl-turn p.me,
@@ -3379,8 +3371,96 @@ span.detail-icon.empty-icon {
 
 /* ---- 残響に応える ---- */
 .answer-note {
-  margin-top: 2px;
   font-size: 0.92em;
+}
+.game-screen[data-view='combat'].answering .cb-status {
+  display: none;
+}
+.game-screen[data-view='combat'] .answer-box {
+  margin: 0 0 6px;
+  padding: 5px 9px;
+}
+.game-screen[data-view='combat'].answering .foot-cmds {
+  grid-template-columns: auto auto minmax(0, 1fr);
+}
+.answering .foot-cmds .cmd:not(.primary) .cmd-label {
+  white-space: nowrap;
+}
+.game-screen[data-view='combat'].answering .cmds .cmd {
+  min-height: 46px;
+  padding: 3px 8px;
+}
+.answering .foot-cmds .cmd.primary {
+  order: 1;
+}
+@media (min-width: 600px) {
+  .game-screen[data-view='combat'] {
+    padding-bottom: calc(202px + env(safe-area-inset-bottom));
+  }
+}
+/* 背の低い画面：すき間をつめて、行動のボタンまで見えるようにする */
+@media (max-height: 700px) {
+  .game-screen[data-view='combat'] {
+    gap: 4px;
+    padding-top: 4px;
+    padding-bottom: calc(193px + env(safe-area-inset-bottom));
+  }
+  .game-screen[data-view='combat'] .cmd-foot {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .cmd-foot .queue.card {
+    margin-bottom: 5px;
+  }
+  .cb-panel.card {
+    grid-template-columns: clamp(104px, 34%, 230px) minmax(0, 1fr);
+    min-height: 170px;
+  }
+}
+/* とても背の低い画面：予約の帯を1行にする（残りの数と札だけ） */
+@media (max-height: 600px) {
+  .game-screen[data-view='combat'] {
+    padding-bottom: calc(156px + env(safe-area-inset-bottom));
+  }
+  .cmd-foot .queue.card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+    padding: 0 8px;
+  }
+  .cmd-foot .queue .ap-bar {
+    display: none;
+  }
+  .cmd-foot .queue .q-list {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+  .game-screen[data-view='combat'] .foot-cmds .cmd {
+    min-height: 46px;
+  }
+  .cb-foe {
+    grid-template-rows: minmax(56px, 1fr) auto;
+  }
+  .foe-body {
+    padding: 3px 5px 4px;
+    gap: 2px;
+  }
+}
+@media (max-width: 359px) {
+  .noise-boxes i {
+    width: 6px;
+  }
+  .cb-side {
+    gap: 5px;
+  }
+  .cb-logbtn {
+    padding: 0 7px;
+  }
+  .cb-status .chip {
+    padding: 0 5px;
+  }
 }
 
 /* ---- 戦闘の結果 ---- */
@@ -3477,22 +3557,18 @@ span.detail-icon.empty-icon {
    ================================================================= */
 /* ---- 二重線の枠（中の文が送られても、線に重ならない） ---- */
 .hud.card,
-.cb-head.card,
 .map-head.card,
 .text-window.card,
-.queue.card,
 .window {
   border: 6px double var(--g3);
   outline: none;
 }
 .hud.card,
-.cb-head.card,
-.map-head.card,
-.queue.card {
+.map-head.card {
   padding: 4px 6px;
 }
-.queue.card {
-  padding: 2px 5px;
+.cb-head.card {
+  padding: 4px 8px 6px;
 }
 .text-window.card {
   padding: 6px 10px;
@@ -3605,10 +3681,14 @@ span.detail-icon.empty-icon {
 }
 
 /* ---- 赤：異常なときだけ ---- */
+.cb-foe.enraged,
+.cb-foe.enraged .foe-body,
+.cb-detail.enraged,
 .cb-panel.enraged,
 .cb-panel.enraged .cbp-art {
   border-color: var(--red);
 }
+.cb-detail.enraged .cbd-sign,
 .cb-panel.enraged .cbp-intent b,
 .voice .hot {
   color: var(--red);
