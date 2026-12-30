@@ -70,6 +70,15 @@ function migrate(raw: Record<string, unknown>): Record<string, unknown> {
     if (!isObj(run)) return data;
     data = { ...data, schemaVersion: 6, contentVersion: 6, run: { ...foodToMaterials(run), contentVersion: 6 } };
   }
+  // 形6・データ6 → 形7・データ7：レベルと経験値をなくした（GDD C128）。取った特性と上げた能力値は残し、選んでいないレベルアップは特性の選択に替える
+  if (data['schemaVersion'] === 6 && data['contentVersion'] === 6) {
+    const run = data['run'];
+    if (!isObj(run) || !isObj(run['player'])) return data;
+    const { level: _l, xp: _x, pendingLevelUps: pending, levelTraits: perks, ...rest } = run['player'];
+    const parts = Array.isArray(run['parts']) ? run['parts'].length : 0;
+    const pendingPerks = Array.from({ length: isNum(pending) ? pending : 0 }, () => ({ parts, route: 'normal' }));
+    data = { ...data, schemaVersion: 7, contentVersion: 7, run: { ...run, player: { ...rest, perks, pendingPerks }, contentVersion: 7 } };
+  }
   return data;
 }
 
@@ -204,7 +213,7 @@ function checkRun(r: Record<string, unknown>, c: Content): string | null {
   if (r['calamityId'] !== null && !has(c.calamities, r['calamityId'])) return 'calamityId';
   if (!has(c.vehicles, r['vehicleId'])) return 'vehicleId';
   const p = r['player'];
-  if (!isObj(p) || !isNum(p['hp']) || !isNum(p['mind']) || !isNum(p['level'])) return 'player';
+  if (!isObj(p) || !isNum(p['hp']) || !isNum(p['mind'])) return 'player';
   const meal = p['meal'];
   if (meal !== undefined && !(isObj(meal) && isNum(meal['until']) && has(c.items, meal['itemId']))) return 'meal';
   const ch = c.characters.find((x) => x.id === p['characterId']);
@@ -242,7 +251,9 @@ function checkRun(r: Record<string, unknown>, c: Content): string | null {
   if (isObj(r['stats']) && !Object.values(r['stats']).every((v) => v === undefined || isNum(v))) return 'stats';
   if (!isObj(r['base']) || !isObj(r['stats']) || !isObj(r['flags'])) return 'base';
   if (!(p['infection'] === null || isNum(p['infection'])) || !isNum(p['infectionBank']) || !isNum(p['suppressedUntil'])) return 'infection';
-  if (!Array.isArray(p['levelTraits']) || !p['levelTraits'].every((id) => has(c.levelTraits, id))) return 'levelTraits';
+  if (!Array.isArray(p['perks']) || !p['perks'].every((id) => has(c.perks, id))) return 'perks';
+  const pend = p['pendingPerks'];
+  if (!Array.isArray(pend) || !pend.every((x) => isObj(x) && isNum(x['parts']) && ['special', 'normal', 'cost'].includes(String(x['route'])))) return 'pendingPerks';
   const comps = r['companions'];
   if (!Array.isArray(comps) || !comps.every((x) => isObj(x) && has(c.companions, x['id']) && isNum(x['trust']) && isNum(x['fear']))) return 'companions';
   if (!isStrArr(r['fragments']) || !r['fragments'].every((id) => has(c.fragments, id))) return 'fragments';

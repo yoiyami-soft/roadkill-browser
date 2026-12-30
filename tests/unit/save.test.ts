@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT as c } from '../../src/core/content';
 import { step } from '../../src/core/engine';
 import { parseSave, wrapRun } from '../../src/core/save';
-import { foundRun } from './fixtures';
+import { foundRun, levelPlayer } from './fixtures';
 
 const roundTrip = (v: unknown): unknown => JSON.parse(JSON.stringify(v));
 
@@ -39,6 +39,7 @@ describe('保存と読み込み（T12・GDD 16.3）', () => {
     const { dishes: _, ...stats } = s.stats;
     const run = {
       ...s,
+      player: levelPlayer(s.player),
       contentVersion: 5,
       nextWaterAt: 900,
       nextFoodAt: 1200,

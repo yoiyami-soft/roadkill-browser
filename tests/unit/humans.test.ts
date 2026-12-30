@@ -87,19 +87,18 @@ describe('人間の敵（P4後半③）', () => {
     expect(canReserve(s, c, [], { action: 'talk', target: leader.uid }).ok).toBe(true);
   });
 
-  it('話して退かせると、罰はなく経験値は入る', () => {
+  it('話して退かせると、罰はない', () => {
     for (let seed = 1; seed < 40; seed++) {
       const { s, ctx } = fight('HU01', seed, (r) => {
         r.player.stats.CHA = 30;
       });
-      const before = { mind: s.player.mind, despair: s.despair, xp: s.player.xp, kills: s.stats.kills };
+      const before = { mind: s.player.mind, despair: s.despair, kills: s.stats.kills };
       executeRound(ctx, [{ action: 'talk', target: s.combat!.enemies[0]!.uid }]);
       if (!s.combat!.enemies[0]!.gone) continue;
       expect(s.combat!.over).toBe('win');
       expect(s.player.mind).toBe(before.mind);
       expect(s.despair).toBe(before.despair);
       expect(s.stats.kills).toBe(before.kills);
-      expect(s.player.xp).toBeGreaterThan(before.xp);
       return;
     }
     throw new Error('説得が一度も成功しなかった');

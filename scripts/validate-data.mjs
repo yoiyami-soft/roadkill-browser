@@ -105,7 +105,7 @@ export function validate(root) {
   const companions = get('companions/companions.json') ?? [];
   const voices = get('companions/voices.json') ?? {};
   const fragments = get('fragments/fragments.json') ?? [];
-  const levelTraits = get('traits/level_traits.json') ?? [];
+  const perks = get('traits/perks.json') ?? [];
   const shop = get('shop/shop.json');
   const clinic = get('clinic/clinic.json');
   const news = get('news/news.json') ?? [];
@@ -151,7 +151,7 @@ export function validate(root) {
   register(escape.routes ?? [], 'route');
   register(companions, 'companion');
   register(fragments, 'fragment');
-  register(levelTraits, 'levelTrait');
+  register(perks, 'perk');
 
   // 武器の重さ（P4）：攻撃のAPが決まるので、付け忘れ・書き間違いを止める
   const WEIGHTS = ['light', 'normal', 'heavy'];
@@ -208,15 +208,18 @@ export function validate(root) {
     if (!ch.unlock.text) errors.push(`character ${ch.id}: 解放条件の説明（text）がない`);
   }
   if (!characters.some((ch) => ch.available && !ch.unlock)) errors.push('character: 最初から選べるキャラがいない');
-  // レベルアップの特性（P3手直し）：共通は3つ以上、キャラ専用は各キャラ1つ以上。効果は知っている種類だけ
-  const TRAIT_TYPES = ['apBonus', 'showNoiseNumber', 'dangerSense', 'predecoded', 'extraEvents', 'mindLossReduce', 'craftTimeHalf', 'healBonus', 'noNightPenalty', 'repairHalf', 'fatigueInterval', 'recipes', 'upgradeSlots', 'biteCare', 'fearHalf', 'fragmentSense', 'trustBonus', 'fleeBonus', 'maxUp', 'noiseReduce', 'lootExtra', 'findExtra', 'decodeBonus', 'accuracyBonus', 'pushBonus', 'restBonus', 'restCure', 'talkBonus', 'moveMinutes', 'firstStrike', 'cookSave', 'repairBonus', 'apCost', 'infectionSlow', 'newsPrecise', 'checkBonus'];
-  const ACTIONS = ['attack', 'strong', 'push', 'guard', 'decoy', 'aim', 'heal', 'shake', 'observe', 'answer', 'flee', 'talk'];
+  // 部品ごとに選ぶ特性（GDD C128）：1周で5〜6回選ぶので、共通は16以上、キャラ専用は各キャラ6つ。効果は知っている種類だけ
+  const TRAIT_TYPES = ['apBonus', 'showNoiseNumber', 'dangerSense', 'predecoded', 'extraEvents', 'mindLossReduce', 'craftTimeHalf', 'healBonus', 'noNightPenalty', 'repairHalf', 'fatigueInterval', 'recipes', 'upgradeSlots', 'biteCare', 'fearHalf', 'fragmentSense', 'trustBonus', 'fleeBonus', 'maxUp', 'noiseReduce', 'lootExtra', 'findExtra', 'decodeBonus', 'accuracyBonus', 'pushBonus', 'restBonus', 'restCure', 'talkBonus', 'firstStrike', 'cookSave', 'repairBonus', 'apCost', 'infectionSlow', 'checkBonus', 'statUp', 'stunDamage', 'weaponDamage', 'weightAp', 'steadyStrong', 'softMiss', 'firstObserve', 'observeExtra', 'answerStun', 'answerMind', 'shakeBonus', 'woundHalf', 'durabilitySave', 'medSave', 'fleeCalm', 'fleeSafe', 'askBonus', 'exploreCalm', 'encounterLess', 'firstFind', 'foresight', 'mealLonger', 'raidReduce', 'craftDouble', 'restWeapon', 'fullTrade', 'unshaken', 'escapeBonus', 'escapeFirst'];
+  const ACTIONS = ['attack', 'strong', 'push', 'guard', 'decoy', 'aim', 'heal', 'shake', 'observe', 'answer', 'flee', 'talk', 'ask'];
   for (const set of characters.flatMap((ch) => ch.traitSets ?? [])) for (const e of set.effects ?? []) if (!TRAIT_TYPES.includes(e.type)) errors.push(`traitSet ${set.id}: 知らない特性の効果 "${e.type}"`);
-  if (levelTraits.filter((x) => !x.characterId).length < 3) errors.push('levelTrait: 共通の特性は3つ以上');
-  for (const ch of characters) if (!levelTraits.some((x) => x.characterId === ch.id)) errors.push(`levelTrait: ${ch.id} の専用の特性がない`);
-  for (const lt of levelTraits) {
-    const w = `levelTrait ${lt.id}`;
+  if (perks.filter((x) => !x.characterId).length < 16) errors.push('perk: 共通の特性は16以上');
+  if (perks.filter((x) => !x.characterId && x.effects?.some((e) => ['escapeBonus', 'escapeFirst'].includes(e.type))).length < 1) errors.push('perk: 脱出に効く共通の特性がない');
+  for (const ch of characters) if (perks.filter((x) => x.characterId === ch.id).length < 6) errors.push(`perk: ${ch.id} の専用の特性は6つ`);
+  for (const lt of perks) {
+    const w = `perk ${lt.id}`;
     if (!lt.name || !lt.description) errors.push(`${w}: name と description が必要`);
+    const learn = String(lt.learn ?? '').split('\n');
+    if (!lt.learn || learn.length > 4 || learn.some((l) => l.length > 19)) errors.push(`${w}: 身につけた時の文（learn）は19文字×4行まで`);
     if (lt.characterId) ref('character', lt.characterId, w);
     if (!Array.isArray(lt.effects) || lt.effects.length === 0) errors.push(`${w}: 効果がない`);
     for (const e of lt.effects ?? []) {
@@ -226,9 +229,10 @@ export function validate(root) {
         ref(e.kind === 'item' ? 'item' : 'material', e.id, w);
         if (e.area) ref('location', e.area, w);
       }
-      if (e.type === 'accuracyBonus') for (const id of e.weaponIds ?? []) ref('item', id, w);
+      if (e.type === 'accuracyBonus' || e.type === 'weaponDamage') for (const id of e.weaponIds ?? []) ref('item', id, w);
+      if (e.type === 'craftDouble') for (const id of e.itemIds ?? []) ref('item', id, w);
       if (e.type === 'apCost' && !ACTIONS.includes(e.action)) errors.push(`${w}: 知らない行動 "${e.action}"`);
-      if (e.type === 'checkBonus' && !STATS.includes(e.stat)) errors.push(`${w}: 知らない能力値 "${e.stat}"`);
+      if ((e.type === 'checkBonus' || e.type === 'statUp') && !STATS.includes(e.stat)) errors.push(`${w}: 知らない能力値 "${e.stat}"`);
       if (e.type === 'maxUp' && !(e.hp >= 0 && e.mind >= 0 && e.hp + e.mind > 0)) errors.push(`${w}: maxUp の値`);
     }
   }
@@ -286,7 +290,6 @@ export function validate(root) {
       }
     }
     for (const d of e.drop ?? []) ref('material', d.materialId, `enemy ${e.id}`);
-    if (!Number.isInteger(e.xp) || e.xp < 0) errors.push(`enemy ${e.id}: 経験値（xp）がない`);
     if (e.isBoss && e.canFlee) errors.push(`enemy ${e.id}: クエストの主からは逃走できない設定にする`);
     // 人間の敵（P4後半③）：残響はなく、説得の設定を持つ
     if (e.lineage === 'human') {
@@ -407,19 +410,22 @@ export function validate(root) {
       if (p.fx !== undefined && !PAGE_FX.includes(p.fx)) errors.push(`${w}: 知らない演出 "${p.fx}"`);
     });
   };
-  // レベルアップの演出の文（GDD C76）：Lv2から、上がったあとのレベル順。19文字×2行まで
-  const ups = get('text/story.json')?.levelUp ?? [];
+  // 特性を選ぶ前の1枚（部品0〜5個目）と、感染者が強くなる知らせ（1〜4個目）。19文字×4行まで
+  const story = get('text/story.json') ?? {};
   // 「行進」に会ったあと、場所の描写に足す文は、1行だけ
   for (const l of get('text/story.json')?.march ?? []) {
     if (!l.text || l.text.length > 19) errors.push(`march: 描写に足す文は19文字まで（${l.text}）`);
     for (const x of l.if ?? []) checkCondition(x, 'march');
   }
-  if (ups[0]?.level !== 2) errors.push('levelUp: 最初の文は Lv2');
-  ups.forEach((x, i) => {
-    if (i > 0 && !(x.level > ups[i - 1].level)) errors.push(`levelUp: レベルの順に並べる（${x.level}）`);
-    const lines = String(x.text ?? '').split('\n');
-    if (!x.text || lines.length > 2 || lines.some((l) => l.length > 19)) errors.push(`levelUp Lv${x.level}: 文は19文字×2行まで`);
-  });
+  for (const [key, list, from, to] of [['perkCards', story.perkCards ?? [], 0, 5], ['growth', story.growth?.steps ?? [], 1, 4]]) {
+    for (let n = from; n <= to; n++) if (list.filter((x) => x.parts === n).length !== 1) errors.push(`${key}: 部品${n}個の文は1つ`);
+    for (const x of list) {
+      const lines = String(x.text ?? '').split('\n');
+      if (!x.text || lines.length > 4 || lines.some((l) => l.length > 19)) errors.push(`${key} 部品${x.parts}個: 文は19文字×4行まで`);
+      if (key === 'growth' && !x.effect) errors.push(`growth 部品${x.parts}個: 変わること（effect）がない`);
+    }
+  }
+  if (!story.growth?.title) errors.push('growth: 見出し（title）がない');
   // 導入：場面ごとに、読むページと時間帯。続けて読むのは9ページまで
   const pro = get('text/prologue.json') ?? {};
   const scenes = [['car', pro.car], ['short', pro.short], ...Object.entries(pro.why ?? {}).map(([k, x]) => [`why/${k}`, x])];
@@ -826,11 +832,11 @@ export function validate(root) {
     if (!q.mystery && !subStages.length) errors.push(`quest ${q.id}: サブクエストが必要です`);
     if (q.mystery) checkMystery(q);
     for (const id of ['normal', 'special', 'cost']) if (!q.endings.some((e) => e.id === id)) errors.push(`quest ${q.id}: 結末 ${id} がありません`);
-    // ルートと経験値：A（special）50・B（normal）30・C（cost）20
-    const ROUTE_XP = { special: ['A', 50], normal: ['B', 30], cost: ['C', 20] };
+    // 結末とルート：A（special）・B（normal）・C（cost）
+    const ROUTE = { special: 'A', normal: 'B', cost: 'C' };
     for (const e of q.endings) {
-      const want = ROUTE_XP[e.id];
-      if (want && (e.route !== want[0] || e.xp !== want[1])) errors.push(`quest ${q.id}: 結末 ${e.id} は ${want[0]}ルート・経験値${want[1]} にしてください`);
+      const want = ROUTE[e.id];
+      if (want && e.route !== want) errors.push(`quest ${q.id}: 結末 ${e.id} は ${want}ルートにしてください`);
     }
     if (q.sub?.rewardItemId) ref('item', q.sub.rewardItemId, `quest ${q.id}`);
     for (const e of q.endings) {
@@ -874,7 +880,7 @@ export function validate(root) {
   }
 
   // 災厄（GDD C117）：名前・説明・話・効果。話は4ページまでで、挿絵は cal_○○
-  const CAL_FX = ['worldChange', 'ambush', 'shopStock', 'talkLoot', 'risk', 'finds', 'condition', 'item', 'noFood', 'mate', 'despair', 'xp'];
+  const CAL_FX = ['worldChange', 'ambush', 'shopStock', 'talkLoot', 'risk', 'finds', 'condition', 'item', 'noFood', 'mate', 'despair', 'perk'];
   for (const x of world.calamities) {
     const w = `calamity ${x.id}`;
     if (x.id === 'CA01') errors.push(`${w}: CA01 は前の版の「長雨」（災厄なしとして読む）なので使わない`);

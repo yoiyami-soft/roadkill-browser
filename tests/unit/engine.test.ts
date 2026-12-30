@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canReserve, executeRound, startCombat } from '../../src/core/combat';
 import { applyEffect, availableQuestStages, canBaseAction, canRepair, canRest, craftMinutes, escapeRoutes, findPath, questState, startEvent, step, travelCost, visibleChoices } from '../../src/core/engine';
 import { Rng } from '../../src/core/rng';
-import { addCondition, chanceAtLeast, changeDespair, type Ctx, effectiveStat, gainXp, individualKnown, revealStep } from '../../src/core/rules';
+import { addCondition, chanceAtLeast, changeDespair, type Ctx, effectiveStat, individualKnown, revealStep } from '../../src/core/rules';
 import type { RunState } from '../../src/core/types';
 import { BASE_CONTENT, foundRun } from './fixtures';
 
@@ -604,78 +604,6 @@ describe('判定（GDD v0.7 5.1：10面サイコロ＋能力値）', () => {
     s.player.stats.STR = 10;
     expect(s.equipment.weapon?.itemId).toBe('w_sturdy_tool');
     expect(effectiveStat(s, c, 'STR')).toBe(11);
-  });
-});
-
-describe('経験値とレベル（GDD v0.7 5.4）', () => {
-  it('1レベルに必要な経験値は一律100。上限はない', () => {
-    const s = inHub();
-    const ctx = ctxOf(s);
-    gainXp(ctx, 99);
-    expect(s.player.level).toBe(1);
-    gainXp(ctx, 1);
-    expect(s.player.level).toBe(2);
-    gainXp(ctx, 500);
-    expect(s.player.level).toBe(7);
-    expect(s.player.pendingLevelUps).toBe(6);
-  });
-
-  it('レベルアップで能力値+1（上限10）か回復を選ぶ', () => {
-    let s = inHub();
-    s.player.pendingLevelUps = 2;
-    s.player.stats.PER = 9;
-    s = step(s, { type: 'levelUp', choice: 'PER' }, c);
-    expect(s.player.stats.PER).toBe(10);
-    expect(() => step(s, { type: 'levelUp', choice: 'PER' }, c)).toThrow();
-    s.player.hp = 10;
-    s = step(s, { type: 'levelUp', choice: 'hp' }, c);
-    expect(s.player.hp).toBe(15);
-  });
-
-  it('経験値は戦闘の勝利でだけ入る（逃げても、探索しても入らない）', () => {
-    const win = inHub(21);
-    win.locationId = 'residential';
-    startCombat(ctxOf(win), { enemies: ['EN01'], start: 'normal' });
-    win.combat!.enemies[0]!.dead = true;
-    win.phase = 'combat';
-    const a = step(win, { type: 'combatExecute', actions: [{ action: 'aim' }] }, c);
-    expect(a.combat?.over).toBe('win');
-    expect(a.player.xp).toBe(5);
-
-    let flee = inHub(21);
-    flee.locationId = 'residential';
-    startCombat(ctxOf(flee), { enemies: ['EN01'], start: 'normal' });
-    flee.player.stats.AGI = 10;
-    flee.player.hp = 999;
-    flee.player.hpMax = 999;
-    flee.phase = 'combat';
-    for (let i = 0; i < 30 && !flee.combat?.over; i++) flee = step(flee, { type: 'combatExecute', actions: [{ action: 'flee' }] }, c);
-    expect(flee.combat?.over).toBe('fled');
-    expect(flee.player.xp).toBe(0);
-
-    let ex = inHub(3);
-    ex = step(ex, { type: 'travel', to: 'residential' }, c);
-    if (ex.phase === 'area') ex = step(ex, { type: 'explore' }, c);
-    expect(ex.player.xp).toBe(0);
-  });
-
-  it('クエストはルートで経験値が変わる（A50・B30・C20）。サブ達成だけでは入らない', () => {
-    const s = inHub();
-    const q = garage(s);
-    const ctx = ctxOf(s);
-    q.sub = 'active';
-    applyEffect(ctx, { type: 'quest', action: 'subComplete' });
-    expect(s.player.xp).toBe(0);
-    applyEffect(ctx, { type: 'quest', action: 'complete', ending: 'special' });
-    expect(s.player.xp).toBe(50);
-    const b = inHub();
-    garage(b);
-    applyEffect(ctxOf(b), { type: 'quest', action: 'complete', ending: 'normal' });
-    expect(b.player.xp).toBe(30);
-    const d = inHub();
-    garage(d);
-    applyEffect(ctxOf(d), { type: 'quest', action: 'complete', ending: 'cost' });
-    expect(d.player.xp).toBe(20);
   });
 });
 

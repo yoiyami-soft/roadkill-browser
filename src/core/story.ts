@@ -181,12 +181,11 @@ export function areaText(s: RunState, c: Content, loc: LocationDef): string {
 }
 
 /**
- * レベルアップの演出（GDD C76）：特性や能力を選ぶ画面の前に出す1枚。
- * 選んでいないレベルアップがなければ null。戦闘やイベントの途中では、終わるまで出さない。
+ * 特性を選ぶ画面の前に出す1枚（GDD C76・C128）。
+ * 選んでいない特性がなければ null。戦闘やイベントの途中では、終わるまで出さない。
  */
-export function levelCard(s: RunState, c: Content): { from: number; to: number; text: string } | null {
-  if (s.player.pendingLevelUps <= 0 || (s.phase !== 'hub' && s.phase !== 'area')) return null;
-  const to = s.player.level - s.player.pendingLevelUps + 1;
-  const text = c.text.levelUp.filter((x) => x.level <= to).at(-1)?.text ?? '';
-  return { from: to - 1, to, text };
+export function perkCard(s: RunState, c: Content): { nth: number; text: string } | null {
+  const next = s.player.pendingPerks[0];
+  if (!next || (s.phase !== 'hub' && s.phase !== 'area')) return null;
+  return { nth: s.player.perks.length + 1, text: c.text.perkCards.find((x) => x.parts === next.parts)?.text ?? '' };
 }

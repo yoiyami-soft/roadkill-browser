@@ -144,9 +144,9 @@ export function recruit(ctx: Ctx, id: string): void {
   if (def.teachRecipe) learnRecipe(ctx, def.teachRecipe);
 }
 
-/** 頼んだときの成功率（%）：信頼+30、最大90 */
-export function askPercent(st: CompanionState): number {
-  return Math.min(ASK_MAX_PERCENT, st.trust + ASK_BASE_PERCENT);
+/** 頼んだときの成功率（%）：信頼+30、最大90。bonus は［打ち解け上手］の分 */
+export function askPercent(st: CompanionState, bonus = 0): number {
+  return Math.min(ASK_MAX_PERCENT, st.trust + ASK_BASE_PERCENT + bonus);
 }
 
 /** 同行している仲間（id があればその仲間、なければだれか1人）が噛まれる。数時間後に去る */
@@ -236,8 +236,8 @@ export interface EntrustOption {
 }
 
 /** まかせた時の成功率：得意な判定は、戦闘で頼む時と同じ。ほかは信頼+10%（最大70%） */
-export function entrustPercent(st: CompanionState, good: boolean): number {
-  return good ? askPercent(st) : Math.min(ENTRUST_OTHER.max, st.trust + ENTRUST_OTHER.base);
+export function entrustPercent(st: CompanionState, good: boolean, bonus = 0): number {
+  return good ? askPercent(st, bonus) : Math.min(ENTRUST_OTHER.max, st.trust + ENTRUST_OTHER.base + bonus);
 }
 
 /** この場面で、仲間にまかせられる判定（1人に1つ。得意な判定があれば、それを選ぶ）。傷を負った仲間には頼まない */
@@ -254,7 +254,7 @@ export function entrustOptions(s: RunState, c: Content, choices: readonly Choice
     const pick = (list: string[]): string => list[(s.seed + ev.id.length) % list.length] ?? '';
     const text = best.mates?.[st.id] ?? { success: [pick(v.entrust.success), best.success.text].filter((x) => x).join('\n'), failure: pick(v.entrust.failure) };
     const reason = st.entrusted ? '拠点に戻るまで頼めない' : st.fear >= ASK_REFUSE_FEAR ? '怖がって、首を横にふる' : undefined;
-    return [{ st, def: companionDef(c, st.id), ch: best, text, percent: entrustPercent(st, best.check?.stat === v.stat), ok: !reason, ...(reason ? { reason } : {}) }];
+    return [{ st, def: companionDef(c, st.id), ch: best, text, percent: entrustPercent(st, best.check?.stat === v.stat, traitSum(s, c, 'askBonus')), ok: !reason, ...(reason ? { reason } : {}) }];
   });
 }
 

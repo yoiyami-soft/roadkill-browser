@@ -4,7 +4,7 @@ import { step } from '../../src/core/engine';
 import { parseSave, wrapRun } from '../../src/core/save';
 import { buyCheck, shopLineup, shopPrice, shopStock, shopWanted, takeInValue, tradeable } from '../../src/core/shop';
 import type { RunState } from '../../src/core/types';
-import { foundRun } from './fixtures';
+import { foundRun, levelPlayer } from './fixtures';
 
 const c = CONTENT;
 
@@ -126,6 +126,7 @@ describe('物々交換の店（P4）', () => {
     const s = inShop();
     const old = structuredClone(wrapRun(s)) as unknown as Record<string, unknown>;
     const run = old['run'] as Record<string, unknown>;
+    run['player'] = levelPlayer(s.player);
     delete run['shop'];
     run['contentVersion'] = 4;
     old['schemaVersion'] = 4;

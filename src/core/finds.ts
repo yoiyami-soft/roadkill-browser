@@ -5,7 +5,7 @@
  */
 import { byId } from './content';
 import { Rng } from './rng';
-import { areaRisk, calamityEffects, lootWeights, traitsOf } from './rules';
+import { areaRisk, calamityEffects, hasTrait, lootWeights, traitsOf, traitSum } from './rules';
 import type { Content, Find, RunState } from './types';
 
 /** 探索1回で、物が見つかる確率 */
@@ -20,13 +20,18 @@ export function findCount(s: RunState, c: Content, area: string): number {
   return (areaRisk(s, c, area) >= RICH_RISK ? 2 : 1) + (cal?.area === area ? cal.value : 0);
 }
 
+/** ［足で書く］：その場所での最初の探索で増える数 */
+export const firstFind = (s: RunState, c: Content, nth: number): number => (nth === 1 ? traitSum(s, c, 'firstFind') : 0);
+
 /** この場所での、nth 回目（1から）の探索で見つかる物。何もなければ空 */
 export function rollFinds(s: RunState, c: Content, area: string, nth: number): Find[] {
   const at = c.locations.findIndex((l) => l.id === area) + 1;
   const rng = new Rng((s.seed ^ FIND_SALT ^ Math.imul(at, 0x9e3779b1) ^ Math.imul(nth, 0x85ebca6b)) >>> 0);
   // 1つ目の数は、シードの近いもの同士で似るので使わない
   rng.next();
-  if (rng.next() >= FIND_CHANCE) return [];
+  // ［足で書く］：その場所での最初の探索では、必ず1つ多い
+  const n = (rng.next() < FIND_CHANCE ? findCount(s, c, area) : 0) + firstFind(s, c, nth);
+  if (n <= 0) return [];
   const table = lootWeights(s, c, byId(c.locations, area).lootPool);
   const out: Find[] = [];
   const add = (x: Find | undefined): void => {
@@ -35,12 +40,17 @@ export function rollFinds(s: RunState, c: Content, area: string, nth: number): F
     if (same) same.qty += x.qty;
     else out.push({ kind: x.kind, id: x.id, qty: x.qty });
   };
-  const n = findCount(s, c, area);
   for (let i = 0; i < n; i++) add(rng.weighted(table));
   // ［目ざとさ］［買い出し上手］［目利き］
   for (const x of traitsOf(s, c, 'lootExtra')) if (rng.next() < x.chance) add(rng.weighted(table));
   for (const x of traitsOf(s, c, 'findExtra')) if ((!x.area || x.area === area) && rng.next() < x.chance) add({ kind: x.kind, id: x.id, qty: 1 });
   return out;
+}
+
+/** ［情報網］：この場所の、次の探索で見つかる物。特性がなければ null。結果はもう決まっているので、見ても変わらない */
+export function nextFinds(s: RunState, c: Content, area: string): string[] | null {
+  if (!hasTrait(s, c, 'foresight')) return null;
+  return rollFinds(s, c, area, (s.areaExplores?.[area] ?? 0) + 1).map((x) => `${findName(c, x)}${x.qty > 1 ? `×${x.qty}` : ''}`);
 }
 
 const findName = (c: Content, x: { kind: Find['kind']; id: string }): string => (x.kind === 'item' ? byId(c.items, x.id) : byId(c.materials, x.id)).name;

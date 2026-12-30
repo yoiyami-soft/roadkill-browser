@@ -6,7 +6,7 @@
  */
 import { byId } from '../../core/content';
 import { despairStage, infectionStage } from '../../core/rules';
-import { levelCard } from '../../core/story';
+import { perkCard } from '../../core/story';
 import type { Command, Content, RunState } from '../../core/types';
 
 export type Cue =
@@ -110,9 +110,9 @@ export function soundCues(before: RunState, after: RunState, cmd: Command, c: Co
   // 倒して終わったときは、倒れる音だけを響かせる。去った・逃げたときは「戦闘終了」
   if (bc && !bc.over && ac && (ac.over === 'win' || ac.over === 'fled') && !cues.includes('lastFall')) cues.push('battleEnd');
 
-  // レベルアップの音は、演出の1枚が出るときに鳴らす（戦闘の結果や、イベントの結果を読んでいるあいだは静かなまま）
-  const card = levelCard(after, c);
-  if (card && card.to !== levelCard(before, c)?.to) cues.push('levelUp');
+  // 特性を選べる音は、演出の1枚が出るときに鳴らす（戦闘の結果や、イベントの結果を読んでいるあいだは静かなまま）
+  const card = perkCard(after, c);
+  if (card && card.nth !== perkCard(before, c)?.nth) cues.push('levelUp');
 
   const was = new Map(before.companions.map((x) => [x.id, x.status]));
   if (after.companions.some((x) => x.status === 'with' && !was.has(x.id))) cues.push('recruit');

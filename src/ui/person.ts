@@ -2,7 +2,7 @@
  * 人物画面の中身（純粋な関数。状態は変えない）：能力値と判定の補正、状態の影響と治し方（GDD C120）。
  */
 import { byId } from '../core/content';
-import { activeMeal, checkMod, clockText, cureText, effectiveStat, infectionCheckMod, infectionStage, nightPenalty, shaken, SHAKEN_AT } from '../core/rules';
+import { activeMeal, checkMod, clockText, cureText, effectiveStat, infectionCheckMod, infectionStage, nightPenalty, shaken, SHAKEN_AT, traitsOf } from '../core/rules';
 import { type Content, type RunState, type Stat, STATS } from '../core/types';
 import { mealEffectText, mealText } from './meal';
 
@@ -23,14 +23,14 @@ export function statSheet(s: RunState, c: Content): { rows: StatRow[]; common: n
   const common = mods.every((m) => m < 0) ? Math.max(...mods) : mods.every((m) => m > 0) ? Math.min(...mods) : 0;
   const rows = STATS.map((stat, i): StatRow => {
     const value = effectiveStat(s, c, stat);
-    return { stat, value, gear: value - s.player.stats[stat], extra: (mods[i] ?? 0) - common };
+    return { stat, value, gear: value - s.player.stats[stat] - traitsOf(s, c, 'statUp').reduce((n, x) => n + (x.stat === stat ? x.value : 0), 0), extra: (mods[i] ?? 0) - common };
   });
   const night = nightPenalty(s, c);
   const infected = infectionCheckMod(s);
   const why = [
     s.player.fatigue > 0 ? `疲労${signed(-s.player.fatigue)}` : '',
     night > 0 ? `夜${signed(-night)}` : '',
-    shaken(s) ? `動揺${signed(-shaken(s))}` : '',
+    shaken(s, c) ? `動揺${signed(-shaken(s, c))}` : '',
     infected ? `感染${signed(infected)}` : '',
   ].filter(Boolean);
   return { rows, common, why };
@@ -67,7 +67,7 @@ export function stateRows(s: RunState, c: Content): StateRow[] {
   }
   for (const x of p.conditions) rows.push({ kind: 'bad', name: byId(c.conditions, x.id).name, lines: [['影響', byId(c.conditions, x.id).description], ['治し方', cureText(c, x.id)]] });
   if (p.fatigue > 0) rows.push({ kind: 'bad', name: `疲労${p.fatigue}`, lines: [['影響', `すべての判定−${p.fatigue}`], ['治し方', '休む']] });
-  if (shaken(s)) rows.push({ kind: 'bad', name: '動揺', lines: [['影響', `判定−${shaken(s)}（精神力${SHAKEN_AT[0]}以下で−1、${SHAKEN_AT[1]}以下で−2）`], ['治し方', `精神力を${SHAKEN_AT[0] + 1}以上に戻す`]] });
+  if (shaken(s, c)) rows.push({ kind: 'bad', name: '動揺', lines: [['影響', `判定−${shaken(s, c)}（精神力${SHAKEN_AT[0]}以下で−1、${SHAKEN_AT[1]}以下で−2）`], ['治し方', `精神力を${SHAKEN_AT[0] + 1}以上に戻す`]] });
   const meal = activeMeal(s, c);
   if (meal && p.meal) rows.push({ kind: 'good', name: mealText(meal), lines: [['効き目', mealEffectText(meal)], ['決まり', 'しばらく効く料理は、1つだけ効く']] });
   return rows;

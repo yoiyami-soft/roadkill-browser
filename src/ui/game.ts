@@ -21,7 +21,6 @@ import {
   REST_MINUTES,
   step,
   STORAGE_SLOTS,
-  traitOffer,
   travelCost,
   upgradeSlots,
   vehicleDef,
@@ -37,13 +36,14 @@ import {
   despairStage,
   effectiveStat,
   infectionStage,
+  growthOf,
   hasTrait,
   individualKnown,
   maxHp,
-  nextLevelXp,
   periodOf,
   neededForQuest,
   shaken,
+  traitSum,
 } from '../core/rules';
 import {
   type CombatAction,
@@ -61,7 +61,7 @@ import {
   type PrologueScene,
 } from '../core/types';
 import { type ClueNote, clueNotes } from '../core/mystery';
-import { areaText, arrivalIllust, arrivalOf, calamityPages, epilogueOf, type EndingPage, type PageView, endingPages, levelCard, nodeIllust, nodeText, pageView, prologueScenes, shownPages } from '../core/story';
+import { areaText, arrivalIllust, arrivalOf, calamityPages, epilogueOf, type EndingPage, type PageView, endingPages, nodeIllust, nodeText, pageView, perkCard, prologueScenes, shownPages } from '../core/story';
 import { signed, stateRows, statSheet, troubleCount } from './person';
 import { type CraftCell, type CraftKind, craftBag, craftCells, craftInfo, dishCells, firstCell, nameParts } from './craft';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
@@ -82,10 +82,10 @@ import { drawSpriteBig, SPRITE_H, SPRITE_W } from './art/sprites';
 import { setRain } from './audio/ambience';
 import { chooseMusic, chooseRain } from './audio/choose';
 import { type Cue, soundCues } from './audio/cues';
-import { easyFinds, findCount } from '../core/finds';
+import { easyFinds, findCount, firstFind, nextFinds } from '../core/finds';
 import { applyMusic } from './audio/music';
 import { type ActScreen, actScreen, newsArtId, newsScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
-import { areaTiles, choiceTiles, clinicTiles, homeButton, levelTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
+import { areaTiles, choiceTiles, clinicTiles, homeButton, perkTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
 import { hudHintDone, markHudHint } from './hints';
 import { cityMap, MAP_H, MAP_W, PLACE_ICON, type Point, type Road } from './art/cityMap';
 import { type CmdIcon, iconSvg } from './art/cmdIcons';
@@ -211,9 +211,9 @@ export function mountGame(
   let pagePlayed = -1;
   /** 驚かせるページの前に、画面を暗くして待っているあいだのタイマー */
   let jumpWait: number | undefined;
-  /** レベルアップの演出：「次へ」を押して選ぶ画面に進んだレベルと、もう光らせたレベル */
-  let levelRead = 0;
-  let levelFlashed = 0;
+  /** 特性を選ぶ前の1枚：「次へ」を押して選ぶ画面に進んだのは何個目か、もう光らせたのは何個目か */
+  let perkRead = 0;
+  let perkFlashed = 0;
   /** 後日談のあとの知らせで鳴らす音 */
   const END_CUES: ReadonlySet<Cue> = new Set<Cue>(['questDone', 'itemGet', 'found']);
   let heldCues: Cue[] = [];
@@ -366,7 +366,7 @@ export function mountGame(
     if (state.phase === 'result' || window.confirm('タイトルに戻りますか？（進行は自動で保存されています）')) onExit();
   });
 
-  /** 上の欄のくわしい中身（顔・能力値・レベル・部品・同行）を、開く・たたむ */
+  /** 上の欄のくわしい中身（顔・能力値・部品・同行）を、開く・たたむ */
   const toggleHud = (): void => {
     hudOpen = !hudOpen;
     markHudHint();
@@ -794,7 +794,7 @@ export function mountGame(
       chips.push(`<button type="button" class="chip alert cond" data-cond="infection">感染${p.infection}%・${stage}${stopped ? '（抑制中）' : ''}</button>`);
     }
     if (p.fatigue > 0) chips.push(`<button type="button" class="chip alert cond">疲労${p.fatigue}</button>`);
-    if (shaken(s)) chips.push('<button type="button" class="chip alert cond">動揺</button>');
+    if (shaken(s, c)) chips.push('<button type="button" class="chip alert cond">動揺</button>');
     for (const x of p.conditions) chips.push(`<button type="button" class="chip alert cond" data-cond="${x.id}">${esc(byId(c.conditions, x.id).name)}</button>`);
     // 効いている料理（良いことなので、反転させない）
     const meal = activeMeal(s, c);
@@ -830,8 +830,6 @@ export function mountGame(
     statsEl.innerHTML = STATS.map((st) => `<div><dt>${STAT_NAME[st]}</dt><dd>${effectiveStat(s, c, st)}</dd></div>`).join('');
     const noise = s.areaNoise[s.locationId] ?? 0;
     const meta: string[] = [
-      `<span>Lv${p.level}${p.pendingLevelUps ? '↑' : ''}</span>`,
-      `<span>XP ${p.xp}/${nextLevelXp(p.level)}</span>`,
       `<span class="meta-noise">気配 ${noiseText(noise)}</span>`,
       `<span>${planCount(s, c)}</span>`,
       ...(s.calamityId ? [`<span>${esc(byId(c.calamities, s.calamityId).name)}</span>`] : []),
@@ -962,8 +960,8 @@ export function mountGame(
     return true;
   };
 
-  /** レベルアップの挿絵（届くまでは、その場所の絵のまま） */
-  const levelIllust = (): string | null => (levelShown() && hasScene(ILLUST + 'levelup') ? 'levelup' : null);
+  /** 特性を選ぶ前の1枚の挿絵 */
+  const perkIllust = (): string | null => (perkShown() && hasScene(ILLUST + 'levelup') ? 'levelup' : null);
 
   /** 絵の中に字を描くときの書体 */
   const artFont = getComputedStyle(screenEl).fontFamily;
@@ -986,7 +984,7 @@ export function mountGame(
     // 影のイベントと発生の場面は、終わるまで同じ絵を出しておく
     const steady = screenEl.dataset.view === 'explore' && s.phase !== 'result' && s.event ? byId(c.events, s.event.eventId).illust : undefined;
     const shade = steady?.startsWith('shade_') ? steady : undefined;
-    const illustId = search ? undefined : levelIllust() ?? endingIllust() ?? (screenEl.dataset.view === 'explore' ? (page?.illust ?? steady ?? (currentPages()?.pages[pageAt] ? null : nodeIllust(s, c)) ?? arrivalIllust(s, c)) : undefined);
+    const illustId = search ? undefined : perkIllust() ?? endingIllust() ?? (screenEl.dataset.view === 'explore' ? (page?.illust ?? steady ?? (currentPages()?.pages[pageAt] ? null : nodeIllust(s, c)) ?? arrivalIllust(s, c)) : undefined);
     const illust = illustId ? sceneArt(ILLUST + illustId, ILLUST_OPTS) : null;
     if (illust) {
       big.drawImage(illust.cv, 0, 0, canvas.width, canvas.height);
@@ -1104,7 +1102,6 @@ export function mountGame(
         run: () => ('cmd' in t.run ? act(t.run.cmd) : 'panel' in t.run ? openPanel(t.run.panel) : t.run.do()),
       });
       b.classList.add('tile');
-      if (t.half) b.classList.add('half');
       b.dataset.key = t.key ?? t.icon ?? t.label;
       if (i < 9) b.dataset.num = String(i + 1);
       b.insertAdjacentHTML('afterbegin', t.who ? `<img class="tile-face" src="${closeFaceUrl(t.who)}" alt="">` : t.img ? `<img class="tile-img" src="${t.img}" alt="">` : t.icon ? iconSvg(t.icon) : '');
@@ -1278,8 +1275,8 @@ export function mountGame(
       const pages = shownPages(state, c, ev.nodes[ae.nodeId]?.pages ?? []);
       return pages.length ? { key: `${ev.id}/${ae.nodeId}`, pages } : null;
     }
-    // 着いた時の場面（レベルアップがあれば、選んだあとに出す）
-    const ar = state.phase === 'area' && state.player.pendingLevelUps === 0 ? arrivalOf(state, c) : null;
+    // 着いた時の場面（特性を選べる時は、選んだあとに出す）
+    const ar = state.phase === 'area' && state.player.pendingPerks.length === 0 ? arrivalOf(state, c) : null;
     if (ar) return { key: `${state.locationId}/arrive/${ar.id}`, pages: shownPages(state, c, ar.pages) };
     const cal = state.phase === 'notice' ? calamityPages(state, c) : null;
     if (cal) return cal;
@@ -1735,33 +1732,28 @@ export function mountGame(
   };
 
   /** 選ぶ画面の前の1枚を出しているあいだだけ、その中身 */
-  const levelShown = (): ReturnType<typeof levelCard> => {
-    const x = panel || actView ? null : levelCard(state, c);
-    return x && x.to !== levelRead ? x : null;
+  const perkShown = (): ReturnType<typeof perkCard> => {
+    const x = panel || actView ? null : perkCard(state, c);
+    return x && x.nth !== perkRead ? x : null;
   };
 
-  const renderLevelUp = (): void => {
-    const card = levelShown();
+  const renderPerk = (): void => {
+    const card = perkShown();
     if (card) {
-      typeText(`LEVEL UP　${card.from} → ${card.to}`, card.text, []);
-      renderCmds([{ label: '次へ ▶', primary: true, run: () => (readOn() ? undefined : ((levelRead = card.to), render(), focusFirst())) }]);
-      if (levelFlashed === card.to) return;
-      levelFlashed = card.to;
+      typeText('特性を身につける', card.text, []);
+      renderCmds([{ label: '次へ ▶', primary: true, run: () => (readOn() ? undefined : ((perkRead = card.nth), render(), focusFirst())) }]);
+      if (perkFlashed === card.nth) return;
+      perkFlashed = card.nth;
       // 一度だけ白く光る。演出を弱める・止める設定では光らせない
       if (settings.fx === 'full' && settings.blink) {
-        screenEl.classList.add('level-flash');
-        window.setTimeout(() => screenEl.classList.remove('level-flash'), 700);
+        screenEl.classList.add('perk-flash');
+        window.setTimeout(() => screenEl.classList.remove('perk-flash'), 700);
       }
       return;
     }
-    const p = state.player;
-    const offer = traitOffer(state, c);
-    typeText(
-      `LEVEL UP — Lv${p.level - p.pendingLevelUps + 1}`,
-      offer.length ? '特性を1つ身につけるか、能力値を1つ上げるか、体力か精神力を少し回復する。' : '能力値を1つ上げるか、体力か精神力を少し回復する。',
-      p.pendingLevelUps > 1 ? [`あと${p.pendingLevelUps}回選べる`] : [],
-    );
-    renderTiles(levelTiles(state, c), 3);
+    const left = state.player.pendingPerks.length;
+    typeText('特性を身につける', 'どれか1つを選ぶ。選んだ特性は、この周のあいだ、ずっと効く。', left > 1 ? [`あと${left}回選べる`] : []);
+    renderTiles(perkTiles(state, c), 3);
   };
 
   const renderEvent = (): void => {
@@ -1938,11 +1930,13 @@ export function mountGame(
   const foeNotes = (e: EnemyState): string => {
     const def = byId(c.enemies, e.enemyId);
     const fear = threats(state, c, e);
+    // 部品が増えて、強くなった分（GDD C128）
+    const grown = def.human ? 0 : growthOf(state).power;
     return `${bossGuarded(c, e) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}${
       e.rage || def.screamNoise
         ? `<div class="cbp-row">${e.rage ? `<span class="bad hot">激昂 攻撃+${e.rage}</span>` : ''}${def.screamNoise ? (e.silenced ? '<span>叫べない</span>' : `<span class="bad">叫ぶ 騒音+${def.screamNoise}（狙って当てると止まる）</span>`) : ''}</div>`
         : ''
-    }${fear ? `<div class="cbp-row"><span>おそれ：${esc(fear)}</span></div>` : ''}`;
+    }${grown || fear ? `<div class="cbp-row"><span>${grown ? `<span class="bad">攻撃力+${grown}</span> ` : ''}${fear ? `おそれ：${esc(fear)}` : ''}</span></div>` : ''}`;
   };
   const BOSS_CHIP = '<span class="chip boss">主</span>';
   /** 残響の見出し（押すと、手順の表が開く） */
@@ -2255,7 +2249,7 @@ export function mountGame(
           const needsEnemy = req.effect.type !== 'heal';
           const ask: CombatAction = needsEnemy && target !== null ? { action: 'ask', target, companionId: st.id } : { action: 'ask', companionId: st.id };
           const ck = canReserve(state, c, queue, ask);
-          const odds = req.biteChance > 0 ? `成功${askPercent(st)}%・噛まれる${Math.round(req.biteChance * 100)}%` : `成功${askPercent(st)}%`;
+          const odds = req.biteChance > 0 ? `成功${askPercent(st, traitSum(state, c, 'askBonus'))}%・噛まれる${Math.round(req.biteChance * 100)}%` : `成功${askPercent(st, traitSum(state, c, 'askBonus'))}%`;
           more.push({
             label: `${cdef.name}に頼む（${req.short}）`,
             sub: ck.ok ? odds : whyNot(ck.reason),
@@ -2272,7 +2266,7 @@ export function mountGame(
       if (id === 'flee' && cs.bossFight) continue;
       const cmd: Cmd = {
         label: def.label,
-        sub: check.ok ? (id === 'attack' || id === 'strong' ? weaponRange(state, c, id === 'strong').join('〜') : ACTION_KIND[id]) : whyNot(check.reason),
+        sub: check.ok ? (id === 'attack' || id === 'strong' ? weaponRange(state, c, id === 'strong', living.find((e) => e.uid === target)).join('〜') : ACTION_KIND[id]) : whyNot(check.reason),
         ap: actionAp(state, c, id),
         disabled: !check.ok,
         run: () => {
@@ -2590,11 +2584,14 @@ export function mountGame(
         rows.push(['移動時間', `${cost.minutes}分・絶望+${cost.despair}${via.length ? `<span class="dim">（${esc(via.join('→'))} 経由）</span>` : ''}`]);
       }
       if (sel.kind === 'area') {
-        const n = findCount(s, c, sel.id);
+        const n = findCount(s, c, sel.id) + firstFind(s, c, (s.areaExplores?.[sel.id] ?? 0) + 1);
+        const next = nextFinds(s, c, sel.id);
         rows.push(['見つかる物', `${esc(easyFinds(s, c, sel.id).join('・'))}など${n > 1 ? ` ${n}つ` : ''}`]);
+        // ［情報網］：背の低い画面では、いつもの「見つかる物」の代わりに出す（style.css の sel-usual）
+        if (next) rows.push(['次の探索', next.length ? esc(next.join('・')) : '何も見つからない']);
       }
       info.innerHTML = `<div class="sel-name">${esc(sel.name)}${tag ? `<span class="sel-tag">${tag}</span>` : ''}${status ? `<span class="dim small">${status}</span>` : ''}</div>
-        ${rows.length ? `<dl class="sel-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}`;
+        ${rows.length ? `<dl class="sel-rows">${rows.map(([k, v], i) => `<div${k === '見つかる物' && i < rows.length - 1 ? ' class="sel-usual"' : ''}><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}`;
       infoEl.appendChild(info);
       const first = selStages.length > 0;
       for (const st of selStages) cmds.push(questCmd(st, pathCommand(st, sel.id === s.locationId)));
@@ -2732,12 +2729,12 @@ export function mountGame(
     const ch = byId(c.characters, p.characterId);
     const face = closeFaceUrl(p.characterId);
 
-    // どのページでも、上に同じ1枚：顔・名前・レベルと経験値・体力・精神・絶望
+    // どのページでも、上に同じ1枚：顔・名前・体力・精神・絶望
     const top = document.createElement('section');
     top.className = 'eq-box pv-card';
     top.innerHTML = `${face ? `<img class="pv-face" src="${face}" alt="" width="96" height="96">` : ''}<div class="pv-id">
-        <div class="pv-name">${esc(ch.name)}<small>${p.pendingLevelUps ? '<span class="pv-up">↑ 特性を選べる</span>' : `${ch.age}歳・${esc(ch.job)}`}</small></div>
-        ${meter(`Lv ${p.level}`, p.xp, nextLevelXp(p.level))}${meter('体力', p.hp, maxHp(s, c))}${meter('精神', p.mind, p.mindMax)}${meter('絶望', s.despair, 100, ` accent${despairStage(s.despair) >= 3 ? ' hot' : ''}`)}
+        <div class="pv-name">${esc(ch.name)}<small>${p.pendingPerks.length ? '<span class="pv-up">↑ 特性を選べる</span>' : `${ch.age}歳・${esc(ch.job)}`}</small></div>
+        ${meter('体力', p.hp, maxHp(s, c))}${meter('精神', p.mind, p.mindMax)}${meter('絶望', s.despair, 100, ` accent${despairStage(s.despair) >= 3 ? ' hot' : ''}`)}
       </div>`;
     infoEl.appendChild(top);
 
@@ -2766,13 +2763,13 @@ export function mountGame(
       .join('')}</div>`;
     infoEl.appendChild(stats);
 
-    // 特性（はじめから持っている特性と、レベルアップで身につけた特性）と、判定のしくみ
+    // 特性（はじめから持っている特性と、部品を手に入れるたびに身につけた特性）と、判定のしくみ
     const set = ch.traitSets.find((t) => t.id === p.traitSetId);
     const trait = (tag: string, name: string, desc: string): string => `<div class="pv-row"><span class="pv-tag">${tag}</span><b>${esc(name)}</b><div>${esc(desc)}</div></div>`;
     const traits = [
       set ? trait('固有', set.name, set.description.split('\n')[0] ?? '') : '',
-      ...p.levelTraits.map((id) => trait('習得', byId(c.levelTraits, id).name, byId(c.levelTraits, id).description)),
-      p.levelTraits.length ? '' : '<div class="pv-row dim">レベルが上がると、特性を身につけられる。</div>',
+      ...p.perks.map((id) => trait('習得', byId(c.perks, id).name, byId(c.perks, id).description)),
+      p.perks.length ? '' : '<div class="pv-row dim">部品を1つ手に入れるたびに、特性を1つ身につけられる。</div>',
     ].join('');
     const rules = `<div class="pv-row"><b>判定のしくみ</b>${sheet.why.length ? `<div>いまかかっているもの：${sheet.why.join('・')}</div>` : ''}<div class="sub">10面サイコロ＋能力値が、目標（ふつう11・難しい14・とても難しい17）以上で成功。出目1は必ず失敗。能力値は、装備の分もふくむ。</div></div>`;
     infoEl.appendChild(pane('特性', traits + rules));
@@ -2823,7 +2820,7 @@ export function mountGame(
     const ability = here
       ? `<dl class="pv-abil"><dt>同行の効果</dt><dd>${esc(def.buffText)}</dd><dt>専用の力</dt><dd${skillOn ? '' : ' class="dim"'}>${esc(def.skillText)}${skillOn ? '' : `（信頼${def.skillTrust}以上で働く）`}</dd><dt>戦闘で頼む</dt><dd>${
           def.request
-            ? `${esc(def.request.label)}（4AP・成功${askPercent(x)}%${def.request.biteChance > 0 ? `・噛まれるおそれ${Math.round(def.request.biteChance * 100)}%` : ''}）${x.fear >= ASK_REFUSE_FEAR ? '<span class="bad">いまは怖がって動けない</span>' : ''}`
+            ? `${esc(def.request.label)}（${actionAp(s, c, 'ask')}AP・成功${askPercent(x, traitSum(s, c, 'askBonus'))}%${def.request.biteChance > 0 ? `・噛まれるおそれ${Math.round(def.request.biteChance * 100)}%` : ''}）${x.fear >= ASK_REFUSE_FEAR ? '<span class="bad">いまは怖がって動けない</span>' : ''}`
             : '<span class="dim">頼めない（守る相手）</span>'
         }</dd></dl>`
       : '';
@@ -3318,7 +3315,7 @@ export function mountGame(
 
   /** 描き直しても、ページの位置と選んでいたボタンの位置を保つ（GDD v0.7 4.1） */
   let keptKey = '';
-  const screenKey = (): string => `${state.phase}${state.combat?.over ?? ''}|${panel ?? ''}|${state.shop.inside ? 'shop' : inClinic(state) ? 'clinic' : ''}|${panel === 'person' ? personTab : panel === 'record' ? recordTab : panel === 'trade' ? tradeTab : panel === 'care' ? carePay : ''}|${room}|${actView?.title ?? ''}|${levelShown()?.to ?? ''}`;
+  const screenKey = (): string => `${state.phase}${state.combat?.over ?? ''}|${panel ?? ''}|${state.shop.inside ? 'shop' : inClinic(state) ? 'clinic' : ''}|${panel === 'person' ? personTab : panel === 'record' ? recordTab : panel === 'trade' ? tradeTab : panel === 'care' ? carePay : ''}|${room}|${actView?.title ?? ''}|${perkShown()?.nth ?? ''}`;
   let keptHeight = 0;
   const render = (): void => {
     const y = window.scrollY;
@@ -3363,8 +3360,8 @@ export function mountGame(
     if (state.phase !== 'combat') combatMore = false;
     const view = viewOf();
     screenEl.dataset.view = view;
-    // 手がかり・レベルアップの選択：場面の絵をしまって、一覧を1画面に収める
-    const picking = panel === null && canManage() && state.player.pendingLevelUps > 0 && levelShown() === null;
+    // 手がかり・特性の選択：場面の絵をしまって、一覧を1画面に収める
+    const picking = panel === null && canManage() && state.player.pendingPerks.length > 0 && perkShown() === null;
     const listed = view === 'explore' && !saveFailed && (panel === 'clues' || picking);
     frameEl.hidden = listed;
     screenEl.classList.toggle('in-list', listed);
@@ -3372,7 +3369,7 @@ export function mountGame(
     screenEl.classList.toggle('in-prologue', state.phase === 'prologue');
     // 結末でも隠す：読んでいる途中で、数字を見せない
     screenEl.classList.toggle('in-result', state.phase === 'result');
-    screenEl.classList.toggle('in-levelup', levelShown() !== null);
+    screenEl.classList.toggle('in-perk', perkShown() !== null);
     // 本文の欄を隠す画面では、文字送りを終わらせておく（隠れた文字送りでキー入力が消えないように）
     if (view === 'map' || view === 'equip' || view === 'person' || view === 'record' || view === 'notebook' || view === 'combat') skipTyping();
     updatePage();
@@ -3380,7 +3377,7 @@ export function mountGame(
     labelEl.textContent = state.phase === 'prologue' ? (pro.scenes?.[pro.at]?.title ?? '灰見市') : view === 'after' ? '戦闘終了' : state.phase === 'combat' ? 'ENCOUNTER' : sceneName();
     rightEl.textContent = view === 'after' ? `TURN ${String(state.combat?.round ?? 0).padStart(2, '0')}` : state.phase === 'combat' || state.phase === 'result' ? '' : shownPeriod();
     renderQuestMark();
-    cmdWin.classList.toggle('shaken', shaken(state) > 0 && settings.fx !== 'off' && settings.shake);
+    cmdWin.classList.toggle('shaken', shaken(state, c) > 0 && settings.fx !== 'off' && settings.shake);
     queueScroll = footEl.querySelector('.q-list')?.scrollLeft ?? 0;
     footEl.innerHTML = '';
     if (view !== 'combat') {
@@ -3436,11 +3433,11 @@ export function mountGame(
           renderNotice();
           break;
         case 'hub':
-          if (state.player.pendingLevelUps > 0) renderLevelUp();
+          if (state.player.pendingPerks.length > 0) renderPerk();
           else renderHub();
           break;
         case 'area':
-          if (state.player.pendingLevelUps > 0) renderLevelUp();
+          if (state.player.pendingPerks.length > 0) renderPerk();
           else renderArea();
           break;
         case 'event':

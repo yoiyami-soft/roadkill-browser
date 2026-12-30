@@ -23,17 +23,17 @@ import {
   REST_MINUTES,
   restDespair,
   STORAGE_SLOTS,
-  traitOffer,
+  perkOffer,
   travelCost,
   vehicleDef,
   visibleChoices,
 } from '../core/engine';
 import { pickNews } from '../core/news';
 import { checkTarget, restDanger } from '../core/raid';
-import { chancePercent, LEVEL_RECOVER, maxHp, STAT_CAP } from '../core/rules';
+import { chancePercent, maxHp } from '../core/rules';
 import { canEnterClinic } from '../core/clinic';
 import { canEnterShop } from '../core/shop';
-import { type BaseActionId, type Command, type Content, type RunState, type Stat, STATS } from '../core/types';
+import { type BaseActionId, type Command, type Content, type RunState, type Stat } from '../core/types';
 import type { CmdIcon } from './art/cmdIcons';
 import { PLAN_NAME } from './plan';
 import type { Room } from './rooms';
@@ -58,8 +58,6 @@ export interface Tile {
   primary?: boolean;
   /** 1行ぜんぶを使う */
   wide?: boolean;
-  /** 3列の中で、半分の幅を使う */
-  half?: boolean;
   run: { cmd: Command } | { panel: TilePanel } | { do: () => void };
 }
 
@@ -220,33 +218,19 @@ export function choiceTiles(s: RunState, c: Content): Tile[] {
   });
 }
 
-/** レベルアップで選べるもののタイル：特性は1行ずつ、能力値は3列、回復は最後 */
-export function levelTiles(s: RunState, c: Content): Tile[] {
-  const p = s.player;
-  return [
-    ...traitOffer(s, c).map(
-      (t): Tile => ({
-        icon: 'star',
-        key: `trait:${t.id}`,
-        label: `特性：${t.name}${t.characterId ? '（専用）' : ''}`,
-        sub: [t.description],
-        primary: true,
-        wide: true,
-        run: { cmd: { type: 'levelUp', choice: 'trait', traitId: t.id } },
-      }),
-    ),
-    ...STATS.map(
-      (st): Tile => ({
-        key: `stat:${st}`,
-        label: `${STAT_NAME[st]} +1`,
-        sub: [`いま ${p.stats[st]}/${STAT_CAP}${p.stats[st] >= STAT_CAP ? '（上限）' : ''}`],
-        disabled: p.stats[st] >= STAT_CAP,
-        run: { cmd: { type: 'levelUp', choice: st } },
-      }),
-    ),
-    { icon: 'heart', label: `体力を${LEVEL_RECOVER}回復`, sub: [`いま ${p.hp}/${maxHp(s, c)}`], half: true, run: { cmd: { type: 'levelUp', choice: 'hp' } } },
-    { icon: 'mind', label: `精神力を${LEVEL_RECOVER}回復`, sub: [`いま ${p.mind}/${p.mindMax}`], half: true, run: { cmd: { type: 'levelUp', choice: 'mind' } } },
-  ];
+/** 身につけられる特性のタイル。1行に1つ */
+export function perkTiles(s: RunState, c: Content): Tile[] {
+  return perkOffer(s, c).map(
+    (t): Tile => ({
+      icon: 'star',
+      key: `perk:${t.id}`,
+      label: `${t.name}${t.characterId ? '（専用）' : ''}`,
+      sub: [t.description],
+      primary: true,
+      wide: true,
+      run: { cmd: { type: 'takePerk', id: t.id } },
+    }),
+  );
 }
 
 /** 地図の「拠点へ帰る」。拠点にいる時は null */

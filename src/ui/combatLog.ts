@@ -88,7 +88,6 @@ export function resultExtra(r: CombatResult, c: Content): ResultRow[] {
   if (now !== null && now !== was) rows.push({ label: '感染', value: was === null ? `感染した（${now}%）` : `${was}%→${now}%`, bad: was === null || now > was });
   if (r.bitten.length) rows.push({ label: '噛まれた', value: r.bitten.map((id) => companionDef(c, id).name).join('・'), bad: true });
   if (r.broken.length) rows.push({ label: '壊れた', value: r.broken.map((id) => byId(c.items, id).name).join('・') });
-  if (r.xp > 0) rows.push({ label: '経験値', value: `+${r.xp}${r.levels > 0 ? '（レベルアップ！）' : ''}` });
   if (r.loot.length) rows.push({ label: '拾った物', value: mergeLoot(r.loot).join('、') });
   if (r.notes.length) rows.push({ label: 'ほかに', value: r.notes.join('、') });
   return rows;

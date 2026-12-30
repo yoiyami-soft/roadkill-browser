@@ -154,7 +154,7 @@ describe('精神力と遭遇', () => {
     const base = checkMod(s, c, 'STR');
     for (const [mind, n] of [[11, 0], [10, 1], [6, 1], [5, 2], [1, 2]] as const) {
       s.player.mind = mind;
-      expect(shaken(s)).toBe(n);
+      expect(shaken(s, c)).toBe(n);
       expect(checkMod(s, c, 'STR')).toBe(base - n);
     }
   });

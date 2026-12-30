@@ -7,7 +7,7 @@ import { doubtOpen, nextDoubt } from './doubt';
 import { nextOdd, ODD_CHANCE } from './odd';
 import { marchStep, nextMarch } from './march';
 import { byId } from './content';
-import { executeRound, startCombat, useItemEffect } from './combat';
+import { executeRound, startCombat, useItemEffect, useUpItem } from './combat';
 import {
   activeSkill,
   biteCompanion,
@@ -61,9 +61,7 @@ import {
   conditionMoveMinutes,
   type Ctx,
   decode,
-  gainXp,
-  STAT_CAP,
-  LEVEL_RECOVER,
+  growthOf,
   evalCondition,
   hasTrait,
   isNight,
@@ -91,7 +89,7 @@ import type {
   Content,
   Effect,
   EventDef,
-  LevelTraitDef,
+  PerkDef,
   EscapeRouteDef,
   Find,
   MateCue,
@@ -146,7 +144,7 @@ function applyCalamity(ctx: Ctx): void {
     s.despair += x.despair;
     s.stats.despairMax = s.despair;
   }
-  gainXp(ctx, x.xp ?? 0);
+  if (x.perk) s.player.pendingPerks.push({ parts: 0, route: 'normal' });
 }
 
 export function newRun(c: Content, characterId: string, traitSetId: string, seed: number, carry?: Carry): RunState {
@@ -183,10 +181,8 @@ export function newRun(c: Content, characterId: string, traitSetId: string, seed
       conditions: [],
       fatigue: 0,
       awakeMinutes: 0,
-      level: 1,
-      xp: 0,
-      pendingLevelUps: 0,
-      levelTraits: [],
+      pendingPerks: [],
+      perks: [],
       infection: null,
       infectionBank: 0,
       suppressedUntil: 0,
@@ -335,8 +331,8 @@ function afterStep(ctx: Ctx, before: number, cmd: Command): void {
   companionTick(ctx, before);
   ctx.changes = outer;
   if (checkDefeat(ctx)) return;
-  // レベルアップを選んでいるあいだは待つ（選んだ知らせで、消えてしまうため）
-  if (s.player.pendingLevelUps === 0) {
+  // 特性を選んでいるあいだは待つ（選んだ知らせで、消えてしまうため）
+  if (s.player.pendingPerks.length === 0) {
     showPendingFinds(ctx);
     showPendingOmen(ctx);
     showFollowed(ctx);
@@ -371,7 +367,7 @@ function rollNextWorldChange(ctx: Ctx): string | null {
 }
 
 /** 店や診療所の中でもできる操作（それ以外の操作をすると、店を出たことになる） */
-const INSIDE_OK: Command['type'][] = ['equip', 'unequip', 'useItem', 'dropItem', 'dropMaterial', 'ackNotice', 'levelUp'];
+const INSIDE_OK: Command['type'][] = ['equip', 'unequip', 'useItem', 'dropItem', 'dropMaterial', 'ackNotice', 'takePerk'];
 const SHOP_OK: Command['type'][] = ['shop', 'shopSell', 'shopBuy', ...INSIDE_OK];
 const CLINIC_OK: Command['type'][] = ['clinic', 'clinicCure', ...INSIDE_OK];
 
@@ -451,9 +447,9 @@ function dispatch(ctx: Ctx, cmd: Command): void {
       expectPhase(s, ['combat']);
       executeRound(ctx, cmd.actions);
       return;
-    case 'levelUp':
+    case 'takePerk':
       expectPhase(s, ['hub', 'area']);
-      levelUp(ctx, cmd.choice, cmd.traitId);
+      takePerk(ctx, cmd.id);
       return;
     case 'baseAction':
       expectPhase(s, ['hub']);
@@ -552,6 +548,12 @@ function startEncounter(ctx: Ctx, exploring: boolean, line: string): void {
   // 集団で現れやすい種類は、もう1体いっしょに来ることがある（GDD 8.4）
   const group = byId(c.enemies, id).groupChance ?? 0;
   const enemies = group > 0 && rng.next() < group ? [id, id] : [id];
+  // 部品が増えると、ほかの感染者とも連れ立って来る（GDD C128）。人間・群れ・去った仲間には、2体目を足さない
+  const alone = (x: string): boolean => !byId(c.enemies, x).human && !byId(c.enemies, x).swarm;
+  const pair = growthOf(s).pair;
+  if (pair > 0 && !caller && enemies.length === 1 && alone(id) && rng.next() < pair) {
+    enemies.push(rng.weighted(loc.encounterPool.filter((p) => alone(p.enemyId)).map((p) => ({ value: p.enemyId, weight: p.weight }))) ?? id);
+  }
   // 先制・不意打ちは開始時に抽選する（探索中は、移動中より先手を取りやすい）
   startCombat(ctx, { enemies, start: 'random', exploring, ...(caller?.text ? { note: caller.text } : {}) });
   s.phase = 'combat';
@@ -598,9 +600,9 @@ export function travelCost(s: RunState, c: Content, to: string): { path: string[
   // 源さん：移動の絶望値が半分（2回に1回）、裏道で時間−10分
   const gen = presentCompanions(s).find((x) => companionDef(c, x.id).buff.type === 'moveDespairHalf');
   const despair = gen && companionBuffs(s, c, 'moveDespairHalf').length > 0 ? (gen.uses % 2 === 1 ? 1 : 0) : 1;
-  // 源さんの裏道、［健脚］：1回の移動で時間が減る（1区間20分より短くはならない）
+  // 源さんの裏道：1回の移動で時間が減る（1区間20分より短くはならない）
   const back = activeSkill(s, c, 'backstreet');
-  const cut = (back ? back.skill.minutes : 0) + traitSum(s, c, 'moveMinutes');
+  const cut = back ? back.skill.minutes : 0;
   if (cut > 0) minutes = Math.max(legs * 20, minutes - cut);
   return { path, minutes, despair };
 }
@@ -700,7 +702,8 @@ function finishArrival(ctx: Ctx): void {
 /** 探索1回で上がる絶望値。街が壊れるほど増える（起きた崩壊の数 0〜5。GDD C73） */
 export const EXPLORE_DESPAIR = [2, 3, 4, 5, 6, 6] as const;
 export function exploreDespair(s: RunState, c: Content): number {
-  return EXPLORE_DESPAIR[Math.min(collapseCount(s, c), EXPLORE_DESPAIR.length - 1)] ?? 6;
+  const n = EXPLORE_DESPAIR[Math.min(collapseCount(s, c), EXPLORE_DESPAIR.length - 1)] ?? 6;
+  return Math.max(0, n - traitSum(s, c, 'exploreCalm'));
 }
 
 /** 発生の場面を始める。この時点で「見つけた」になる（途中で閉じても、消えない） */
@@ -923,6 +926,8 @@ export function choiceCheckMod(s: RunState, c: Content, ch: ChoiceDef): number {
   if (ev?.companion && ch.check.stat === 'CHA' && hasTrait(s, c, 'trustBonus')) mod += RECRUIT_CHA_BONUS;
   // 加藤の「顔が利く」：人間が相手のイベント
   if (ev?.human) mod += activeSkill(s, c, 'humanEventBonus')?.skill.value ?? 0;
+  // ［運転の勘］
+  if (ev?.kind === 'escape') mod += traitSum(s, c, 'escapeBonus');
   return mod;
 }
 
@@ -1196,6 +1201,8 @@ export function applyEffect(ctx: Ctx, eff: Effect): void {
       const danger = ev?.kind === 'escape' ? escapeRoutes(s, c).find((r) => r.route.eventId === ev.id && r.danger) : undefined;
       if (danger) enemies = [...enemies, danger.route.dangerEnemy];
       let start = eff.start;
+      // ［下見］
+      if (ev?.kind === 'escape' && hasTrait(s, c, 'escapeFirst')) start = 'first';
       if (ev?.raid) {
         ({ enemies, start } = raidFight(s, c, enemies, start));
         if (ev.raid.who === 'owner') s.flags['raidOwnerFought'] = true;
@@ -1445,7 +1452,7 @@ function questEffect(ctx: Ctx, eff: Extract<Effect, { type: 'quest' }>): void {
 /** 部品を手に入れた時の絶望値：必ず下がる（A・B・C。GDD C73） */
 export const QUEST_DESPAIR: Record<QuestEndingId, number> = { special: -5, normal: -3, cost: -1 };
 
-/** クエストの解決：部品、結末、経験値、街の崩壊。報酬と崩壊は一度だけ（GDD 9.2） */
+/** クエストの解決：部品、結末、街の崩壊、感染者の変化、特性。報酬と崩壊は一度だけ（GDD 9.2） */
 function completeQuest(ctx: Ctx, qs: QuestState, endingId: QuestEndingId): void {
   const { s, c } = ctx;
   if (qs.done) return;
@@ -1459,13 +1466,13 @@ function completeQuest(ctx: Ctx, qs: QuestState, endingId: QuestEndingId): void 
   qs.endingId = endingId;
   const ending = q.endings.find((e) => e.id === endingId);
   if (!s.parts.includes(q.partId)) s.parts.push(q.partId);
+  s.player.pendingPerks.push({ parts: s.parts.length, route: endingId });
   const partName = byId(c.parts, q.partId).name;
 
   // 結末の通知
   const outer = ctx.changes;
   ctx.changes = [`部品「${partName}」を手に入れた（${partsCount(s, c)}）`];
   changeDespair(ctx, QUEST_DESPAIR[endingId], true);
-  gainXp(ctx, ending?.xp ?? 0);
   // セーフハウスの「1クエストに1回」の設備が、また使えるようになる
   s.base.used = [];
   for (const e of ending?.effects ?? []) applyEffect(ctx, e);
@@ -1489,6 +1496,9 @@ function completeQuest(ctx: Ctx, qs: QuestState, endingId: QuestEndingId): void 
     onWorldChange(ctx);
     s.nextWorldChange = rollNextWorldChange(ctx);
   }
+  // 感染者が強くなる知らせ（GDD C128）
+  const grown = c.text.growth.steps.find((x) => x.parts === s.parts.length);
+  if (grown) s.notices.push({ title: c.text.growth.title, text: grown.text, changes: [grown.effect] });
   if (s.parts.length >= c.parts.length) {
     s.notices.push({ title: '部品が揃った', text: c.text.escape.partsReady, changes: [] });
   }
@@ -1630,6 +1640,15 @@ function rest(ctx: Ctx): void {
     const need = byId(c.conditions, cond.id).cure.rests;
     if (need !== undefined && cond.rests >= need) removeCondition(ctx, cond.id);
   }
+  // ［締め直し］
+  const w = s.equipment.weapon;
+  const tighten = traitSum(s, c, 'restWeapon');
+  const full = w ? byId(c.items, w.itemId).durability : undefined;
+  if (w && tighten > 0 && full !== undefined && (w.durability ?? full) < full) {
+    const back = Math.min(tighten, full - (w.durability ?? full));
+    w.durability = (w.durability ?? full) + back;
+    ctx.changes.push(`${byId(c.items, w.itemId).name}の耐久 +${back}`);
+  }
   // ［清潔な処置］：休むと、状態が1つ治ることがある
   for (const x of traitsOf(s, c, 'restCure')) {
     const first = s.player.conditions[0];
@@ -1758,7 +1777,7 @@ function craft(ctx: Ctx, recipeId: string): void {
   } else if (item.category === 'base') {
     s.base.installed = [...(s.base.installed ?? []), item.id];
     ctx.changes.push(`拠点に「${item.name}」を仕掛けた`);
-  } else addItem(ctx, r.resultItemId, 1);
+  } else addItem(ctx, r.resultItemId, traitsOf(s, c, 'craftDouble').some((x) => x.itemIds.includes(r.resultItemId)) ? 2 : 1);
   // 料理は「食べた料理」で数える
   if (!r.kitchen) s.stats.crafted++;
   let text = r.cookText ?? '';
@@ -1821,7 +1840,7 @@ function inventoryCommand(ctx: Ctx, cmd: Extract<Command, { type: 'equip' | 'une
     if ((w.durability ?? max) >= max) throw new Error('武器は傷んでいない');
   }
   useItemEffect(ctx, entry.itemId);
-  removeItem(ctx, entry.itemId, 1);
+  if (useUpItem(ctx, def.id)) ctx.changes.push(`${def.name}は減らなかった`);
   if (checkDefeat(ctx)) return;
   setResult(ctx, `${def.name}を使った。`);
 }
@@ -1834,68 +1853,62 @@ export function broadcastText(s: RunState, c: Content): string {
   return bc?.text ?? '';
 }
 
-// ---------------------------------------------------------------- レベルアップ（GDD v0.5 5.4）
+// ---------------------------------------------------------------- 特性（GDD C128）
+
+/** 選べる特性の数。手間のかかるルートほど多い（A・B・C）。このうち1つがキャラ専用 */
+export const PERK_CHOICES: Record<QuestEndingId, number> = { special: 4, normal: 3, cost: 2 };
+
+/** 修理と脱出で役に立つ特性か（最後の1つは、必ず候補に入れる） */
+export const forEscape = (x: PerkDef): boolean => x.effects.some((e) => e.type === 'escapeBonus' || e.type === 'escapeFirst');
 
 /**
- * レベルアップで選べる特性の候補（P3手直し）：共通2つとキャラ専用1つ。取った特性は出ない。
- * 候補はランのシードと「いま選んでいるレベル」だけで決まる。ゲームの乱数を使わないので、
+ * いま選べる特性の候補：キャラ専用1つと、残りは共通。身につけた特性は出ない。
+ * 候補は、ランのシードと「何個目の部品か」だけで決まる。ゲームの乱数を使わないので、
  * 画面を開き直しても、再読み込みしても変わらない。
  */
-export function traitOffer(s: RunState, c: Content): LevelTraitDef[] {
+export function perkOffer(s: RunState, c: Content): PerkDef[] {
   const p = s.player;
-  if (p.pendingLevelUps <= 0) return [];
-  const lv = p.level - p.pendingLevelUps + 1;
-  const rng = new Rng((s.seed ^ Math.imul(lv, 0x9e3779b1)) >>> 0);
-  const taken = new Set(p.levelTraits);
-  const pick = (pool: LevelTraitDef[], n: number): LevelTraitDef[] => {
+  const next = p.pendingPerks[0];
+  if (!next) return [];
+  const rng = new Rng((s.seed ^ Math.imul(next.parts + 1, 0x9e3779b1)) >>> 0);
+  // 1つ目の数は、シードの近いもの同士で似るので使わない
+  rng.next();
+  const left = c.perks.filter((x) => !p.perks.includes(x.id));
+  const pick = (pool: PerkDef[], n: number): PerkDef[] => {
     const rest = [...pool];
-    const out: LevelTraitDef[] = [];
+    const out: PerkDef[] = [];
     while (out.length < n && rest.length > 0) out.push(...rest.splice(rng.int(0, rest.length - 1), 1));
     return out;
   };
-  const own = pick(
-    c.levelTraits.filter((x) => x.characterId === p.characterId && !taken.has(x.id)),
-    TRAIT_OFFER_OWN,
-  );
-  const common = pick(
-    c.levelTraits.filter((x) => !x.characterId && !taken.has(x.id)),
-    TRAIT_OFFER_SIZE - own.length,
-  );
-  return [...common, ...own];
+  const own = pick(left.filter((x) => x.characterId === p.characterId), 1);
+  const common = left.filter((x) => !x.characterId);
+  // 最後の部品のあとは、修理と脱出しか残っていない
+  const sure = next.parts >= c.parts.length ? pick(common.filter(forEscape), 1) : [];
+  const rest = pick(common.filter((x) => !sure.includes(x)), PERK_CHOICES[next.route] - own.length - sure.length);
+  return [...sure, ...rest, ...own];
 }
-export const TRAIT_OFFER_SIZE = 3;
-export const TRAIT_OFFER_OWN = 1;
 
-function levelUp(ctx: Ctx, choice: Stat | 'hp' | 'mind' | 'trait', traitId?: string): void {
+function takePerk(ctx: Ctx, id: string): void {
   const { s, c } = ctx;
-  if (s.player.pendingLevelUps <= 0) throw new Error('レベルアップはない');
+  const def = perkOffer(s, c).find((x) => x.id === id);
+  if (!def) throw new Error('その特性は選べない');
   s.lastResult = null;
-  if (choice === 'trait') {
-    const def = traitOffer(s, c).find((x) => x.id === traitId);
-    if (!def) throw new Error('その特性は選べない');
-    s.player.levelTraits.push(def.id);
-    ctx.changes.push(`特性「${def.name}」`);
-    for (const e of def.effects) {
-      if (e.type !== 'maxUp') continue;
-      if (e.hp > 0) {
-        s.player.hpMax += e.hp;
-        changeHp(ctx, e.hp);
-      }
-      if (e.mind > 0) {
-        s.player.mindMax += e.mind;
-        changeMind(ctx, e.mind);
-      }
+  s.player.perks.push(def.id);
+  s.player.pendingPerks.shift();
+  ctx.changes.push(`特性「${def.name}」`);
+  for (const e of def.effects) {
+    if (e.type !== 'maxUp') continue;
+    if (e.hp > 0) {
+      s.player.hpMax += e.hp;
+      changeHp(ctx, e.hp);
     }
-  } else if (choice === 'hp') changeHp(ctx, LEVEL_RECOVER);
-  else if (choice === 'mind') changeMind(ctx, LEVEL_RECOVER);
-  else {
-    if (s.player.stats[choice] >= STAT_CAP) throw new Error('これ以上は上がらない');
-    s.player.stats[choice] += 1;
-    const names: Record<Stat, string> = { STR: '筋力', AGI: '敏捷', INT: '知力', PER: '感覚', WIL: '意志', CHA: '魅力' };
-    ctx.changes.push(`${names[choice]} +1`);
+    if (e.mind > 0) {
+      s.player.mindMax += e.mind;
+      changeMind(ctx, e.mind);
+    }
   }
-  s.player.pendingLevelUps--;
-  setResult(ctx, `Lv${s.player.level}。少しだけ、この街での生き方が分かってきた。`);
+  setResult(ctx, def.learn);
+  s.log[s.log.length - 1] = `特性「${def.name}」を身につけた`;
 }
 
 // ---------------------------------------------------------------- セーフハウスの設備
@@ -1978,9 +1991,7 @@ function baseAction(ctx: Ctx, id: BaseActionId): void {
       const lines = c.locations
         .filter((l) => l.kind === 'area')
         .map((l) => `・${l.name}：危険度${areaRisk(s, c, l.id)}、気配${s.areaNoise[l.id] ?? 0}`);
-      let hint = s.nextWorldChange ? (t.news.hints[s.nextWorldChange] ?? t.news.noHint) : t.news.noHint;
-      // ［情報網］：次に起きる崩壊の名前まで分かる
-      if (s.nextWorldChange && hasTrait(s, c, 'newsPrecise')) hint += `\n（情報網：次は「${byId(c.worldChanges, s.nextWorldChange).name}」）`;
+      const hint = s.nextWorldChange ? (t.news.hints[s.nextWorldChange] ?? t.news.noHint) : t.news.noHint;
       // 「行進」に会う前に1度だけ、駅前を回る列が映る（GDD C106）
       const march = marchStep(s, c) === 0 && !s.flags['march_news'];
       if (march) s.flags['march_news'] = true;

@@ -14,7 +14,7 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 - `companions/companions.json` の `strayText`：恐怖で去った仲間が「呼ぶ者」として現れた時に足す文（GDD C103）。去る時の台詞 `farewell` につなげる。26字×3行まで、`{who}`・`{me}`。
 - `companions/voices.json`：仲間が外で話す一言と、「まかせる」の文（GDD C101）。`stat` は得意な能力、`arrive` は8か所に着いた時、`after` は `success`・`failure`・`hurt`・`fight`・`night`・`blackout`、`entrust` はまかせた時のいつもの文（`success` は書き出し。あとに、その場面の成功の文が続く）。1行19字・4行まで。
 - `characters/`：操作キャラ。`kana` はカタカナ（名前の下の行に出す）、`quote` はひと言を改行してよい所で区切った並び（1つ7文字、全部で30文字まで。「」は画面で付ける）、`profile` は背景（80〜200文字、改行で段落）。
-- `traits/`：レベルアップで選べる特性（`characterId` があればキャラ専用、なければ共通）。効果はエンジンが用意した種類だけ（`src/core/types.ts` の TraitEffect）。
+- `traits/perks.json`：部品を手に入れるたびに選べる特性（GDD C128。`characterId` があればキャラ専用、なければ共通）。`learn` は身につけた時の文（19文字×4行まで）。読む用は `docs/perks.md`（`scripts/perk-doc.py` で作る）。効果はエンジンが用意した種類だけ（`src/core/types.ts` の TraitEffect）。
 - `fragments/`：真相の断片。見つかる場所は、イベントの `fragment` 欄か効果 `{"type":"fragment"}`（病院の依頼の結末など）。
 
 - `quests/`：1ファイル1クエスト（部品1種につき1本、P2は5本）。結末はイベントの効果 `{"type":"quest","action":"complete","ending":"normal|special|cost"}` で指定する（A=special、B=normal、C=cost）。
@@ -68,7 +68,7 @@ calamities/ vehicles/ dialogue/ broadcasts/ schemas/
 
 - クエストの `note`：手帳の文。まだ見つけていないあいだ、題名の代わりに、場所の名前といっしょに出す。『　』で囲み、18文字×2行まで。**どんな部品が、なぜそこにありそうか**を書き、部品の名前を必ず入れる。題名は書かない（どちらも `validate:data` が見つける）。書き出しの文は `text/story.json` の `notebook`。
 - クエストの `noteArt`：手帳の文の横に出す、場所の絵（`assets/scenes/scene_○○.png` の○○）。地区の絵ではなく、文に出てくる場所を選ぶ。ほかの活路と同じ絵は使わない。
-- `text/story.json` の `levelUp`：レベルアップの演出の文。`level` は上がったあとのレベルで、小さい順に並べる。最後の文は、それより上のレベルでも使う。19文字×2行まで。
+- `text/story.json` の `perkCards`：特性を選ぶ前の1枚の文。`parts` は手に入れた部品の数（0は、災厄「逃げ遅れた日」の始まり）。`growth`：感染者が強くなる知らせ（部品1〜4つ目。`effect` は変わること。数字は `src/core/rules.ts` の `GROWTH`）。どちらも19文字×4行まで。
 
 ## 街のニュース
 

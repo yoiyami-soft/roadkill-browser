@@ -22,13 +22,15 @@ function combat(enemies: EnemyState[], reinforcements = 0): CombatState {
   return { enemies, reinforcements, bossFight: false } as CombatState;
 }
 
+const P = { parts: 1, route: 'normal' } as const;
+
 describe('効果音のきっかけ（新しい音源の効果音）', () => {
-  it('部品・レベルアップ・脱出・ラジオ', () => {
+  it('部品・特性・脱出・ラジオ', () => {
     const a = run();
     const b = clone(a);
     b.parts.push('battery');
     a.phase = b.phase = 'hub';
-    b.player.pendingLevelUps += 1;
+    b.player.pendingPerks = [P];
     b.outcome = { kind: 'clear', endingId: 'ED01' };
     expect(soundCues(a, b, NOOP, c)).toEqual(['levelUp', 'itemGet', 'questDone']);
     expect(soundCues(a, clone(a), { type: 'baseAction', action: 'news' }, c)).toEqual(['radio']);
@@ -64,25 +66,24 @@ describe('効果音のきっかけ（新しい音源の効果音）', () => {
     killB.combat!.enemies[0]!.dead = true;
     killB.combat!.enemies[0]!.hp = 0;
     expect(soundCues(a, killB, attack, c)).toEqual(['blunt', 'hit', 'kill']);
-    // 最後の1体：倒れる音だけを響かせる（「戦闘終了」とレベルアップの音は重ねない）
+    // 最後の1体：倒れる音だけを響かせる（「戦闘終了」と特性の音は重ねない）
     killB.combat!.over = 'win';
-    killB.player.pendingLevelUps++;
+    killB.player.pendingPerks = [P];
     expect(soundCues(a, killB, attack, c)).toEqual(['blunt', 'hit', 'lastFall']);
-    // レベルアップの音は、結果の画面を閉じるときに鳴らす
-    killB.combat!.result = { levels: 1 } as never;
+    // 特性の音は、結果の画面を閉じるときに鳴らす
     const next = clone(killB);
     next.combat = null;
     killB.phase = 'combat';
     next.phase = 'area';
     expect(soundCues(killB, next, { type: 'continue' }, c)).toEqual(['levelUp']);
-    // 2つ続けて上がったら、1つ選んだあとにもう一度鳴る。選び終わったら鳴らない
-    next.player.pendingLevelUps = 2;
-    next.player.level = 3;
+    // 2つ続けて選べる時は、1つ選んだあとにもう一度鳴る。選び終わったら鳴らない
+    next.player.pendingPerks = [P, P];
     const one = clone(next);
-    one.player.pendingLevelUps = 1;
+    one.player.pendingPerks = [P];
+    one.player.perks = ['lt_tough'];
     const none = clone(next);
-    none.player.pendingLevelUps = 0;
-    const pick: Command = { type: 'levelUp', choice: 'hp' };
+    none.player.pendingPerks = [];
+    const pick: Command = { type: 'takePerk', id: 'lt_tough' };
     expect(soundCues(next, one, pick, c)).toEqual(['levelUp']);
     expect(soundCues(one, none, pick, c)).toEqual([]);
   });

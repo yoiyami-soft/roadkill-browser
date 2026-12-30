@@ -40,7 +40,7 @@ import {
   companionDecodeBonus,
   checkMod,
   effectiveStat,
-  gainXp,
+  growthOf,
   individualKnown,
   revealStep,
   conditionAttackAp,
@@ -109,7 +109,7 @@ export const BALANCE = {
   /** 出目10の会心の一撃・敵の大きな一撃の倍率 */
   crit: 1.5,
   heavy: 1.5,
-  /** 噛みつき・殴りの予兆が、大きな一撃の前ぶれになる割合 */
+  /** 人間の殴りの予兆が、大きな一撃の前ぶれになる割合（感染者は rules.ts の GROWTH） */
   heavyChance: 0.25,
   /** 力をためる主（所長）：大きな一撃になる割合と倍率 */
   chargeChance: 0.6,
@@ -265,6 +265,8 @@ export function actionAp(s: RunState, c: Content, id: CombatActionId): number {
     ap = WEIGHT_AP[w.weight] + (id === 'strong' ? STRONG_EXTRA_AP - (w.strongApCut ?? 0) : 0) + conditionAttackAp(s, c);
   }
   for (const x of traitsOf(s, c, 'apCost')) if (x.action === id) ap -= x.value;
+  // ［重さの使い方］
+  if (id === 'attack' || id === 'strong') for (const x of traitsOf(s, c, 'weightAp')) if (x.weight === weaponOf(s, c).weight) ap -= x.value;
   return Math.max(1, ap);
 }
 
@@ -292,7 +294,7 @@ function setIntent(ctx: Ctx, e: EnemyState): void {
   delete e.heavy;
   const def = byId(ctx.c.enemies, e.enemyId);
   if (e.intent !== 'bite' || def.swarm || def.bossMove === 'double') return;
-  if (ctx.rng.next() < (def.bossMove === 'charge' ? BALANCE.chargeChance : BALANCE.heavyChance)) e.heavy = true;
+  if (ctx.rng.next() < (def.bossMove === 'charge' ? BALANCE.chargeChance : def.human ? BALANCE.heavyChance : growthOf(ctx.s).heavy)) e.heavy = true;
 }
 
 /** 動いている主は、身を守っている：1回の攻撃では深く入らない（止めれば通る。人間には付けない） */
@@ -635,11 +637,18 @@ const strengthBonus = (s: RunState, c: Content): number => Math.max(0, Math.floo
 const STRONG_RATE = 1.8;
 const scaled = (base: number, strong: boolean): number => (strong ? Math.floor(base * STRONG_RATE) : base);
 
-/** 武器のダメージの幅（最小、最大）。画面には「4〜11」のように出す */
-export function weaponRange(s: RunState, c: Content, strong: boolean): [number, number] {
+/** 特性によるダメージの上乗せ：決まった武器（［まな板の手つき］）、止まっている敵（［すきを突く］） */
+function traitDamage(s: RunState, c: Content, target?: EnemyState): number {
+  const w = s.equipment.weapon?.itemId;
+  const own = traitsOf(s, c, 'weaponDamage').reduce((n, x) => n + (w && x.weaponIds.includes(w) ? x.value : 0), 0);
+  return own + (target?.intent === 'stunned' ? traitSum(s, c, 'stunDamage') : 0);
+}
+
+/** 武器のダメージの幅（最小、最大）。画面には「4〜11」のように出す。target があれば、その敵に当てた時の幅 */
+export function weaponRange(s: RunState, c: Content, strong: boolean, target?: EnemyState): [number, number] {
   const [lo, hi] = diceRange(weaponOf(s, c).damage);
   const plus = strengthBonus(s, c);
-  const meal = mealValue(s, c, 'power');
+  const meal = mealValue(s, c, 'power') + traitDamage(s, c, target);
   return [scaled(lo + plus, strong) + meal, scaled(hi + plus, strong) + meal];
 }
 
@@ -656,9 +665,12 @@ function hitRoll(ctx: Ctx, mod: number): 'miss' | 'hit' | 'crit' {
   return r !== 1 && r + mod >= HIT_TARGET ? 'hit' : 'miss';
 }
 
+/** ［物持ち］：武器と防具の耐久が、減らずに済んだか */
+const spared = (ctx: Ctx): boolean => traitsOf(ctx.s, ctx.c, 'durabilitySave').some((x) => ctx.rng.next() < x.chance);
+
 function wearWeapon(ctx: Ctx, log: string[]): void {
   const w = ctx.s.equipment.weapon;
-  if (!w || w.durability === undefined) return;
+  if (!w || w.durability === undefined || spared(ctx)) return;
   w.durability -= 1;
   if (w.durability <= 0) {
     log.push(tell(ctx, 'weaponBreak', ctx.c.combatText.weaponBreak, { item: byId(ctx.c.items, w.itemId).name }));
@@ -693,7 +705,7 @@ function killEnemy(ctx: Ctx, e: EnemyState, log: string[]): void {
   }
 }
 
-/** 人間が戦いから去る（話して退かせた・逃げ出した）。倒したことにはならないが、経験値は入る。
+/** 人間が戦いから去る（話して退かせた・逃げ出した）。倒したことにはならない。
  *  クエストの主を説得したときは、旗 talked_<敵のid> を立てる（勝利後の場面で文を分けるため） */
 function humanLeaves(ctx: Ctx, e: EnemyState, text: string, log: string[]): void {
   e.dead = true;
@@ -726,7 +738,7 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
       addNoise(ctx, cs, weapon.noise + (strong ? 1 : 0));
       const roll = hitRoll(ctx, mod);
       if (roll !== 'miss') {
-        const raw = scaled(rollDice(ctx, weapon.damage) + strengthBonus(s, c), strong) + mealValue(s, c, 'power');
+        const raw = scaled(rollDice(ctx, weapon.damage) + strengthBonus(s, c), strong) + mealValue(s, c, 'power') + traitDamage(s, c, target);
         const dmg = Math.max(1, (roll === 'crit' ? Math.floor(raw * BALANCE.crit) : raw) - (byId(c.enemies, target.enemyId).human?.armor ?? 0));
         const before = target.hp;
         const { dealt, cut } = hurtEnemy(ctx, target, dmg, BALANCE.bossGuard[weapon.weight] + (strong ? BALANCE.bossGuardStrong : 0));
@@ -745,7 +757,7 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
         }
         if (target.hp <= 0) killEnemy(ctx, target, log);
       } else {
-        if (strong) {
+        if (strong && !hasTrait(s, c, 'steadyStrong')) {
           cs.offBalance = true;
           log.push(tell(ctx, 'strongMiss', t.strongMiss, { who }), '（外れた・次のターンのAP−2）');
         } else log.push(attackLine(ctx, who, 'miss'), '（外れた）');
@@ -824,9 +836,10 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
         return;
       }
       const hpBefore = s.player.hp;
-      useItemEffect(ctx, entry.itemId);
-      removeItem(ctx, entry.itemId, 1);
-      log.push(tell(ctx, 'heal', t.heal, { item: byId(c.items, entry.itemId).name }), `（体力+${s.player.hp - hpBefore}）`);
+      const itemId = entry.itemId;
+      useItemEffect(ctx, itemId);
+      const kept = useUpItem(ctx, itemId);
+      log.push(tell(ctx, 'heal', t.heal, { item: byId(c.items, itemId).name }), `（体力+${s.player.hp - hpBefore}${kept ? '、治療品は減らなかった' : ''}）`);
       return;
     }
     case 'eat': {
@@ -847,7 +860,7 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
       addNoise(ctx, cs, 1);
       // 力ずくでも、身をよじってでも抜け出せる（筋力か敏捷の高いほう）。防咬手袋なら有利
       const glove = s.equipment.armor ? (byId(c.items, s.equipment.armor.itemId).armor?.shakeBonus ?? 0) : 0;
-      if (d10(ctx, Math.max(checkMod(s, c, 'STR'), checkMod(s, c, 'AGI')) + glove, HIT_TARGET)) {
+      if (d10(ctx, Math.max(checkMod(s, c, 'STR'), checkMod(s, c, 'AGI')) + glove + traitSum(s, c, 'shakeBonus'), HIT_TARGET)) {
         cs.restrained = false;
         log.push(tell(ctx, 'shake', t.shake), '（振りほどいた）');
       } else log.push(tell(ctx, 'shakeFail', t.shakeFail), '（掴まれたまま）');
@@ -870,7 +883,10 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
       const enemy = byId(c.enemies, target.enemyId);
       if (!enemy.echo) return;
       const mod = checkMod(s, c, 'PER') + conditionDecodeMod(s, c) + infectionDecodeMod(s) + traitSum(s, c, 'decodeBonus') + companionDecodeBonus(s, c);
-      if (d10(ctx, mod, enemy.echo.decodeDifficulty)) {
+      // ［聞き耳］：この戦闘で最初の観察は、必ず成功する
+      const sure = !cs.observed && !!hasTrait(s, c, 'firstObserve');
+      cs.observed = true;
+      if (sure || d10(ctx, mod, enemy.echo.decodeDifficulty)) {
         const wasDecoded = s.decoded.includes(enemy.id);
         const opt = revealStep(ctx, target);
         if (opt === null) return;
@@ -878,6 +894,11 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
         // 様子を語ってから、分かった手を知らせる
         log.push(tell(ctx, 'observe', t.observe, { who }));
         log.push(asFoe(tell(ctx, `${enemy.id}.hint${opt}`, hint ? [hint] : [], { who }), target), `（${target.known}手目が分かった：${enemy.echo.answer.options[opt] ?? ''}）`);
+        // ［声の高さ］：続けて、次の手も分かる
+        for (let i = traitSum(s, c, 'observeExtra'); i > 0; i--) {
+          const more = revealStep(ctx, target);
+          if (more !== null) log.push(`（${target.known}手目も分かった：${enemy.echo.answer.options[more] ?? ''}）`);
+        }
         if (!wasDecoded && s.decoded.includes(enemy.id)) {
           for (const e of cs.enemies) if (e.enemyId === enemy.id) e.decoded = true;
           log.push(`${meOf(s, c)}は、${who}の正体に気づいた。`, asFoe(enemy.echo.revealText, target));
@@ -904,6 +925,11 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
       log.push(asFoe(`${who}「${currentSpeech(s, c, target).text}」`, target), tell(ctx, 'answer', t.answer, { who }));
       seq.forEach((i, k) => log.push(`${k + 1}手目　${ans.options[i] ?? '……'}`));
       const correct = seq.length === target.answer.length && seq.every((v, i) => v === target.answer[i]);
+      if (!correct && !cs.restated && hasTrait(s, c, 'softMiss')) {
+        cs.restated = true;
+        log.push(tell(ctx, 'restate', t.restate, { who }), '（言い直し：激昂しなかった）');
+        return;
+      }
       if (!correct) {
         // 失敗：激昂して攻撃力が上がり、すぐに襲ってくる（GDD v0.5 8.2）
         target.rage = Math.min(MAX_RAGE, target.rage + 2);
@@ -917,7 +943,7 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
         return;
       }
       target.answered++;
-      target.stun = Math.max(target.stun, w.stunRounds);
+      target.stun = Math.max(target.stun, w.stunRounds + traitSum(s, c, 'answerStun'));
       target.intent = 'stunned';
       cs.restrained = false;
       target.calm = true;
@@ -945,6 +971,13 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
         changeMind(ctx, -w.mindCost);
         if (before !== s.player.mind) log.push(`（精神力−${before - s.player.mind}）`);
       }
+      // ［あやす声］
+      const soothe = traitSum(s, c, 'answerMind');
+      if (soothe > 0) {
+        const before = s.player.mind;
+        changeMind(ctx, soothe);
+        if (before !== s.player.mind) log.push(`（精神力+${s.player.mind - before}）`);
+      }
       return;
     }
     case 'ask': {
@@ -963,7 +996,7 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
       }
       cs.asked = [...(cs.asked ?? []), st.id];
       const name = target ? enemyName(ctx, target) : '';
-      const ok = rng.int(1, 100) <= askPercent(st);
+      const ok = rng.int(1, 100) <= askPercent(st, traitSum(s, c, 'askBonus'));
       if (eff.type === 'shout') addNoise(ctx, cs, eff.noise);
       if (eff.type === 'attack') addNoise(ctx, cs, eff.noise ?? 0);
       log.push(tell(ctx, 'ask', t.ask, { item: cdef.name }));
@@ -1024,7 +1057,8 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
       } else {
         log.push(tell(ctx, 'fleeFail', t.fleeFail), '（逃げられなかった）');
         const biter = living.find((e) => e.intent !== 'stunned');
-        if (biter) enemyBite(ctx, cs, biter, log);
+        // ［引き返す勇気］：追い打ちを受けない
+        if (biter && !hasTrait(s, c, 'fleeSafe')) enemyBite(ctx, cs, biter, log);
       }
       return;
     }
@@ -1036,6 +1070,13 @@ export const eatable = (c: Content, itemId: string): boolean => {
   const d = byId(c.items, itemId);
   return !!d.dish && !d.use?.meal;
 };
+
+/** 使った物を1つ減らす。［薬の配分］で治療品が減らずに済んだら true */
+export function useUpItem(ctx: Ctx, itemId: string): boolean {
+  if (byId(ctx.c.items, itemId).category === 'medical' && traitsOf(ctx.s, ctx.c, 'medSave').some((x) => ctx.rng.next() < x.chance)) return true;
+  removeItem(ctx, itemId, 1);
+  return false;
+}
 
 /** 治療・食事のアイテム効果（体力・精神力・状態の回復） */
 export function useItemEffect(ctx: Ctx, itemId: string): void {
@@ -1049,7 +1090,7 @@ export function useItemEffect(ctx: Ctx, itemId: string): void {
   if (use.hp) changeHp(ctx, Math.floor(use.hp * mult));
   if (use.mind) changeMind(ctx, item.dish ? use.mind * mult : use.mind);
   if (use.meal) {
-    const minutes = mult > 1 ? MEAL_MINUTES_LONG : MEAL_MINUTES;
+    const minutes = (mult > 1 ? MEAL_MINUTES_LONG : MEAL_MINUTES) + (hasTrait(s, c, 'mealLonger')?.minutes ?? 0);
     s.player.meal = { itemId, until: s.clock + minutes };
     ctx.changes.push(`${use.meal.label}が効いている（${minutes / 60}時間）`);
   }
@@ -1078,13 +1119,13 @@ export function useItemEffect(ctx: Ctx, itemId: string): void {
 function enemyBite(ctx: Ctx, cs: CombatState, e: EnemyState, log: string[]): void {
   const { s, c } = ctx;
   const def = byId(c.enemies, e.enemyId);
-  let dmg = def.power + e.rage + (cs.restrained ? 2 : 0);
+  let dmg = def.power + (def.human ? 0 : growthOf(s).power) + e.rage + (cs.restrained ? 2 : 0);
   const armor = s.equipment.armor;
   let broke = '';
   const armored = !!armor && (byId(c.items, armor.itemId).armor?.biteReduce ?? 0) > 0;
   if (armor) {
     dmg -= byId(c.items, armor.itemId).armor?.biteReduce ?? 0;
-    if (armor.durability !== undefined) {
+    if (armor.durability !== undefined && !spared(ctx)) {
       armor.durability -= 1;
       if (armor.durability <= 0) {
         broke = byId(c.items, armor.itemId).name;
@@ -1215,7 +1256,7 @@ function haunt(ctx: Ctx, e: EnemyState, log: string[]): void {
 /** 敵ごとに決まったけがを、決まった確率で負う（GDD C99） */
 function wound(ctx: Ctx, e: EnemyState, by: WoundBy, log: string[]): void {
   const def = byId(ctx.c.enemies, e.enemyId);
-  if (def.wound && def.wound.on === by) afflict(ctx, e, def.wound.conditionId, def.wound.chance, def.narration.wound, log);
+  if (def.wound && def.wound.on === by) afflict(ctx, e, def.wound.conditionId, def.wound.chance * (hasTrait(ctx.s, ctx.c, 'woundHalf') ? 0.5 : 1), def.narration.wound, log);
 }
 
 /** 戦いの中で状態を付ける。もう付いている時・倒れた時・状態が4つある時は、何もしない（追い打ちの体力−5もない） */
@@ -1270,8 +1311,6 @@ function combatEnding(c: Content, cs: CombatState): Pick<CombatResult, 'end' | '
 function endCombat(ctx: Ctx, cs: CombatState, result: 'win' | 'fled' | 'lose'): void {
   const { s, c, rng } = ctx;
   cs.over = result;
-  const xpBefore = s.player.xp;
-  const levelBefore = s.player.level;
   const loot: string[] = [];
   const notes: string[] = [];
   s.stats.battles++;
@@ -1280,10 +1319,8 @@ function endCombat(ctx: Ctx, cs: CombatState, result: 'win' | 'fled' | 'lose'): 
   ctx.changes = summary;
   if (result === 'win') {
     summary.push('切り抜けた。');
-    // 経験値は勝ったときだけ。倒した敵ごとに入る（GDD v0.7 5.4）。人間は話して退かせても・逃げられても同じだけ入る
     const beaten = cs.enemies.filter((e) => e.dead && !e.gone);
     const talked = cs.enemies.filter((e) => e.gone && !!byId(c.enemies, e.enemyId).human);
-    gainXp(ctx, [...beaten, ...talked].reduce((n, e) => n + byId(c.enemies, e.enemyId).xp, 0));
     if (cs.raid) {
       const who = (s.event ? byId(c.events, s.event.eventId).raid?.who : undefined) ?? 'echo';
       const won = c.raid.text.win[who].replaceAll('{me}', meOf(s, c));
@@ -1312,7 +1349,7 @@ function endCombat(ctx: Ctx, cs: CombatState, result: 'win' | 'fled' | 'lose'): 
   } else if (result === 'fled') {
     summary.push('逃げ切った。');
     s.stats.fled++;
-    changeDespair(ctx, BALANCE.fleeDespair);
+    if (!hasTrait(s, c, 'fleeCalm')) changeDespair(ctx, BALANCE.fleeDespair);
   }
   const left = Math.floor(cs.noise / 2);
   const noted = summary.length;
@@ -1338,8 +1375,6 @@ function endCombat(ctx: Ctx, cs: CombatState, result: 'win' | 'fled' | 'lose'): 
       despair: [was.despair, now.despair],
       infection: [was.infection, now.infection],
       conditions: now.conditions.filter((id) => !was.conditions.includes(id)),
-      xp: s.player.xp - xpBefore,
-      levels: s.player.level - levelBefore,
       loot,
       broken: [now.weapon ? null : was.weapon, now.armor ? null : was.armor].filter((x) => x !== null),
       bitten: s.companions.filter((x) => x.status === 'bitten' && was.mates.includes(x.id)).map((x) => x.id),

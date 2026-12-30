@@ -8,7 +8,7 @@ import voices from '../../data/companions/voices.json';
 import companionEvents from '../../data/events/companions.json';
 import truthEvents from '../../data/events/truth.json';
 import fragments from '../../data/fragments/fragments.json';
-import levelTraits from '../../data/traits/level_traits.json';
+import perks from '../../data/traits/perks.json';
 import conditions from '../../data/conditions/conditions.json';
 import endings from '../../data/endings/endings.json';
 import enemies from '../../data/enemies/enemies.json';
@@ -66,7 +66,7 @@ import type {
   EventDef,
   FragmentDef,
   ItemDef,
-  LevelTraitDef,
+  PerkDef,
   LocationDef,
   LootPoolDef,
   MaterialDef,
@@ -134,7 +134,7 @@ export const CONTENT: Content = {
   companions: as<CompanionDef[]>(companions),
   voices: as<Record<string, CompanionVoice>>(voices),
   fragments: as<FragmentDef[]>(fragments),
-  levelTraits: as<LevelTraitDef[]>(levelTraits),
+  perks: as<PerkDef[]>(perks),
   shop: as<ShopDef>(shopData),
   clinic: as<ClinicDef>(clinicData),
   news: as<NewsDef[]>(newsData),
