@@ -3,7 +3,7 @@
 // - 参照先（アイテム、素材、敵、状態、イベント、場面）が存在すること
 // - イベントの形式：選択肢2〜3個、判定なしが最低1つ、効果は2つまで、数値が基準内
 // - 場面がすべて入口からたどり着けること
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -805,6 +805,7 @@ export function validate(root) {
     if (word && !(q.partId === 'fuel' ? ['燃料', 'ガソリン'] : [word]).some((x) => q.note?.includes(x))) errors.push(`quest ${q.id}: 手帳の文に、部品の名前「${word}」がない：${q.note}`);
     if (q.note?.includes(q.title)) errors.push(`quest ${q.id}: 手帳の文に、題名を書かない：${q.note}`);
     if (!/^『[^『』]*』$/.test(q.note ?? '') || q.note.split('\n').length > 2 || q.note.split('\n').some((l) => l.length > 18)) errors.push(`quest ${q.id}: 手帳の文は『　』で囲み、18文字×2行まで：${q.note}`);
+    if (!q.noteArt || !existsSync(`assets/scenes/scene_${q.noteArt}.png`)) errors.push(`quest ${q.id}: 手帳に出す場所の絵（noteArt）がない：scene_${q.noteArt}.png`);
     if (events.filter((e) => e.kind === 'call' && e.questId === q.id).length !== 1) errors.push(`quest ${q.id}: 発生の場面（data/events/calls.json）は1つ`);
     // 絶望値は、部品を手に入れた時の−5・−3・−1だけ（engine.ts の QUEST_DESPAIR）
     if (q.endings.some((e) => e.effects?.some((x) => x.type === 'despair'))) errors.push(`quest ${q.id}: 結末に絶望値の効果は付けない`);

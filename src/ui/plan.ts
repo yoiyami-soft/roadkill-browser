@@ -35,6 +35,22 @@ export function areaName(c: Content, id: string): string {
 /** 手帳の文を1行につなげる（地図の下の欄と、記録の表） */
 export const noteLine = (note: string): string => note.replace(/\n　*/g, '');
 
+export interface NotebookRow {
+  area: string;
+  part: string;
+  /** 手帳の文。『　』と字下げをはずして、1行ずつ */
+  lines: string[];
+  art: string;
+}
+
+/** 拠点で最初に見せる手帳：まだ見つけていない活路の、場所・部品・文・場所の絵（GDD C122） */
+export function notebookRows(s: RunState, c: Content): NotebookRow[] {
+  return s.quests.filter((qs) => !questFound(qs)).map((qs) => {
+    const q = byId(c.quests, qs.questId);
+    return { area: areaName(c, q.area), part: byId(c.parts, q.partId).name, lines: q.note.replace(/[『』]/g, '').split(/\n　*/), art: q.noteArt };
+  });
+}
+
 export type AreaMark = '！' | '？';
 /** 地図の印：進める活路があれば「！」、まだ見つけていない活路があれば「？」。両方あれば「！」 */
 export function areaMarks(s: RunState, c: Content): Map<string, AreaMark> {

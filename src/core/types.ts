@@ -823,6 +823,8 @@ export interface QuestDef {
   summary: string;
   /** 手帳の文。まだ見つけていないあいだ、場所の名前といっしょに一覧に出す（どんな部品が、なぜそこにありそうか。題名は書かない） */
   note: string;
+  /** 手帳の文の横に出す、文に出てくる場所の絵（assets/scenes/scene_○○.png） */
+  noteArt: string;
   stages: QuestStageDef[];
   /** サブクエスト。謎を解く依頼では、寄り道が代わりになるので、なくてもよい */
   sub?: {

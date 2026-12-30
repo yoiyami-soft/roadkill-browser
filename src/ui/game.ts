@@ -58,7 +58,7 @@ import {
   type EnemyState,
   type InvEntry,
   type ItemDef,
-  type LocationDef,
+  type LocationDef, Notice,
   type QuestState,
   type ResultView,
   type RunState,
@@ -75,7 +75,7 @@ import { endingTitleOf, lastPlace, type RecordRow, recordMain, recordMore, route
 import { isNote, logParts, resultExtra, resultMain, type ResultRow, resultText, voiceParts, voiceShakes } from './combatLog';
 import { INK, inkify, TONE_RGB } from './art/ink';
 import { artReady, bustReady, bustUrl, closeFaceUrl, foeFaceUrl, enemySprite, faceUrl, fallenSprite, hasScene, itemIconUrl, materialIconUrl, sceneImage } from './art/images';
-import { type ArtOpts, ART_W, drawArtRain, sceneArt } from './art/sceneArt';
+import { type ArtOpts, ART_W, drawArtRain, sceneArt, sceneThumbUrl } from './art/sceneArt';
 import { drawShade } from './art/shade';
 import { drawNews } from './art/newsArt';
 import { drawScene, H as SCENE_H, W as SCENE_W } from './art/scenes';
@@ -95,7 +95,7 @@ import { type CmdIcon, iconSvg } from './art/cmdIcons';
 import { openDice } from './dice';
 import { fxClasses, jumpLevel, jumpSeen, markJump } from './pages';
 import { markPrologue, prologueRead } from './prologue';
-import { areaMarks, areaName, areaTag, foundTitle, pathCommand, PLAN_NAME, planCount, planRows, type PlanRow } from './plan';
+import { areaMarks, areaName, areaTag, foundTitle, notebookRows, pathCommand, PLAN_NAME, planCount, planRows, type PlanRow } from './plan';
 import { holdOthers, releaseAll } from './overlay';
 import { settings } from './settings';
 import { clearRun, exportRun, saveRun } from './store';
@@ -1294,17 +1294,29 @@ export function mountGame(
     return true;
   };
 
+  /** 手帳：画面いっぱいの1ページに、まだ見つけていない活路を、場所の絵といっしょに並べる（GDD C122） */
+  const renderNotebook = (n: Notice): void => {
+    eqHeadEl.innerHTML = `<span class="eh-brand">ROADKILL</span><span class="eh-vitals">${clockLabel(state.clock)}</span><span class="eh-title">${esc(n.title)}</span>`;
+    const page = document.createElement('section');
+    page.className = 'nb-page';
+    page.innerHTML = `<p class="nb-intro">${n.text.split('\n').map((x) => `<span>${esc(x)}</span>`).join('')}</p><ul class="nb-list">${notebookRows(state, c)
+      .map((r) => {
+        const src = sceneThumbUrl(r.art);
+        return `<li>${src ? `<img src="${src}" alt="">` : '<i class="nb-blank"></i>'}<div><div class="nb-place"><b>${esc(r.area)}</b><span class="pv-tag">${esc(r.part)}</span></div><div class="nb-note">${r.lines.map((x) => `<span>${esc(x)}</span>`).join('')}</div></div></li>`;
+      })
+      .join('')}</ul>`;
+    infoEl.appendChild(page);
+    renderCmds([{ label: '手帳をしまう ▶', primary: true, run: () => act({ type: 'ackNotice' }) }]);
+  };
+
   const renderNotice = (): void => {
     const n = state.notices[0];
     if (!n || renderPage()) return;
-    typeText(n.title, n.text, n.changes, n.who);
-    // 手帳：書き出しの文の下に、まだ見つけていない活路を1画面で並べる
     if (n.view === 'notebook') {
-      const box = document.createElement('div');
-      box.className = 'plan card notebook';
-      box.innerHTML = planRows(state, c).filter((r) => r.area !== null).map((r) => planRowHtml(r)).join('');
-      infoEl.appendChild(box);
+      renderNotebook(n);
+      return;
     }
+    typeText(n.title, n.text, n.changes, n.who);
     renderCmds([{ label: '次へ ▶', primary: true, run: () => (readOn() ? undefined : act({ type: 'ackNotice' })) }]);
   };
 
@@ -3156,7 +3168,7 @@ export function mountGame(
 
   // ---------------------------------------------------------------- 全体
   /** 画面の種類。戦闘と都市マップは専用のレイアウトに切り替える */
-  type View = 'explore' | 'combat' | 'map' | 'equip' | 'person' | 'record' | 'act' | 'after' | 'result';
+  type View = 'explore' | 'notebook' | 'combat' | 'map' | 'equip' | 'person' | 'record' | 'act' | 'after' | 'result';
   const viewOf = (): View => {
     if (saveFailed) return 'explore';
     if (actView || panel === 'craft' || panel === 'kitchen' || panel === 'modify' || panel === 'storage' || panel === 'mates' || panel === 'trade' || panel === 'care') return 'act';
@@ -3165,6 +3177,7 @@ export function mountGame(
     if (panel === 'equip') return 'equip';
     if (panel === 'person') return 'person';
     if (panel === null && state.phase === 'combat' && state.combat) return state.combat.over ? 'after' : 'combat';
+    if (panel === null && state.phase === 'notice' && state.notices[0]?.view === 'notebook') return 'notebook';
     // 結末の文は探索と同じ画面で読み、読み終わると記録の表に変わる
     if (state.phase === 'result' && endAt >= endingRead().length) return 'result';
     return 'explore';
@@ -3215,18 +3228,18 @@ export function mountGame(
     if (state.phase !== 'combat') combatMore = false;
     const view = viewOf();
     screenEl.dataset.view = view;
-    // 手帳・脱出計画・手がかり・レベルアップの選択：場面の絵をしまって、一覧を1画面に収める
+    // 脱出計画・手がかり・レベルアップの選択：場面の絵をしまって、一覧を1画面に収める
     const picking = panel === null && canManage() && state.player.pendingLevelUps > 0 && levelShown() === null;
-    const listed = view === 'explore' && !saveFailed && (panel === 'quest' || panel === 'clues' || picking || (!panel && state.phase === 'notice' && state.notices[0]?.view === 'notebook'));
+    const listed = view === 'explore' && !saveFailed && (panel === 'quest' || panel === 'clues' || picking);
     frameEl.hidden = listed;
-    screenEl.classList.toggle('in-notebook', listed);
+    screenEl.classList.toggle('in-list', listed);
     // 導入のあいだは、能力値と時計を隠して、話だけを読ませる
     screenEl.classList.toggle('in-prologue', state.phase === 'prologue');
     // 結末でも隠す：読んでいる途中で、数字を見せない
     screenEl.classList.toggle('in-result', state.phase === 'result');
     screenEl.classList.toggle('in-levelup', levelShown() !== null);
     // 本文の欄を隠す画面では、文字送りを終わらせておく（隠れた文字送りでキー入力が消えないように）
-    if (view === 'map' || view === 'equip' || view === 'person' || view === 'record' || view === 'combat') skipTyping();
+    if (view === 'map' || view === 'equip' || view === 'person' || view === 'record' || view === 'notebook' || view === 'combat') skipTyping();
     updatePage();
     renderHud();
     labelEl.textContent = state.phase === 'prologue' ? (pro.scenes?.[pro.at]?.title ?? '灰見市') : view === 'after' ? '戦闘終了' : state.phase === 'combat' ? 'ENCOUNTER' : sceneName();
