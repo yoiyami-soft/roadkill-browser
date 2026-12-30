@@ -14,6 +14,11 @@ export const FIND_CHANCE = 0.7;
 export const RICH_RISK = 4;
 const FIND_SALT = 0x0f1d5eed;
 
+/** 1回に見つかる数（危険度は、崩壊で上がった分も数える）。地図の画面にも出す */
+export function findCount(s: RunState, c: Content, area: string): number {
+  return areaRisk(s, c, area) >= RICH_RISK ? 2 : 1;
+}
+
 /** この場所での、nth 回目（1から）の探索で見つかる物。何もなければ空 */
 export function rollFinds(s: RunState, c: Content, area: string, nth: number): Find[] {
   const at = c.locations.findIndex((l) => l.id === area) + 1;
@@ -29,7 +34,8 @@ export function rollFinds(s: RunState, c: Content, area: string, nth: number): F
     if (same) same.qty += x.qty;
     else out.push({ kind: x.kind, id: x.id, qty: x.qty });
   };
-  for (let i = 0; i < (areaRisk(s, c, area) >= RICH_RISK ? 2 : 1); i++) add(rng.weighted(table));
+  const n = findCount(s, c, area);
+  for (let i = 0; i < n; i++) add(rng.weighted(table));
   // ［目ざとさ］［買い出し上手］［目利き］
   for (const x of traitsOf(s, c, 'lootExtra')) if (rng.next() < x.chance) add(rng.weighted(table));
   for (const x of traitsOf(s, c, 'findExtra')) if ((!x.area || x.area === area) && rng.next() < x.chance) add({ kind: x.kind, id: x.id, qty: 1 });

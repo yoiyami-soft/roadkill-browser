@@ -90,7 +90,7 @@ import { drawSpriteBig, SPRITE_H, SPRITE_W } from './art/sprites';
 import { setRain } from './audio/ambience';
 import { chooseMusic, chooseRain, isRainy } from './audio/choose';
 import { type Cue, soundCues } from './audio/cues';
-import { easyFinds, whereToFind } from '../core/finds';
+import { easyFinds, findCount, whereToFind } from '../core/finds';
 import { applyMusic } from './audio/music';
 import { type ActScreen, actScreen, newsArtId, newsScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
 import { areaTiles, choiceTiles, clinicTiles, homeButton, isModRecipe, levelTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
@@ -2416,7 +2416,10 @@ export function mountGame(
         const via = cost.path.slice(1, -1).map((id) => areaName(c, id));
         rows.push(['移動時間', `${cost.minutes}分・絶望+${cost.despair}${via.length ? `<span class="dim">（${esc(via.join('→'))} 経由）</span>` : ''}`]);
       }
-      if (sel.kind === 'area') rows.push(['見つかる物', `${esc(easyFinds(s, c, sel.id).join('・'))}など`]);
+      if (sel.kind === 'area') {
+        const n = findCount(s, c, sel.id);
+        rows.push(['見つかる物', `${esc(easyFinds(s, c, sel.id).join('・'))}など${n > 1 ? ` ${n}つ` : ''}`]);
+      }
       info.innerHTML = `<div class="sel-name">${esc(sel.name)}${tag ? `<span class="sel-tag">${tag}</span>` : ''}${status ? `<span class="dim small">${status}</span>` : ''}</div>
         ${rows.length ? `<dl class="sel-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}`;
       infoEl.appendChild(info);

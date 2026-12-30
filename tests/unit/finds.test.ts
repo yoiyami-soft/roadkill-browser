@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT as c } from '../../src/core/content';
 import { newRun, step } from '../../src/core/engine';
-import { easyFinds, RICH_RISK, rollFinds, whereToFind } from '../../src/core/finds';
+import { easyFinds, findCount, RICH_RISK, rollFinds, whereToFind } from '../../src/core/finds';
 import { startCombat } from '../../src/core/combat';
 import { Rng } from '../../src/core/rng';
 import type { RunState } from '../../src/core/types';
@@ -141,6 +141,14 @@ describe('探索で見つかる物（GDD C83）', () => {
     }
     expect(items).toBeGreaterThan(3);
     expect(mats).toBeGreaterThan(3);
+  });
+
+  it('地図に出す「見つかる数」は、危険度4から2つ。崩壊で上がった分も数える', () => {
+    const s = at('hospital');
+    const two = (): string[] => AREAS.filter((l) => findCount(s, c, l.id) === 2).map((l) => l.id).sort();
+    expect(two()).toEqual(['highway', 'industrial']);
+    s.worldChanges = ['WC10'];
+    expect(two()).toEqual(['highway', 'industrial', 'shopping']);
   });
 
   it('地図の「見つかりやすい物」は3つ、素材の「見つかりやすい場所」は表と合う', () => {
