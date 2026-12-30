@@ -894,6 +894,33 @@ table.stats td {
   font-size: clamp(18px, 5vw, 22px);
   letter-spacing: 0.04em;
 }
+/* 操作キャラの名前と、横の小さなフリガナ */
+.hud-name,
+.hud-kana,
+.hud-clock {
+  white-space: nowrap;
+}
+.brand:has(.hud-name) {
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+.hud-name {
+  font-size: clamp(17px, 4.6vw, 22px);
+}
+.hud-kana {
+  margin-left: 6px;
+  font-size: clamp(10px, 2.6vw, 12px);
+}
+@media (max-width: 359px) {
+  /* 横に入りきらない細い画面だけ、名前のすぐ下に出す */
+  .brand:has(.hud-name) {
+    line-height: 1.1;
+  }
+  .hud-kana {
+    display: block;
+    margin-left: 0;
+  }
+}
 .hud-clock {
   margin-left: auto;
   font-size: clamp(12px, 3.3vw, 14px);

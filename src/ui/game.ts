@@ -322,6 +322,7 @@ export function mountGame(
     return el;
   };
   const screenEl = q<HTMLElement>('.game-screen');
+  const brandEl = q<HTMLElement>('.brand');
   const clockEl = q<HTMLElement>('.hud-clock');
   const barsEl = q<HTMLElement>('.hud-bars');
   const hudMatesEl = q<HTMLElement>('.hud-mates');
@@ -821,6 +822,9 @@ export function mountGame(
   const renderHud = (): void => {
     const s = state;
     const p = s.player;
+    // 上の欄の名前：遊んでいる間は操作キャラ（読みは横に小さく）。導入と結末は、題名のまま
+    const me = byId(c.characters, p.characterId);
+    brandEl.innerHTML = s.phase === 'prologue' || s.phase === 'result' ? 'ROADKILL' : `<span class="hud-name">${esc(me.name)}</span><small class="hud-kana">${esc(me.kana)}</small>`;
     clockEl.textContent = clockLabel(s.clock);
     const face = closeFaceUrl(p.characterId);
     if (portrait.getAttribute('src') !== face) portrait.src = face;
@@ -848,7 +852,7 @@ export function mountGame(
     moreBtn.hidden = !small;
     moreBtn.textContent = hudOpen ? '▲ とじる' : '▼ 詳細';
     moreBtn.setAttribute('aria-expanded', hudOpen ? 'true' : 'false');
-    moreBtn.setAttribute('aria-label', `${byId(c.characters, p.characterId).name}のくわしい状態を${hudOpen ? 'とじる' : '開く'}`);
+    moreBtn.setAttribute('aria-label', `${me.name}のくわしい状態を${hudOpen ? 'とじる' : '開く'}`);
     // 一度も開いたことがない間は、少し目立たせる
     moreBtn.classList.toggle('fresh', !hudHintDone());
     alertsEl.innerHTML = alertChips();
