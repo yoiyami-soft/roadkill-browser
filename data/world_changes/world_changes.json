@@ -269,10 +269,10 @@
     {
       "id": "cal_late",
       "name": "逃げ遅れた日",
-      "summary": "絶望値が10高い。\nレベル2で始まる。",
+      "summary": "絶望値が10高い。\n特性を1つ選んで始まる。",
       "effects": {
         "despair": 10,
-        "xp": 100
+        "perk": true
       },
       "pages": [
         {

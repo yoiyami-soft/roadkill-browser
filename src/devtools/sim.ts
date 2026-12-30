@@ -5,7 +5,7 @@
 import { ACTION_DEFS, actionAp, apMax, bossGuarded, canReserve, talkReady, weaponRange } from '../core/combat';
 import { byId } from '../core/content';
 import { entrustOptions, presentCompanions } from '../core/companions';
-import { availableQuestStages, type Carry, canBaseAction, canCraft, canRepair, canRest, choiceAvailable, choiceCheckMod, escapeRoutes, newRun, step, traitOffer, travelCost, visibleChoices } from '../core/engine';
+import { availableQuestStages, type Carry, canBaseAction, canCraft, canRepair, canRest, choiceAvailable, choiceCheckMod, escapeRoutes, newRun, step, perkOffer, travelCost, visibleChoices } from '../core/engine';
 import { activeLead, openLeads } from '../core/leads';
 import { carryOf, emptyMeta, type MetaState, mergeRun } from '../core/meta';
 import { truthOf } from '../core/mystery';
@@ -14,7 +14,7 @@ import { canEnterClinic, cureCheck, inClinic } from '../core/clinic';
 import { buyCheck, canEnterShop, shopPrice, shopStock, tradeable } from '../core/shop';
 import { checkTarget } from '../core/raid';
 import { activeMeal, chancePercent, checkMod, countItem, individualKnown, isNight, maxHp } from '../core/rules';
-import type { ChoiceDef, CombatAction, CombatActionId, Command, Content, RunState, Stat } from '../core/types';
+import type { ChoiceDef, CombatAction, CombatActionId, Command, Content, RunState } from '../core/types';
 
 export type Policy = 'random' | 'quest' | 'questSub';
 
@@ -125,7 +125,7 @@ export function legalCommands(s: RunState, c: Content, rng: Rng, policy: Policy,
       return [{ type: 'combatExecute', actions: planRound(s, c, rng, style) }];
     }
     case 'hub': {
-      if (s.player.pendingLevelUps > 0) return [levelChoice(s, c)];
+      if (s.player.pendingPerks.length > 0) return [perkChoice(s, c)];
       if (policy !== 'random') {
         // 時間のかからないこと：感染していれば抑制薬、仲間と話す
         const sup = suppressCommand(s);
@@ -194,8 +194,8 @@ export function legalCommands(s: RunState, c: Content, rng: Rng, policy: Policy,
     }
     case 'area': {
       // 着いた時の場面は、読んでから動く（画面と同じ）
-      if (s.arriving && s.player.pendingLevelUps === 0) return [{ type: 'arrive' }];
-      if (s.player.pendingLevelUps > 0) return [levelChoice(s, c)];
+      if (s.arriving && s.player.pendingPerks.length === 0) return [{ type: 'arrive' }];
+      if (s.player.pendingPerks.length > 0) return [perkChoice(s, c)];
       if (policy !== 'random') {
         const sup = suppressCommand(s);
         if (sup) return [sup];
@@ -367,17 +367,18 @@ function questProgress(s: RunState, questId: string): number {
   return (q.sub !== 'hidden' ? 1 : 0) + (q.stageId && !/1$/.test(q.stageId) ? 2 : 0);
 }
 
-const SIM_TRAITS = ['lt_tough', 'lt_steady_aim', 'lt_takuya_tools', 'lt_nanami_triage', 'lt_quick_feet', 'lt_aoi_grapple', 'lt_first_aid', 'lt_nerve'];
+/** 役に立ちそうな順。上から順に、候補にあるものを取る（最後の1つは、脱出に効くものを先に） */
+const SIM_PERKS = [
+  'lt_miho_board', 'lt_takuya_weight', 'lt_tough', 'lt_aoi_march', 'lt_opening', 'lt_steady_aim', 'lt_takuya_tools', 'lt_nanami_triage', 'lt_first_aid',
+  'lt_sound_sleep', 'lt_quick_search', 'lt_aoi_downwind', 'lt_aoi_foresight', 'lt_aoi_grapple', 'lt_nanami_dose', 'lt_nanami_pitch', 'lt_toko_order',
+  'lt_toko_legwork', 'lt_miho_guts', 'lt_nerve', 'lt_listener', 'lt_careful_use', 'lt_sharp_eyes', 'lt_quick_feet', 'lt_deflect', 'lt_breakfall',
+];
 
-function levelChoice(s: RunState, c: Content): Command {
-  if (s.player.hp < 10) return { type: 'levelUp', choice: 'hp' };
-  // 戦いに効く特性が候補にあれば取る（2つまで）。なければ能力値
-  const offer = traitOffer(s, c);
-  const pick = SIM_TRAITS.find((id) => offer.some((x) => x.id === id));
-  if (pick && s.player.levelTraits.length < 2) return { type: 'levelUp', choice: 'trait', traitId: pick };
-  const order: Stat[] = ['PER', 'STR', 'AGI'];
-  const stat = order.find((x) => s.player.stats[x] < 8);
-  return { type: 'levelUp', choice: stat ?? 'hp' };
+function perkChoice(s: RunState, c: Content): Command {
+  const offer = perkOffer(s, c);
+  const order = s.parts.length >= c.parts.length ? ['lt_takuya_engine', 'lt_scouting', 'lt_road_sense', ...SIM_PERKS] : SIM_PERKS;
+  const id = order.find((x) => offer.some((t) => t.id === x)) ?? offer[0]?.id ?? '';
+  return { type: 'takePerk', id };
 }
 
 function reachable(s: RunState, c: Content): string[] {

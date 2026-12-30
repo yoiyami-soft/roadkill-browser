@@ -240,11 +240,11 @@ describe('災厄8つ（GDD C117）', () => {
     expect(mates.size).toBe(c.companions.length);
   });
 
-  it('逃げ遅れた日：絶望値が10高く、レベル2（特性を1つ選べる）', () => {
+  it('逃げ遅れた日：絶望値が10高く、特性を1つ選んで始まる', () => {
     const s = start('cal_late');
     expect(s.despair).toBe(calm().despair + 10);
     expect(s.stats.despairMax).toBe(s.despair);
-    expect(s.player).toMatchObject({ level: 2, xp: 100, pendingLevelUps: 1 });
+    expect(s.player.pendingPerks).toEqual([{ parts: 0, route: 'normal' }]);
   });
 
   it('どの災厄でも、最後まで遊べる', () => {

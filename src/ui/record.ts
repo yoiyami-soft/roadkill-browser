@@ -4,11 +4,11 @@
 import { byId } from '../core/content';
 import { knownFragments } from '../core/engine';
 import { titleOf } from '../core/narrate';
-import { calamityEffects, collapseCount, echoText } from '../core/rules';
+import { calamityEffects, collapseCount, echoText, GROWTH, growthOf } from '../core/rules';
 import type { Content, RunState } from '../core/types';
 
 export interface CityRow {
-  tag: '崩壊' | '災厄' | '天気';
+  tag: '崩壊' | '感染者' | '災厄' | '天気';
   name: string;
   text: string;
 }
@@ -18,13 +18,21 @@ export function fallCount(s: RunState, c: Content): { now: number; max: number }
   return { now: collapseCount(s, c), max: c.worldChanges.length - (calamityEffects(s, c).worldChange ? 1 : 0) };
 }
 
-/** いまの街：新しい崩壊から順に、災厄（最初から起きている崩壊も）、天気 */
+/** いまの街：新しい崩壊から順に、感染者の変化、災厄（最初から起きている崩壊も）、天気 */
 export function cityRows(s: RunState, c: Content): CityRow[] {
   const cal = s.calamityId ? byId(c.calamities, s.calamityId) : null;
   const first = calamityEffects(s, c).worldChange;
   const fall = (id: string, tag: CityRow['tag']): CityRow => ({ tag, name: byId(c.worldChanges, id).name, text: byId(c.worldChanges, id).description });
+  // 部品が増えて、感染者が強くなった分（GDD C128）
+  const g = growthOf(s);
+  const grown = [
+    g.heavy > GROWTH.heavy[0] ? `大きな一撃 ${Math.round(GROWTH.heavy[0] * 100)}→${Math.round(g.heavy * 100)}%` : '',
+    g.pair ? `二人で現れる ${Math.round(g.pair * 100)}%` : '',
+    g.power ? `攻撃力+${g.power}` : '',
+  ].filter(Boolean).join('、');
   return [
     ...s.worldChanges.filter((id) => id !== first).reverse().map((id) => fall(id, '崩壊')),
+    ...(grown ? [{ tag: '感染者' as const, name: c.text.growth.title, text: grown }] : []),
     ...(cal ? [{ tag: '災厄' as const, name: cal.name, text: cal.summary }] : []),
     ...(first && s.worldChanges.includes(first) ? [fall(first, '災厄')] : []),
     { tag: '天気', name: c.rain.name, text: c.rain.summary },
@@ -32,7 +40,7 @@ export function cityRows(s: RunState, c: Content): CityRow[] {
 }
 
 /** 太い字にする、大事な出来事（エンジンが書く決まった文だけ） */
-const MILESTONES = [/^街の崩壊：/, /^部品「/, /^真相の断片「/, /が仲間になった$/, /が、噛まれた。$/, /が去った$/, /が、感染していた$/, /の遺品を手に入れた$/, /^感染した$/, /が直った$/, /^拠点に、誰かが来た$/, /^Lv\d/];
+const MILESTONES = [/^街の崩壊：/, /^部品「/, /^真相の断片「/, /が仲間になった$/, /が、噛まれた。$/, /が去った$/, /が、感染していた$/, /の遺品を手に入れた$/, /^感染した$/, /が直った$/, /^拠点に、誰かが来た$/, /^特性「/];
 
 /** 出来事：新しい順 */
 export function logRows(s: RunState): { text: string; big: boolean }[] {

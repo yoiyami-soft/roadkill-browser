@@ -99,13 +99,13 @@ export function echoText(s: RunState, c: Content, text: string): string {
 
 // ---------------------------------------------------------------- 特性
 
-/** 特性セットの効果と、レベルアップで取った特性の効果をすべて */
+/** 特性セットの効果と、あとから身につけた特性の効果をすべて */
 export function traitEffects(s: RunState, c: Content): TraitEffect[] {
   const ch = byId(c.characters, s.player.characterId);
   const set = ch.traitSets.find((t) => t.id === s.player.traitSetId);
   const out: TraitEffect[] = set ? [...set.effects] : [];
-  for (const id of s.player.levelTraits) {
-    const d = c.levelTraits.find((x) => x.id === id);
+  for (const id of s.player.perks) {
+    const d = c.perks.find((x) => x.id === id);
     if (d) out.push(...d.effects);
   }
   return out;
@@ -491,7 +491,23 @@ export const ENCOUNTER = {
 /** 探索・移動で、ふつうの敵に会う確率（0〜1） */
 export function encounterChance(s: RunState, c: Content, locId: string, how: 'explore' | 'move'): number {
   const x = ENCOUNTER[how];
-  return Math.min(x.max, areaRisk(s, c, locId) * x.risk + (s.areaNoise[locId] ?? 0) * x.noise + despairStage(s.despair) * x.despair) / 100;
+  // ［風下］：探索の時だけ、会いにくい
+  const less = how === 'explore' ? traitSum(s, c, 'encounterLess') : 0;
+  return Math.max(0, Math.min(x.max, areaRisk(s, c, locId) * x.risk + (s.areaNoise[locId] ?? 0) * x.noise + despairStage(s.despair) * x.despair) - less) / 100;
+}
+
+/**
+ * 感染者の強くなり方（GDD C128）。手に入れた部品の数（0〜5）で決まる。人間の敵には効かない。
+ * heavy：大きな一撃になる割合、pair：探索と移動で2体に会う割合、power：攻撃力に足す数
+ */
+export const GROWTH = {
+  heavy: [0.25, 0.3, 0.3, 0.35, 0.35, 0.35],
+  pair: [0, 0, 0.15, 0.15, 0.25, 0.25],
+  power: [0, 0, 0, 1, 1, 1],
+} as const;
+export function growthOf(s: RunState): { heavy: number; pair: number; power: number } {
+  const n = Math.min(GROWTH.heavy.length - 1, s.parts.length);
+  return { heavy: GROWTH.heavy[n] ?? 0, pair: GROWTH.pair[n] ?? 0, power: GROWTH.power[n] ?? 0 };
 }
 
 /** いまの災厄の効果。災厄なしなら空 */
@@ -526,12 +542,13 @@ export function effectiveStat(s: RunState, c: Content, stat: Stat): number {
   for (const e of [s.equipment.weapon, s.equipment.armor, s.equipment.accessory]) {
     if (e) v += byId(c.items, e.itemId).statBonus?.[stat] ?? 0;
   }
+  for (const x of traitsOf(s, c, 'statUp')) if (x.stat === stat) v += x.value;
   return v;
 }
 
 /** 動揺：精神力が10以下で判定−1、5以下で−2 */
 export const SHAKEN_AT = [10, 5] as const;
-export const shaken = (s: RunState): number => SHAKEN_AT.filter((x) => s.player.mind <= x).length;
+export const shaken = (s: RunState, c: Content): number => (hasTrait(s, c, 'unshaken') ? 0 : SHAKEN_AT.filter((x) => s.player.mind <= x).length);
 
 /** 判定に足す値：能力値＋状態・疲労・夜・動揺の補正 */
 export function checkMod(s: RunState, c: Content, stat: Stat): number {
@@ -539,7 +556,7 @@ export function checkMod(s: RunState, c: Content, stat: Stat): number {
   mod += conditionCheckMod(s, c, stat);
   mod -= s.player.fatigue;
   mod -= nightPenalty(s, c);
-  mod -= shaken(s);
+  mod -= shaken(s, c);
   mod += infectionCheckMod(s);
   for (const b of traitsOf(s, c, 'checkBonus')) if (b.stat === stat) mod += b.value;
   mod += companionCheckBonus(s, c, stat);
@@ -664,34 +681,6 @@ export function revealStep(ctx: Ctx, e: EnemyState): number | null {
     if ((s.echoKnown[e.enemyId] ?? 0) >= ans.fixed.length && !s.decoded.includes(e.enemyId)) s.decoded.push(e.enemyId);
   }
   return e.answer[k] ?? null;
-}
-
-// ---------------------------------------------------------------- 経験値とレベル（GDD v0.7 5.4）
-
-/** レベルアップで上げられる能力値の上限（装備やバフでは超えられる） */
-export const STAT_CAP = 10;
-/** 1レベルに必要な経験値（一律） */
-export const XP_PER_LEVEL = 100;
-export const LEVEL_RECOVER = 5;
-
-// 経験値は「戦闘の勝利」と「クエストの終了」だけで入る。
-// 戦闘は倒した敵ごと（データの xp：ふつう5、ボス15）、クエストはクリアしたルートの xp（A50・B30・C20）。
-
-export function gainXp(ctx: Ctx, amount: number): void {
-  const p = ctx.s.player;
-  if (amount <= 0) return;
-  p.xp += amount;
-  ctx.changes.push(`経験値 +${amount}`);
-  while (p.xp >= p.level * XP_PER_LEVEL) {
-    p.level++;
-    p.pendingLevelUps++;
-    ctx.changes.push(`レベルアップ！（Lv${p.level}）`);
-  }
-}
-
-/** 次のレベルに必要な累計経験値 */
-export function nextLevelXp(level: number): number {
-  return level * XP_PER_LEVEL;
 }
 
 // ---------------------------------------------------------------- 勝敗

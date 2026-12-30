@@ -114,7 +114,7 @@ describe('探索で見つかる物（GDD C83）', () => {
       const total = finds.reduce((n, f) => n + f.qty, 0);
       const over = fights % 2 ? 'win' : 'fled';
       const y = settle(x, over);
-      if (y.phase !== 'area' || y.player.pendingLevelUps > 0) continue;
+      if (y.phase !== 'area' || y.player.pendingPerks.length > 0) continue;
       expect(sum(y) - sum(s)).toBe(total);
       expect(y.pendingFinds).toBeUndefined();
       expect(y.lastResult?.text).toContain(over === 'win' ? c.text.explore.after : c.text.explore.fled);
@@ -134,7 +134,7 @@ describe('探索で見つかる物（GDD C83）', () => {
       s.inventory = Array.from({ length: 8 }, () => ({ itemId: 'w_iron_pipe', qty: 1 }));
       for (const m of c.materials) s.materials[m.id] = m.stackLimit;
       const x = settle(step(s, { type: 'explore' }, c));
-      if (x.phase !== 'area' || x.player.pendingLevelUps > 0) continue;
+      if (x.phase !== 'area' || x.player.pendingPerks.length > 0) continue;
       expect(x.lastResult?.text).toContain(c.text.explore.full);
       if (f.kind === 'item') items++;
       else mats++;

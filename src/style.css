@@ -1009,7 +1009,7 @@ table.stats td {
   min-width: 1.2em;
   text-align: right;
 }
-/* レベル・経験値・気配・部品・災厄の型・同行（下にまとめて小さく） */
+/* 気配・部品・災厄の型・同行（下にまとめて小さく） */
 .hud-foot {
   display: flex;
   flex-wrap: wrap;
@@ -4789,7 +4789,7 @@ b + .pv-tag {
   color: var(--g0);
 }
 
-/* ---- 脱出計画・手がかり・レベルアップの選択：場面の絵をしまう ---- */
+/* ---- 脱出計画・手がかり・特性の選択：場面の絵をしまう ---- */
 .game-screen.in-list .scene-card {
   display: none;
 }
@@ -4801,14 +4801,14 @@ b + .pv-tag {
   line-height: 1.5;
 }
 
-/* ---- レベルアップの演出：大きな字と、一度だけの白い光 ---- */
-.game-screen.in-levelup .msg-head {
+/* ---- 特性を選ぶ前の1枚：大きな字と、一度だけの白い光 ---- */
+.game-screen.in-perk .msg-head {
   margin: 0 0 10px;
   font-size: clamp(24px, 7.2vw, 36px);
   line-height: 1.25;
   text-align: center;
 }
-.level-flash::after {
+.perk-flash::after {
   content: '';
   position: fixed;
   inset: 0;
@@ -4818,7 +4818,7 @@ b + .pv-tag {
   animation: fx-fade 0.6s steps(4) forwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  .level-flash::after {
+  .perk-flash::after {
     display: none;
   }
 }
@@ -5332,23 +5332,6 @@ b + .pv-tag {
 .hud:has(.hud-more:not([hidden])) .hud-foot {
   padding-bottom: 10px;
 }
-/* 3列の中に、半分ずつの2つを並べる（レベルアップの回復） */
-.cmds.tiles-3:has(.half) {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-.cmds.tiles-3:has(.half) .tile:not(.wide) {
-  grid-column: span 2;
-}
-.cmds.tiles-3 .tile.half:not(.wide) {
-  grid-column: span 3;
-  flex-direction: row;
-  gap: 8px;
-  padding: 3px 8px;
-  text-align: left;
-}
-.cmds.tiles-3 .tile.half:not(.wide) .cmd-body {
-  align-items: flex-start;
-}
 @media (max-width: 759px) and (max-height: 600px) {
   .game-screen.fit.in-story[data-view='explore'] > .text-window {
     flex: 1 0 122px;
@@ -5378,7 +5361,7 @@ b + .pv-tag {
 .in-list .foot-cmds {
   grid-template-columns: 1fr;
 }
-/* 手がかり・レベルアップの選択：「閉じる」はいつも下に見える */
+/* 手がかり・特性の選択：「閉じる」はいつも下に見える */
 .in-list > .cmd-window {
   display: flex;
   flex-direction: column;
@@ -6051,7 +6034,7 @@ b + .pv-tag {
   .game-screen.tiled.fit[data-view='explore']:has(> .room-tabs:not(:empty)):has(.hud-alerts:not(:empty)) > .text-window {
     min-height: 96px;
   }
-  /* 手がかり・レベルアップの選択：読むあいだは、状態の札をしまう */
+  /* 手がかり・特性の選択：読むあいだは、状態の札をしまう */
   .in-list.compact .hud-foot {
     display: none;
   }

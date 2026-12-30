@@ -3,7 +3,7 @@
  * 起きるかを引いて場面を始めるのは engine.ts、数字は data/escape/escape.json の raid、場面は data/events/raids.json。
  */
 import { byId } from './content';
-import { collapseCount, evalCondition, isNight, maxHp } from './rules';
+import { collapseCount, evalCondition, isNight, maxHp, traitSum } from './rules';
 import type { ChoiceDef, CombatStart, Content, EventDef, RaidSlot, RaidWhen, RaidWho, RunState } from './types';
 
 /** 休む6時間のまん中が夜なら、「夜に休んだ」と数える */
@@ -39,7 +39,7 @@ export function raidChance(s: RunState, c: Content, slot: RaidSlot): number {
   const r = c.raid;
   if (raidResting(s, c) || !raidEvents(s, c, raidWhen(slot)).some((e) => e.raid?.who !== 'caller')) return 0;
   const step = Math.min(r.despair[slot].length - 1, Math.floor(s.despair / 25));
-  const n = (r.despair[slot][step] ?? 0) + r.perCollapse * collapseCount(s, c) - r.perBarricade * s.base.barricade;
+  const n = (r.despair[slot][step] ?? 0) + r.perCollapse * collapseCount(s, c) - r.perBarricade * s.base.barricade - traitSum(s, c, 'raidReduce');
   return Math.max(0, Math.min(r.max[slot], n));
 }
 

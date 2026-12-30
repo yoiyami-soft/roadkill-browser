@@ -192,8 +192,7 @@
     "spriteId": "homecomer",
     "areas": [
       "residential"
-    ],
-    "xp": 5
+    ]
   },
   {
     "id": "EN02",
@@ -386,8 +385,7 @@
     "spriteId": "commuter",
     "areas": [
       "highway"
-    ],
-    "xp": 5
+    ]
   },
   {
     "id": "EN03",
@@ -581,8 +579,7 @@
     "spriteId": "clerk",
     "areas": [
       "shopping"
-    ],
-    "xp": 5
+    ]
   },
   {
     "id": "EN04",
@@ -779,8 +776,7 @@
     "areas": [
       "residential",
       "shopping"
-    ],
-    "xp": 5
+    ]
   },
   {
     "id": "EN09",
@@ -973,8 +969,7 @@
     "spriteId": "nurse",
     "areas": [
       "hospital"
-    ],
-    "xp": 5
+    ]
   },
   {
     "id": "EN10",
@@ -1184,8 +1179,7 @@
     "spriteId": "driver",
     "areas": [
       "highway"
-    ],
-    "xp": 5
+    ]
   },
   {
     "id": "EN13",
@@ -1374,7 +1368,6 @@
     "areas": [
       "station"
     ],
-    "xp": 8,
     "nightmare": 0.2
   },
   {
@@ -1583,8 +1576,7 @@
       }
     ],
     "spriteId": "busdriver",
-    "areas": [],
-    "xp": 15
+    "areas": []
   },
   {
     "id": "BOSS_DIRECTOR",
@@ -1788,7 +1780,6 @@
     ],
     "spriteId": "director",
     "areas": [],
-    "xp": 15,
     "bossMove": "mending",
     "nightmare": 0.2
   },
@@ -1994,7 +1985,6 @@
     ],
     "spriteId": "manager",
     "areas": [],
-    "xp": 15,
     "bossMove": "charge",
     "wound": {
       "conditionId": "rib_crack",
@@ -2193,7 +2183,6 @@
     "drop": [],
     "spriteId": "oldman",
     "areas": [],
-    "xp": 15,
     "nightmare": 0.2
   },
   {
@@ -2399,7 +2388,6 @@
     ],
     "spriteId": "swarm_gas",
     "areas": [],
-    "xp": 15,
     "bossMove": "growing",
     "nightmare": 0.2
   },
@@ -2606,7 +2594,6 @@
     ],
     "spriteId": "swarm_gas",
     "areas": [],
-    "xp": 15,
     "bossMove": "growing",
     "nightmare": 0.2
   },
@@ -2778,7 +2765,6 @@
     "drop": [],
     "spriteId": "sayuri",
     "areas": [],
-    "xp": 5,
     "mindPower": 3,
     "nightmare": 0.4
   },
@@ -2950,7 +2936,6 @@
     "drop": [],
     "spriteId": "gen",
     "areas": [],
-    "xp": 5,
     "mindPower": 3,
     "nightmare": 0.4
   },
@@ -3122,7 +3107,6 @@
     "drop": [],
     "spriteId": "chizuru",
     "areas": [],
-    "xp": 5,
     "mindPower": 3,
     "nightmare": 0.4
   },
@@ -3294,7 +3278,6 @@
     "drop": [],
     "spriteId": "otsuka",
     "areas": [],
-    "xp": 5,
     "mindPower": 3,
     "nightmare": 0.4
   },
@@ -3466,7 +3449,6 @@
     "drop": [],
     "spriteId": "makoto",
     "areas": [],
-    "xp": 5,
     "mindPower": 3,
     "nightmare": 0.4
   },
@@ -3638,7 +3620,6 @@
     "drop": [],
     "spriteId": "mio",
     "areas": [],
-    "xp": 5,
     "mindPower": 3,
     "nightmare": 0.4
   },
@@ -3813,7 +3794,6 @@
     "drop": [],
     "spriteId": "kato",
     "areas": [],
-    "xp": 5,
     "mindPower": 3,
     "nightmare": 0.4,
     "wound": {
@@ -3990,7 +3970,6 @@
     "drop": [],
     "spriteId": "ritsu",
     "areas": [],
-    "xp": 5,
     "mindPower": 3,
     "nightmare": 0.4
   },
@@ -4192,8 +4171,7 @@
     "spriteId": "student",
     "areas": [
       "school"
-    ],
-    "xp": 4
+    ]
   },
   {
     "id": "EN06",
@@ -4392,7 +4370,6 @@
     "areas": [
       "station"
     ],
-    "xp": 6,
     "wound": {
       "conditionId": "finger_fracture",
       "on": "grab",
@@ -4591,7 +4568,6 @@
       "station",
       "school"
     ],
-    "xp": 6,
     "mindAura": 1,
     "nightmare": 0.15,
     "wound": {
@@ -4801,7 +4777,6 @@
     ],
     "spriteId": "swarm_platform",
     "areas": [],
-    "xp": 15,
     "bossMove": "noisy",
     "nightmare": 0.2
   },
@@ -5004,7 +4979,6 @@
     ],
     "spriteId": "broadcaster",
     "areas": [],
-    "xp": 15,
     "mindPower": 3,
     "nightmare": 0.4
   },
@@ -5221,7 +5195,6 @@
       "industrial",
       "river"
     ],
-    "xp": 6,
     "wound": {
       "conditionId": "burn",
       "on": "grab",
@@ -5428,7 +5401,6 @@
     "areas": [
       "industrial"
     ],
-    "xp": 7,
     "wound": {
       "conditionId": "rib_crack",
       "on": "heavy",
@@ -5637,7 +5609,6 @@
     "areas": [
       "river"
     ],
-    "xp": 5,
     "wound": {
       "conditionId": "leg_cut",
       "on": "grab",
@@ -5829,8 +5800,7 @@
       }
     ],
     "spriteId": "mother",
-    "areas": [],
-    "xp": 5
+    "areas": []
   },
   {
     "id": "BOSS_FOREMAN",
@@ -6048,7 +6018,6 @@
     ],
     "spriteId": "foreman",
     "areas": [],
-    "xp": 15,
     "bossMove": "double",
     "nightmare": 0.2,
     "wound": {
@@ -6250,7 +6219,6 @@
     ],
     "spriteId": "levee",
     "areas": [],
-    "xp": 15,
     "nightmare": 0.2
   },
   {
@@ -6446,7 +6414,6 @@
     ],
     "spriteId": "levee",
     "areas": [],
-    "xp": 15,
     "nightmare": 0.2
   },
   {
@@ -6648,7 +6615,6 @@
     ],
     "spriteId": "father",
     "areas": [],
-    "xp": 15,
     "mindPower": 3,
     "nightmare": 0.4
   },
@@ -6783,7 +6749,6 @@
     ],
     "spriteId": "looter",
     "areas": [],
-    "xp": 6,
     "wound": {
       "conditionId": "arm_bruise",
       "on": "hit",
@@ -6921,7 +6886,6 @@
     ],
     "spriteId": "vigilante",
     "areas": [],
-    "xp": 6,
     "wound": {
       "conditionId": "arm_bruise",
       "on": "hit",
@@ -7058,7 +7022,6 @@
     ],
     "spriteId": "survivor",
     "areas": [],
-    "xp": 4,
     "wound": {
       "conditionId": "bleeding",
       "on": "hit",
@@ -7195,7 +7158,6 @@
     ],
     "spriteId": "leader",
     "areas": [],
-    "xp": 15,
     "wound": {
       "conditionId": "rib_crack",
       "on": "heavy",

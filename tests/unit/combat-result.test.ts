@@ -60,7 +60,7 @@ describe('ターンの記録', () => {
       const s = round(f, [{ action: 'flee' }]);
       if (s.combat?.over !== 'fled') continue;
       expect(combatTurns(s.combat).map((t) => t.round)).toEqual([0, 1]);
-      expect(s.combat.result).toMatchObject({ end: 'fled', turns: 1, despair: [f.despair, s.despair], xp: 0 });
+      expect(s.combat.result).toMatchObject({ end: 'fled', turns: 1, despair: [f.despair, s.despair] });
       return;
     }
     throw new Error('逃げられなかった');
@@ -82,8 +82,6 @@ describe('戦闘の結果', () => {
     const won = beat(s0);
     const r = won.combat!.result!;
     expect(r).toMatchObject({ end: 'felled', enemyId: 'EN01', others: 0, hp: [s0.player.hp, won.player.hp], despair: [s0.despair, won.despair] });
-    expect(r.xp).toBe(won.player.xp - s0.player.xp);
-    expect(r.xp).toBeGreaterThan(0);
     expect(r.turns).toBe(won.combat!.round);
     expect(step(won, { type: 'continue' }, c).combat).toBeNull();
   });

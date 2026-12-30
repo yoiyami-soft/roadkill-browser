@@ -5,7 +5,7 @@
  */
 import { byId } from './content';
 import { Rng } from './rng';
-import { addItem, addMaterial, calamityEffects, canAddItem, type Ctx } from './rules';
+import { addItem, addMaterial, calamityEffects, canAddItem, type Ctx, hasTrait } from './rules';
 import type { Content, InvEntry, RunState, ShopGoodsRef, ShopState, ShopWantedDef } from './types';
 
 export function emptyShop(): ShopState {
@@ -99,7 +99,7 @@ export function takeInValue(s: RunState, c: Content, ref: ShopGoodsRef, entry?: 
     const max = byId(c.items, ref.id).durability ?? entry.durability;
     if (max > 0) v = (v * entry.durability) / max;
   }
-  const rate = isWanted(c, shopWanted(s, c), ref) ? 1 : c.shop.buyRate;
+  const rate = hasTrait(s, c, 'fullTrade') || isWanted(c, shopWanted(s, c), ref) ? 1 : c.shop.buyRate;
   return Math.max(1, Math.floor(v * rate));
 }
 

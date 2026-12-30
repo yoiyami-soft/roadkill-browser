@@ -15,7 +15,7 @@ const standIn = (s: RunState, area: string): RunState => {
   const x = structuredClone(s);
   Object.assign(x, { phase: 'area', locationId: area, event: null, combat: null, notices: [], lastResult: null, arriving: null, despair: 10 });
   delete x.pendingOmen;
-  Object.assign(x.player, { hp: 20, mind: 20, pendingLevelUps: 0 });
+  Object.assign(x.player, { hp: 20, mind: 20, pendingPerks: [] });
   return x;
 };
 const explore = (s: RunState): RunState => step(s, { type: 'explore' }, c);
@@ -119,7 +119,7 @@ describe('前ぶれと発生の場面', () => {
         // 片づいて、探索の画面に戻る（戦闘が終わったことにする）
         const x = structuredClone(s);
         Object.assign(x, { phase: 'notice', event: null, combat: null, notices: [{ title: 't', text: 't', changes: [] }] });
-        x.player.pendingLevelUps = 0;
+        x.player.pendingPerks = [];
         s = step(x, { type: 'ackNotice' }, c);
         expect(s.phase).toBe('area');
         expect(s.lastResult!.text.endsWith(omens[i])).toBe(true);

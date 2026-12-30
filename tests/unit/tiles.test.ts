@@ -7,7 +7,7 @@ import { CMD_ICONS, iconRows, iconSvg } from '../../src/ui/art/cmdIcons';
 import { ROOMS } from '../../src/ui/rooms';
 import { legalCommands, pickCommand } from '../../src/devtools/sim';
 import { Rng } from '../../src/core/rng';
-import { areaTiles, choiceTiles, homeButton, levelTiles, roomMark, roomTiles, shopTiles, type Tile } from '../../src/ui/tiles';
+import { areaTiles, choiceTiles, homeButton, perkTiles, roomMark, roomTiles, shopTiles, type Tile } from '../../src/ui/tiles';
 import { foundRun } from './fixtures';
 
 function base(patch: (s: RunState) => void = () => {}): RunState {
@@ -185,20 +185,16 @@ describe('出来事・活路の選択肢のタイル', () => {
   });
 });
 
-describe('レベルアップのタイル', () => {
-  it('特性・能力値6つ・回復2つが出て、選ぶと1回ぶん減る。上限の能力値は押せない', () => {
-    const s = area('residential', (x) => {
-      x.player.level = 2;
-      x.player.pendingLevelUps = 1;
-      x.player.hp = 5;
-      x.player.stats.STR = 10;
-    });
-    const ts = levelTiles(s, c);
-    expect(ts.filter((t) => t.key?.startsWith('stat:'))).toHaveLength(6);
-    expect(ts.filter((t) => t.half).map((t) => t.icon)).toEqual(['heart', 'mind']);
-    expect(ts.some((t) => t.icon === 'star')).toBe(true);
-    expect(tile(ts, '筋力')).toMatchObject({ disabled: true, sub: ['いま 10/10（上限）'] });
-    for (const t of ts.filter((x) => !x.disabled)) if ('cmd' in t.run) expect(step(s, t.run.cmd, c).player.pendingLevelUps, t.label).toBe(0);
+describe('特性を選ぶタイル', () => {
+  it('ルートで候補の数が変わる（A4・B3・C2）。能力値と回復は出ない。選ぶと1つ減る', () => {
+    for (const [route, n] of [['special', 4], ['normal', 3], ['cost', 2]] as const) {
+      const s = area('residential', (x) => {
+        x.player.pendingPerks = [{ parts: 1, route }];
+      });
+      const ts = perkTiles(s, c);
+      expect(ts).toHaveLength(n);
+      for (const t of ts) if ('cmd' in t.run) expect(step(s, t.run.cmd, c).player.pendingPerks, t.label).toEqual([]);
+    }
   });
 });
 

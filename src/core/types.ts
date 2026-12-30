@@ -41,7 +41,7 @@ export type TraitEffect =
   | { type: 'fragmentSense' }
   /** 「仲間と話す」で信頼が多く上がる。仲間に誘う判定に補正（記者［聞き込み］） */
   | { type: 'trustBonus'; value: number }
-  // ---- レベルアップで取る特性（P3手直し）。同じ種類は足し合わせる
+  // ---- 部品を手に入れるたびに身につける特性（GDD C128）。同じ種類は足し合わせる
   /** 逃げるの判定に補正 */
   | { type: 'fleeBonus'; value: number }
   /** 取ったときに体力・精神力の最大値が上がる（その分も回復） */
@@ -64,8 +64,6 @@ export type TraitEffect =
   | { type: 'restCure'; chance: number }
   /** 「仲間と話す」で信頼がさらに上がり、恐怖がさらに下がる */
   | { type: 'talkBonus'; trust: number; fear: number }
-  /** 移動の時間を減らす（1区間20分より短くはならない） */
-  | { type: 'moveMinutes'; value: number }
   /** 戦闘で先制する重みを増やす（その分、ふつうが減る） */
   | { type: 'firstStrike'; value: number }
   /** 料理で、確率で食材が1つ減らずに済む */
@@ -76,19 +74,74 @@ export type TraitEffect =
   | { type: 'apCost'; action: CombatActionId; value: number }
   /** 感染の進行を遅くする（毎時の上昇量を減らす） */
   | { type: 'infectionSlow'; value: number }
-  /** ニュースで、次に起きる崩壊の名前がはっきり分かる */
-  | { type: 'newsPrecise' }
+  /** 能力値が上がる */
+  | { type: 'statUp'; stat: Stat; value: number }
+  /** 止まっている敵への攻撃のダメージ */
+  | { type: 'stunDamage'; value: number }
+  /** 決まった武器のダメージ */
+  | { type: 'weaponDamage'; value: number; weaponIds: string[] }
+  /** 決まった重さの武器の、攻撃と強攻撃のAPを減らす */
+  | { type: 'weightAp'; weight: WeaponWeight; value: number }
+  /** 強攻撃を外しても、体勢を崩さない */
+  | { type: 'steadyStrong' }
+  /** 1戦闘に1回、残響に応えて失敗しても激昂しない */
+  | { type: 'softMiss' }
+  /** 1戦闘の最初の「観察する」は必ず成功 */
+  | { type: 'firstObserve' }
+  /** 観察が成功した時、さらに分かる手の数 */
+  | { type: 'observeExtra'; value: number }
+  /** 残響に正しく応えた時：止まるターンが増える・精神力が戻る */
+  | { type: 'answerStun'; value: number }
+  | { type: 'answerMind'; value: number }
+  /** 振りほどくの判定に補正 */
+  | { type: 'shakeBonus'; value: number }
+  /** 戦いで敵にけがを負わされる確率が半分 */
+  | { type: 'woundHalf' }
+  /** 武器と防具の耐久が、確率で減らない */
+  | { type: 'durabilitySave'; chance: number }
+  /** 治療品が、確率で減らない */
+  | { type: 'medSave'; chance: number }
+  /** 逃げても絶望値が上がらない・逃げそこねても追い打ちを受けない */
+  | { type: 'fleeCalm' }
+  | { type: 'fleeSafe' }
+  /** 仲間に頼む・まかせるの成功率（%） */
+  | { type: 'askBonus'; value: number }
+  /** 探索で上がる絶望値を減らす */
+  | { type: 'exploreCalm'; value: number }
+  /** 探索で敵に会う確率を減らす（%） */
+  | { type: 'encounterLess'; value: number }
+  /** その場所での最初の探索で、見つかる物が増える */
+  | { type: 'firstFind'; value: number }
+  /** 地図に、次の探索で見つかる物が出る */
+  | { type: 'foresight' }
+  /** しばらく効く料理が長く効く（分） */
+  | { type: 'mealLonger'; minutes: number }
+  /** 拠点を襲われる確率を減らす（%） */
+  | { type: 'raidReduce'; value: number }
+  /** 作ると2つできる物 */
+  | { type: 'craftDouble'; itemIds: string[] }
+  /** 休むと、装備している武器の耐久が戻る */
+  | { type: 'restWeapon'; value: number }
+  /** 店が、いつも満額で引き取る */
+  | { type: 'fullTrade' }
+  /** 精神力が低くても、動揺しない */
+  | { type: 'unshaken' }
+  /** 脱出の途中の判定に補正・戦いは必ず先制 */
+  | { type: 'escapeBonus'; value: number }
+  | { type: 'escapeFirst' }
   /** 能力値の判定に補正 */
   | { type: 'checkBonus'; stat: Stat; value: number };
 
-/** レベルアップで選べる特性（共通、またはキャラ専用） */
-export interface LevelTraitDef {
+/** 部品を手に入れるたびに選べる特性（共通、またはキャラ専用） */
+export interface PerkDef {
   id: string;
   name: string;
   description: string;
   /** キャラ専用ならキャラのid。なければ共通 */
   characterId?: string;
   effects: TraitEffect[];
+  /** 身につけた時の文 */
+  learn: string;
 }
 
 export interface StartingItem {
@@ -428,6 +481,8 @@ export interface CombatText {
   /** 動いている主に、攻撃が深く入らなかったとき */
   guarded: string[];
   strongMiss: string[];
+  /** ［言い直し］：応えそこねたが、激昂させずに済んだ */
+  restate: string[];
   throat: string[];
   push: string[];
   pushed: string[];
@@ -478,8 +533,6 @@ export interface EnemyDef {
   damageType: 'hp' | 'mind' | 'both';
   canFlee: boolean;
   isBoss?: boolean;
-  /** 倒したときの経験値 */
-  xp: number;
   /** 逃走判定への補正（持ち場から離れない敵など） */
   fleeBonus?: number;
   /** 群体：噛みつきの回数の上限。体力が減るほど回数が減る（GDD 8.3） */
@@ -807,8 +860,6 @@ export interface QuestEndingDef {
   title: string;
   /** クリアの仕方（A＝手間も危険も大きい、B＝ふつう、C＝楽で安全だが代償あり） */
   route: 'A' | 'B' | 'C';
-  /** このルートでクリアしたときの経験値（A50・B30・C20） */
-  xp: number;
   /** 後日談。結末の知らせ（text と手に入れたもの）の前に、1枚ずつ読む */
   epilogue?: PageDef[];
   text: string;
@@ -1058,8 +1109,8 @@ export interface CalamityEffects {
   mate?: boolean;
   /** 絶望値に足す */
   despair?: number;
-  /** 最初から入っている経験値（100でレベル2） */
-  xp?: number;
+  /** 特性を1つ選んで始まる */
+  perk?: boolean;
 }
 
 /** 雨：この街のいつもの天気。どの周でも、いつも効く（GDD C116） */
@@ -1276,7 +1327,7 @@ export interface Content {
   /** 仲間のidごとの一言 */
   voices: Record<string, CompanionVoice>;
   fragments: FragmentDef[];
-  levelTraits: LevelTraitDef[];
+  perks: PerkDef[];
   shop: ShopDef;
   clinic: ClinicDef;
   news: NewsDef[];
@@ -1291,8 +1342,10 @@ export interface Content {
     notebook: { title: string; text: string };
     /** 「行進」に会ったあと、場所の描写に3回に1回ほど足す文（GDD C106） */
     march: AreaLine[];
-    /** レベルアップの演出の文。上がったあとのレベルが小さい順（最後の文は、それより上のレベルでも使う） */
-    levelUp: { level: number; text: string }[];
+    /** 特性を選ぶ前の1枚。parts は、手に入れた部品の数（0は、災厄「逃げ遅れた日」の始まり） */
+    perkCards: { parts: number; text: string }[];
+    /** 部品が増えるたびに、感染者が強くなる知らせ（数字は rules.ts の GROWTH） */
+    growth: { title: string; steps: { parts: number; text: string; effect: string }[] };
     escape: EscapeText;
     /** 戦闘の結果画面。倒さずに終わったときの見出しと描写（{name} は敵の名前） */
     combatEnd: Record<Exclude<CombatEnd, 'felled'>, { title: string; text: string }>;
@@ -1418,6 +1471,9 @@ export interface CombatState {
   edge?: CombatEdge;
   /** 最初のターンに、敵の欄に出す台詞（影の場面で聞いた声の続き） */
   voice?: string;
+  /** ［聞き耳］最初の観察をもう使った・［言い直し］をもう使った */
+  observed?: true;
+  restated?: true;
   /** 屋内の戦闘（火炎瓶を投げられない） */
   indoor?: boolean;
   enemies: EnemyState[];
@@ -1490,9 +1546,6 @@ export interface CombatResult {
   infection: [number | null, number | null];
   /** 新しくついた状態（id） */
   conditions: string[];
-  xp: number;
-  /** 上がったレベルの数 */
-  levels: number;
   /** 拾った物（「布 +1」など） */
   loot: string[];
   /** 壊れた武器・防具（アイテムのid） */
@@ -1537,6 +1590,12 @@ export interface Notice {
   who?: string;
 }
 
+/** 特性を1つ選べる権利。parts：何個目の部品か（0は周の始まり）、route：そのルート（候補の数が変わる） */
+export interface PendingPerk {
+  parts: number;
+  route: QuestEndingId;
+}
+
 export interface PlayerState {
   characterId: string;
   traitSetId: string;
@@ -1548,12 +1607,10 @@ export interface PlayerState {
   conditions: { id: string; rests: number }[];
   fatigue: number;
   awakeMinutes: number;
-  level: number;
-  xp: number;
-  /** まだ選んでいないレベルアップの数 */
-  pendingLevelUps: number;
-  /** レベルアップで取った特性のid（候補はシードとレベルから決まるので、保存しない） */
-  levelTraits: string[];
+  /** まだ選んでいない特性。候補はシードと部品の数から決まるので、保存しない */
+  pendingPerks: PendingPerk[];
+  /** 身につけた特性のid */
+  perks: string[];
   /** 感染度（GDD 6.3）。感染していなければ null */
   infection: number | null;
   /** 感染が進む時間のたまり（分）。60分ごとに+5 */
@@ -1728,7 +1785,7 @@ export type Command =
   | { type: 'dropMaterial'; materialId: string }
   | { type: 'combatExecute'; actions: CombatAction[] }
   | { type: 'ackNotice' }
-  | { type: 'levelUp'; choice: Stat | 'hp' | 'mind' | 'trait'; traitId?: string }
+  | { type: 'takePerk'; id: string }
   | { type: 'baseAction'; action: BaseActionId }
   | { type: 'deposit'; index: number }
   | { type: 'withdraw'; index: number }

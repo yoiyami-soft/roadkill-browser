@@ -20,7 +20,7 @@ export interface SaveCard {
 export function saveCard(s: RunState, c: Content): SaveCard {
   return {
     characterId: s.player.characterId,
-    who: `${byId(c.characters, s.player.characterId).name}　Lv${s.player.level}`,
+    who: byId(c.characters, s.player.characterId).name,
     when: clockLabel(s.clock),
     parts: planCount(s, c),
   };
