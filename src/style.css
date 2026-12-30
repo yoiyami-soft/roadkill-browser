@@ -14,6 +14,8 @@
   --window: #0b0e10;
   --border: #e8e2cf;
   --font: 'MPlus12', 'DotGothic16', 'MS Gothic', 'Osaka-Mono', monospace;
+  /* 字の線を太らせる幅（きめの粗いPCの画面だけ。下の「かすれ」のまとまり） */
+  --fat: 0px;
   color-scheme: dark;
 }
 
@@ -28,9 +30,33 @@ body {
   background: var(--bg);
   color: var(--paper);
   font-family: var(--font);
-  -webkit-font-smoothing: none;
-  font-smooth: never;
+  /* 「なし」にすると、12の倍数でない大きさの字で、線が欠ける（Macのブラウザ） */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
+}
+
+/* 「かすれ」を防ぐ：画面のきめが粗いPC（拡大率200%未満）では、12ドットの字の細い線が薄くなる。
+   字の幅を変えずに、線だけ少し太らせる。太字はもう太いので足さない（つぶれる）。
+   font-weight を書く時は、太字なら -webkit-text-stroke-width: 0、細字にもどすなら var(--fat) も書く */
+@media (max-resolution: 1.99dppx) {
+  :root {
+    --fat: 0.4px;
+  }
+}
+
+body {
+  -webkit-text-stroke: var(--fat) currentColor;
+}
+
+b,
+strong,
+th,
+h1,
+h2,
+h3,
+h4 {
+  -webkit-text-stroke-width: 0;
 }
 
 #app {
@@ -79,6 +105,7 @@ body {
   margin: 0;
   font-size: clamp(32px, 11vw, 84px);
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
   letter-spacing: 0.08em;
   line-height: 1;
   color: var(--paper);
@@ -137,6 +164,7 @@ body {
   border-bottom: 2px solid var(--border);
   font-size: clamp(16px, 4.4vw, 22px);
   font-weight: normal;
+  -webkit-text-stroke-width: var(--fat);
   text-align: center;
 }
 
@@ -392,6 +420,7 @@ body {
   margin: 8px 0 4px;
   font-size: 1em;
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
   color: var(--dim);
 }
 .panel ul {
@@ -458,6 +487,7 @@ body {
 }
 .combat-meter b {
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
   font-size: 1.2em;
   color: var(--paper);
 }
@@ -465,6 +495,7 @@ body {
 .select-title {
   margin: 8px 0 0;
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
   text-align: center;
   font-size: clamp(20px, 6vw, 28px);
 }
@@ -482,6 +513,7 @@ body {
 .select-sets h3 {
   margin: 0 0 8px;
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
 }
 .select-detail p {
   margin: 0 0 8px;
@@ -508,6 +540,7 @@ p.ch-quote,
   margin: 10px 0;
   font-size: 1.1em;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   line-height: 1.5;
   /* 絵の下に回りこまないように */
   display: flow-root;
@@ -555,6 +588,7 @@ table.stats {
 }
 table.stats th {
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
   color: var(--dim);
 }
 table.stats td {
@@ -679,6 +713,7 @@ table.stats td {
 }
 .stats-v th {
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
   color: var(--dim);
   padding-right: 10px;
   text-align: left;
@@ -771,6 +806,7 @@ table.stats td {
 .changes .good {
   color: var(--ink);
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .changes {
   color: var(--dim);
@@ -857,6 +893,33 @@ table.stats td {
 .brand {
   font-size: clamp(18px, 5vw, 22px);
   letter-spacing: 0.04em;
+}
+/* 操作キャラの名前と、横の小さなフリガナ */
+.hud-name,
+.hud-kana,
+.hud-clock {
+  white-space: nowrap;
+}
+.brand:has(.hud-name) {
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+.hud-name {
+  font-size: clamp(17px, 4.6vw, 22px);
+}
+.hud-kana {
+  margin-left: 6px;
+  font-size: clamp(10px, 2.6vw, 12px);
+}
+@media (max-width: 359px) {
+  /* 横に入りきらない細い画面だけ、名前のすぐ下に出す */
+  .brand:has(.hud-name) {
+    line-height: 1.1;
+  }
+  .hud-kana {
+    display: block;
+    margin-left: 0;
+  }
 }
 .hud-clock {
   margin-left: auto;
@@ -988,6 +1051,7 @@ button.chip {
   background: var(--accent);
   color: var(--card);
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 button.chip.alert,
 button.chip.meal {
@@ -1051,6 +1115,7 @@ button.chip.meal:focus-visible {
   margin: 0 0 4px;
   font-size: clamp(15px, 4.2vw, 19px);
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .text-window.more::after {
   color: var(--ink);
@@ -1129,6 +1194,7 @@ button.chip.meal:focus-visible {
   font-size: 1.2em;
   text-align: center;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   color: var(--ink);
 }
 .en-row {
@@ -1142,6 +1208,7 @@ button.chip.meal:focus-visible {
 .en-intent {
   color: var(--ink);
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .en-echo {
   color: var(--dim);
@@ -1263,6 +1330,7 @@ button.chip.meal:focus-visible {
 }
 .clues dt {
   font-weight: bold;
+  -webkit-text-stroke-width: 0;
 }
 .clues dt .chip {
   margin-left: 8px;
@@ -1285,6 +1353,7 @@ button.chip.meal:focus-visible {
 .sel-name {
   font-size: 1.2em;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 
 /* ---- 人物・装備 ---- */
@@ -1300,6 +1369,7 @@ button.chip.meal:focus-visible {
 .cond-name {
   color: var(--accent);
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 /* 仲間・図鑑・記録のカード（差し色は使わない） */
 .info-card {
@@ -1310,6 +1380,7 @@ button.chip.meal:focus-visible {
 }
 .info-name {
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .info-card.unknown {
   border-style: dashed;
@@ -1421,11 +1492,13 @@ button.chip.meal:focus-visible {
   font-size: clamp(15px, 4.2vw, 18px);
   line-height: 1.1;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .cb-turn small {
   display: block;
   font-size: 11px;
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
 }
 .cb-vitals {
   display: grid;
@@ -1498,6 +1571,7 @@ button.chip.meal:focus-visible {
   font-size: clamp(12px, 3.5vw, 15px);
   line-height: 1.35;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .cb-foe.selected .foe-name {
   background: var(--g0);
@@ -1552,6 +1626,7 @@ button.chip.meal:focus-visible {
   font-size: clamp(12px, 3.5vw, 15px);
   line-height: 1.35;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .foe-next.danger {
   padding: 0 5px;
@@ -1639,6 +1714,7 @@ button.chip.meal:focus-visible {
   gap: 0 8px;
   font-size: clamp(16px, 4.8vw, 20px);
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   line-height: 1.2;
 }
 .cb-detail .cbp-name {
@@ -1787,6 +1863,7 @@ button.chip.meal:focus-visible {
 }
 .cbp-noise-label {
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   font-size: clamp(12px, 3.4vw, 15px);
 }
 .noise-boxes {
@@ -1949,6 +2026,7 @@ button.chip.meal:focus-visible {
 }
 .cmd-ap {
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   color: var(--ink);
   margin-right: 0.4em;
 }
@@ -2273,12 +2351,14 @@ details.plan > summary:focus-visible {
   color: var(--card);
   font-size: 13px;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   line-height: 20px;
   white-space: nowrap;
 }
 .eq-bar small {
   font-size: 12px;
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
 }
 .eq-shelf {
   display: grid;
@@ -2521,6 +2601,7 @@ details.plan > summary:focus-visible {
 .detail-name {
   font-size: 16px;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   line-height: 1.3;
 }
 .detail-desc {
@@ -2568,6 +2649,7 @@ details.plan > summary:focus-visible {
   position: relative;
   margin: 0;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .gear-rows .worse {
   padding: 0 4px;
@@ -2590,6 +2672,7 @@ details.plan > summary:focus-visible {
 }
 .eq-note .good {
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .foot-cmds.eq-actions {
   flex: none;
@@ -2777,6 +2860,7 @@ details.plan > summary:focus-visible {
   background: var(--card);
   font-size: clamp(16px, 4.6vw, 20px);
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   letter-spacing: 0.2em;
 }
 .pv-tab:hover {
@@ -2814,6 +2898,7 @@ details.plan > summary:focus-visible {
 .pv-tab small {
   font-size: 12px;
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
 }
 /* 顔・名前・ゲージ */
 .pv-card {
@@ -2843,6 +2928,7 @@ details.plan > summary:focus-visible {
 .pv-name {
   font-size: 19px;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   line-height: 25px;
   white-space: nowrap;
 }
@@ -2850,6 +2936,7 @@ details.plan > summary:focus-visible {
   margin-left: 8px;
   font-size: 12px;
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
   color: var(--dim);
 }
 .pv-job {
@@ -2906,12 +2993,14 @@ details.plan > summary:focus-visible {
 .pv-stat span {
   font-size: 17px;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   line-height: 1.15;
 }
 .pv-stat small {
   display: block;
   font-size: 11px;
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
   color: var(--dim);
 }
 .pv-stat b {
@@ -3034,6 +3123,7 @@ b + .pv-tag {
 }
 .pv-abil dt {
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   white-space: nowrap;
 }
 .pv-abil dd {
@@ -3207,6 +3297,7 @@ b + .pv-tag {
 }
 .part-list .has {
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 /* 手帳（GDD C122）：とじ穴のある1ページに、行き先を場所の絵といっしょに並べる */
 .game-screen[data-view='notebook'] .hud,
@@ -3404,6 +3495,7 @@ b + .pv-tag {
 }
 .rec-lines .big {
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .rec-unknown {
   margin-top: 5px;
@@ -3577,6 +3669,7 @@ b + .pv-tag {
   margin: 0;
   font-size: 0.92em;
   font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
   color: var(--dim);
 }
 .cbl-turn p {
@@ -3584,6 +3677,7 @@ b + .pv-tag {
 }
 .cbl-turn b {
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 /* 数字の知らせ：語りの下に小さく、少し下げて */
 .cbl-turn p.note {
@@ -3756,6 +3850,7 @@ b + .pv-tag {
   border-bottom: 2px solid var(--ink);
   font-size: clamp(16px, 4.4vw, 19px);
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .clf-close {
   min-height: 48px;
@@ -4186,6 +4281,7 @@ b + .pv-tag {
 .vital.hot .bar-row {
   color: var(--red);
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 
 /* ---- ボタン ---- */
@@ -4364,6 +4460,7 @@ b + .pv-tag {
   margin-top: 8px;
   font-size: 22px;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .dice-stage {
   height: 164px;
@@ -4387,6 +4484,7 @@ b + .pv-tag {
   place-items: center;
   font-size: 36px;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   line-height: 1;
 }
 .die.rolling .die-num {
@@ -5052,6 +5150,7 @@ b + .pv-tag {
 }
 .cm-node.base .cm-name {
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   border-width: 2px;
 }
 
@@ -5374,6 +5473,7 @@ b + .pv-tag {
   margin: 6px 0 0;
   font-size: clamp(13px, 3.6vw, 16px);
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
   border-bottom: 2px solid var(--ink);
 }
 .cmds.list .cmd.row {
@@ -5399,6 +5499,7 @@ b + .pv-tag {
 }
 .cmd.row .cmd-label {
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .row-tag {
   font-size: 0.78em;
@@ -5518,6 +5619,7 @@ b + .pv-tag {
   color: var(--g0);
   font-size: 12px;
   font-weight: 700;
+  -webkit-text-stroke-width: 0;
 }
 .cm-node.sel .cm-mark {
   top: -13px;
@@ -5644,4 +5746,274 @@ b + .pv-tag {
   flex: none;
   width: auto;
   margin: 0;
+}
+
+/* =================================================================
+   作業台・料理・車の改造（GDD C126）：絵 → マス → 素材袋 → 詳しい欄 → ボタン。1画面に収める。
+   高さが足りない時は、まず絵が縮み、それでも足りなければ、マスの並びの中だけを送る
+   ================================================================= */
+.game-screen.in-craft {
+  --row: 88px;
+  --pic: 48px;
+  gap: 6px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 480px;
+  padding-top: 6px;
+  padding-bottom: 0;
+}
+.in-craft > .text-window {
+  display: none;
+}
+.in-craft > .scene-card {
+  flex: 1000 1 0;
+  min-height: 0;
+  /* 絵の全部が見える高さまで */
+  max-height: calc((min(100vw, 768px) - 24px) * 9 / 16);
+  container-type: size;
+}
+/* すき間が細すぎる時は、絵を出さない */
+@container (max-height: 43px) {
+  .in-craft .scene-frame {
+    display: none;
+  }
+}
+.in-craft > .scene-card.card {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.in-craft .scene-frame {
+  height: 100%;
+  aspect-ratio: auto;
+  border: 2px solid var(--ink);
+}
+.in-craft .scene-frame canvas {
+  object-fit: cover;
+}
+.game-screen.in-craft[data-view='act'] > .cmd-window {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.in-craft .cmd-info {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+.cr-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.cr-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: var(--row);
+  gap: 6px;
+}
+.cr-list .list-head {
+  margin: 4px 0 5px;
+  font-size: 13px;
+}
+.cr-mods {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+.slot.cr-cell {
+  position: relative;
+  min-height: 0;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 2px 2px;
+}
+.cr-cell .slot-name {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.slot.cr-cell.short {
+  border-style: dashed;
+  border-color: var(--g2);
+  color: var(--g2);
+}
+.cr-cell.short .slot-icon {
+  opacity: 0.55;
+}
+.cr-cell.short .slot-num {
+  background: var(--g2);
+}
+/* 選んでいるマス：内側に太い枠（並びの端でも切れない） */
+.slot.cr-cell.selected {
+  border-style: solid;
+  border-width: 2px;
+  border-color: var(--g3);
+  box-shadow: inset 0 0 0 2px var(--g3);
+  background: var(--g1);
+  color: var(--g3);
+}
+.slot.cr-cell:focus-visible {
+  outline-offset: -7px;
+}
+.cr-bag {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  margin: 0;
+  padding: 3px 9px;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  font-size: 12px;
+  line-height: 18px;
+}
+.cr-bag .zero {
+  color: var(--g2);
+}
+.game-screen.in-craft[data-view='act'] .cmd-foot {
+  position: static;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 calc(8px + env(safe-area-inset-bottom));
+}
+/* 選ぶ物が変わっても、下のボタンが動かない高さ */
+.in-craft .eq-detail {
+  flex: 1 0 158px;
+  height: 158px;
+}
+.in-craft .detail-name small {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  -webkit-text-stroke-width: var(--fat);
+  color: var(--g2);
+}
+.in-craft .detail-desc {
+  font-size: 13px;
+}
+.in-craft .cr-note {
+  white-space: pre-line;
+}
+.cr-needs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cr-needs:not(:has(> :nth-child(3))) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cr-needs li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 5px;
+  border: 1px solid var(--ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cr-needs img {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.cr-needs b {
+  margin-left: auto;
+  font-size: 13px;
+}
+/* 足りない素材は、白黒を反転させる */
+.cr-needs .lack {
+  background: var(--ink);
+  color: var(--card);
+}
+.cr-needs .lack img {
+  background: var(--card);
+}
+.cr-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 6px 0 0;
+  padding-top: 4px;
+  border-top: 1px dashed var(--ink);
+  font-size: 13px;
+}
+.game-screen.in-craft[data-view='act'] .cr-acts {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(88px, 1fr) minmax(0, 3fr);
+  gap: 6px;
+  margin: 0;
+}
+.game-screen.in-craft[data-view='act'] .cr-acts .cmd:only-child {
+  grid-column: 1 / -1;
+}
+.in-craft .cr-acts .cmd {
+  min-height: 50px;
+}
+.in-craft .cr-acts .cmd-body {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+}
+.in-craft .cr-acts .cmd-sub {
+  margin: 0;
+  white-space: nowrap;
+}
+@media (max-height: 700px) {
+  .game-screen.in-craft {
+    --row: 74px;
+    --pic: 36px;
+  }
+}
+@media (max-height: 620px) {
+  .game-screen.in-craft {
+    --row: 60px;
+    --pic: 26px;
+  }
+  .in-craft .eq-detail {
+    flex-basis: 140px;
+    height: 140px;
+  }
+  /* 低い画面では、札が絵に重なるので出さない（作れる物は、実線の枠で分かる） */
+  .cr-cell .slot-num.can {
+    display: none;
+  }
+  .slot.cr-cell {
+    padding-top: 3px;
+  }
+}
+@media (min-width: 600px) {
+  .cr-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .cr-needs,
+  .cr-needs:not(:has(> :nth-child(3))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 359px) {
+  .cr-needs li {
+    gap: 2px;
+    padding: 2px 3px;
+  }
+  .cr-needs img {
+    width: 18px;
+    height: 18px;
+  }
+  .in-craft .cr-acts .cmd-body {
+    gap: 6px;
+  }
 }
