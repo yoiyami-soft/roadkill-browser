@@ -1,5 +1,6 @@
 import { CONTENT } from '../../src/core/content';
 import { newRun, step, visibleChoices } from '../../src/core/engine';
+import { Rng } from '../../src/core/rng';
 import type { Content, PlayerState, RunState } from '../../src/core/types';
 
 /** P2の基本の5本（部品ごとに1本）。クエストが増えても、基本の流れを決まった依頼で確かめるため */
@@ -24,3 +25,12 @@ export const levelPlayer = ({ perks, pendingPerks: _, ...p }: PlayerState): Reco
 export const foundAll = (s: RunState): RunState => ({ ...s, quests: s.quests.map(({ lead: _, ...q }) => q) });
 /** 5本とも見つけたところから始まる周。見つけたあとの流れを確かめるテストで使う */
 export const foundRun = (...a: Parameters<typeof newRun>): RunState => foundAll(newRun(...a));
+
+/** 判定のある選択肢を、望んだ結果（ok）になるように選ぶ。判定がなければ、そのまま */
+export function chooseUntil(s: RunState, choiceId: string, ok = true): RunState {
+  for (let i = 1; i < 400; i++) {
+    const t = step({ ...structuredClone(s), rng: new Rng(i).toState() }, { type: 'choose', choiceId }, CONTENT);
+    if (!t.lastRoll || (t.lastRoll.dice.at(-1)!.result !== 'failure') === ok) return t;
+  }
+  throw new Error('望んだ結果が出ない');
+}

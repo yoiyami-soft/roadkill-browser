@@ -122,7 +122,7 @@ describe('影のデータ（GDD C70）', () => {
     for (const e of mixed) {
       const t = e.nodes['start']!.text;
       const foe = e.hiddenStateRoll!.table.find((x) => x.value in FOE)!.value;
-      expect(typeof t === 'object' && t.map[foe] === t.map['person'], e.id).toBe(true);
+      expect(typeof t === 'object' && 'map' in t && t.map[foe] === t.map['person'], e.id).toBe(true);
     }
   });
 
@@ -288,13 +288,17 @@ describe('影の結果', () => {
           }
   });
 
-  it('依頼へ向かう途中の影が戦わずに終わったら、依頼の場面が始まる', () => {
+  it('依頼へ向かう途中の影が戦わずに終わったら、知らせのあとで、依頼の場面が始まる', () => {
     const s = at(3);
     const q = s.quests[0]!;
     const stage = c.quests.find((x) => x.id === q.questId)!.stages.find((x) => x.id === q.stageId)!;
     s.locationId = stage.area;
     s.pendingQuestStage = { questId: q.questId, stageId: stage.id };
-    const t = step(choose(open('lace', 'person', s), 'call'), { type: 'continue' }, c);
+    let t = step(choose(open('lace', 'person', s), 'call'), { type: 'continue' }, c);
+    // 活路の話に戻ると分かるように、知らせを1枚はさむ（GDD C131）
+    expect(t.phase).toBe('notice');
+    expect(t.notices[0]).toMatchObject({ title: `活路「${c.quests.find((x) => x.id === q.questId)!.title}」`, changes: [stage.label] });
+    t = step(t, { type: 'ackNotice' }, c);
     expect(t.event!.eventId).toBe(stage.eventId);
     expect(t.pendingQuestStage).toBeNull();
   });
@@ -389,5 +393,46 @@ describe('影のあとの戦闘', () => {
   it('どの効果も、始まりの知らせが1行出る', () => {
     for (const [edge, name] of [['heard', '声を聞いた'], ['braced', '身構えた'], ['sprained', '足をくじいた'], ['loud', '響いた音'], ['struck', '先に殴った']] as const)
       expect(lines(begin(edge).s).filter((l) => l.startsWith(`（${name}：`)), edge).toHaveLength(1);
+  });
+});
+
+describe('活路へ向かう途中の遭遇（GDD C131）', () => {
+  it('遭遇の前に「向かう途中」、片づいたあとに活路の題名の知らせが出て、活路の場面が始まる', () => {
+    let met = 0;
+    for (let n = 1; n <= 60; n++) {
+      let s = at(3);
+      s.phase = 'hub';
+      s.locationId = 'base';
+      s.rng = new Rng(n).toState();
+      const q = s.quests[0]!;
+      const quest = c.quests.find((x) => x.id === q.questId)!;
+      const stage = quest.stages.find((x) => x.id === q.stageId)!;
+      s = step(s, { type: 'questDepart', questId: q.questId, stageId: stage.id }, c);
+      if (s.phase === 'event') {
+        expect(s.event!.eventId).toBe(stage.eventId);
+        continue;
+      }
+      met++;
+      expect(s.phase).toBe('notice');
+      expect(s.notices).toHaveLength(1);
+      expect(s.notices[0]!.title).toBe('向かう途中');
+      expect(s.notices[0]!.text).not.toContain('{');
+      s = step(s, { type: 'ackNotice' }, c);
+      expect(['event', 'combat']).toContain(s.phase);
+      if (s.event) expect(c.events.find((e) => e.id === s.event!.eventId)!.kind).toBe('shade');
+      for (let i = 0; i < 9 && s.phase !== 'notice'; i++) {
+        if (s.phase === 'combat') {
+          s = structuredClone(s);
+          s.combat!.over = 'win';
+        }
+        s = s.phase === 'combat' || s.event?.result ? step(s, { type: 'continue' }, c) : choose(s, visibleChoices(s, c).filter((x) => x.kind === 'auto').at(-1)!.id);
+      }
+      while (s.notices.length > 1) s = step(s, { type: 'ackNotice' }, c);
+      expect(s.notices[0]!.title).toBe(`活路「${quest.title}」`);
+      s = step(s, { type: 'ackNotice' }, c);
+      expect(s.event!.eventId).toBe(stage.eventId);
+      expect(s.pendingQuestStage).toBeNull();
+    }
+    expect(met).toBeGreaterThan(5);
   });
 });

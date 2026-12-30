@@ -78,7 +78,7 @@ export const shownPages = (s: RunState, c: Content, pages: readonly PageDef[]): 
 export function nodeText(s: RunState, c: Content): string {
   const ae = s.event;
   const text = ae ? (c.events.find((e) => e.id === ae.eventId)?.nodes[ae.nodeId]?.text ?? '') : '';
-  return fillMate(s, c, typeof text === 'string' ? text : (text.map[ae?.hidden[text.byHidden] ?? ''] ?? ''));
+  return fillMate(s, c, typeof text === 'string' ? text : 'cases' in text ? (text.cases.find((x) => x.if.every((cond) => evalCondition(s, c, cond)))?.text ?? text.else) : (text.map[ae?.hidden[text.byHidden] ?? ''] ?? ''));
 }
 
 /** 次に出る知らせがクエストの結末で、後日談があれば返す（セーブに新しい項目を足さず、見出しから探す） */

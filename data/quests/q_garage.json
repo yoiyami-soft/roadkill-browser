@@ -38,6 +38,12 @@
         "label": "病院の受付を訪ねる",
         "if": [
           {
+            "type": "lead",
+            "questId": "q_garage",
+            "id": "hospital",
+            "value": true
+          },
+          {
             "type": "clue",
             "questId": "q_garage",
             "id": "hospital",
@@ -51,6 +57,12 @@
         "eventId": "ev_q_garage_b2",
         "label": "写真館を訪ねる",
         "if": [
+          {
+            "type": "lead",
+            "questId": "q_garage",
+            "id": "photo",
+            "value": true
+          },
           {
             "type": "clue",
             "questId": "q_garage",
@@ -99,6 +111,11 @@
             "alone": "半年前の『退院』が、真っ黒。そのあとは、毎日『退院』と書いてある。",
             "car": "『退院』は、騒ぎが起きた日。紙が破れるほど、丸をなぞってある。",
             "home": "今月の『退院』に花の丸、次の日に『写真』。壁に、女の人の爪。"
+          },
+          "points": {
+            "alone": "hospital",
+            "car": "hospital",
+            "home": "photo"
           }
         },
         {
@@ -109,6 +126,11 @@
             "alone": "奥さんの湯のみは、埃だらけ。なのに、淹れたての茶が入っている。",
             "car": "二人分の、お祝いの食事。奥さんの席は、手つかず。",
             "home": "湯のみが二つ。奥さんのほうに、口紅。底に、抜けた歯。"
+          },
+          "points": {
+            "alone": "photo",
+            "car": "photo",
+            "home": "photo"
           }
         },
         {
@@ -119,6 +141,11 @@
             "alone": "奥さんの靴。もう長いこと、誰も履いていない。",
             "car": "奥さんのための新しいスリッパ。老人の靴は、血で汚れている。",
             "home": "奥さんの靴。泥がまだやわらかい。廊下に、引きずられた跡。"
+          },
+          "points": {
+            "alone": "hospital",
+            "car": "photo",
+            "home": "hospital"
           }
         },
         {
@@ -129,6 +156,11 @@
             "alone": "ある日から、奥さんの名前が消える。最後に『ただいま』と『おかえり』。",
             "car": "『ベルトを替えれば、迎えに行ける。手が熱い』。そこで終わっている。",
             "home": "『ふみこがひどい熱』。その次のページに、『あけるな』。"
+          },
+          "points": {
+            "alone": "photo",
+            "car": "hospital",
+            "home": "hospital"
           }
         },
         {
@@ -139,6 +171,11 @@
             "alone": "写真館の預かり証。奥さんの手紙が一通、残っている。",
             "car": "奥さんからの留守番電話。玄関で、ずっと迎えを待っていた。",
             "home": "写真館からの留守番電話。奥さんの手が熱く、老人の肩に血。"
+          },
+          "points": {
+            "alone": "photo",
+            "car": "hospital",
+            "home": "photo"
           }
         },
         {
@@ -987,8 +1024,20 @@
             {
               "id": "calendar",
               "label": "壁のカレンダー",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "PER",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_garage",
+                  "id": "calendar"
+                }
+              ],
               "success": {
+                "text": "暗い壁に、目をこらした。\n白い紙が、ぼんやり浮かんでくる。",
                 "effects": [
                   {
                     "type": "clue",
@@ -997,19 +1046,48 @@
                 ],
                 "next": "s_calendar"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_garage",
-                  "id": "calendar"
+              "failure": {
+                "text": "暗くて、字までは読めなかった。\n顔を近づけたとき、壁の向こうで\n誰かも、壁に顔を近づけた。\n息の音が、同じ高さにある。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "calendar"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_garage",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "table",
               "label": "台所の食卓",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "AGI",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_garage",
+                  "id": "table"
+                }
+              ],
               "success": {
+                "text": "床の鳴らない所だけを踏んで、\n台所まで渡った。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1018,19 +1096,48 @@
                 ],
                 "next": "s_table"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_garage",
-                  "id": "table"
+              "failure": {
+                "text": "床板が、ぎい、と長く鳴った。\n扉の向こうの足音が、走ってくる。\n足音は、扉の前から動かない。\n台所へは、近づけなかった。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "table"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_garage",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "shoes",
               "label": "玄関の靴",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "STR",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_garage",
+                  "id": "shoes"
+                }
+              ],
               "success": {
+                "text": "通り道をふさぐ棚を、\n音を立てずに持ち上げた。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1039,19 +1146,48 @@
                 ],
                 "next": "s_shoes"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_garage",
-                  "id": "shoes"
+              "failure": {
+                "text": "通り道をふさぐ棚が、動かない。\n手がすべって、傘が一本転がった。\n「…フミコォ……カサァ……」\n玄関へ行くのは、あきらめた。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "shoes"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_garage",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "diary",
               "label": "引き出しの日記",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "INT",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_garage",
+                  "id": "diary"
+                }
+              ],
               "success": {
+                "text": "くせのある字を、指でたどる。\nしだいに、読めるようになってきた。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1060,19 +1196,48 @@
                 ],
                 "next": "s_diary"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_garage",
-                  "id": "diary"
+              "failure": {
+                "text": "くせのある字が、どうしても読めない。\nめくるうちに、ページが破れた。\nその音に、扉の向こうで\n低いうなり声が答えた。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "diary"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_garage",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "phone",
               "label": "電話のそば",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "WIL",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_garage",
+                  "id": "phone"
+                }
+              ],
               "success": {
+                "text": "手の震えを、反対の手で押さえた。\n大丈夫だ。まだ、見つかっていない。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1081,13 +1246,30 @@
                 ],
                 "next": "s_phone"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_garage",
-                  "id": "phone"
+              "failure": {
+                "text": "電話が、一度だけ鳴った。\n手が震えて、何にもさわれない。\n鳴りやんだあと、扉の向こうの\n足音も、止まっていた。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "phone"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_garage",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "out",
@@ -1759,7 +1941,50 @@
               "text": "足音が遠ざかるのを待って、\n廊下へ出た。"
             }
           ],
-          "text": "げた箱の上に、診察券と、写真館の袋。\nどちらも、奥さんの名前だ。\n病院と、写真館。どちらかへ行けば、\n奥さんの行方が分かるかもしれない。",
+          "text": {
+            "cases": [
+              {
+                "if": [
+                  {
+                    "type": "lead",
+                    "questId": "q_garage",
+                    "id": "hospital",
+                    "value": true
+                  },
+                  {
+                    "type": "lead",
+                    "questId": "q_garage",
+                    "id": "photo",
+                    "value": true
+                  }
+                ],
+                "text": "げた箱の上に、診察券と、写真館の袋。\nどちらも、奥さんの名前だ。\n病院と、写真館。どちらかへ行けば、\n奥さんの行方が分かるかもしれない。"
+              },
+              {
+                "if": [
+                  {
+                    "type": "lead",
+                    "questId": "q_garage",
+                    "id": "hospital",
+                    "value": true
+                  }
+                ],
+                "text": "げた箱の上に、診察券があった。\n奥さんの名前だ。病院へ行けば、\n行方が分かるかもしれない。"
+              },
+              {
+                "if": [
+                  {
+                    "type": "lead",
+                    "questId": "q_garage",
+                    "id": "photo",
+                    "value": true
+                  }
+                ],
+                "text": "げた箱の上に、写真館の袋があった。\n奥さんの名前だ。店へ行けば、\n行方が分かるかもしれない。"
+              }
+            ],
+            "else": "げた箱の上を、手さぐりで探した。\n奥さんの行方が分かりそうな物は、\nひとつもない。\n調べ直す時間も、もうなかった。"
+          },
           "choices": [
             {
               "id": "go",
@@ -3209,7 +3434,7 @@
               "label": "今は離れる",
               "kind": "auto",
               "success": {
-                "text": "目をそらさずに、扉まで下がった。\n奥さんの物を見つけて、また来よう。",
+                "text": "目をそらさずに、扉まで下がった。\n奥さんの物が、一つでもあれば。",
                 "effects": []
               }
             }

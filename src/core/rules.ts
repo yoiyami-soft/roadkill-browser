@@ -3,7 +3,7 @@
  * すべて Ctx（処理中の状態のコピー＋乱数）を書き換える。DOMには触れない。
  */
 import { byId } from './content';
-import { hasClue, offeredSpots, searchesLeft, truthOf } from './mystery';
+import { hasClue, knownLeads, offeredSpots, searched, searchesLeft, truthOf } from './mystery';
 import type { Rng } from './rng';
 import type { CalamityEffects, CheckResult, CompanionBuff, Condition, ConditionDef, Content, EnemyState, InvEntry, ItemDef, LootPoolDef, MealDef, MealEffect, RunState, RunStats, Stat, TraitEffect } from './types';
 
@@ -645,9 +645,11 @@ export function evalCondition(s: RunState, c: Content, cond: Condition): boolean
     case 'clues':
       return cond.any.some((id) => hasClue(s, cond.questId, id)) === cond.value;
     case 'spot':
-      return searchesLeft(s, c, cond.questId) > 0 && !hasClue(s, cond.questId, cond.id) && offeredSpots(s, c, cond.questId).includes(cond.id);
+      return searchesLeft(s, c, cond.questId) > 0 && !searched(s, cond.questId, cond.id) && offeredSpots(s, c, cond.questId).includes(cond.id);
     case 'searchLeft':
       return searchesLeft(s, c, cond.questId) > 0 === cond.value;
+    case 'lead':
+      return knownLeads(s, c, cond.questId).includes(cond.id) === cond.value;
   }
 }
 

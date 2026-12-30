@@ -38,6 +38,12 @@
         "label": "ゆきえの家を訪ねる",
         "if": [
           {
+            "type": "lead",
+            "questId": "q_school",
+            "id": "home",
+            "value": true
+          },
+          {
             "type": "clue",
             "questId": "q_school",
             "id": "home",
@@ -51,6 +57,12 @@
         "eventId": "ev_q_sch_b2",
         "label": "レコード店を訪ねる",
         "if": [
+          {
+            "type": "lead",
+            "questId": "q_school",
+            "id": "shop",
+            "value": true
+          },
           {
             "type": "clue",
             "questId": "q_school",
@@ -93,6 +105,11 @@
             "gone": "みどりの机。花瓶の花は枯れているのに、水だけが新しい。",
             "lock": "みどりの机。血のついた包帯と、『だれにも　いわないで』と書いた紙。",
             "bro": "ゆきえの机。中に、男の子の弁当箱。『けんた　わすれもの』"
+          },
+          "points": {
+            "gone": "home",
+            "lock": "home",
+            "bro": "home"
           }
         },
         {
@@ -103,6 +120,11 @@
             "gone": "『欠席　みどり』が三週間、一度も消されていない。",
             "lock": "『光を見たら、屋上へ来ないで』。みどりの字だった。",
             "bro": "『ゆきえへ。弟くんが、放送室をさがしてたよ』"
+          },
+          "points": {
+            "gone": "home",
+            "lock": "home",
+            "bro": "shop"
           }
         },
         {
@@ -113,6 +135,11 @@
             "gone": "ゆきえは、屋上の人影に気づいていた。それでも、いつもの原稿を読んだ。",
             "lock": "ゆきえは、みどりが噛まれたことを知っていた。先生には、言わなかった。",
             "bro": "『けんた、先に帰って』という一行を、ゆきえは読まずに消していた。"
+          },
+          "points": {
+            "gone": "shop",
+            "lock": "shop",
+            "bro": "shop"
           }
         },
         {
@@ -123,6 +150,11 @@
             "gone": "みどりの上ばきが、ごみだらけで隠してあった。外ばきは、騒ぎの前からない。",
             "lock": "みどりの靴が残っている。中に、屋上の鍵の札だけがあった。",
             "bro": "一年生の靴箱に、けんたの靴。まだ、校舎の中にいる。"
+          },
+          "points": {
+            "gone": "shop",
+            "lock": "home",
+            "bro": "home"
           }
         },
         {
@@ -133,6 +165,11 @@
             "gone": "屋上の光は、どの合図でもない。長さも間も、でたらめだった。",
             "lock": "屋上の光は、助けを呼ぶ合図ではない。『ク、ル、ナ』と読めた。",
             "bro": "屋上の光は、助けを呼ぶ合図。ときどき間違えて、打ち直している。"
+          },
+          "points": {
+            "gone": "shop",
+            "lock": "shop",
+            "bro": "shop"
           }
         },
         {
@@ -963,8 +1000,20 @@
             {
               "id": "desk",
               "label": "窓ぎわの机",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "AGI",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_school",
+                  "id": "desk"
+                }
+              ],
               "success": {
+                "text": "窓から見えないように、\n机のあいだを、はって進んだ。",
                 "effects": [
                   {
                     "type": "clue",
@@ -973,19 +1022,48 @@
                 ],
                 "next": "s_desk"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_school",
-                  "id": "desk"
+              "failure": {
+                "text": "はって進む途中、椅子に当たった。\n校庭の生徒が、いっせいに\n三階を見上げる。窓ぎわへは、\nもう近づけなかった。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "desk"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_school",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "board",
               "label": "黒板",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "PER",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_school",
+                  "id": "board"
+                }
+              ],
               "success": {
+                "text": "教室の明るさに、目を慣らした。\n見る場所を変えながら、近づく。",
                 "effects": [
                   {
                     "type": "clue",
@@ -994,19 +1072,48 @@
                 ],
                 "next": "s_board"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_school",
-                  "id": "board"
+              "failure": {
+                "text": "字が光って、どうしても読めない。\n顔をよせると、黒板の向こうで\nかつ、かつ、と音がした。\nとなりの教室で、誰かが書いている。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "board"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_school",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "script",
               "label": "放送の原稿",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "WIL",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_school",
+                  "id": "script"
+                }
+              ],
               "success": {
+                "text": "放送の声が、頭の中で響く。\n耳をふさがずに、先生の机まで歩いた。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1015,19 +1122,48 @@
                 ],
                 "next": "s_script"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_school",
-                  "id": "script"
+              "failure": {
+                "text": "「…下校ノォ……時刻デスゥ……」\n声を聞くうちに、足が勝手に\n階段のほうへ向いていた。\n気づいたとき、机は遠かった。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "script"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_school",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "shoes",
               "label": "階段下の靴箱",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "STR",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_school",
+                  "id": "shoes"
+                }
+              ],
               "success": {
+                "text": "ゆがんだ防火扉を、\n肩で少しずつ押し開けた。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1036,19 +1172,48 @@
                 ],
                 "next": "s_shoes"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_school",
-                  "id": "shoes"
+              "failure": {
+                "text": "防火扉が、ゆがんで動かない。\n力を入れると、向こうから\n同じ強さで、押し返された。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "shoes"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_school",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "code",
               "label": "無線部の本",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "INT",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_school",
+                  "id": "code"
+                }
+              ],
               "success": {
+                "text": "どの部屋にありそうか、考えた。\n本の場所は、すぐに見当がついた。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1057,13 +1222,30 @@
                 ],
                 "next": "s_code"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_school",
-                  "id": "code"
+              "failure": {
+                "text": "合図の表が、多すぎる。\nどれを見ればいいのか迷ううちに、\n屋上の光が、しばらく消えた。\nこちらに、気づいたように。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "code"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_school",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "out",
@@ -1957,7 +2139,50 @@
               "text": "生徒たちは、まだ校庭にいる。\n放送が鳴っているうちに、\n廊下へ出た。"
             }
           ],
-          "text": "廊下に、落とし物の箱があった。\nゆきえの生徒手帳と、レコード店の袋。\n家と、店。どちらかへ行けば、\n誰を待っているのか、分かるだろう。",
+          "text": {
+            "cases": [
+              {
+                "if": [
+                  {
+                    "type": "lead",
+                    "questId": "q_school",
+                    "id": "home",
+                    "value": true
+                  },
+                  {
+                    "type": "lead",
+                    "questId": "q_school",
+                    "id": "shop",
+                    "value": true
+                  }
+                ],
+                "text": "廊下に、落とし物の箱があった。\nゆきえの生徒手帳と、レコード店の袋。\n家と、店。どちらかへ行けば、\n誰を待っているのか、分かるだろう。"
+              },
+              {
+                "if": [
+                  {
+                    "type": "lead",
+                    "questId": "q_school",
+                    "id": "home",
+                    "value": true
+                  }
+                ],
+                "text": "廊下に、落とし物の箱があった。\nゆきえの生徒手帳が、入っている。\n家へ行けば、誰を待っているのか、\n分かるだろう。"
+              },
+              {
+                "if": [
+                  {
+                    "type": "lead",
+                    "questId": "q_school",
+                    "id": "shop",
+                    "value": true
+                  }
+                ],
+                "text": "廊下に、落とし物の箱があった。\nレコード店の袋に『ゆきえ』とある。\n店へ行けば、誰を待っているのか、\n分かるだろう。"
+              }
+            ],
+            "else": "廊下に、落とし物の箱があった。\nゆきえの物は、ひとつもない。\n誰を待っているのかは、\n分からないままだ。"
+          },
           "choices": [
             {
               "id": "go",
@@ -5898,7 +6123,7 @@
               "label": "今は離れる",
               "kind": "auto",
               "success": {
-                "text": "次の放送が鳴るのを待って、下がった。\nゆきえに見せる物を見つけて、\nまた来よう。",
+                "text": "次の放送が鳴るのを待って、下がった。\nゆきえに見せる物が、一つでも\nあれば、届くのだろうか。",
                 "effects": []
               }
             }

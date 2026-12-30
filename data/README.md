@@ -97,6 +97,9 @@ calamities/ vehicles/ dialogue/ broadcasts/ schemas/
 
 - `truths`：真相。`itemId`＝届けるもの、`stageId`＝それが手に入る寄り道の段階、`answer`＝向き合う場面で正しい選択肢のid。
 - `clues`：手がかり。`texts` に**すべての真相の文**を書く（1つだけ変えて、つじつまが合わなくなるのを防ぐ）。`spot`＝調べる場面の場所、`keyFor`＝決め手になる真相。
+- 調べる場面の選択肢は、どこも能力判定にする（GDD C130）。成功に文と効果 `clue`、失敗に文と効果 `searchMiss`（手がかりなしで1回分を使う）と、`next` の `cases`（`searchLeft` があれば `search`、なければ `out`）を書く。`clues` の `points`＝それ1つしか見つからなかった時に分かる行き先（真相 → 寄り道の手がかりのid）。読む用は `docs/search-checks.md`（`scripts/search-doc.py` で作る）。
+- 条件 `lead`：調べて行き先が分かったか。寄り道の段階の `if` と、調べ終わり（`out`）の文に使う。
+- 場面の `text` に `{ "cases": [{ "if": [条件], "text": "文" }], "else": "文" }` と書くと、条件で文が変わる。
 - `offerSpots`・`alwaysSpots`・`searchLimit`：出す場所の数、必ず出す場所、調べられる回数。`keyDespair`：はじめて決め手を見つけたときの絶望値。
 - 段階の `side`：その段階のあいだ、いっしょに選べる寄り道。寄り道の段階には、選べる条件（`if`）を書く。
 - 効果 `clue`：手がかりをメモに残す。条件：`truth`・`clue`・`spot`・`searchLeft`・`character`、`hasItem` の `value: false`。

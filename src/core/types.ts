@@ -592,6 +592,8 @@ export type Effect =
   | { type: 'quest'; action: 'complete'; ending: QuestEndingId }
   /** 手がかりをメモに残す（いま進めている、謎を解く依頼の） */
   | { type: 'clue'; id: string }
+  /** 調べる判定に失敗した：手がかりは見つからず、調べられる回数だけ1つ減る（GDD C130） */
+  | { type: 'searchMiss'; id: string }
   | { type: 'loseMaterials'; fraction: number }
   /** 最後の危機を越えて、街を出る（勝利） */
   | { type: 'escape' }
@@ -661,7 +663,9 @@ export type Condition =
   /** この周回で調べられる場所で、まだ調べていないか */
   | { type: 'spot'; questId: string; id: string }
   /** まだ調べられる回数が残っているか */
-  | { type: 'searchLeft'; questId: string; value: boolean };
+  | { type: 'searchLeft'; questId: string; value: boolean }
+  /** 調べて分かった行き先か（id は、寄り道で見つかる手がかり。GDD C130） */
+  | { type: 'lead'; questId: string; id: string; value: boolean };
 
 /** 次の場面。cases は、上から見て最初に条件に合ったもの（効果を反映したあとで決める）。どれにも合わなければ else */
 export type NextRef = string | { byHidden: string; map: Record<string, string> } | { cases: { if: Condition[]; next: string }[]; else: string };
@@ -748,8 +752,8 @@ export interface PrologueText {
 export interface EventNodeDef {
   /** text と選択肢の前に、1枚ずつ読むページ */
   pages?: PageDef[];
-  /** 選択肢といっしょに出す文。隠し状態の値ごとに変えられる（影の手がかり） */
-  text: string | { byHidden: string; map: Record<string, string> };
+  /** 選択肢といっしょに出す文。隠し状態の値ごと（影の手がかり）か、条件（上から見て最初に合ったもの）で変えられる */
+  text: string | { byHidden: string; map: Record<string, string> } | { cases: { if: Condition[]; text: string }[]; else: string };
   /** その文と選択肢を出しているあいだの挿絵（ページには出さない） */
   illust?: string;
   choices: ChoiceDef[];
@@ -838,6 +842,8 @@ export interface ClueDef {
   texts: Record<string, string>;
   /** 調べる場面で選ぶ場所か */
   spot?: boolean;
+  /** 調べる場面の場所：1つしか見つけられなかった時に分かる行き先（真相 → 寄り道の手がかりのid） */
+  points?: Record<string, string>;
   /** 決め手になる真相 */
   keyFor?: string[];
 }
@@ -1338,6 +1344,8 @@ export interface Content {
     safehouse: SafehouseText;
     /** 探索で物を見つけた時の文（after：出来事が片づいたあと、fled：逃げたあと、moved：ほかの場所へ移っていた時、full：持ちきれない時）。searching は、結果が出るまでのあいだの文 */
     explore: { searching: string; found: string; none: string; after: string; fled: string; moved: string; full: string };
+    /** 活路へ向かう途中で何かに会う前と、片づいたあとの知らせ（GDD C131。{dest} は場所の名前） */
+    onTheWay: { title: string; meet: string; resume: string };
     /** 拠点で最初に見せる手帳の、書き出しの文 */
     notebook: { title: string; text: string };
     /** 「行進」に会ったあと、場所の描写に3回に1回ほど足す文（GDD C106） */
@@ -1736,7 +1744,8 @@ export interface RunState {
   /** tags：選ばれた結末以外に達成した結末（GDD 14.3）。routeId：通った脱出ルート（脱出の途中で倒れたときも入る） */
   outcome: null | { kind: 'clear' | 'defeat'; endingId: string; routeId?: string; tags?: string[] };
   /** 拠点から依頼に出発し、途中で遭遇したときに、戦闘のあとで始める場面 */
-  pendingQuestStage: { questId: string; stageId: string } | null;
+  /** step：meet＝「向かう途中」の知らせのあいだ（このあと遭遇）、ready＝片づいて、活路に戻る知らせのあいだ（GDD C131） */
+  pendingQuestStage: { questId: string; stageId: string; step?: 'meet' | 'ready' } | null;
   /** 探索が出来事や戦闘になったので、片づいてから出す「前ぶれ」 */
   pendingOmen?: { questId: string; index: 0 | 1 };
   /** 場所ごとの探索の回数。見つかる物は、シードとこの回数で決まる */
