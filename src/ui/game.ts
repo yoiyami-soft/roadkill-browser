@@ -37,12 +37,10 @@ import { mealText, swapText } from './meal';
 import {
   activeMeal,
   areaRisk,
-  dayOf,
   despairStage,
   effectiveStat,
   infectionStage,
   hasTrait,
-  hourOf,
   individualKnown,
   maxHp,
   nextLevelXp,
@@ -71,6 +69,7 @@ import { areaText, arrivalIllust, arrivalOf, calamityPages, epilogueOf, type End
 import { signed, stateRows, statSheet, troubleCount } from './person';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
 import { cityRows, echoRows, logRows, truthRows } from './record';
+import { clockLabel } from './saveCard';
 import { endingTitleOf, lastPlace, type RecordRow, recordMain, recordMore, routeOf } from './result';
 import { isNote, logParts, resultExtra, resultMain, type ResultRow, resultText, voiceParts, voiceShakes } from './combatLog';
 import { INK, inkify, TONE_RGB } from './art/ink';
@@ -695,10 +694,6 @@ export function mountGame(
   // accent＝市松模様（絶望値）、hot＝赤（絶望値が最後の段階まで上がったとき）
   const bar = (label: string, value: string, pct: number, accent = false, hot = false): string =>
     `<div class="bar-row"><span>${label}</span><span>${value}</span></div><div class="bar${accent ? ' accent' : ''}${hot ? ' hot' : ''}"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
-
-  /** 「DAY 03 / 17:13 夕」 */
-  const clockLabel = (clock: number): string =>
-    `DAY ${String(dayOf(clock)).padStart(2, '0')} / ${String(hourOf(clock)).padStart(2, '0')}:${String(clock % 60).padStart(2, '0')} ${periodOf(clock)}`;
 
   /** 体力・精神・絶望（現在値／最大値）。通常のHUDと戦闘の上の欄で使う */
   /** 気配（騒音の残り）の出し方：目盛り。［数字で分かる］特性があれば数字 */
