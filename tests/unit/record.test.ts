@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT as c } from '../../src/core/content';
 import { newRun, step } from '../../src/core/engine';
 import { Rng } from '../../src/core/rng';
+import { collapseCount } from '../../src/core/rules';
 import type { RunState } from '../../src/core/types';
 import { legalCommands, pickCommand } from '../../src/devtools/sim';
-import { cityRows, echoRows, logRows, truthRows } from '../../src/ui/record';
+import { cityRows, echoRows, fallCount, logRows, truthRows } from '../../src/ui/record';
 
 const run = (patch: (s: RunState) => void = () => {}): RunState => {
   const s = structuredClone(newRun(c, 'aoi', 'aoi_a', 5));
@@ -24,6 +25,25 @@ describe('記録画面', () => {
     expect(rows.map((r) => r.tag)).toEqual(['崩壊', '崩壊', '災厄', '天気']);
     expect(rows.slice(0, 2).map((r) => r.name)).toEqual([b.name, a.name]);
     expect(cityRows(run((s) => { s.worldChanges = []; s.calamityId = null; }), c).map((r) => r.tag)).toEqual(['天気']);
+  });
+  it('街：災厄で最初から起きている崩壊は、災厄の札を付けて、数には入れない（拠点の表示と同じ数）', () => {
+    const cal = c.calamities.find((x) => x.effects.worldChange);
+    const first = cal?.effects.worldChange;
+    const other = c.worldChanges.find((x) => x.id !== first)?.id;
+    if (!cal || !first || !other) throw new Error('崩壊から始まる災厄がない');
+    const s = run((x) => {
+      x.calamityId = cal.id;
+      x.worldChanges = [first];
+    });
+    expect(fallCount(s, c)).toEqual({ now: 0, max: c.worldChanges.length - 1 });
+    s.worldChanges.push(other);
+    expect(fallCount(s, c).now).toBe(collapseCount(s, c));
+    expect(fallCount(s, c).now).toBe(1);
+    expect(cityRows(s, c).map((r) => r.tag)).toEqual(['崩壊', '災厄', '災厄', '天気']);
+    // 全部崩れたら、マスも全部うまる
+    s.worldChanges = c.worldChanges.map((x) => x.id);
+    expect(fallCount(s, c)).toEqual({ now: c.worldChanges.length - 1, max: c.worldChanges.length - 1 });
+    expect(fallCount(run((x) => { x.calamityId = null; x.worldChanges = [first]; }), c)).toEqual({ now: 1, max: c.worldChanges.length });
   });
   it('出来事：新しい順。大事な出来事だけ太い字', () => {
     const rows = logRows(run((s) => {

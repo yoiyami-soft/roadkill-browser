@@ -66,7 +66,7 @@ import { areaText, arrivalIllust, arrivalOf, calamityPages, epilogueOf, type End
 import { signed, stateRows, statSheet, troubleCount } from './person';
 import { type CraftCell, type CraftKind, craftBag, craftCells, craftInfo, dishCells, firstCell, nameParts } from './craft';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
-import { cityRows, echoRows, logRows, truthRows } from './record';
+import { cityRows, echoRows, fallCount, logRows, truthRows } from './record';
 import { clockLabel } from './saveCard';
 import { SEARCH_GUARD, SEARCH_MS, searchFrame } from './search';
 import { endingTitleOf, lastPlace, type RecordRow, recordMain, recordMore, routeOf } from './result';
@@ -3172,7 +3172,8 @@ export function mountGame(
   const renderRecord = (): void => {
     const s = state;
     const br = (t: string): string => esc(t).replaceAll('\n', '<br>');
-    const falls = `${s.worldChanges.length}/${c.worldChanges.length}`;
+    const fall = fallCount(s, c);
+    const falls = `${fall.now}/${fall.max}`;
     const truth = truthRows(s, c);
     const echoes = echoRows(s, c);
     eqHeadEl.innerHTML = `<span class="eh-brand">ROADKILL</span><span class="eh-vitals">${clockLabel(s.clock)}</span><span class="eh-title">記録</span>`;
@@ -3192,7 +3193,7 @@ export function mountGame(
       infoEl.appendChild(view);
       const gauge = document.createElement('section');
       gauge.className = 'eq-box';
-      gauge.innerHTML = `<h3 class="eq-bar">街の崩壊<small>${falls}</small></h3><div class="rec-gauge" aria-hidden="true">${c.worldChanges.map((_, i) => `<i${i < s.worldChanges.length ? ' class="on"' : ''}></i>`).join('')}</div>`;
+      gauge.innerHTML = `<h3 class="eq-bar">街の崩壊<small>${falls}</small></h3><div class="rec-gauge" aria-hidden="true">${Array.from({ length: fall.max }, (_, i) => `<i${i < fall.now ? ' class="on"' : ''}></i>`).join('')}</div>`;
       infoEl.appendChild(gauge);
       const calm = s.worldChanges.length ? '' : '<div class="pv-row dim">まだ何も壊れていない。絶望が深まると、街は少しずつ崩れていく。</div>';
       infoEl.appendChild(pane('いまの街', calm + cityRows(s, c).map((r) => `<div class="pv-row"><span class="pv-tag${r.tag === '崩壊' ? ' full' : ''}">${r.tag}</span><b>${esc(r.name)}</b><div>${br(r.text)}</div></div>`).join('')));

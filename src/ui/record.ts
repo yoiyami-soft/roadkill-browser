@@ -4,7 +4,7 @@
 import { byId } from '../core/content';
 import { knownFragments } from '../core/engine';
 import { titleOf } from '../core/narrate';
-import { echoText } from '../core/rules';
+import { calamityEffects, collapseCount, echoText } from '../core/rules';
 import type { Content, RunState } from '../core/types';
 
 export interface CityRow {
@@ -13,12 +13,20 @@ export interface CityRow {
   text: string;
 }
 
-/** いまの街：新しい崩壊から順に、災厄、天気 */
+/** 街の崩壊の数と、この周で起きる数の上限。災厄で最初から起きている分は、拠点の表示と同じで数えない（GDD C117） */
+export function fallCount(s: RunState, c: Content): { now: number; max: number } {
+  return { now: collapseCount(s, c), max: c.worldChanges.length - (calamityEffects(s, c).worldChange ? 1 : 0) };
+}
+
+/** いまの街：新しい崩壊から順に、災厄（最初から起きている崩壊も）、天気 */
 export function cityRows(s: RunState, c: Content): CityRow[] {
   const cal = s.calamityId ? byId(c.calamities, s.calamityId) : null;
+  const first = calamityEffects(s, c).worldChange;
+  const fall = (id: string, tag: CityRow['tag']): CityRow => ({ tag, name: byId(c.worldChanges, id).name, text: byId(c.worldChanges, id).description });
   return [
-    ...[...s.worldChanges].reverse().map((id): CityRow => ({ tag: '崩壊', name: byId(c.worldChanges, id).name, text: byId(c.worldChanges, id).description })),
+    ...s.worldChanges.filter((id) => id !== first).reverse().map((id) => fall(id, '崩壊')),
     ...(cal ? [{ tag: '災厄' as const, name: cal.name, text: cal.summary }] : []),
+    ...(first && s.worldChanges.includes(first) ? [fall(first, '災厄')] : []),
     { tag: '天気', name: c.rain.name, text: c.rain.summary },
   ];
 }
