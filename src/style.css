@@ -504,8 +504,7 @@ body {
   color: var(--dim);
 }
 p.ch-quote,
-.select-detail p.ch-quote,
-.pv-fold-body p.ch-quote {
+.select-detail p.ch-quote {
   margin: 10px 0;
   font-size: 1.1em;
   font-weight: 700;
@@ -517,8 +516,7 @@ p.ch-quote,
   display: inline-block;
 }
 .ch-profile p,
-.select-detail .ch-profile p,
-.pv-fold-body .ch-profile p {
+.select-detail .ch-profile p {
   margin: 0 0 8px;
   line-height: 1.65;
 }
@@ -2226,28 +2224,6 @@ details.plan > summary:focus-visible {
 .game-screen[data-view='equip'] .cmds:empty {
   display: none;
 }
-/* 見出しはカードの上に乗った「つまみ」の形 */
-.eq-sec.card {
-  position: relative;
-  margin-top: 26px;
-  padding: 8px;
-  border-top-left-radius: 0;
-}
-.eq-tab {
-  position: absolute;
-  left: -2px;
-  top: -28px;
-  margin: 0;
-  height: 28px;
-  padding: 0 14px;
-  line-height: 26px;
-  background: var(--card);
-  border: 2px solid var(--ink);
-  border-bottom: none;
-  border-radius: 0;
-  font-size: clamp(15px, 4.2vw, 18px);
-  font-weight: 700;
-}
 .slot {
   all: unset;
   box-sizing: border-box;
@@ -2739,7 +2715,7 @@ details.plan > summary:focus-visible {
   border-radius: 0;
   padding: 6px 12px;
 }
-.game-screen[data-view='person'] {
+:is(.game-screen[data-view='person'], .game-screen[data-view='record']) {
   gap: 6px;
   height: 100vh;
   height: 100dvh;
@@ -2747,13 +2723,13 @@ details.plan > summary:focus-visible {
   padding-top: 6px;
   padding-bottom: calc(62px + env(safe-area-inset-bottom));
 }
-.game-screen[data-view='person'] .cmd-window {
+:is(.game-screen[data-view='person'], .game-screen[data-view='record']) .cmd-window {
   flex: 1;
   min-height: 0;
   display: flex;
   padding: 0;
 }
-.game-screen[data-view='person'] .cmd-info {
+:is(.game-screen[data-view='person'], .game-screen[data-view='record']) .cmd-info {
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -2762,15 +2738,15 @@ details.plan > summary:focus-visible {
   gap: 6px;
   margin: 0;
 }
-.game-screen[data-view='person'] .cmd-info > * {
+:is(.game-screen[data-view='person'], .game-screen[data-view='record']) .cmd-info > * {
   flex: none;
 }
-.game-screen[data-view='person'] .cmd-info > .pv-pane {
+:is(.game-screen[data-view='person'], .game-screen[data-view='record']) .cmd-info > .pv-pane {
   flex: 1;
   min-height: 0;
 }
-.game-screen[data-view='person'] .cmds:empty,
-.game-screen[data-view='person'] .cmd-foot:empty {
+:is(.game-screen[data-view='person'], .game-screen[data-view='record']) .cmds:empty,
+:is(.game-screen[data-view='person'], .game-screen[data-view='record']) .cmd-foot:empty {
   display: none;
 }
 .pv-btn {
@@ -2994,43 +2970,6 @@ b + .pv-tag {
 .pv-past .ch-profile p {
   margin: 0 0 6px;
 }
-/* 折りたたみ（プロフィール・感染の詳しいこと・判定のしくみ） */
-.pv-folds {
-  display: grid;
-  gap: 8px;
-}
-.pv-fold {
-  border: 2px solid var(--ink);
-  border-radius: 0;
-  background: var(--card);
-}
-.pv-more {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 12px;
-  font-size: clamp(14px, 4.2vw, 18px);
-  font-weight: 700;
-}
-.pv-more:hover {
-  background: var(--g0);
-  border-radius: 0;
-}
-.pv-fold-body {
-  padding: 2px 12px 10px;
-  border-top: 1px dashed var(--ink);
-  font-size: clamp(12px, 3.5vw, 15px);
-  line-height: 1.55;
-}
-.pv-fold-body p {
-  margin: 6px 0 0;
-}
-.pv-fold.pv-fold-in {
-  margin-top: 8px;
-  border-width: 1px;
-}
 /* 仲間：顔を押して選ぶ。下に、選んだ人のくわしいこと */
 .pv-mates {
   display: grid;
@@ -3192,6 +3131,7 @@ b + .pv-tag {
 .game-screen[data-view='act'] .scene-head,
 .game-screen[data-view='record'] .hud,
 .game-screen[data-view='record'] .scene-head,
+.game-screen[data-view='record'] .scene-card,
 .game-screen[data-view='record'] .text-window {
   display: none;
 }
@@ -3268,60 +3208,119 @@ b + .pv-tag {
 .part-list .has {
   font-weight: 700;
 }
-.game-screen[data-view='record'] .cmd-info {
+/* 記録画面（GDD C121）：街・出来事・真相・正体の4ページ。並びと欄は人物画面と同じ */
+.rec-city {
+  display: block;
+  width: 100%;
+  height: 132px;
+  border: 2px solid var(--ink);
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+.rec-gauge {
   display: grid;
-  gap: 8px;
-  margin: 0;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 6px;
 }
-.rec-item {
-  padding: 6px 4px;
-  font-size: clamp(12px, 3.6vw, 15px);
-  line-height: 1.5;
+.rec-gauge i {
+  height: 14px;
+  border: 1px solid var(--ink);
 }
-.rec-item + .rec-item {
-  border-top: 1px dashed var(--ink);
+.rec-gauge .on {
+  background: var(--ink);
 }
-.rec-name {
-  font-size: clamp(14px, 4vw, 17px);
-  font-weight: 700;
-}
-.rec-tag {
-  display: inline-block;
-  margin-right: 8px;
-  padding: 0 6px;
-  border-radius: 0;
+.pv-tag.full {
   background: var(--ink);
   color: var(--card);
-  font-size: 0.75em;
-  font-weight: 400;
-  vertical-align: 0.1em;
-}
-.rec-item.fall .rec-name {
-  color: var(--accent);
-}
-.rec-item.fall .rec-tag {
-  background: var(--accent);
-}
-.rec-none {
-  margin: 4px;
-  font-size: clamp(12px, 3.6vw, 15px);
 }
 .rec-lines {
   margin: 0;
-  padding: 0 4px;
+  padding: 0;
   list-style: none;
-  font-size: clamp(12px, 3.6vw, 15px);
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.45;
 }
 .rec-lines li {
-  padding: 3px 0 3px 1em;
-  text-indent: -1em;
-}
-.rec-lines li::before {
-  content: '・';
+  padding: 4px 0;
 }
 .rec-lines li + li {
   border-top: 1px dotted var(--dim);
+}
+.rec-lines .big {
+  font-weight: 700;
+}
+.rec-unknown {
+  margin-top: 5px;
+  padding: 6px 8px;
+  border: 1px dashed var(--dim);
+  color: var(--dim);
+  font-size: 13px;
+}
+/* 顔が2段をこえたら、並びの中だけを送る */
+.rec-foes {
+  max-height: 190px;
+  overflow-y: auto;
+}
+.rec-foes .pv-mate {
+  min-height: 82px;
+}
+.rec-foes .pv-mate img {
+  width: 56px;
+  height: 56px;
+}
+.rec-foe {
+  flex: none;
+  box-sizing: content-box;
+  width: 112px;
+  height: 112px;
+  border: 2px solid var(--ink);
+}
+.pv-name.wrap {
+  white-space: normal;
+}
+.rec-voice {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.pv-row.lined {
+  border-top: 1px solid var(--ink);
+}
+@media (max-height: 700px) {
+  .rec-city {
+    height: 96px;
+  }
+}
+@media (max-height: 620px) {
+  .rec-city {
+    height: 64px;
+  }
+  .rec-foes {
+    max-height: 142px;
+  }
+  .rec-foes .pv-mate {
+    min-height: 62px;
+  }
+  .rec-foes .pv-mate img {
+    width: 40px;
+    height: 40px;
+  }
+  .rec-foe {
+    width: 80px;
+    height: 80px;
+  }
+}
+@media (min-width: 600px) and (min-height: 780px) {
+  .rec-city {
+    height: 200px;
+  }
+  .rec-lines {
+    font-size: 15px;
+  }
+  .rec-voice {
+    font-size: 15px;
+  }
 }
 .game-screen[data-view='act'] .foot-cmds .cmd {
   width: 100%;

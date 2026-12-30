@@ -20,7 +20,6 @@ import {
   currentSideStages,
   currentSubStage,
   escapeRoutes,
-  knownFragments,
   QUEST_SCENE_MINUTES,
   REST_MINUTES,
   step,
@@ -40,7 +39,6 @@ import {
   areaRisk,
   dayOf,
   despairStage,
-  echoText,
   effectiveStat,
   infectionStage,
   hasTrait,
@@ -72,10 +70,11 @@ import { type ClueNote, clueNotes } from '../core/mystery';
 import { areaText, arrivalIllust, arrivalOf, calamityPages, epilogueOf, type EndingPage, type PageView, endingPages, levelCard, nodeIllust, nodeText, pageView, prologueScenes, shownPages } from '../core/story';
 import { signed, stateRows, statSheet, troubleCount } from './person';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
+import { cityRows, echoRows, logRows, truthRows } from './record';
 import { endingTitleOf, lastPlace, type RecordRow, recordMain, recordMore, routeOf } from './result';
 import { isNote, logParts, resultExtra, resultMain, type ResultRow, resultText, voiceParts, voiceShakes } from './combatLog';
 import { INK, inkify, TONE_RGB } from './art/ink';
-import { artReady, bustReady, bustUrl, closeFaceUrl, enemySprite, faceUrl, fallenSprite, hasScene, itemIconUrl, materialIconUrl, sceneImage } from './art/images';
+import { artReady, bustReady, bustUrl, closeFaceUrl, foeFaceUrl, enemySprite, faceUrl, fallenSprite, hasScene, itemIconUrl, materialIconUrl, sceneImage } from './art/images';
 import { type ArtOpts, ART_W, drawArtRain, sceneArt } from './art/sceneArt';
 import { drawShade } from './art/shade';
 import { drawNews } from './art/newsArt';
@@ -139,6 +138,14 @@ const PERSON_TABS = [
   ['mates', '仲間'],
 ] as const;
 type PersonTab = (typeof PERSON_TABS)[number][0];
+/** 記録画面のページ */
+const RECORD_TABS = [
+  ['city', '街'],
+  ['log', '出来事'],
+  ['truth', '真相'],
+  ['echo', '正体'],
+] as const;
+type RecordTab = (typeof RECORD_TABS)[number][0];
 
 type Panel = null | 'map' | 'equip' | 'person' | 'record' | 'craft' | 'kitchen' | 'modify' | 'storage' | 'mates' | 'quest' | 'escape' | 'clues' | 'trade' | 'care';
 
@@ -237,8 +244,9 @@ export function mountGame(
   let tradeTab: 'buy' | 'sell' = 'sell';
   /** 診療所で渡す素材 */
   let carePay = '';
-  /** 開いている折りたたみ（描き直しても保つ） */
-  const personOpen = new Set<string>();
+  /** 記録画面：見ているページ、選んでいるエコー */
+  let recordTab: RecordTab = 'city';
+  let echoAt: string | null = null;
   /** 上の欄を、顔・能力値まで開いているか（ふだんは2行に縮める） */
   let hudOpen = false;
   /** 拠点で見ている部屋（画面だけの状態。拠点を出ると居間に戻る） */
@@ -892,7 +900,7 @@ export function mountGame(
   /** 絵の中に字を描くときの書体 */
   const artFont = getComputedStyle(screenEl).fontFamily;
   let frame = 0;
-  const drawFrame = (): void => {
+  const paintFrame = (): void => {
     const s = state;
     // 戦闘の画面では場面の絵を隠し、敵の欄の絵だけを描く
     if (screenEl.dataset.view === 'combat') {
@@ -942,6 +950,12 @@ export function mountGame(
     inkify(g, SCENE_W, SCENE_H, { lo: 0.06, hi: 0.42 });
     big.drawImage(small, 0, 0, canvas.width, canvas.height);
     if (shade && !hasScene(ILLUST + shade)) drawShade(big, shade, canvas.width, canvas.height);
+  };
+  const drawFrame = (): void => {
+    paintFrame();
+    // 記録画面の「街」：同じ絵を、欄の中に小さく出す
+    const city = screenEl.dataset.view === 'record' ? infoEl.querySelector<HTMLCanvasElement>('.rec-city') : null;
+    city?.getContext('2d')?.drawImage(canvas, 0, 0, city.width, city.height);
   };
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let last = 0;
@@ -2533,26 +2547,6 @@ export function mountGame(
     renderFoot([{ label: '閉じる', run: () => openPanel(null) }]);
   };
 
-  // ---------------------------------------------------------------- 折りたたみ（記録の画面）
-  /** 折りたたみ：押すと中身が出る（▼／▲）。中身はボタンのすぐ下 */
-  const foldHtml = (key: string, title: string, body: string, cls = ''): string => {
-    const open = personOpen.has(key);
-    return `<div class="pv-fold${cls ? ` ${cls}` : ''}${open ? ' open' : ''}"><button type="button" class="pv-btn pv-more" data-key="fold:${key}" data-fold="${key}" aria-expanded="${open}"><span>${title}</span><span class="pv-arrow" aria-hidden="true">${open ? '▲' : '▼'}</span></button>${
-      open ? `<div class="pv-fold-body">${body}</div>` : ''
-    }</div>`;
-  };
-  const bindFolds = (root: HTMLElement): void => {
-    root.querySelectorAll<HTMLButtonElement>('button[data-fold]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const k = b.dataset.fold ?? '';
-        if (personOpen.has(k)) personOpen.delete(k);
-        else personOpen.add(k);
-        sfx.move();
-        render();
-      }),
-    );
-  };
-
   // ---------------------------------------------------------------- 人物（能力・状態・過去・仲間の4ページ。GDD C120）
   /** 矢印キーで、中を送る欄（なければ画面）を動かす */
   const scrollOn = (dy: number): void => {
@@ -2579,30 +2573,38 @@ export function mountGame(
   const meter = (label: string, now: number, max: number, cls = ''): string =>
     `<div class="pv-line"><span>${label}</span><div class="bar${cls}"><i style="width:${Math.max(0, Math.min(100, (now / max) * 100))}%"></i></div><span class="pv-num"><b>${now}</b>/${max}</span></div>`;
 
-  const renderPerson = (): void => {
-    const s = state;
-    const troubles = troubleCount(s, c);
-    eqHeadEl.innerHTML = `<span class="eh-brand">ROADKILL</span><span class="eh-title">人物</span>`;
+  /** 人物・記録の画面：4つのページを切り替えるボタン */
+  const pageTabs = <T extends string>(pages: readonly (readonly [T, string])[], at: T, go: (id: T) => void, notes: Partial<Record<T, string>>): void => {
     const tabs = document.createElement('div');
     tabs.className = 'pv-tabs four';
     tabs.setAttribute('role', 'tablist');
-    for (const [id, label] of PERSON_TABS) {
+    for (const [id, label] of pages) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = `pv-btn pv-tab${personTab === id ? ' on' : ''}`;
+      b.className = `pv-btn pv-tab${at === id ? ' on' : ''}`;
       b.dataset.key = `tab:${id}`;
       b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', personTab === id ? 'true' : 'false');
-      b.innerHTML = `${label}${id === 'conds' && troubles ? `<b class="pv-count${s.player.infection !== null ? ' red' : ''}" aria-label="${troubles}つ">${troubles}</b>` : id === 'mates' && s.companions.length ? `<small>${presentCompanions(s).length}/${byId(c.vehicles, s.vehicleId).seats}</small>` : ''}`;
+      b.setAttribute('aria-selected', at === id ? 'true' : 'false');
+      b.innerHTML = `${label}${notes[id] ?? ''}`;
       b.addEventListener('click', () => {
-        if (personTab === id) return;
+        if (at === id) return;
         sfx.move();
-        personTab = id;
+        go(id);
         render();
       });
       tabs.appendChild(b);
     }
     infoEl.appendChild(tabs);
+  };
+
+  const renderPerson = (): void => {
+    const s = state;
+    const troubles = troubleCount(s, c);
+    eqHeadEl.innerHTML = `<span class="eh-brand">ROADKILL</span><span class="eh-title">人物</span>`;
+    pageTabs(PERSON_TABS, personTab, (id) => (personTab = id), {
+      conds: troubles ? `<b class="pv-count${s.player.infection !== null ? ' red' : ''}" aria-label="${troubles}つ">${troubles}</b>` : '',
+      mates: s.companions.length ? `<small>${presentCompanions(s).length}/${byId(c.vehicles, s.vehicleId).seats}</small>` : '',
+    });
     if (personTab === 'mates') renderMates();
     else renderSelf(personTab);
     watchMore(infoEl);
@@ -2810,13 +2812,6 @@ export function mountGame(
     });
     return b;
   };
-  const section = (title: string, cls: string): HTMLElement => {
-    const sec = document.createElement('section');
-    sec.className = `eq-sec card ${cls}`;
-    sec.innerHTML = `<h3 class="eq-tab">${title}</h3>`;
-    return sec;
-  };
-
   const renderEquip = (): void => {
     const s = state;
     const p = s.player;
@@ -3052,69 +3047,76 @@ export function mountGame(
     renderFoot([{ label: 'もどる', primary: true, run: () => openPanel(null) }]);
   };
 
-  // ---------------------------------------------------------------- 記録（専用の画面：灰見市の全景・いまの崩壊・記録・真相・エコーズ）
-  /** 折りたたまずに出す、新しい出来事の数 */
-  const LOG_SHOWN = 6;
+  // ---------------------------------------------------------------- 記録（街・出来事・真相・正体の4ページ。GDD C121）
   const renderRecord = (): void => {
     const s = state;
+    const br = (t: string): string => esc(t).replaceAll('\n', '<br>');
+    const falls = `${s.worldChanges.length}/${c.worldChanges.length}`;
+    const truth = truthRows(s, c);
+    const echoes = echoRows(s, c);
     eqHeadEl.innerHTML = `<span class="eh-brand">ROADKILL</span><span class="eh-vitals">${clockLabel(s.clock)}</span><span class="eh-title">記録</span>`;
+    pageTabs(RECORD_TABS, recordTab, (id) => (recordTab = id), {
+      city: `<small>${falls}</small>`,
+      truth: `<small>${truth.found.length}/${c.fragments.length}</small>`,
+      echo: `<small>${echoes.length}</small>`,
+    });
 
-    const fallen = section(`街の崩壊 ${s.worldChanges.length}/${c.worldChanges.length}`, 'rec-fall');
-    const cal = s.calamityId ? byId(c.calamities, s.calamityId) : null;
-    const row = (tag: string, name: string, text: string, cls = ''): string =>
-      `<div class="rec-item${cls}"><div class="rec-name"><span class="rec-tag">${tag}</span>${esc(name)}</div><div>${esc(text).replaceAll('\n', '<br>')}</div></div>`;
-    fallen.insertAdjacentHTML(
-      'beforeend',
-      row('天気', c.rain.name, c.rain.summary) +
-        (cal ? row('災厄', cal.name, cal.summary) : '') +
-        (s.worldChanges.length
-          ? s.worldChanges.map((id) => byId(c.worldChanges, id)).map((w) => row('崩壊', w.name, w.description, ' fall')).join('')
-          : '<p class="dim rec-none">まだ何も壊れていない。絶望が深まると、街は少しずつ崩れていく。</p>'),
-    );
-    infoEl.appendChild(fallen);
-
-    const logSec = section('記録', 'rec-log');
-    const lines = [...s.log].reverse();
-    const list = (xs: string[]): string => `<ul class="rec-lines">${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-    logSec.insertAdjacentHTML(
-      'beforeend',
-      lines.length
-        ? list(lines.slice(0, LOG_SHOWN)) + (lines.length > LOG_SHOWN ? foldHtml('rec-log', `前の記録（${lines.length - LOG_SHOWN}件）`, list(lines.slice(LOG_SHOWN)), 'pv-fold-in') : '')
-        : '<p class="dim rec-none">記録はまだない。</p>',
-    );
-    infoEl.appendChild(logSec);
-
-    const truth = section(`真相の断片 ${knownFragments(s).length}/${c.fragments.length}`, 'rec-truth');
-    truth.insertAdjacentHTML(
-      'beforeend',
-      s.fragments.length
-        ? s.fragments
-            .map((id) => byId(c.fragments, id))
-            .map((f) => `<div class="rec-item"><div class="rec-name">${esc(f.title)}</div><div>${esc(f.text).replaceAll('\n', '<br>')}</div></div>`)
-            .join('')
-        : '<p class="dim rec-none">このランでは、まだ見つけていない。</p>',
-    );
-    infoEl.appendChild(truth);
-
-    const decoded = s.decoded.map((id) => byId(c.enemies, id)).flatMap((e) => (e.echo ? [{ id: e.id, name: e.epithet ? `${e.epithet}（${e.narration.who}）` : e.name, echo: e.echo }] : []));
-    const echo = section(`エコーズの正体 ${decoded.length}種`, 'rec-echo');
-    echo.insertAdjacentHTML(
-      'beforeend',
-      decoded.length
-        ? `<div class="pv-folds">${decoded
-            .map((e) =>
-              foldHtml(
-                `rec-${e.id}`,
-                esc(e.name),
-                `<p>「${esc(echoText(s, c, e.echo.speech.meet[0] ?? ''))}」</p><p>${esc(e.echo.revealText).replaceAll('\n', '<br>')}</p><p class="dim">${esc(e.echo.lifeRecord)}</p>`,
-                'pv-fold-in',
-              ),
-            )
-            .join('')}</div>`
-        : '<p class="dim rec-none">戦闘中の「観察する」や探索で、残響を解読できる。</p>',
-    );
-    infoEl.appendChild(echo);
-    bindFolds(infoEl);
+    if (recordTab === 'city') {
+      const view = document.createElement('canvas');
+      view.className = 'rec-city';
+      view.width = canvas.width;
+      view.height = canvas.height;
+      view.setAttribute('role', 'img');
+      view.setAttribute('aria-label', '灰見市の全景');
+      infoEl.appendChild(view);
+      const gauge = document.createElement('section');
+      gauge.className = 'eq-box';
+      gauge.innerHTML = `<h3 class="eq-bar">街の崩壊<small>${falls}</small></h3><div class="rec-gauge" aria-hidden="true">${c.worldChanges.map((_, i) => `<i${i < s.worldChanges.length ? ' class="on"' : ''}></i>`).join('')}</div>`;
+      infoEl.appendChild(gauge);
+      const calm = s.worldChanges.length ? '' : '<div class="pv-row dim">まだ何も壊れていない。絶望が深まると、街は少しずつ崩れていく。</div>';
+      infoEl.appendChild(pane('いまの街', calm + cityRows(s, c).map((r) => `<div class="pv-row"><span class="pv-tag${r.tag === '崩壊' ? ' full' : ''}">${r.tag}</span><b>${esc(r.name)}</b><div>${br(r.text)}</div></div>`).join('')));
+    } else if (recordTab === 'log') {
+      const rows = logRows(s);
+      infoEl.appendChild(pane('出来事', rows.length ? `<ul class="rec-lines">${rows.map((r) => `<li${r.big ? ' class="big"' : ''}>${esc(r.text)}</li>`).join('')}</ul>` : '<div class="pv-row dim">記録はまだない。</div>', '新しい順'));
+    } else if (recordTab === 'truth') {
+      const found = truth.found.map((f) => `<div class="pv-row"><b>${esc(f.title)}</b>${f.before ? '<span class="pv-tag">前の周で見つけた</span>' : ''}<div>${br(f.text)}</div></div>`).join('');
+      infoEl.appendChild(pane('真相の断片', found + '<div class="rec-unknown">？　まだ見つけていない</div>'.repeat(truth.missing), `${truth.found.length}/${c.fragments.length}`));
+    } else {
+      const x = echoes.find((e) => e.id === echoAt) ?? echoes[0];
+      if (!x) {
+        infoEl.appendChild(pane('正体の分かったエコーズ', '<div class="pv-row"><b>まだいない</b><div>戦闘中の「観察する」や探索で、残響を解読できる。</div></div>', '0種'));
+      } else {
+        const foeImg = (id: string, cls = ''): string => {
+          const src = foeFaceUrl(id);
+          return src ? `<img${cls ? ` class="${cls}"` : ''} src="${src}" alt="">` : '';
+        };
+        const box = document.createElement('section');
+        box.className = 'eq-box';
+        box.innerHTML = `<h3 class="eq-bar">正体の分かったエコーズ<small>${echoes.length}種</small></h3>`;
+        const row = document.createElement('div');
+        row.className = 'pv-mates rec-foes';
+        for (const e of echoes) {
+          const b = slotButton(`echo:${e.id}`, `pv-mate${e.id === x.id ? ' selected' : ''}`, `${foeImg(e.spriteId)}<span>${esc(e.who)}</span>`, e.title === e.who ? e.who : `${e.title}、${e.who}`, () => {
+            echoAt = e.id;
+            render();
+          });
+          b.setAttribute('aria-pressed', e.id === x.id ? 'true' : 'false');
+          row.appendChild(b);
+        }
+        box.appendChild(row);
+        infoEl.appendChild(box);
+        // 並びを送って選んだ時も、選んだ顔が見える所に置く
+        const on = row.querySelector<HTMLElement>('.selected');
+        if (on) row.scrollTop = Math.max(0, on.offsetTop - row.offsetTop - (row.clientHeight - on.offsetHeight) / 2);
+        infoEl.appendChild(
+          pane(
+            '',
+            `<div class="pv-card">${foeImg(x.spriteId, 'rec-foe')}<div class="pv-id"><div class="pv-name wrap">${esc(x.title)}</div>${x.title === x.who ? '' : `<div class="pv-job">${esc(x.who)}</div>`}${x.boss ? '<span class="pv-state">活路をふさぐ者</span>' : ''}<div class="rec-voice">「${esc(x.line)}」</div></div></div><div class="pv-row lined">${br(x.reveal)}</div><div class="pv-row"><span class="pv-tag">暮らし</span>${esc(x.life)}</div>`,
+          ),
+        );
+      }
+    }
+    watchMore(infoEl);
     cmdsEl.innerHTML = '';
     cmdsEl.className = 'cmds list';
   };
@@ -3170,7 +3172,7 @@ export function mountGame(
 
   /** 描き直しても、ページの位置と選んでいたボタンの位置を保つ（GDD v0.7 4.1） */
   let keptKey = '';
-  const screenKey = (): string => `${state.phase}${state.combat?.over ?? ''}|${panel ?? ''}|${state.shop.inside ? 'shop' : inClinic(state) ? 'clinic' : ''}|${panel === 'person' ? personTab : panel === 'trade' ? tradeTab : panel === 'care' ? carePay : ''}|${room}|${actView?.title ?? ''}|${levelShown()?.to ?? ''}`;
+  const screenKey = (): string => `${state.phase}${state.combat?.over ?? ''}|${panel ?? ''}|${state.shop.inside ? 'shop' : inClinic(state) ? 'clinic' : ''}|${panel === 'person' ? personTab : panel === 'record' ? recordTab : panel === 'trade' ? tradeTab : panel === 'care' ? carePay : ''}|${room}|${actView?.title ?? ''}|${levelShown()?.to ?? ''}`;
   let keptHeight = 0;
   const render = (): void => {
     const y = window.scrollY;

@@ -16,7 +16,7 @@
  */
 import type { ItemCategory } from '../../core/types';
 import { itemIconMap, materialIconMap } from './icons';
-import { FACE_CROP } from './faceCrop';
+import { FACE_CROP, foeFaceY } from './faceCrop';
 import { ENEMY_STANDIN, SCENE_STANDIN } from './standin';
 import { drawMap, drawPortrait, faceMap, INK, inkLineArt, scale2x } from './ink';
 
@@ -205,6 +205,24 @@ export function closeFaceUrl(id: string): string {
   g.drawImage(src, 0, 0, cv.width, cv.height);
   const url = cv.toDataURL();
   closeFaceCache.set(id, url);
+  return url;
+}
+
+const foeFaceCache = new Map<string, string>();
+/** 記録画面に出す、敵の顔のアップ（224×224のdata URL）。まだ読めていなければ空 */
+export function foeFaceUrl(spriteId: string): string {
+  const hit = foeFaceCache.get(spriteId);
+  if (hit !== undefined) return hit;
+  const art = enemySprite(spriteId);
+  if (!art) return '';
+  const cv = document.createElement('canvas');
+  cv.width = 224;
+  cv.height = 224;
+  const side = art.width * 0.62;
+  const top = Math.max(0, art.height * (foeFaceY(spriteId) / 100 + 0.02) - side / 2);
+  cv.getContext('2d')?.drawImage(art, (art.width - side) / 2, top, side, side, 0, 0, cv.width, cv.height);
+  const url = cv.toDataURL();
+  foeFaceCache.set(spriteId, url);
   return url;
 }
 
