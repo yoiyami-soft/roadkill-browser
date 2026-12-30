@@ -12,7 +12,8 @@ import { settings } from './settings';
 const SKIP_GUARD = 400;
 /** 音の準備がこれより遅れたら、その音は鳴らさない（ミリ秒） */
 const LATE = 500;
-const IGNORED_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
+/** 押しても「何かボタンを押した」と数えないキー */
+export const IGNORED_KEYS = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 
 export function mountBoot(root: HTMLElement, seed: number, onDone: () => void, signal: AbortSignal): void {
   root.innerHTML = `

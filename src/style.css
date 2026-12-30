@@ -3984,6 +3984,59 @@ b + .pv-tag {
   color: var(--g3);
 }
 
+/* ---- PRESS ANY BUTTON（GDD C123）：メニューの場所を空けたまま、文字だけを出す（押した時に絵が動かないように） ---- */
+.title-body {
+  position: relative;
+}
+.gated,
+.gated .press-any {
+  cursor: pointer;
+}
+.gated .menu-window,
+.gated .title-footer {
+  visibility: hidden;
+}
+.press-any {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  font-family: var(--font);
+  font-size: clamp(20px, 6.2vw, 32px);
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--g3);
+  -webkit-tap-highlight-color: transparent;
+}
+/* 液晶の4段階で、ゆっくり薄くなって消え、また戻る */
+.press-any span {
+  animation: press-any 2.8s step-end infinite;
+}
+.press-any.still span {
+  animation: none;
+}
+@keyframes press-any {
+  0% {
+    color: var(--g3);
+  }
+  50% {
+    color: var(--g2);
+  }
+  60% {
+    color: transparent;
+  }
+  90% {
+    color: var(--g2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .press-any span {
+    animation: none;
+  }
+}
+
 /* ---- 目盛りつきの棒。絶望値は市松模様、75以上で赤 ---- */
 .bar {
   border: 2px solid var(--g3);

@@ -6,6 +6,7 @@ import { playMusic } from './audio/music';
 import { FX_LABEL, type FxLevel, JUMP_LABEL, saveSettings, settings } from './settings';
 import { sfx } from './audio/sound';
 import { exportRun, type LoadResult, pickImportFile, saveRun } from './store';
+import { IGNORED_KEYS } from './boot';
 import { artReady, HAS_TITLE_IMAGE, titleImage } from './art/images';
 import { TitleScene } from './titleScene';
 
@@ -18,6 +19,9 @@ interface MenuItem {
   adjust?: (delta: number) => void;
 }
 
+/** 「PRESS ANY BUTTON」を押した2回目のタップで、出たばかりのメニューを押さないようにする（ミリ秒） */
+const TAP_GUARD = 350;
+
 /** 音量の表示：■■■□□。0は「なし」 */
 function levelText(level: number): string {
   return level === 0 ? 'なし' : '■'.repeat(level) + '□'.repeat(LEVEL_MAX - level);
@@ -26,12 +30,12 @@ function levelText(level: number): string {
 /** タイトル画面。背景はCanvas、文字とメニューはDOM（可読性とキーボード操作のため）。 */
 export function mountTitle(
   root: HTMLElement,
-  opts: { loaded: LoadResult; onNew: () => void; onContinue: (s: RunState) => void; onRecords: () => void },
+  opts: { loaded: LoadResult; /** メニューの前に「PRESS ANY BUTTON」を出す（GDD C123） */ gated: boolean; onNew: () => void; onContinue: (s: RunState) => void; onRecords: () => void },
   signal: AbortSignal,
 ): void {
   const saved = opts.loaded.run;
   root.innerHTML = `
-    <main class="screen title-screen">
+    <main class="screen title-screen${opts.gated ? ' gated' : ''}">
       <div class="scene-frame">
         <canvas class="scene" aria-hidden="true"></canvas>
         <div class="logo${HAS_TITLE_IMAGE ? ' visually-hidden' : ''}">
@@ -39,6 +43,8 @@ export function mountTitle(
           <p class="logo-sub">-狂人街-</p>
         </div>
       </div>
+      <div class="title-body">
+      ${opts.gated ? '<button type="button" class="press-any" aria-label="何かボタンを押すと始まる"><span lang="en">PRESS ANY BUTTON</span></button>' : ''}
       <div class="window menu-window">
         <h2 class="menu-head" hidden>オプション</h2>
         <ul class="menu" role="menu" aria-label="タイトルメニュー"></ul>
@@ -46,6 +52,7 @@ export function mountTitle(
       <div class="window message-window" hidden>
         <p class="message" aria-live="polite"></p>
         <span class="message-next" aria-hidden="true">▼</span>
+      </div>
       </div>
       <footer class="title-footer">
         <span>v${GAME_VERSION} ${PHASE}</span>
@@ -286,7 +293,9 @@ export function mountTitle(
     buttons[index]?.focus({ preventScroll: true });
   };
 
+  let openedAt = Number.NEGATIVE_INFINITY;
   const select = (index: number): void => {
+    if (performance.now() - openedAt < TAP_GUARD) return;
     const item = items[index];
     if (!item || !item.enabled()) {
       sfx.cancel();
@@ -312,7 +321,7 @@ export function mountTitle(
   };
 
   window.addEventListener('keydown', (e) => {
-    if (signal.aborted) return;
+    if (signal.aborted || pressEl) return;
     if (!messageWin.hidden) {
       if (['Enter', ' ', 'z', 'Z', 'Escape', 'x', 'X'].includes(e.key)) {
         e.preventDefault();
@@ -370,12 +379,53 @@ export function mountTitle(
     }
   }, { signal });
 
+  /** メニューを出す。保存についてのお知らせがあれば、先に見せる */
+  const openMenu = (): void => {
+    focusItem(cursor);
+    if (opts.loaded.fromBackup) showMessage('保存データが壊れていたため、1つ前の保存から戻しました。');
+    else if (opts.loaded.problem) showMessage(`保存データを読めませんでした。\n${opts.loaded.problem}`);
+  };
+
+  // PRESS ANY BUTTON：どこを押しても、どのキーでも進む
+  let pressEl = root.querySelector<HTMLButtonElement>('.press-any');
+  const pass = (): void => {
+    if (!pressEl) return;
+    pressEl.remove();
+    pressEl = null;
+    openedAt = performance.now();
+    root.querySelector('.title-screen')?.classList.remove('gated');
+    sfx.decide();
+    openMenu();
+  };
+  if (pressEl) {
+    if (settings.fx === 'off' || !settings.blink) pressEl.classList.add('still');
+    const gate = new AbortController();
+    signal.addEventListener('abort', () => gate.abort(), { signal: gate.signal });
+    const on = <K extends keyof WindowEventMap>(type: K, fn: (e: WindowEventMap[K]) => void): void => window.addEventListener(type, fn, { signal: gate.signal });
+    const done = (): void => {
+      gate.abort();
+      pass();
+    };
+    on('click', done);
+    // キーは、押して離したところで進む（押しっぱなしのキーが、メニューの「決定」にならないように）
+    let held: string | null = null;
+    on('keydown', (e) => {
+      if (IGNORED_KEYS.has(e.key) || /^F\d+$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      if (!e.repeat) held = e.key;
+    });
+    on('keyup', (e) => {
+      if (held === null || held !== e.key) return;
+      e.preventDefault();
+      done();
+    });
+  }
+
   render();
-  focusItem(cursor);
+  if (pressEl) pressEl.focus({ preventScroll: true });
+  else openMenu();
   playMusic('title');
   setRain('off');
-  if (opts.loaded.fromBackup) showMessage('保存データが壊れていたため、1つ前の保存から戻しました。');
-  else if (opts.loaded.problem) showMessage(`保存データを読めませんでした。\n${opts.loaded.problem}`);
 }
 
 const SAVE_NOTE =
