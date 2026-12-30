@@ -70,6 +70,7 @@ import { signed, stateRows, statSheet, troubleCount } from './person';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
 import { cityRows, echoRows, logRows, truthRows } from './record';
 import { clockLabel } from './saveCard';
+import { SEARCH_GUARD, SEARCH_MS, searchFrame } from './search';
 import { endingTitleOf, lastPlace, type RecordRow, recordMain, recordMore, routeOf } from './result';
 import { isNote, logParts, resultExtra, resultMain, type ResultRow, resultText, voiceParts, voiceShakes } from './combatLog';
 import { INK, inkify, TONE_RGB } from './art/ink';
@@ -97,6 +98,7 @@ import { markPrologue, prologueRead } from './prologue';
 import { areaMarks, areaName, areaTag, foundTitle, notebookRows, pathCommand, PLAN_NAME, planCount, planRows, type PlanRow } from './plan';
 import { holdOthers, releaseAll } from './overlay';
 import { settings } from './settings';
+import { IGNORED_KEYS } from './boot';
 import { clearRun, exportRun, saveRun } from './store';
 import { playCues, playSound, sfx, stopCues } from './audio/sound';
 
@@ -624,6 +626,10 @@ export function mountGame(
       return;
     }
     toast = '';
+    if (cmd.type === 'explore' && settings.fx !== 'off') {
+      startSearch(next, () => commit(cmd, next, from));
+      return;
+    }
     if (!next.lastRoll || !settings.dice) {
       persist(next);
       commit(cmd, next, from);
@@ -641,6 +647,71 @@ export function mountGame(
       commit(cmd, next, from);
     });
   };
+  /** 「付近を探索中…」（GDD C125）。何が起きるかはもう決まっているので、先に保存する（閉じて開き直しても、やり直しにはならない） */
+  let search: { at: number; nth: number; dots: number; end: () => void } | null = null;
+  const startSearch = (next: RunState, done: () => void): void => {
+    rolled = next;
+    const over = next.phase === 'result';
+    if (!over) persist(next);
+    const timer = window.setTimeout(() => search?.end(), SEARCH_MS);
+    const stop = (): void => window.clearTimeout(timer);
+    signal.addEventListener('abort', stop);
+    search = {
+      at: performance.now(),
+      nth: next.stats.explores,
+      dots: 0,
+      end: () => {
+        stop();
+        signal.removeEventListener('abort', stop);
+        search = null;
+        rolled = null;
+        screenEl.classList.remove('searching');
+        if (over) persist(next);
+        done();
+      },
+    };
+    showSearch();
+    drawFrame();
+  };
+  const searchNow = (): ReturnType<typeof searchFrame> | null => (search ? searchFrame(performance.now() - search.at, search.nth, reduce || settings.fx === 'weak') : null);
+  /** 本文を「付近を探索中…」にする。ボタンは、場所を空けたまま見えなくする（画面が上下に動かないように） */
+  const showSearch = (): void => {
+    const f = searchNow();
+    if (!search || !f) return;
+    screenEl.classList.add('searching');
+    const text = `${c.text.explore.searching}${'…'.repeat(f.dots)}`;
+    if (f.dots !== search.dots) {
+      search.dots = f.dots;
+      playSound('step');
+    }
+    if (msgEl.textContent === text) return;
+    skipTyping();
+    headEl.hidden = true;
+    thinkerEl.hidden = true;
+    changesEl.innerHTML = '';
+    shownText = fullText = text;
+    msgEl.textContent = text;
+    textBody.scrollTop = 0;
+    markOverflow();
+  };
+  /** 探索中は、どこを押しても・どのキーでも、すぐ結果へ進む。ほかの操作は受け付けない */
+  const skipSearch = (e: Event): void => {
+    if (!search) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (performance.now() - search.at > SEARCH_GUARD) search.end();
+  };
+  screenEl.addEventListener('click', skipSearch, { capture: true });
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (!search || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.repeat || IGNORED_KEYS.has(e.key)) e.preventDefault();
+      else skipSearch(e);
+    },
+    { signal, capture: true },
+  );
+
   /** 操作のあとの状態に進めて、音と画面を出す */
   const commit = (cmd: Command, next: RunState, from: string | null): void => {
     const before = state;
@@ -913,7 +984,7 @@ export function mountGame(
     // 影のイベントと発生の場面は、終わるまで同じ絵を出しておく
     const steady = screenEl.dataset.view === 'explore' && s.phase !== 'result' && s.event ? byId(c.events, s.event.eventId).illust : undefined;
     const shade = steady?.startsWith('shade_') ? steady : undefined;
-    const illustId = levelIllust() ?? endingIllust() ?? (screenEl.dataset.view === 'explore' ? (page?.illust ?? steady ?? (currentPages()?.pages[pageAt] ? null : nodeIllust(s, c)) ?? arrivalIllust(s, c)) : undefined);
+    const illustId = search ? undefined : levelIllust() ?? endingIllust() ?? (screenEl.dataset.view === 'explore' ? (page?.illust ?? steady ?? (currentPages()?.pages[pageAt] ? null : nodeIllust(s, c)) ?? arrivalIllust(s, c)) : undefined);
     const illust = illustId ? sceneArt(ILLUST + illustId, ILLUST_OPTS) : null;
     if (illust) {
       big.drawImage(illust.cv, 0, 0, canvas.width, canvas.height);
@@ -947,6 +1018,16 @@ export function mountGame(
     if (shade && !hasScene(ILLUST + shade)) drawShade(big, shade, canvas.width, canvas.height);
   };
   const drawFrame = (): void => {
+    const look = searchNow();
+    if (look) {
+      // 探索中：場所の絵の一部を、2倍に大きくして見せる
+      const k = canvas.width / ART_W;
+      big.setTransform(2, 0, 0, 2, -look.x * k * 2, -look.y * k * 2);
+      paintFrame();
+      big.setTransform(1, 0, 0, 1, 0, 0);
+      showSearch();
+      return;
+    }
     paintFrame();
     // 記録画面の「街」：同じ絵を、欄の中に小さく出す
     const city = screenEl.dataset.view === 'record' ? infoEl.querySelector<HTMLCanvasElement>('.rec-city') : null;
@@ -3212,6 +3293,7 @@ export function mountGame(
     }
     // ボタンまで並べ終わってから、本文の欄の高さで「続き」を数えなおす
     markOverflow();
+    showSearch();
   };
 
   const renderInner = (): void => {
