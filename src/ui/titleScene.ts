@@ -4,8 +4,8 @@ import { inkify, inkLineArt } from './art/ink';
 import { PAL } from './palette';
 
 /**
- * タイトル画面の背景（256×144）。用意された絵（assets/title/title.png）があればそれを出す。
- * 絵が読めないときは、コードで描いたドット絵を出す。
+ * タイトル画面の背景（枠は4:3）。用意された絵（assets/title/title.png、512×384）があれば、その大きさのまま出す。
+ * 絵が読めないときは、コードで描いたドット絵（256×144。左右を少し切って枠に合わせる）を出す。
  * 盆地の夜の街、止まった車、遠くに立つエコーズの影。
  * 演出用なので、ゲームロジックの乱数とは別の固定シードを使う。
  */
@@ -37,7 +37,7 @@ export class TitleScene {
   private readonly noise: Rng;
   private imageDrawn = false;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(private readonly canvas: HTMLCanvasElement) {
     canvas.width = SCENE_W;
     canvas.height = SCENE_H;
     const ctx = canvas.getContext('2d');
@@ -118,10 +118,11 @@ export class TitleScene {
     const img = titleImage();
     if (img) {
       if (this.imageDrawn) return;
-      this.ctx.imageSmoothingEnabled = false;
-      this.ctx.clearRect(0, 0, SCENE_W, SCENE_H);
-      this.ctx.drawImage(img, 0, 0, SCENE_W, SCENE_H);
-      inkLineArt(this.ctx, SCENE_W, SCENE_H);
+      const { naturalWidth: w, naturalHeight: h } = img;
+      this.canvas.width = w;
+      this.canvas.height = h;
+      this.ctx.drawImage(img, 0, 0);
+      inkLineArt(this.ctx, w, h);
       this.imageDrawn = true;
       return;
     }

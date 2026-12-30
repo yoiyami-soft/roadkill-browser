@@ -4221,10 +4221,17 @@ b + .pv-tag {
 .in-options .menu-head {
   margin-bottom: 4px;
 }
-/* 画面が低い時は、絵を小さくして、メニューまで1画面に収める（290px＝メニューと余白の高さ） */
+/* タイトルの絵は4:3（GDD C129） */
+.title-screen .scene-frame {
+  aspect-ratio: 4 / 3;
+}
+.title-screen .scene {
+  object-fit: cover;
+}
+/* 画面が低い時は、絵を小さくして、メニューまで1画面に収める（310px＝「つづきから」が出た時のメニューと余白の高さ） */
 @media (min-width: 600px) {
   .title-screen:not(.in-options) {
-    max-width: clamp(480px, calc((100dvh - 290px) * 16 / 9), 768px);
+    max-width: clamp(380px, calc((100dvh - 310px) * 4 / 3), 768px);
   }
 }
 
