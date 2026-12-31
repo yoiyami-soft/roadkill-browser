@@ -35,6 +35,7 @@ import { canEnterClinic } from '../core/clinic';
 import { canEnterShop } from '../core/shop';
 import { type BaseActionId, type Command, type Content, type RunState, type Stat } from '../core/types';
 import type { CmdIcon } from './art/cmdIcons';
+import { hasTraitIcon } from './art/traitIcons';
 import { PLAN_NAME } from './plan';
 import type { Room } from './rooms';
 
@@ -44,6 +45,8 @@ export const STAT_NAME: Record<Stat, string> = { STR: '筋力', AGI: '敏捷', I
 export type TilePanel = 'clues' | 'quest' | 'mates' | 'craft' | 'kitchen' | 'storage' | 'modify' | 'escape' | 'trade' | 'care';
 export interface Tile {
   icon?: CmdIcon;
+  /** アイコンの代わりに出す、特性・狂痕の絵（データの id） */
+  mark?: string;
   /** アイコンの代わりに出す、仲間の顔 */
   who?: string;
   /** アイコンの代わりに出す絵（店の品物） */
@@ -193,7 +196,8 @@ export function choiceTiles(s: RunState, c: Content): Tile[] {
     // 「［要：〇〇］」のかっこは外す。もう持っていれば「✓」
     const need = ch.kind === 'locked' ? (ch.lock?.label ?? '').replace(/^［|］$/g, '') : '';
     const tile: Tile = {
-      icon: check ? 'dice' : ch.kind === 'locked' ? 'key' : ch.sub && ch.id !== 'refuse' ? 'star' : /^「|話しかけ|声をかけ|誘う/.test(ch.label) ? 'talk' : 'step',
+      icon: check ? 'dice' : ch.kind === 'locked' ? 'key' : /^「|話しかけ|声をかけ|誘う/.test(ch.label) ? 'talk' : 'step',
+      ...(hasTraitIcon(ch.id) ? { mark: ch.id } : {}),
       key: `choice:${ch.id}`,
       label: ch.label,
       sub: check ? [`${STAT_NAME[check.stat]}・成功率${chancePercent(choiceCheckMod(s, c, ch), checkTarget(s, c, ch))}%`] : need ? [ok ? need.replace('要：', '✓ ') : need] : (ch.sub ?? []),
@@ -223,7 +227,7 @@ export function choiceTiles(s: RunState, c: Content): Tile[] {
 export function perkTiles(s: RunState, c: Content): Tile[] {
   return perkOffer(s, c).map(
     (t): Tile => ({
-      icon: 'star',
+      mark: t.id,
       key: `perk:${t.id}`,
       label: `${t.name}${t.characterId ? '（専用）' : ''}`,
       sub: [t.description],

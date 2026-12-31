@@ -3,7 +3,7 @@
  * どれも状態を読むだけで、状態も乱数も変えない。
  */
 import { companionDef, presentCompanions } from './companions';
-import { echoText, evalCondition } from './rules';
+import { echoText, evalCondition, knownFragments } from './rules';
 import { Rng } from './rng';
 import type { AreaLine, ArrivalDef, Content, EndingDef, LocationDef, PageDef, PrologueScene, QuestEndingDef, RunState } from './types';
 
@@ -17,6 +17,8 @@ export function endingText(e: EndingDef, characterId: string, companions: string
 export interface EndingPage {
   text: string;
   illust: string | null;
+  /** 「次へ」のボタンの文字 */
+  next?: string;
 }
 
 /**
@@ -36,7 +38,10 @@ export function endingPages(s: RunState, c: Content, has: (illust: string) => bo
   const pages = blocks.map((text, i) => ({ text, illust: i >= blocks.length - closing ? shared : before }));
   // 仲間の台詞は、いっしょに脱出したときだけ
   const lines = s.outcome?.kind === 'clear' ? mates.map((x) => ({ text: x.escapeLine, illust: e.linesFirst ? null : shared })) : [];
-  return e.linesFirst ? [...lines, ...pages] : [...pages, ...lines];
+  // 断片が全部そろっていれば、結末に続きが付く（GDD C134）
+  const known = knownFragments(s);
+  const truth = e.truth && c.fragments.every((f) => known.includes(f.id)) ? e.truth.map((x) => ({ text: x.text, illust: x.illust && has(x.illust) ? x.illust : null, ...(x.next ? { next: x.next } : {}) })) : [];
+  return e.linesFirst ? [...lines, ...pages, ...truth] : [...pages, ...lines, ...truth];
 }
 
 /** 導入で読む場面を、順に並べる。short なら、2回目からの短い話 */

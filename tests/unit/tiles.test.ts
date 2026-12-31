@@ -4,6 +4,7 @@ import { CONTENT as c } from '../../src/core/content';
 import { availableQuestStages, BARRICADE_MAX, exploreDespair, newRun, restDespair, step, travelCost } from '../../src/core/engine';
 import type { RunState } from '../../src/core/types';
 import { CMD_ICONS, iconRows, iconSvg } from '../../src/ui/art/cmdIcons';
+import { TRAIT_ICONS, traitIconSvg, traitRows } from '../../src/ui/art/traitIcons';
 import { ROOMS } from '../../src/ui/rooms';
 import { legalCommands, pickCommand } from '../../src/devtools/sim';
 import { Rng } from '../../src/core/rng';
@@ -42,6 +43,17 @@ describe('アイコン', () => {
       expect(iconSvg(id)).toContain('d="M');
     }
     expect(new Set(CMD_ICONS.map((id) => iconRows(id).join())).size).toBe(CMD_ICONS.length);
+  });
+
+  it('特性と狂痕には、1つずつ違う絵がある（コマンドの絵とも重ならない）', () => {
+    expect([...TRAIT_ICONS].sort()).toEqual([...c.perks, ...c.scars.list].map((x) => x.id).sort());
+    for (const id of TRAIT_ICONS) {
+      expect(traitRows(id), id).toHaveLength(16);
+      for (const r of traitRows(id)) expect(r, id).toMatch(/^[#.]{16}$/);
+      expect(traitIconSvg(id).includes('scar-icon'), id).toBe(id.startsWith('sc_'));
+    }
+    const all = [...CMD_ICONS.map(iconRows), ...TRAIT_ICONS.map(traitRows)].map((r) => r.join());
+    expect(new Set(all).size).toBe(all.length);
   });
 });
 

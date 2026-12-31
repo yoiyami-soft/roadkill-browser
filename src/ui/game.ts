@@ -90,6 +90,7 @@ import { areaTiles, choiceTiles, clinicTiles, homeButton, perkTiles, ROOM_TABS, 
 import { hudHintDone, markHudHint } from './hints';
 import { cityMap, MAP_H, MAP_W, PLACE_ICON, type Point, type Road } from './art/cityMap';
 import { type CmdIcon, iconSvg } from './art/cmdIcons';
+import { hasTraitIcon, traitIconSvg } from './art/traitIcons';
 import { openDice } from './dice';
 import { fxClasses, jumpLevel, jumpSeen, markJump } from './pages';
 import { markPrologue, prologueRead } from './prologue';
@@ -1113,7 +1114,7 @@ export function mountGame(
       b.classList.add('tile');
       b.dataset.key = t.key ?? t.icon ?? t.label;
       if (i < 9) b.dataset.num = String(i + 1);
-      b.insertAdjacentHTML('afterbegin', t.who ? `<img class="tile-face" src="${closeFaceUrl(t.who)}" alt="">` : t.img ? `<img class="tile-img" src="${t.img}" alt="">` : t.icon ? iconSvg(t.icon) : '');
+      b.insertAdjacentHTML('afterbegin', t.who ? `<img class="tile-face" src="${closeFaceUrl(t.who)}" alt="">` : t.img ? `<img class="tile-img" src="${t.img}" alt="">` : t.mark ? traitIconSvg(t.mark) : t.icon ? iconSvg(t.icon) : '');
       if (t.sub.length) b.querySelector('.cmd-body')?.insertAdjacentHTML('beforeend', `<span class="cmd-sub">${t.sub.map((x) => `<span>${esc(x)}</span>`).join('')}</span>`);
       cmdsEl.appendChild(b);
     });
@@ -2415,7 +2416,7 @@ export function mountGame(
       typeText(endingTitleOf(state, c), p.text, []);
       renderCmds([
         {
-          label: '次へ ▶',
+          label: `${p.next ?? '次へ'} ▶`,
           primary: true,
           run: () => {
             if (skipTyping()) return;
@@ -2774,11 +2775,11 @@ export function mountGame(
 
     // 特性（はじめから持っている特性と、部品を手に入れるたびに身につけた特性）と、判定のしくみ
     const set = ch.traitSets.find((t) => t.id === p.traitSetId);
-    const trait = (tag: string, name: string, ...desc: string[]): string => `<div class="pv-row"><span class="pv-tag">${tag}</span><b>${esc(name)}</b>${desc.map((x) => `<div>${esc(x)}</div>`).join('')}</div>`;
+    const trait = (id: string, tag: string, name: string, ...desc: string[]): string => `<div class="pv-row${hasTraitIcon(id) ? ' marked' : ''}">${hasTraitIcon(id) ? traitIconSvg(id) : ''}<span class="pv-tag">${tag}</span><b>${esc(name)}</b>${desc.map((x) => `<div>${esc(x)}</div>`).join('')}</div>`;
     const traits = [
-      set ? trait('固有', set.name, set.description.split('\n')[0] ?? '') : '',
-      ...p.perks.map((id) => trait('習得', byId(c.perks, id).name, byId(c.perks, id).description)),
-      ...scarsOf(s, c).map((x) => trait('狂痕', x.name, `○ ${x.good}`, `× ${x.bad}`)),
+      set ? trait(set.id, '固有', set.name, set.description.split('\n')[0] ?? '') : '',
+      ...p.perks.map((id) => trait(id, '習得', byId(c.perks, id).name, byId(c.perks, id).description)),
+      ...scarsOf(s, c).map((x) => trait(x.id, '狂痕', x.name, `○ ${x.good}`, `× ${x.bad}`)),
       p.perks.length ? '' : '<div class="pv-row dim">部品を1つ手に入れるたびに、特性を1つ身につけられる。</div>',
     ].join('');
     const rules = `<div class="pv-row"><b>判定のしくみ</b>${sheet.why.length ? `<div>いまかかっているもの：${sheet.why.join('・')}</div>` : ''}<div class="sub">10面サイコロ＋能力値が、目標（ふつう11・難しい14・とても難しい17）以上で成功。出目1は必ず失敗。能力値は、装備の分もふくむ。</div></div>`;

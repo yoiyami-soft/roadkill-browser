@@ -65,6 +65,7 @@ import {
   growthOf,
   evalCondition,
   hasTrait,
+  knownFragments,
   isNight,
   traitsOf,
   traitSum,
@@ -358,10 +359,7 @@ function letMateSpeak(ctx: Ctx, cmd: Command): void {
   mateSpeak(ctx, cues);
 }
 
-/** これまでに知っている真相の断片（前のランの分を含む） */
-export function knownFragments(s: RunState): string[] {
-  return [...new Set([...s.carry.fragments, ...s.fragments])];
-}
+export { knownFragments };
 
 function rollNextWorldChange(ctx: Ctx): string | null {
   const pool = ctx.c.worldChanges.filter((w) => !ctx.s.worldChanges.includes(w.id) && collapseCount(ctx.s, ctx.c) + 1 >= (w.from ?? 1));
@@ -882,7 +880,7 @@ function explore(ctx: Ctx): void {
 
 /**
  * 抽選より先に出る出来事。なければ undefined（重みの抽選になる）
- * 1. 仲間にまだ会っていなければ、仲間の出来事　2. この周でまだ見つけていなければ、真相の断片
+ * 1. 仲間にまだ会っていなければ、仲間の出来事　2. この周でまだ出ていなければ、真相の断片（元の5つから1つ・雨の真相から1つ）
  * 3. 夜だけの出来事　4. 「正常か感染者か分からない人」のはじまり
  * 3と4は、探索の回数が偶数の時は先に出ない（ふつうの出来事の番も残す。GDD C110）
  */
@@ -892,8 +890,10 @@ export function firstEvent(s: RunState, c: Content, candidates: readonly EventDe
     const mate = candidates.find((e) => e.companion);
     if (mate) return mate;
   }
-  if (nth >= FRAGMENT_FROM && !c.events.some((e) => e.fragment && s.eventCounts[e.id])) {
-    const piece = candidates.find((e) => e.fragment);
+  if (nth >= FRAGMENT_FROM) {
+    // 雨の真相（extra）は、元の5つとは別に、1周に1つ。元の5つの集まり方を変えない（GDD C134）
+    const extra = (e: EventDef): boolean => !!c.fragments.find((f) => f.id === e.fragment)?.extra;
+    const piece = candidates.find((e) => e.fragment && !c.events.some((x) => x.fragment && extra(x) === extra(e) && s.eventCounts[x.id]));
     if (piece) return piece;
   }
   if (nth % 2 === 0) return undefined;
@@ -1345,12 +1345,14 @@ export function applyEffect(ctx: Ctx, eff: Effect): void {
 
 /**
  * 脱出したときの結末（GDD 14.3）。優先順位の高い順に並べる。先頭が結末、残りは達成の記録（タグ）。
- * 記録者（断片5つ）＞残響を連れて（感染）＞全員で（同乗枠いっぱい）＞ひとりの夜明け（仲間なし）＞灰見を後にして
+ * 記録者（元の断片5つ）＞残響を連れて（感染）＞全員で（同乗枠いっぱい）＞ひとりの夜明け（仲間なし）＞灰見を後にして
  */
 export function escapeEndings(s: RunState, c: Content): string[] {
   const out: string[] = [];
   const present = presentCompanions(s).length;
-  if (knownFragments(s).length >= c.fragments.length) out.push('ED05');
+  // 「記録者」は、雨の真相（extra）をのぞいた元の5つで決まる
+  const known = knownFragments(s);
+  if (c.fragments.every((f) => f.extra || known.includes(f.id))) out.push('ED05');
   if (s.player.infection !== null) out.push('ED04');
   if (present > 0 && present >= seats(s, c)) out.push('ED02');
   if (present === 0) out.push('ED03');

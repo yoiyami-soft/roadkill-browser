@@ -1074,6 +1074,7 @@ export function validate(root) {
   }
   for (const f of fragments) {
     if (!f.title || !f.text || !f.hint) errors.push(`fragment ${f.id}: 題・本文・ヒントが必要`);
+    if (f.extra !== undefined && f.extra !== true) errors.push(`fragment ${f.id}: extra は true だけ`);
     if (!usedFragments.has(f.id)) errors.push(`fragment ${f.id}: 見つけられる場所（イベントかクエストの結末）がない`);
   }
   for (const id of ['ED01', 'ED02', 'ED03', 'ED04', 'ED05', 'ED06', 'ED07', 'ED08', 'ED08M']) if (!has('ending', id)) errors.push(`ending ${id} がない`);
@@ -1087,6 +1088,8 @@ export function validate(root) {
       if (!e.characterText?.[id]) errors.push(`${w}: ${id} だけの絵には、${id} だけの文（characterText）が要る`);
       if (!/^ed_[a-z_]+$/.test(x)) errors.push(`${w}: キャラごとの絵（characterIllust）は ed_○○`);
     }
+    // 断片が全部そろった時だけ足すページ（GDD C134）
+    checkPages(e.truth, `${w} truth`);
     if (e.characterIllust && !e.closing) errors.push(`${w}: キャラごとの絵のあとで切りかえる、締めの文（closing）が要る`);
   }
 

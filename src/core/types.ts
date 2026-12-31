@@ -1194,6 +1194,8 @@ export interface EndingDef {
   illust: string;
   /** キャラごとの結末の絵。用意されていれば、締めの文の前まではこちらを出す */
   characterIllust?: Record<string, string>;
+  /** 真相の断片が全部そろっている時だけ、最後に足すページ（GDD C134） */
+  truth?: PageDef[];
   /** 仲間の台詞を、結末の文より先に読ませる（絵の中で仲間が眠っている結末など） */
   linesFirst?: boolean;
 }
@@ -1331,6 +1333,8 @@ export interface FragmentDef {
   text: string;
   /** 記録画面に出す、見つかる場所のヒント */
   hint: string;
+  /** 雨の真相（GDD C134）。結末「記録者」には要らない。全部そろうと、結末に続きが付く */
+  extra?: boolean;
 }
 
 export interface EscapeText {

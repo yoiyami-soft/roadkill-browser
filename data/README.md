@@ -16,10 +16,11 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 - `characters/`：操作キャラ。`kana` はカタカナ（名前の下の行に出す）、`quote` はひと言を改行してよい所で区切った並び（1つ7文字、全部で30文字まで。「」は画面で付ける）、`profile` は背景（80〜200文字、改行で段落）。
 - `traits/perks.json`：部品を手に入れるたびに選べる特性（GDD C128。`characterId` があればキャラ専用、なければ共通）。`learn` は身につけた時の文（19文字×4行まで）。読む用は `docs/perks.md`（`scripts/perk-doc.py` で作る）。効果はエンジンが用意した種類だけ（`src/core/types.ts` の TraitEffect）。
 - `traits/scars.json`：狂痕（GDD C132）。`scenes` は絶望値50用と75用の入口の文（`pages`）と、受け入れない時の文（`refuse`）、`choose` は選ぶ時の文、`list` は8つの狂痕（`good`・`bad` は選ぶ前に見せる効果、`sign` は兆し、`label` は選択肢の文字、`text` は選んだあとの文）。文は19文字×4行まで。効果は特性と同じ種類（TraitEffect）。出来事の形には `src/core/scars.ts` が直すので、`events/` には書かない。
-- `fragments/`：真相の断片。見つかる場所は、イベントの `fragment` 欄か効果 `{"type":"fragment"}`（病院の依頼の結末など）。
+- 特性・狂痕を足す時は、16×16の絵も `src/ui/art/traitIcons.ts` に足す（名前は `id` と同じ。足りないとテストが見つける）。
+- `fragments/`：真相の断片。見つかる場所は、イベントの `fragment` 欄か効果 `{"type":"fragment"}`（病院の依頼の結末など）。`extra: true` は雨の真相（GDD C134）で、結末「記録者」の条件には数えず、別の枠で先に出る。
 
 - `quests/`：1ファイル1クエスト（部品1種につき1本、P2は5本）。結末はイベントの効果 `{"type":"quest","action":"complete","ending":"normal|special|cost"}` で指定する（A=special、B=normal、C=cost）。
-- `endings/`：結末。`illust` は結末の絵のid（`assets/scenes/scene_ev_（id）.png`、`ed_○○`）、`characterIllust` はキャラごとの絵（あれば `closing` の前まで出し、`closing` で `illust` に切りかえる）。**絵がなければ、いまの場所の絵のまま。あとからファイルを置くだけで、1枚ずつ出る。** `linesFirst: true` は、仲間の脱出の台詞を結末の文より先に読ませる。仲間の脱出の台詞には、座っている場所を書かない（ひとりなら助手席、ふたりなら後部座席にいる）。
+- `endings/`：結末。`illust` は結末の絵のid（`assets/scenes/scene_ev_（id）.png`、`ed_○○`）、`characterIllust` はキャラごとの絵（あれば `closing` の前まで出し、`closing` で `illust` に切りかえる）。**絵がなければ、いまの場所の絵のまま。あとからファイルを置くだけで、1枚ずつ出る。** `truth` は、断片が全部そろっている時だけ最後に足すページ。`linesFirst: true` は、仲間の脱出の台詞を結末の文より先に読ませる。仲間の脱出の台詞には、座っている場所を書かない（ひとりなら助手席、ふたりなら後部座席にいる）。
 - 料理は `items/` に `dish: true` と `use`（回復は `hp`・`mind`、仲間の恐怖は `fear`、しばらく効く物は `meal`：短い名前 `label`、効果 `effect` は `endure` こらえる・`ap`・`mindGuard` 精神力の減り・`power` ダメージ、`value`、匂い `smell`）で、作り方は `recipes/` に `kitchen: true` と `cookText`（作った時の文）で書く。食材と水は素材（`food`・`water`）。
 - 進む時間（イベントの `time`、レシピと修理の `minutes`）は **30か60だけ**。小さな動作では時間を進めない（GDD C81）。`validate:data` が確かめる。
 - `locations.json` の `lootPools`：`find_（場所）` は、探索1回で見つかる物の表（GDD C83）。重みの合計を100にする（`tests/unit/finds.test.ts` が確かめる）。ほかの表は、出来事の中で使う。
