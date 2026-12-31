@@ -3,6 +3,7 @@
  * 図鑑（エコーズ・知人）、真相の断片、結末、解放の条件を見せる。
  */
 import { titleOf } from '../core/narrate';
+import { rewardOf } from '../core/tales';
 import { CONTENT } from '../core/content';
 import { isUnlocked, type MetaState, unlockProgress } from '../core/meta';
 import { setRain } from './audio/ambience';
@@ -98,7 +99,7 @@ export function mountRecords(root: HTMLElement, opts: { meta: MetaState; onBack:
       });
     const tales = c.tales.map((t) => {
       const who = c.characters.find((x) => x.id === t.id);
-      const item = c.items.find((x) => x.id === t.rewardItem);
+      const item = rewardOf(t, c);
       if (!who || !item) return '';
       const done = m.tales.includes(t.id);
       return `<div class="info-card${done ? '' : ' unknown'}"><div class="info-name">${done ? `${esc(item.name)}（解放ずみ）` : '？？？'}</div>${done ? `<div>${esc(item.description)}</div><div>${esc(t.rewardText)}</div>` : ''}

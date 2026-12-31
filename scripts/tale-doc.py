@@ -15,10 +15,13 @@ people = {x['id']: x['name'] for x in load('characters/characters.json')}
 items = {x['id']: x for x in load('items/items.json')}
 areas = {x['id']: x['name'] for x in load('locations/locations.json')['locations']}
 events = load('events/tales.json')
+cars = {x['id']: x for x in load('escape/escape.json')['vehicles']}
+materials = {x['id']: x['name'] for x in load('materials/materials.json')}
 
 
 def effect(e):
     if e['type'] == 'item': return f"{items[e['itemId']]['name']}{sign(e['qty'])}"
+    if e['type'] == 'material': return f"{materials[e['materialId']]}{sign(e['qty'])}"
     if e['type'] == 'tale': return 'ごほうびが解放される' if e['step'] == 3 else '続きが出るようになる'
     if e['type'] == 'flag': return '最後の判定が+2になる'
     return {'despair': '絶望値', 'mind': '精神力', 'hp': '体力'}[e['type']] + sign(e['value'])
@@ -31,10 +34,10 @@ def result(o, word):
 
 L = ['# 主人公ごとの専用の話：全部の文章（読む用）', '',
      '- `scripts/tale-doc.py` で作る。文章を直す時は `data/events/tales.json` を直す。**ネタバレがあります。**',
-     '- その主人公の時だけ、決まった場所を探索すると、順番に出る（敵より先）。最後まで見ると、ごほうびが次の周から使える（GDD C135）。',
+     '- その主人公の時だけ、決まった場所を探索すると、順番に出る（敵より先）。最後まで見ると、ごほうびの道具は次の周から見つかり、軽トラックはすぐに選べる（GDD C135・C140）。',
      '- ［　］はページをめくるボタン、▶は選択肢。手帳の文は「脱出計画」に出る。']
 for t in load('tales/tales.json'):
-    it = items[t['rewardItem']]
+    it = items[t['rewardItem']] if 'rewardItem' in t else cars[t['rewardVehicle']]
     L += ['', '---', '', f"# {people[t['id']]}「{t['title']}」", '', f"ごほうび：**{it['name']}**。{it['description']}{t['rewardText']}"]
     for ev in sorted((e for e in events if e['tale']['who'] == t['id']), key=lambda e: e['tale']['step']):
         L += ['', f"## 場面{ev['tale']['step']}「{ev['title']}」（{areas[ev['area']]}）", '', '手帳の文：', '', quote(t['steps'][ev['tale']['step'] - 1]['note'])]
@@ -46,7 +49,7 @@ for t in load('tales/tales.json'):
             for ch in n['choices']:
                 k = ch.get('check')
                 b = k.get('bonus') if k else None
-                L += ['', f"▶ **{ch['label']}**" + (f"（{STAT[k['stat']]}の判定、目標{k['difficulty']}{'。' + b['label'] + '+' + str(b['value']) + ('（読んだ時だけ）' if 'if' in b else '') if b else ''}）" if k else '')]
+                L += ['', f"▶ **{ch['label']}**" + (f"（{STAT[k['stat']]}の判定、目標{k['difficulty']}{'。' + b['label'] + '+' + str(b['value']) + ('（その時だけ）' if 'if' in b else '') if b else ''}）" if k else '')]
                 L += result(ch['success'], '成功' if k else '')
                 if 'failure' in ch: L += result(ch['failure'], '失敗')
 (ROOT / 'docs/tales.md').write_text('\n'.join(L) + '\n', 'utf8')

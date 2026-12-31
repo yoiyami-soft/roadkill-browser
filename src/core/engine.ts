@@ -4,7 +4,7 @@
  * 同じシード・同じコマンド列なら、必ず同じ結果になる。
  */
 import { doubtOpen, nextDoubt } from './doubt';
-import { newReward, TALE_STEPS, taleOf, taleOpen } from './tales';
+import { newReward, rewardOf, TALE_STEPS, taleOf, taleOpen, vehicleOpen } from './tales';
 import { dueScar, scarHidden } from './scars';
 import { nextOdd, ODD_CHANCE } from './odd';
 import { marchStep, nextMarch } from './march';
@@ -158,7 +158,8 @@ export function newRun(c: Content, characterId: string, traitSetId: string, seed
   const rng = new Rng(seed);
   // ラン生成：災厄 → 脱出車両 → クエスト5件（GDD 2.1）
   const calamityId = rollCalamity(c, rng, carry?.calamity, !!ch.companion);
-  const vehicleId = rng.weighted(c.vehicles.map((v) => ({ value: v.id, weight: 1 }))) ?? 'wagon';
+  // 始めは、いつもハッチバック。軽トラックは、ガレージで入れ替える（GDD C140）
+  const vehicleId = rng.weighted(c.vehicles.filter((v) => !v.unlock).map((v) => ({ value: v.id, weight: 1 }))) ?? 'wagon';
   const questIds = pickQuests(c, rng, calamityId);
   const leads = assignLeads(c, questIds, seed);
   const s: RunState = {
@@ -415,6 +416,10 @@ function dispatch(ctx: Ctx, cmd: Command): void {
     case 'repair':
       expectPhase(s, ['hub']);
       repair(ctx);
+      return;
+    case 'chooseVehicle':
+      expectPhase(s, ['hub']);
+      chooseVehicle(ctx, cmd.vehicleId);
       return;
     case 'escape':
       expectPhase(s, ['hub']);
@@ -970,7 +975,7 @@ export function choiceCheckMod(s: RunState, c: Content, ch: ChoiceDef): number {
   // 加藤の「顔が利く」：人間が相手のイベント
   if (ev?.human) mod += activeSkill(s, c, 'humanEventBonus')?.skill.value ?? 0;
   // ［運転の勘］
-  if (ev?.kind === 'escape') mod += traitSum(s, c, 'escapeBonus');
+  if (ev?.kind === 'escape') mod += traitSum(s, c, 'escapeBonus') + (vehicleDef(s, c).escapeBonus ?? 0);
   return mod;
 }
 
@@ -1327,7 +1332,8 @@ export function applyEffect(ctx: Ctx, eff: Effect): void {
       const t = taleOf(s, c);
       if (eff.step < TALE_STEPS || !t) return;
       s.log.push(`「${t.title}」を、最後まで見届けた`);
-      if (newReward(s, c)) ctx.changes.push(`${byId(c.items, t.rewardItem).name}が解放された（次の周から、街で見つかる）`);
+      const reward = newReward(s, c) && rewardOf(t, c);
+      if (reward) ctx.changes.push(`${reward.name}が解放された（${reward.where}）`);
       return;
     }
     case 'recruit':
@@ -1376,7 +1382,8 @@ export function escapeEndings(s: RunState, c: Content): string[] {
   const known = knownFragments(s);
   if (c.fragments.every((f) => f.extra || known.includes(f.id))) out.push('ED05');
   if (s.player.infection !== null) out.push('ED04');
-  if (present > 0 && present >= seats(s, c)) out.push('ED02');
+  // 「全員で」は、文も絵も「二人」。1人しか乗れない車では見られない（GDD C140）
+  if (present >= 2 && present >= seats(s, c)) out.push('ED02');
   if (present === 0) out.push('ED03');
   out.push('ED01');
   return out;
@@ -1593,9 +1600,30 @@ export function vehicleDef(s: RunState, c: Content): VehicleDef {
   return byId(c.vehicles, s.vehicleId);
 }
 
+/** 修理の時間（分）。時間は30分ごとなので、半分にしても30分より短くはならない */
 export function repairMinutes(s: RunState, c: Content): number {
   const base = vehicleDef(s, c).repairMinutes;
-  return hasTrait(s, c, 'repairHalf') ? Math.ceil(base / 2) : base;
+  return hasTrait(s, c, 'repairHalf') ? Math.max(30, Math.ceil(base / 2)) : base;
+}
+
+/** ガレージで入れ替えられる、もう1台の車。まだなければ null。直したあとは替えられない */
+export function otherVehicle(s: RunState, c: Content): { def: VehicleDef; ok: boolean; reason?: string } | null {
+  const def = s.vehicle.repaired ? undefined : c.vehicles.find((v) => v.id !== s.vehicleId && vehicleOpen(s, v));
+  if (!def) return null;
+  const mates = presentCompanions(s).length;
+  return mates > def.seats ? { def, ok: false, reason: `仲間${mates}人は乗れない` } : { def, ok: true };
+}
+
+/** 直す車を入れ替える。時間はかからない。取り付けた改造は、そのまま使える */
+function chooseVehicle(ctx: Ctx, vehicleId: string): void {
+  const { s, c } = ctx;
+  const other = otherVehicle(s, c);
+  if (other?.def.id !== vehicleId) throw new Error(`入れ替えられない車：${vehicleId}`);
+  if (!other.ok) throw new Error(other.reason);
+  s.vehicleId = vehicleId;
+  s.lastResult = null;
+  ctx.changes.push(`乗れる仲間 ${other.def.seats}人`, `修理 ${repairMinutes(s, c)}分`, ...(other.def.escapeBonus ? [`脱出の判定 +${other.def.escapeBonus}`] : []));
+  setResult(ctx, other.def.chosen);
 }
 
 /** 修理の判定に足す値：知力＋工具 */

@@ -136,7 +136,8 @@ export function validate(root) {
   for (const t of tales) {
     const w = `tale ${t.id}`;
     if (!characters.some((x) => x.id === t.id)) errors.push(`${w}: 主人公がいない`);
-    if (items.find((x) => x.id === t.rewardItem)?.unlock !== t.id) errors.push(`${w}: ごほうびの道具（rewardItem）に unlock: "${t.id}" が要る`);
+    const rewards = [...items.filter((x) => x.id === t.rewardItem), ...escape.vehicles.filter((x) => x.id === t.rewardVehicle)];
+    if (rewards.length !== 1 || rewards[0].unlock !== t.id) errors.push(`${w}: ごほうびは、道具（rewardItem）か車（rewardVehicle）のどちらか1つ。その側に unlock: "${t.id}" が要る`);
     if (!t.title || !t.rewardText) errors.push(`${w}: 題とごほうびの説明が要る`);
     if (t.steps?.length !== 3) errors.push(`${w}: 場面は3つ`);
     for (const [i, x] of (t.steps ?? []).entries()) {
@@ -921,10 +922,12 @@ export function validate(root) {
   }
 
   // ---------------------------------------------------------------- 車両・脱出・拠点襲撃
-  if (!(escape.vehicles ?? []).length) errors.push('escape: 脱出車両がない');
+  if ((escape.vehicles ?? []).filter((v) => !v.unlock).length !== 1) errors.push('escape: 始めから使える脱出車両は1台');
   for (const v of escape.vehicles ?? []) {
     if (!(v.repairTarget >= 7 && v.repairTarget <= 17)) errors.push(`vehicle ${v.id}: 修理の目標値は7〜17`);
     if (![30, 60].includes(v.repairMinutes)) errors.push(`vehicle ${v.id}: 修理の時間は30分か60分`);
+    if (!v.chosen || !v.description) errors.push(`vehicle ${v.id}: 説明と、この車に決めた時の文が要る`);
+    if (v.unlock !== undefined && !tales.some((t) => t.id === v.unlock && t.rewardVehicle === v.id)) errors.push(`vehicle ${v.id}: unlock は、その車をごほうびにする話（tales）の id`);
   }
   for (const r of escape.routes ?? []) {
     ref('event', r.eventId, `route ${r.id}`);

@@ -223,8 +223,8 @@ describe('結末の絵と文', () => {
     const [a, b] = c.companions;
     const s = over({ ...inHub(), companions: [mate(a!.id), mate(b!.id)] }, 'clear', 'ED02', 'north');
     expect(endingPages(s, c, all).map((p) => p.illust)).toEqual([null, null, 'ed_together']);
-    // 絵にも「二人」と描く。同乗枠が2人でない車を足すときは、絵と文を見直す
-    for (const v of c.vehicles) expect(v.seats, v.id).toBe(2);
+    // 絵にも「二人」と描く。1人しか乗れない軽トラックでは、この結末にならない（tale-takuya.test.ts）
+    for (const v of c.vehicles) expect(v.seats, v.id).toBeLessThanOrEqual(2);
   });
 
   it('仲間の台詞は、助手席でも後部座席でも通じる（ひとりなら助手席、ふたりなら後部座席にいる）', () => {

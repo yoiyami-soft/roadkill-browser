@@ -1362,5 +1362,462 @@
         ]
       }
     }
+  },
+  {
+    "id": "ev_tale_takuya_1",
+    "title": "外した部品",
+    "area": "residential",
+    "kind": "random",
+    "tale": {
+      "who": "takuya",
+      "step": 1
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 3
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "仕事場に、工具を取りに戻った。\n堀さんの車が、つぶれた扉に\n突っこんだままになっている。\n運転席には、誰もいない。",
+            "art": "workshop"
+          },
+          {
+            "text": "工具は、床に散らばっていた。\n拾って、数えてみる。\n一本も、なくなっていない。\nだが、作業台の皿が空だった。",
+            "next": "皿を見る"
+          },
+          {
+            "text": "外した部品を、入れておく皿だ。\n堀さんの車の、すり減ったブレーキが\nあの夕方まで、ここにあった。\nもう使えない、ただの鉄くずだ。",
+            "illust": "tale_takuya_dish"
+          },
+          {
+            "text": "皿のふちに、血の指の跡がある。\n跡は、扉からまっすぐ来ていた。\n工具には、触ってもいない。\n鉄くずだけを、取りに来たのだ。",
+            "illust": "tale_takuya_dish"
+          },
+          {
+            "text": "（あの夕方、四回も戻ってきた。\n　忘れ物かと、思ってた。\n　……これを、取りに来てたのか）",
+            "if": [
+              {
+                "type": "character",
+                "id": "takuya"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_takuya_dish"
+          },
+          {
+            "text": "キィィ、と外で音がした。\nすり減ったブレーキの、鳴く音だ。\n毎日聞いている。\n聞きまちがえるはずがない。",
+            "illust": "tale_takuya_dish",
+            "next": "外を見る"
+          },
+          {
+            "text": "通りに、車は一台もいない。\n塀の角に、長い傷がついていた。\n腰の高さの、新しい傷だ。\nその先の角にも、同じ傷がある。",
+            "art": "scene"
+          }
+        ],
+        "text": "キィィ。\n一つ先の角で、また鳴った。\n人が歩くのと、同じ速さで\n音が、遠ざかっていく。",
+        "choices": [
+          {
+            "id": "follow",
+            "label": "塀の傷をたどる",
+            "kind": "auto",
+            "success": {
+              "text": "どの角でも、同じほうへ曲がる。\n堀さんが、豆腐を配る道だった。\n毎朝、いちばん多く届けるのは、\n学校の、給食室のはずだ。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 1
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "今は離れる",
+            "kind": "auto",
+            "success": {
+              "text": "裏口から、静かに出た。\nキィィ、と遠くで鳴っている。\n少しすると、また近づいてくる。\nあの夕方と、同じだった。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_takuya_2",
+    "title": "角の音",
+    "area": "school",
+    "kind": "random",
+    "tale": {
+      "who": "takuya",
+      "step": 2
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "school",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "学校の塀にも、あの傷があった。\n校門の角まで、続いている。\nキィィ、とすぐ向こうで鳴った。\n角を曲がった所に、いるのだ。",
+            "next": "角からのぞく"
+          },
+          {
+            "text": "堀さんだった。\n感染した、赤い目をしている。\n折れた腕が、横にたれていた。\n前掛けは、泥で固まっている。",
+            "illust": "tale_takuya_wall"
+          },
+          {
+            "text": "もう片方の手に、鉄くずがある。\n塀に押しつけて、強く引いた。\nキィィ、と長く鳴る。\n指の皮は、とっくになかった。",
+            "illust": "tale_takuya_wall"
+          },
+          {
+            "text": "鳴らし終えると、帽子を取った。\n前掛けの泥を、軽くはらう。\nそれから、じっと前を見て、\n何かが開くのを、待っていた。",
+            "illust": "tale_takuya_wall"
+          },
+          {
+            "text": "そこにあるのは、ただの塀だ。\n開く戸は、どこにもない。\n「…チガウゥ……カァァ……」\n堀さんは、首をかしげた。",
+            "illust": "tale_takuya_wall"
+          },
+          {
+            "text": "（朝は、あの車の音で\n　豆腐屋が来たって、分かった。\n　鳴らないように、俺が直したんだ）",
+            "if": [
+              {
+                "type": "character",
+                "id": "takuya"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_takuya_wall"
+          }
+        ],
+        "text": "鳴らし方は、一回ごとに違う。\n本物の音を、さがしているのだ。\nその音を鳴らせば、\nどこかの戸が、開くらしい。",
+        "illust": "tale_takuya_wall",
+        "choices": [
+          {
+            "id": "listen",
+            "label": "音を聞き分ける",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "目を閉じて、思い出した。\nあの車は、右の前だけ減っていた。\n低く始まって、終わりだけ\n高くはね上がる。それが本物だ。",
+              "effects": [
+                {
+                  "type": "flag",
+                  "key": "tale_takuya_sound",
+                  "value": true
+                }
+              ],
+              "illust": "tale_takuya_wall",
+              "next": "heard"
+            },
+            "failure": {
+              "text": "近づきすぎて、砂利が鳴った。\n堀さんが、鉄くずを胸に隠す。\n「…明日デェ……イイヨォォ……」\n弟も、最後にそう言った。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_takuya_wall",
+              "next": "ran"
+            }
+          },
+          {
+            "id": "hide",
+            "label": "離れて見送る",
+            "kind": "auto",
+            "success": {
+              "text": "「…明日デェ……イイヨォォ……」\n弟も、最後にそう言った。\n声は、商店街のほうへ遠ざかる。\n堀さんの店が、ある所だ。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ],
+              "illust": "tale_takuya_wall"
+            }
+          }
+        ]
+      },
+      "heard": {
+        "text": "堀さんは、それを知らない。\n乗っている人には、外の音が\n違って聞こえるからだ。\n音は、商店街へ曲がっていった。",
+        "illust": "tale_takuya_wall",
+        "choices": [
+          {
+            "id": "go",
+            "label": "音を見送る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ran": {
+        "text": "堀さんは、急に走りだした。\n折れた腕が、うしろで揺れる。\n商店街のほうへ、消えていった。\n堀さんの店が、ある所だ。",
+        "choices": [
+          {
+            "id": "go",
+            "label": "音を見送る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_takuya_3",
+    "title": "合図",
+    "area": "shopping",
+    "kind": "random",
+    "tale": {
+      "who": "takuya",
+      "step": 3
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "shopping",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "堀さんの店の、裏口から入った。\n豆を煮た、甘い匂いがする。\n水をはった流しに、豆腐が\n二丁ずつ、沈めてあった。"
+          },
+          {
+            "text": "奥に、堀さんの奥さんがいた。\n感染した、赤い目をしている。\n長い棒を、両手ににぎって、\n下りたシャッターを見つめていた。",
+            "illust": "tale_takuya_wife"
+          },
+          {
+            "text": "柱に、古い紙が貼ってある。\n『キーッと鳴ったら、開けること。\n　お父さんは、手がふさがってる』\n見習いの人に、書いた物らしい。",
+            "illust": "tale_takuya_wife"
+          },
+          {
+            "text": "配達から帰った、合図だったのだ。\nあのブレーキの音が聞こえると、\n奥さんは毎朝、戸を開けていた。\n直した車は、もう鳴らない。",
+            "illust": "tale_takuya_wife"
+          },
+          {
+            "text": "キィィ、と店の前で鳴った。\n奥さんが、ぱっと顔を上げる。\n「…チガウゥ……コレジャナイィ…」\n棒が、ゆっくりと下がった。",
+            "illust": "tale_takuya_wife"
+          },
+          {
+            "text": "外の足音は、しばらく待って、\nまた、次の角へ歩いていく。\n戸一枚をはさんで、何度も\n同じことを、していたのだ。",
+            "illust": "tale_takuya_wife",
+            "next": "裏庭へ出る"
+          },
+          {
+            "text": "裏庭に、古い軽トラックがあった。\n窓に、紙がはさんである。\n『次は、こっちも頼みます。\n　急がないから、明日でいい。堀』",
+            "illust": "tale_takuya_truck"
+          },
+          {
+            "text": "鍵はあるが、エンジンは死んでいた。\nだが、店の前までは下り坂だ。\n車輪を見ると、右の前だけが\nあの車と、同じ減り方だった。",
+            "illust": "tale_takuya_truck"
+          }
+        ],
+        "text": "坂を下りて踏めば、あの音が出る。\n弟の車が、鳴らしていた音だ。\nこの街で、いちばん\n聞きたくない音だった。",
+        "illust": "tale_takuya_truck",
+        "choices": [
+          {
+            "id": "brake",
+            "label": "ブレーキを鳴らす",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 14,
+              "bonus": {
+                "value": 2,
+                "label": "音を聞き分けた",
+                "if": [
+                  {
+                    "type": "flag",
+                    "key": "tale_takuya_sound",
+                    "value": true
+                  }
+                ]
+              }
+            },
+            "alone": true,
+            "success": {
+              "text": "坂の終わりで、ゆっくり踏んだ。\n低く鳴らして、終わりだけ高く。\nキィィィッ。\n通りじゅうの足音が、止まった。",
+              "effects": [],
+              "next": "home"
+            },
+            "failure": {
+              "text": "足が震えて、強く踏みすぎた。\nがくんと揺れて、車が止まる。\n音は、短くつぶれてしまった。\n「…チガウゥゥ……」",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "next": "close"
+            }
+          },
+          {
+            "id": "pass",
+            "label": "中からシャッターを開ける",
+            "kind": "auto",
+            "success": {
+              "text": "奥さんの横から、手で押し上げた。\nすぐ外に、堀さんが立っている。\n二人は、顔を見合わせた。\n「…チガウゥ……」と、声が重なる。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "tale_takuya_wife",
+              "next": "shut"
+            }
+          }
+        ]
+      },
+      "home": {
+        "pages": [
+          {
+            "text": "がらがらと、シャッターが開いた。\n奥さんが、棒を持って立っている。\nその前へ、堀さんが歩いてきた。\n手から、鉄くずが落ちる。",
+            "illust": "tale_takuya_open"
+          },
+          {
+            "text": "「……遅かったじゃない」\n「……悪い。道が、混んでてさ」\n二人の目は、まだ赤い。\n声だけが、毎朝のままだった。",
+            "illust": "tale_takuya_open"
+          },
+          {
+            "text": "堀さんが、軽トラックを見た。\n「…明日デェ……イイヨォォ……」\n「今日、直す」と答えた。\n弟には、言えなかった言葉だ。",
+            "illust": "tale_takuya_open"
+          },
+          {
+            "text": "堀さんは、まばたきを一つした。\n「……じゃあ、頼むよ」\n二人が、店の中へ入っていく。\nシャッターが、内側から閉まった。",
+            "illust": "tale_takuya_open"
+          },
+          {
+            "text": "仕事場の新品と、取り替えた。\n三度、坂を下って確かめる。\nもう、どこも鳴らない。\n二人とも、もう家の中にいる。"
+          }
+        ],
+        "text": "軽トラックの鍵を、預かった。\n走らせるには、部品が五つ要る。\nガレージの車と、同じ物だ。\nそろえば、どちらか一台が直せる。",
+        "choices": [
+          {
+            "id": "take",
+            "label": "軽トラックを預かる",
+            "kind": "auto",
+            "success": {
+              "text": "ガレージまで、押していった。\n荷台に、豆腐が二丁のっている。\nいつ、置いてくれたのだろう。\nまだ、水がしたたっていた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "fuel",
+                  "qty": 2
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ],
+              "illust": "tale_takuya_tofu"
+            }
+          }
+        ]
+      },
+      "close": {
+        "pages": [
+          {
+            "text": "店の前で、堀さんは帽子を取り、\n開かない戸を、待っている。\nしばらくして、また歩きだした。\nその背中に、声をかけた。"
+          },
+          {
+            "text": "「今日、直す」\n弟には、言えなかった言葉だ。\n堀さんは、足を止めた。\n前を向いたまま、頭を下げた。"
+          }
+        ],
+        "text": "軽トラックの鍵を、預かった。\n走らせるには、部品が五つ要る。\nガレージの車と、同じ物だ。\nそろえば、どちらか一台が直せる。",
+        "choices": [
+          {
+            "id": "take",
+            "label": "軽トラックを預かる",
+            "kind": "auto",
+            "success": {
+              "text": "ガレージまで、押していった。\nキィィ、とうしろで鳴っている。\nどの角を曲がっても、\nまだ、聞こえていた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "fuel",
+                  "qty": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "shut": {
+        "pages": [
+          {
+            "text": "奥さんが、棒で戸を引き下ろした。\nあの音が、しなかったからだ。\n顔では、もう分からない。\n音だけを、覚えていたのだ。",
+            "illust": "tale_takuya_wife"
+          }
+        ],
+        "text": "裏庭で、軽トラックの鍵を抜いた。\n走らせるには、部品が五つ要る。\nガレージの車と、同じ物だ。\nそろえば、どちらか一台が直せる。",
+        "illust": "tale_takuya_truck",
+        "choices": [
+          {
+            "id": "take",
+            "label": "軽トラックを預かる",
+            "kind": "auto",
+            "success": {
+              "text": "軽トラックを押して、路地を出た。\nうしろの角で、キィィと鳴る。\n店の中で、奥さんはまだ\n棒を、にぎっているのだろう。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "fuel",
+                  "qty": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ],
+              "illust": "tale_takuya_truck"
+            }
+          }
+        ]
+      }
+    }
   }
 ]

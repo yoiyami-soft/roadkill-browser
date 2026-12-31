@@ -8,7 +8,7 @@ import { companionDef, presentCompanions } from '../core/companions';
 import { byId } from '../core/content';
 import { knownFragments, partsCount, START_CLOCK } from '../core/engine';
 import { questFound } from '../core/leads';
-import { newReward } from '../core/tales';
+import { newReward, rewardOf } from '../core/tales';
 import { areaName, noteLine } from './plan';
 import type { Content, RunState } from '../core/types';
 
@@ -49,7 +49,8 @@ export function endingTitleOf(s: RunState, c: Content): string {
 /** 最初に見せる記録。unlocked は、今回新しく解放したキャラのid */
 export function recordMain(s: RunState, c: Content, unlocked: readonly string[] = []): RecordRow[] {
   const st = s.stats;
-  const reward = newReward(s, c);
+  const opened = newReward(s, c);
+  const reward = opened && rewardOf(opened, c);
   const clear = s.outcome?.kind === 'clear';
   const mates = presentCompanions(s).map((x) => companionDef(c, x.id).name);
   const tags = (s.outcome?.tags ?? []).map((id) => byId(c.endings, id).name);
@@ -64,7 +65,7 @@ export function recordMain(s: RunState, c: Content, unlocked: readonly string[] 
     { label: '食べた料理', value: count(st.dishes, '食') },
     { label: '一緒にいた仲間', value: mates.join('、') || NONE },
     ...unlocked.map((id) => ({ label: '新しく解放', value: `${byId(c.characters, id).name}（キャラ選択で選べる）`, long: true })),
-    ...(reward ? [{ label: '新しく解放', value: `${byId(c.items, reward.rewardItem).name}（次の周から、街で見つかる）`, long: true }] : []),
+    ...(reward ? [{ label: '新しく解放', value: `${reward.name}（${reward.where}）`, long: true }] : []),
     ...(tags.length ? [{ label: 'ほかに達成した結末', value: tags.join('、'), long: true }] : []),
   ];
 }

@@ -31,5 +31,16 @@
       { "area": "shopping", "art": "shopping", "note": "『家まで、見て回る』\n一軒目は、商店街の住所だった。" },
       { "area": "residential", "art": "residential", "note": "椅子の音は、北町へ曲がった。\n残りの一人は、岩崎さんだ。" }
     ]
+  },
+  {
+    "id": "takuya",
+    "title": "急がないから",
+    "rewardVehicle": "truck",
+    "rewardText": "だれで遊んでも、拠点のガレージで、修理する前にハッチバックと入れ替えられる。",
+    "steps": [
+      { "area": "residential", "art": "residential", "note": "仕事場に、工具が残っている。\n堀さんの車も、あのままだ。" },
+      { "area": "school", "art": "school", "note": "塀の傷は、配達の道に続く。\n次は、学校の給食室だ。" },
+      { "area": "shopping", "art": "shopping", "note": "堀さんは、店へ向かった。\n商店街の、豆腐屋だ。" }
+    ]
   }
 ]

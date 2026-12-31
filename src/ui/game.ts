@@ -86,7 +86,7 @@ import { chooseMusic, chooseRain } from './audio/choose';
 import { type Cue, soundCues } from './audio/cues';
 import { easyFinds, findCount, firstFind, nextFinds } from '../core/finds';
 import { applyMusic } from './audio/music';
-import { type ActScreen, actScreen, newsArtId, newsScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
+import { type ActScreen, actScreen, carArt, newsArtId, newsScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
 import { scarsOf } from '../core/scars';
 import { areaTiles, choiceTiles, clinicTiles, homeButton, perkTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
 import { hudHintDone, markHudHint } from './hints';
@@ -921,12 +921,12 @@ export function mountGame(
     if (state.phase === 'prologue') return page?.art && !page.art.startsWith('enemy:') ? page.art : 'city_panorama';
     const shown = actView && newsScreen(actView, newsAt);
     const special = (actView && shown ? newsArtId(actView, shown) : actView?.art) ?? (panel === 'craft' ? 'act_workbench' : panel === 'kitchen' ? 'act_cook' : panel === 'modify' ? 'act_repair' : panel === 'storage' ? 'act_storage' : null);
-    if (special && hasScene(special)) return special;
+    if (special && hasScene(special)) return carArt(state, c, special);
     if (page?.art && !page.art.startsWith('enemy:')) return page.art;
     const id = sceneId();
     // 狂痕の場面は、車のあるガレージで起きる（GDD C132）
-    if (state.event && byId(c.events, state.event.eventId).kind === 'scar') return ROOM_ART.garage;
-    return id === 'safehouse' && !state.event ? ROOM_ART[artRoom()] : id;
+    if (state.event && byId(c.events, state.event.eventId).kind === 'scar') return carArt(state, c, ROOM_ART.garage);
+    return id === 'safehouse' && !state.event ? carArt(state, c, ROOM_ART[artRoom()]) : id;
   };
 
   /** 戦闘の結果の絵：倒れた敵の絵。まだ用意されていなければ、いまの場所の絵を暗くして代わりにする */
@@ -1000,7 +1000,7 @@ export function mountGame(
     const steady = screenEl.dataset.view === 'explore' && s.phase !== 'result' && s.event ? byId(c.events, s.event.eventId).illust : undefined;
     const shade = steady?.startsWith('shade_') ? steady : undefined;
     const illustId = search ? undefined : perkIllust() ?? endingIllust() ?? (screenEl.dataset.view === 'explore' ? (page?.illust ?? steady ?? (currentPages()?.pages[pageAt] ? null : nodeIllust(s, c)) ?? arrivalIllust(s, c)) : undefined);
-    const illust = illustId ? sceneArt(ILLUST + illustId, ILLUST_OPTS) : null;
+    const illust = illustId ? sceneArt(carArt(s, c, ILLUST + illustId), ILLUST_OPTS) : null;
     if (illust) {
       big.drawImage(illust.cv, 0, 0, canvas.width, canvas.height);
       return;

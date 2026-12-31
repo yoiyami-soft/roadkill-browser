@@ -311,8 +311,9 @@ export interface TaleDef {
   /** 主人公のid */
   id: string;
   title: string;
-  /** 最後まで見ると解放される道具と、記録の画面に出す説明 */
-  rewardItem: string;
+  /** 最後まで見ると解放される道具か車（どちらか1つ）と、記録の画面に出す説明 */
+  rewardItem?: string;
+  rewardVehicle?: string;
   rewardText: string;
   steps: TaleStep[];
 }
@@ -1114,6 +1115,16 @@ export interface VehicleDef {
   repairTarget: number;
   /** 取り付けられる強化の数 */
   upgradeSlots: number;
+  /** 脱出の途中の判定への上乗せ */
+  escapeBonus?: number;
+  /** この主人公の話（tales の id）を最後まで見るまで、選べない（GDD C140） */
+  unlock?: string;
+  /** この車に決めた時の文 */
+  chosen: string;
+  /** 部品がそろう前の、ガレージの説明（なければ、いつもの文） */
+  garage?: string;
+  /** この車の時だけ差しかえる絵（いつもの絵のid → この車の絵のid） */
+  art?: Record<string, string>;
 }
 
 export interface EscapeRouteDef {
@@ -1885,6 +1896,8 @@ export type Command =
   | { type: 'explore' }
   | { type: 'questDepart'; questId: string; stageId: string }
   | { type: 'repair' }
+  /** 直す前に、直す車を入れ替える（GDD C140） */
+  | { type: 'chooseVehicle'; vehicleId: string }
   | { type: 'escape'; routeId: string }
   | { type: 'choose'; choiceId: string; mateId?: string }
   | { type: 'continue' }

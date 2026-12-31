@@ -18,6 +18,7 @@ import {
   exploreDespair,
   partsCount,
   QUEST_SCENE_MINUTES,
+  otherVehicle,
   repairMinutes,
   repairMod,
   REST_MINUTES,
@@ -142,6 +143,8 @@ export function roomTiles(s: RunState, c: Content, room: Room): Tile[] {
     ];
   const mods = s.knownRecipes.filter((id) => isModRecipe(c, id)).length;
   const fix = canRepair(s, c);
+  const other = otherVehicle(s, c);
+  const icon: CmdIcon = s.vehicleId === 'truck' ? 'truck' : 'car';
   return [
     {
       icon: 'wrench',
@@ -152,7 +155,19 @@ export function roomTiles(s: RunState, c: Content, room: Room): Tile[] {
       run: { cmd: { type: 'repair' } },
     },
     { icon: 'gear', label: '車の改造', sub: [mods ? `作れる物${mods}種` : '作り方が不明'], disabled: !mods, run: { panel: 'modify' } },
-    { icon: 'car', label: '脱出', sub: [s.vehicle.repaired ? 'ルートを選ぶ' : '修理が必要'], primary: s.vehicle.repaired, disabled: !s.vehicle.repaired, run: { panel: 'escape' } },
+    { icon, label: '脱出', sub: [s.vehicle.repaired ? 'ルートを選ぶ' : '修理が必要'], primary: s.vehicle.repaired, disabled: !s.vehicle.repaired, run: { panel: 'escape' } },
+    ...(other
+      ? [
+          {
+            icon: other.def.id === 'truck' ? 'truck' : 'car',
+            label: '車を替える',
+            // 小さな画面でも1画面に収まるように、1行だけ。くわしい数字は、替えた時の札に出る
+            sub: [other.ok ? `${other.def.name}に` : (other.reason ?? '')],
+            disabled: !other.ok,
+            run: { cmd: { type: 'chooseVehicle', vehicleId: other.def.id } },
+          } satisfies Tile,
+        ]
+      : []),
   ];
 }
 

@@ -5,7 +5,7 @@
 import { ACTION_DEFS, actionAp, apMax, bossGuarded, canReserve, talkReady, weaponRange } from '../core/combat';
 import { byId } from '../core/content';
 import { entrustOptions, presentCompanions } from '../core/companions';
-import { availableQuestStages, type Carry, canBaseAction, canCraft, canRepair, canRest, choiceAvailable, choiceCheckMod, escapeRoutes, newRun, step, perkOffer, travelCost, visibleChoices } from '../core/engine';
+import { availableQuestStages, type Carry, canBaseAction, canCraft, canRepair, canRest, choiceAvailable, choiceCheckMod, escapeRoutes, newRun, otherVehicle, step, perkOffer, travelCost, visibleChoices } from '../core/engine';
 import { activeLead, openLeads } from '../core/leads';
 import { carryOf, emptyMeta, type MetaState, mergeRun } from '../core/meta';
 import { truthOf } from '../core/mystery';
@@ -149,6 +149,8 @@ export function legalCommands(s: RunState, c: Content, rng: Rng, policy: Policy,
       if (canBaseAction(s, c, 'tend').ok) out.push({ type: 'baseAction', action: 'tend' });
       for (const r of s.knownRecipes) if (canCraft(s, c, r).ok && simCraftOk(s, c, r)) out.push({ type: 'craft', recipeId: r });
       if (canRepair(s, c).ok) out.push({ type: 'repair' });
+      const car = otherVehicle(s, c);
+      if (car?.ok) out.push({ type: 'chooseVehicle', vehicleId: car.def.id });
       const routes = escapeRoutes(s, c).filter((r) => r.open);
       if (s.vehicle.repaired) for (const r of routes) out.push({ type: 'escape', routeId: r.route.id });
       if (policy !== 'random') {
@@ -177,7 +179,8 @@ export function legalCommands(s: RunState, c: Content, rng: Rng, policy: Policy,
         // クエストの主に挑む前は、体力を満タン近くまで戻す
         // 依頼は途中で戻れずにボスまで続くことがあるので、出発前は満タン近くまで戻す
         if (sleep && s.player.hp < maxHp(s, c) - 3 && s.despair < 85 && !s.vehicle.repaired) return [{ type: 'rest' }];
-        if (canRepair(s, c).ok) return [{ type: 'repair' }];
+        // 軽トラックを選べて、仲間が1人までなら、直す前に入れ替える（GDD C140）
+        if (canRepair(s, c).ok) return [car?.ok && car.def.escapeBonus ? { type: 'chooseVehicle', vehicleId: car.def.id } : { type: 'repair' }];
         if (s.vehicle.repaired) {
           const best = routes.find((r) => !r.danger) ?? routes[0];
           if (best) return [{ type: 'escape', routeId: best.route.id }];
