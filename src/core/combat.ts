@@ -78,6 +78,7 @@ import type {
   EnemyDef,
   EnemyState,
   IntentKind,
+  GunAction,
   ItemDef,
   RunState,
   WeaponWeight,
@@ -100,6 +101,7 @@ export const ACTION_DEFS: Record<CombatActionId, { label: string; ap: number; ne
   throw: { label: '火炎瓶を投げる', ap: 3, needsTarget: false, help: '敵全員にダメージ。騒音が大きい。屋内では使えない' },
   flare: { label: '発煙筒をたく', ap: 3, needsTarget: false, help: '敵全員の次の行動を止める。掴まれていても使える' },
   shoot: { label: '拳銃を撃つ', ap: 4, needsTarget: true, help: '弾を1発使って撃つ。騒音が大きい。動いている主にも、少し深く入る' },
+  blast: { label: '猟銃を撃つ', ap: 5, needsTarget: true, help: '弾を1発使って撃つ。拳銃より強く、騒音も大きい。動いている主にも、深く入る' },
   flee: { label: '逃げる', ap: 7, needsTarget: false, help: '敏捷で判定。敵が止まっていると有利' },
   ask: { label: '仲間に頼む', ap: 4, needsTarget: false, help: '同行している仲間に手を借りる。1人につき1戦闘1回。頼むたびに恐怖が上がり、噛まれるおそれもある' },
 };
@@ -521,11 +523,11 @@ export function canReserve(s: RunState, c: Content, queue: CombatAction[], next:
       if (!s.inventory.some((e) => byId(c.items, e.itemId).category === 'flare')) return { ok: false, reason: '発煙筒がない' };
       return { ok: true };
     }
-    case 'shoot': {
-      const gun = gunOf(s, c)?.gun;
-      if (!gun) return { ok: false, reason: '拳銃がない' };
+    case 'shoot':
+    case 'blast': {
+      if (!gunOf(s, c, next.action)) return { ok: false, reason: '銃がない' };
       if (s.player.conditions.some((x) => byId(c.conditions, x.id).noShoot)) return { ok: false, reason: '指が折れて撃てない' };
-      if (ammoLeft(s, c) <= queued('shoot')) return { ok: false, reason: '弾がない' };
+      if (ammoLeft(s, c, next.action) <= queued(next.action)) return { ok: false, reason: '弾がない' };
       return { ok: true };
     }
     case 'throw': {
@@ -599,9 +601,9 @@ export function canReserve(s: RunState, c: Content, queue: CombatAction[], next:
   }
 }
 
-/** 持っている弾の数（拳銃がなければ0） */
-export function ammoLeft(s: RunState, c: Content): number {
-  const id = gunOf(s, c)?.gun?.ammo;
+/** その行動で撃てる弾の数（銃がなければ0） */
+export function ammoLeft(s: RunState, c: Content, action: GunAction): number {
+  const id = gunOf(s, c, action)?.gun?.ammo;
   return s.inventory.reduce((n, e) => n + (e.itemId === id ? e.qty : 0), 0);
 }
 
@@ -753,14 +755,16 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
   switch (a.action) {
     case 'attack':
     case 'strong':
-    case 'shoot': {
+    case 'shoot':
+    case 'blast': {
       if (!target) return;
       const strong = a.action === 'strong';
-      // 拳銃は、装備中の武器とは別。筋力・料理・武器の特性は乗らない
-      const gunItem = a.action === 'shoot' ? gunOf(s, c) : null;
+      // 銃は、装備中の武器とは別。筋力・料理・武器の特性は乗らない
+      const shooting = a.action === 'shoot' || a.action === 'blast';
+      const gunItem = shooting ? gunOf(s, c, a.action as GunAction) : null;
       const gun = gunItem?.gun;
       const item = gunItem?.name ?? '';
-      if (a.action === 'shoot' && (!gun || !removeItem(ctx, gun.ammo, 1))) {
+      if (shooting && (!gun || !removeItem(ctx, gun.ammo, 1))) {
         log.push('（弾がない）');
         return;
       }

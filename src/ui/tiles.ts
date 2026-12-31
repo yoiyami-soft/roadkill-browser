@@ -13,7 +13,7 @@ import {
   canRepair,
   canRest,
   choiceAvailable,
-  choiceCheckMod,
+  choiceBonus, choiceCheckMod,
   EXPLORE_MINUTES,
   exploreDespair,
   partsCount,
@@ -193,6 +193,7 @@ export function choiceTiles(s: RunState, c: Content): Tile[] {
   return shown.flatMap((ch): Tile[] => {
     const ok = choiceAvailable(s, c, ch);
     const check = ch.kind === 'check' ? ch.check : undefined;
+    const bonus = choiceBonus(s, c, ch);
     // 「［要：〇〇］」のかっこは外す。もう持っていれば「✓」
     const need = ch.kind === 'locked' ? (ch.lock?.label ?? '').replace(/^［|］$/g, '') : '';
     const tile: Tile = {
@@ -200,7 +201,7 @@ export function choiceTiles(s: RunState, c: Content): Tile[] {
       ...(hasTraitIcon(ch.id) ? { mark: ch.id } : {}),
       key: `choice:${ch.id}`,
       label: ch.label,
-      sub: check ? [`${STAT_NAME[check.stat]}・成功率${chancePercent(choiceCheckMod(s, c, ch), checkTarget(s, c, ch))}%`, ...(check.bonus ? [`${check.bonus.label} +${check.bonus.value}`] : [])] : need ? [ok ? need.replace('要：', '✓ ') : need] : (ch.sub ?? []),
+      sub: check ? [`${STAT_NAME[check.stat]}・成功率${chancePercent(choiceCheckMod(s, c, ch), checkTarget(s, c, ch))}%`, ...(bonus ? [`${bonus.label} +${bonus.value}`] : [])] : need ? [ok ? need.replace('要：', '✓ ') : need] : (ch.sub ?? []),
       ...(ch.sub ? { wide: true } : {}),
       disabled: !ok,
       run: { cmd: { type: 'choose', choiceId: ch.id } },

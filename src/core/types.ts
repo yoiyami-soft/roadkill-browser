@@ -237,6 +237,9 @@ export interface CharacterDef {
 /** 武器の重さ（GDD 7.3、P4）：攻撃のAPが変わる。軽い3・ふつう4・重い5、強攻撃は+2 */
 export type WeaponWeight = 'light' | 'normal' | 'heavy';
 
+/** 銃で撃つ行動：拳銃（shoot）・猟銃（blast） */
+export type GunAction = 'shoot' | 'blast';
+
 export type ItemCategory = 'weapon' | 'armor' | 'accessory' | 'decoy' | 'throw' | 'flare' | 'gun' | 'ammo' | 'medical' | 'food' | 'key' | 'tool' | 'vehicle' | 'base';
 
 /** 料理の効き目（GDD C97）：倒れる一撃を1回こらえる・戦闘のAP・精神力の減りを減らす・攻撃のダメージ */
@@ -275,8 +278,8 @@ export interface ItemDef {
   throw?: { damage: number; noise: number };
   /** 戦闘でたく（発煙筒）：敵全員の気を、rounds ターンそらす */
   flare?: { rounds: number };
-  /** 戦闘で撃つ（拳銃）。装備はしない。guard：動いている主に通るダメージの上限、ammo：1回に1つ減る弾の道具、loaded：探索で見つけた時に、いっしょに入っている弾の数 */
-  gun?: { damage: Dice; accuracy: number; noise: number; guard: number; ammo: string; loaded: number };
+  /** 戦闘で撃つ（拳銃・猟銃）。装備はしない。action：どの行動で撃つか、guard：動いている主に通るダメージの上限、ammo：1回に1つ減る弾の道具、loaded：探索で見つけた時に、いっしょに入っている弾の数 */
+  gun?: { action: GunAction; damage: Dice; accuracy: number; noise: number; guard: number; ammo: string; loaded: number };
   /** 主人公の話のごほうび：この話（tales の id）を最後まで見るまで、街でも店でも見つからない（GDD C135） */
   unlock?: string;
   /** 使ったときの効果（治療・食事）。suppress：感染の進行を止める時間（分、抑制薬）、meal：食べてからしばらく効く（1つだけ。戦闘中は食べられない）、fear：同行している仲間の恐怖の増減、light：夜の不利をなくす時間（分）、repairWeapon：装備中の武器の耐久を戻す */
@@ -355,7 +358,7 @@ export interface ShopDef {
   wanted: ShopWantedDef[];
   stock: (ShopGoodsRef & { weight: number })[];
   /** 銃を持っている時だけ、品ぞろえとは別に並ぶ弾と、その枠の数 */
-  ammo: { id: string; slots: number };
+  ammo: { id: string; slots: number }[];
   priceMods: ShopPriceMod[];
 }
 
@@ -770,8 +773,8 @@ export interface ChoiceDef {
   id: string;
   label: string;
   kind: 'auto' | 'check' | 'locked';
-  /** bonus：必ず付く上乗せと、そのわけ（ボタンに出す） */
-  check?: { stat: Stat; difficulty: number; bonus?: { value: number; label: string } };
+  /** bonus：上乗せと、そのわけ（ボタンに出す）。if があれば、条件に合う時だけ付く */
+  check?: { stat: Stat; difficulty: number; bonus?: { value: number; label: string; if?: Condition[] } };
   lock?: { condition: Condition; label: string };
   /** 表示する条件（満たさないと選択肢ごと出ない。真相などの隠し選択肢用） */
   visibleIf?: Condition[];
@@ -1558,7 +1561,7 @@ export type CombatActionId =
   | 'talk'
   | 'throw'
   | 'flare'
-  | 'shoot';
+  | GunAction;
 
 /**
  * その戦闘だけの、始まりの有利・不利（影の場面の結果）。

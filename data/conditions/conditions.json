@@ -28,7 +28,7 @@
   {
     "id": "finger_fracture",
     "name": "指の骨折",
-    "description": "攻撃と強攻撃のAPが1多くかかる。拳銃は撃てない。",
+    "description": "攻撃と強攻撃のAPが1多くかかる。銃は撃てない。",
     "attackAp": 1,
     "noShoot": true,
     "cure": {

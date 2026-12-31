@@ -956,9 +956,15 @@ export function visibleChoices(s: RunState, c: Content): ChoiceDef[] {
 }
 
 /** 選択肢の判定に足す値（記者［聞き込み］は仲間に誘う魅力の判定+2） */
+/** 判定の上乗せ。条件（if）があれば、合う時だけ */
+export function choiceBonus(s: RunState, c: Content, ch: ChoiceDef): { value: number; label: string } | null {
+  const b = ch.check?.bonus;
+  return b && (b.if ?? []).every((x) => evalCondition(s, c, x)) ? b : null;
+}
+
 export function choiceCheckMod(s: RunState, c: Content, ch: ChoiceDef): number {
   if (!ch.check) return 0;
-  let mod = checkMod(s, c, ch.check.stat) + (ch.check.bonus?.value ?? 0);
+  let mod = checkMod(s, c, ch.check.stat) + (choiceBonus(s, c, ch)?.value ?? 0);
   const ev = s.event ? byId(c.events, s.event.eventId) : null;
   if (ev?.companion && ch.check.stat === 'CHA' && hasTrait(s, c, 'trustBonus')) mod += RECRUIT_CHA_BONUS;
   // 加藤の「顔が利く」：人間が相手のイベント

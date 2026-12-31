@@ -49,6 +49,7 @@ import {
 import {
   type CombatAction,
   type CombatActionId,
+  type GunAction,
   type CombatState,
   type Command,
   type EnemyState,
@@ -191,6 +192,7 @@ const ACTION_KIND: Record<CombatActionId, string> = {
   throw: '全体',
   flare: '全員を止める',
   shoot: '射撃',
+  blast: '射撃',
 };
 
 export function mountGame(
@@ -2212,7 +2214,7 @@ export function mountGame(
       showQueue();
       return;
     }
-    const order: CombatActionId[] = ['attack', 'strong', 'shoot', 'push', 'guard', 'aim', 'flee', 'shake', 'talk', 'observe', 'answer', 'heal', 'eat', 'throw', 'flare', 'ask', 'decoy'];
+    const order: CombatActionId[] = ['attack', 'strong', 'shoot', 'blast', 'push', 'guard', 'aim', 'flee', 'shake', 'talk', 'observe', 'answer', 'heal', 'eat', 'throw', 'flare', 'ask', 'decoy'];
     /** いつも出す基本の行動 */
     const BASIC: CombatActionId[] = ['attack', 'strong', 'push', 'guard', 'aim', 'flee'];
     const alive = living.map((x) => byId(c.enemies, x.enemyId));
@@ -2221,9 +2223,9 @@ export function mountGame(
     const lowHp = state.player.hp <= Math.floor(maxHp(state, c) / 2);
     const main: Cmd[] = [];
     const more: Cmd[] = [];
-    let shoot: Cmd | null = null;
+    const guns: Cmd[] = [];
     /** 「8〜22・弾5」。予約した分は、弾から引いて見せる */
-    const shootText = (): string => `${diceRange(gunOf(state, c)!.gun!.damage).join('〜')}・弾${ammoLeft(state, c) - queue.filter((x) => x.action === 'shoot').length}`;
+    const shootText = (by: GunAction): string => `${diceRange(gunOf(state, c, by)!.gun!.damage).join('〜')}・弾${ammoLeft(state, c, by) - queue.filter((x) => x.action === by).length}`;
     for (const id of order) {
       const def = ACTION_DEFS[id];
       const a: CombatAction = def.needsTarget && target !== null ? { action: id, target } : { action: id };
@@ -2235,7 +2237,8 @@ export function mountGame(
       // 火炎瓶は持っているときだけ出す（屋内では理由つきで押せない）
       if (id === 'throw' && !state.inventory.some((x) => byId(c.items, x.itemId).category === 'throw')) continue;
       if (id === 'flare' && !state.inventory.some((x) => byId(c.items, x.itemId).category === 'flare')) continue;
-      if (id === 'shoot' && !gunOf(state, c)) continue;
+      const gun = id === 'shoot' || id === 'blast' ? id : null;
+      if (gun && !gunOf(state, c, gun)) continue;
       if (id === 'eat') {
         // 料理は、持っている種類ごとにボタンを出す
         for (const iid of new Set(state.inventory.map((x) => x.itemId).filter((x) => eatable(c, x)))) {
@@ -2284,7 +2287,7 @@ export function mountGame(
       if (id === 'flee' && cs.bossFight) continue;
       const cmd: Cmd = {
         label: def.label,
-        sub: check.ok ? (id === 'attack' || id === 'strong' ? weaponRange(state, c, id === 'strong', living.find((e) => e.uid === target)).join('〜') : id === 'shoot' ? shootText() : ACTION_KIND[id]) : whyNot(check.reason),
+        sub: check.ok ? (id === 'attack' || id === 'strong' ? weaponRange(state, c, id === 'strong', living.find((e) => e.uid === target)).join('〜') : gun ? shootText(gun) : ACTION_KIND[id]) : whyNot(check.reason),
         ap: actionAp(state, c, id),
         disabled: !check.ok,
         run: () => {
@@ -2303,12 +2306,13 @@ export function mountGame(
       const important =
         id === 'shake' ||
         (check.ok && (id === 'talk' || id === 'observe' || id === 'answer' || (id === 'heal' && lowHp) || (id === 'throw' && living.length > 1) || (id === 'flare' && (lowHp || cs.restrained))));
-      if (id === 'shoot') shoot = cmd;
-      (BASIC.includes(id) || important || id === 'shoot' ? main : more).push(cmd);
+      if (gun) guns.push(cmd);
+      (BASIC.includes(id) || important || gun ? main : more).push(cmd);
     }
-    // 拳銃は、ボタンが3段に収まる時だけ表に出す。4段になる時は「その他」の先頭へ
+    // 銃は、ボタンが3段に収まる時だけ表に出す。4段になる時は、段が減るだけの数を「その他」の先頭へ（猟銃を先に残す）
     const rows = (n: number): number => Math.ceil((n + 1) / 3);
-    if (shoot && rows(main.length) > 3 && rows(main.length) > rows(main.length - 1)) more.unshift(...main.splice(main.indexOf(shoot), 1));
+    const hide = rows(main.length) > 3 ? guns.findIndex((_, i) => rows(main.length - i - 1) < rows(main.length)) + 1 : 0;
+    more.unshift(...guns.slice(0, hide).map((g) => main.splice(main.indexOf(g), 1)[0]!));
     // 「その他」は、同じ場所で中身を入れかえる（画面の高さが変わらないように）。1つ予約すると、もとに戻る
     if (!more.length) combatMore = false;
     const flip = (to: boolean) => (): void => {

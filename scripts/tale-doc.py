@@ -20,6 +20,7 @@ events = load('events/tales.json')
 def effect(e):
     if e['type'] == 'item': return f"{items[e['itemId']]['name']}{sign(e['qty'])}"
     if e['type'] == 'tale': return 'ごほうびが解放される' if e['step'] == 3 else '続きが出るようになる'
+    if e['type'] == 'flag': return '最後の判定が+2になる'
     return {'despair': '絶望値', 'mind': '精神力', 'hp': '体力'}[e['type']] + sign(e['value'])
 
 
@@ -45,7 +46,7 @@ for t in load('tales/tales.json'):
             for ch in n['choices']:
                 k = ch.get('check')
                 b = k.get('bonus') if k else None
-                L += ['', f"▶ **{ch['label']}**" + (f"（{STAT[k['stat']]}の判定、目標{k['difficulty']}{'。' + b['label'] + '+' + str(b['value']) if b else ''}）" if k else '')]
+                L += ['', f"▶ **{ch['label']}**" + (f"（{STAT[k['stat']]}の判定、目標{k['difficulty']}{'。' + b['label'] + '+' + str(b['value']) + ('（読んだ時だけ）' if 'if' in b else '') if b else ''}）" if k else '')]
                 L += result(ch['success'], '成功' if k else '')
                 if 'failure' in ch: L += result(ch['failure'], '失敗')
 (ROOT / 'docs/tales.md').write_text('\n'.join(L) + '\n', 'utf8')

@@ -26,6 +26,7 @@ export type Cue =
   | 'battleEnd'
   | 'molotov'
   | 'pistol'
+  | 'shotgun'
   // 探索・イベント
   | 'step'
   | 'door'
@@ -75,8 +76,9 @@ export function soundCues(before: RunState, after: RunState, cmd: Command, c: Co
     const acts = cmd.type === 'combatExecute' ? cmd.actions : [];
     if (acts.some((a) => a.action === 'throw')) cues.push('molotov');
     const attacked = acts.some((a) => a.action === 'attack' || a.action === 'strong');
-    const shot = acts.some((a) => a.action === 'shoot');
-    if (shot) cues.push('pistol');
+    const shots = (['shoot', 'blast'] as const).filter((id) => acts.some((a) => a.action === id));
+    for (const id of shots) cues.push(id === 'blast' ? 'shotgun' : 'pistol');
+    const shot = shots.length > 0;
     if (attacked || shot) {
       if (attacked) cues.push(attackCue(before));
       const hurt = bc.enemies.some((e) => {
@@ -147,6 +149,7 @@ export function soundCues(before: RunState, after: RunState, cmd: Command, c: Co
 const NEXT_MS: Record<Cue, number> = {
   molotov: 620,
   pistol: 420,
+  shotgun: 780,
   punch: 170,
   blade: 230,
   blunt: 260,

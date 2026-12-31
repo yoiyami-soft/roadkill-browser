@@ -108,7 +108,7 @@ describe('拳銃と弾', () => {
     const s = fight(['EN01']);
     s.equipment.weapon = { itemId: 'w_iron_pipe', qty: 1, durability: 10 };
     const t = step(s, { type: 'combatExecute', actions: [shoot(s)] }, c);
-    expect(ammoLeft(t, c)).toBe(4);
+    expect(ammoLeft(t, c, 'shoot')).toBe(4);
     expect(t.combat!.noise).toBeGreaterThanOrEqual(2);
     expect(t.equipment.weapon?.durability).toBe(10);
     expect(soundCues(s, t, { type: 'combatExecute', actions: [shoot(s)] }, c)[0]).toBe('pistol');
@@ -159,7 +159,7 @@ describe('拳銃と弾', () => {
     s.shop.inside = true;
     s.shop.credit = 100;
     const t = step(s, { type: 'shopBuy', slot: shopStock(s, c).at(-1)!.slot }, c);
-    expect(ammoLeft(t, c)).toBe(6);
+    expect(ammoLeft(t, c, 'shoot')).toBe(6);
     expect(shopStock(t, c)).toHaveLength(plain.length + 1);
   });
 });

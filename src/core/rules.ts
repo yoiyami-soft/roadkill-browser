@@ -5,7 +5,7 @@
 import { byId } from './content';
 import { hasClue, knownLeads, offeredSpots, searched, searchesLeft, truthOf } from './mystery';
 import type { Rng } from './rng';
-import type { CalamityEffects, CheckResult, CompanionBuff, Condition, ConditionDef, Content, EnemyState, InvEntry, ItemDef, LootPoolDef, MealDef, MealEffect, RunState, RunStats, Stat, TraitEffect } from './types';
+import type { CalamityEffects, CheckResult, CompanionBuff, Condition, ConditionDef, Content, EnemyState, GunAction, InvEntry, ItemDef, LootPoolDef, MealDef, MealEffect, RunState, RunStats, Stat, TraitEffect } from './types';
 
 export interface Ctx {
   s: RunState;
@@ -481,17 +481,22 @@ export function itemOpen(s: RunState, c: Content, id: string): boolean {
   return !tale || !!s.carry.tales?.includes(tale);
 }
 
-/** 持っている銃（拠点の物置に置いてある物も、stored なら数える）。なければ null */
-export function gunOf(s: RunState, c: Content, stored = false): ItemDef | null {
-  const e = [...s.inventory, ...(stored ? s.base.storage : [])].find((x) => byId(c.items, x.itemId).category === 'gun');
+/** その行動で撃つ銃（拳銃＝shoot、猟銃＝blast）を持っていれば、それ。なければ null */
+export function gunOf(s: RunState, c: Content, action: GunAction): ItemDef | null {
+  const e = s.inventory.find((x) => byId(c.items, x.itemId).gun?.action === action);
   return e ? byId(c.items, e.itemId) : null;
 }
 
-/** 銃は1丁あればよいので、持っていれば見つからない。弾は、銃を持っている時だけ見つかる（使えない物を拾わせない） */
+/** この弾を使う銃を持っているか（拠点の物置に置いてある物も数える） */
+export function hasGunFor(s: RunState, c: Content, ammo: string): boolean {
+  return [...s.inventory, ...s.base.storage].some((x) => byId(c.items, x.itemId).gun?.ammo === ammo);
+}
+
+/** 銃は種類ごとに1丁あればよいので、持っていれば見つからない。弾は、銃を持っている時だけ見つかる（使えない物を拾わせない） */
 function gunFits(s: RunState, c: Content, id: string): boolean {
-  const { category } = byId(c.items, id);
-  if (category === 'gun') return !gunOf(s, c, true);
-  return category !== 'ammo' || gunOf(s, c, true)?.gun?.ammo === id;
+  const { category, gun } = byId(c.items, id);
+  if (gun) return !hasGunFor(s, c, gun.ammo);
+  return category !== 'ammo' || hasGunFor(s, c, id);
 }
 
 export function lootWeights(s: RunState, c: Content, poolId: string): { value: LootPoolDef['entries'][number]; weight: number }[] {

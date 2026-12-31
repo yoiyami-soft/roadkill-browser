@@ -865,5 +865,502 @@
         ]
       }
     }
+  },
+  {
+    "id": "ev_tale_nanami_1",
+    "title": "見回りの表",
+    "area": "hospital",
+    "kind": "random",
+    "tale": {
+      "who": "nanami",
+      "step": 1
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 3
+    },
+    "conditions": [],
+    "sceneId": "ward",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "病院の裏口から、二階へ上がった。\nあの夕方、背を向けて逃げた。\n残してきた患者さんが、\nどうしているか、気になっていた。"
+          },
+          {
+            "text": "鞄には、仕事の手帳がある。\n眠れない人の名前を、書いてきた。\nうしろのポケットに、小さな鍵が\n一つ、はさんである。"
+          },
+          {
+            "text": "猟師の岩崎さんの、鍵だった。\n「家の鉄砲が、気になって眠れん」\n毎晩、預かった鍵を見せると、\n安心して、目を閉じてくれた。"
+          },
+          {
+            "text": "病室のベッドは、全部空だった。\n布団は、きちんとたたんである。\n廊下の壁に、見回りの表が\n下がっていた。",
+            "next": "表を見る"
+          },
+          {
+            "text": "回った看護婦が、名前を書く表だ。\nあの夕方から、今まで、\nどの欄にも『白石』とあった。\n自分の、名前だった。",
+            "illust": "tale_nanami_sheet"
+          },
+          {
+            "text": "一度も、来ていないのに。\n大きくて、ゆっくりした字だ。\n『異常なし　白石』\n『異常なし　白石』",
+            "illust": "tale_nanami_sheet"
+          },
+          {
+            "text": "いちばん下の欄は、『白』だけで\n途中になっている。\nひもで下げた鉛筆が、\nまだ、ゆれていた。",
+            "illust": "tale_nanami_sheet",
+            "next": "うしろを見る"
+          }
+        ],
+        "text": "廊下には、誰もいない。\n床に、新しい傷がついている。\n何かを引きずった跡が、\n階段の下まで、続いていた。",
+        "choices": [
+          {
+            "id": "take",
+            "label": "表を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "表を外すと、裏にも字がある。\n『みんな、家へ帰った。\n　家まで、見て回る』\n一軒目は、商店街の住所だった。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 1
+                }
+              ],
+              "illust": "tale_nanami_sheet"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "表に触らず離れる",
+            "kind": "auto",
+            "success": {
+              "text": "表には触らず、裏口へ戻った。\n階段を下りる途中で、\n上の廊下から、音がした。\n鉛筆が、壁に当たる音だった。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_nanami_2",
+    "title": "椅子の音",
+    "area": "shopping",
+    "kind": "random",
+    "tale": {
+      "who": "nanami",
+      "step": 2
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "shopping",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "ずっ。ずっ。\nアーケードに、音が響いている。\n何かを、引きずる音だった。\n少し進んでは、止まる。"
+          },
+          {
+            "text": "止まると、しばらく静かになる。\nそれからまた、ずっ、と動く。\n店の前で、一軒ずつ\n止まっているらしい。",
+            "next": "角からのぞく"
+          },
+          {
+            "text": "寝巻きの、木村さんだった。\n感染した、赤い目をしている。\n病室にあった丸い椅子を、\n片手で、引きずっていた。",
+            "illust": "tale_nanami_drag"
+          },
+          {
+            "text": "店の前に、そっと椅子を置く。\n二階の窓を見上げて、\n外れたほうの腕を、体ごと揺する。\n手を、振っているつもりなのだ。",
+            "illust": "tale_nanami_drag"
+          },
+          {
+            "text": "「…マタァ……今夜ネェェ……」\n病室を出る時に、いつも\n自分が、言っていた言葉だった。",
+            "illust": "tale_nanami_drag",
+            "next": "二階を見る"
+          },
+          {
+            "text": "窓の奥で、手が揺れていた。\nとなりの窓でも、その先でも、\n赤い目の人が、手を振り返す。\nみんな、二階の患者さんだった。",
+            "illust": "tale_nanami_windows"
+          },
+          {
+            "text": "（顔も、分からない熱なのに。\n　みんな、自分の家には\n　ちゃんと、帰れたんだ）",
+            "if": [
+              {
+                "type": "character",
+                "id": "nanami"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_nanami_windows"
+          },
+          {
+            "text": "木村さんは、つま先で歩きだした。\n寝ている人を、起こさない歩き方だ。\n夜勤の自分を、まねている。\nだから、襲ってこないのだろう。",
+            "illust": "tale_nanami_drag"
+          }
+        ],
+        "text": "椅子のことだけが、分からない。\n見回りに、椅子は使わない。\n座る所に、紙が貼ってあった。",
+        "illust": "tale_nanami_drag",
+        "choices": [
+          {
+            "id": "read",
+            "label": "近づいて、紙を読む",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "木村さんが、手を振る間に、\nうしろから、椅子をのぞいた。\n『白石さんの席』\n表と、同じ字だった。",
+              "effects": [
+                {
+                  "type": "flag",
+                  "key": "tale_nanami_seat",
+                  "value": true
+                }
+              ],
+              "illust": "tale_nanami_drag",
+              "next": "last"
+            },
+            "failure": {
+              "text": "足もとで、空き瓶が転がった。\n熱い手が、肩をつかんでくる。\n下へ、下へと、強く押されて、\n地面に、ひざをついた。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_nanami_drag",
+              "next": "pushed"
+            }
+          },
+          {
+            "id": "hide",
+            "label": "柱のかげで見送る",
+            "kind": "auto",
+            "success": {
+              "text": "椅子の音が、すぐ前を通った。\n「…残リィ……一人ィィ……」\n北町のほうへ、曲がっていく。\n岩崎さんの家が、ある所だ。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ],
+              "illust": "tale_nanami_drag"
+            }
+          }
+        ]
+      },
+      "last": {
+        "text": "木村さんが、椅子をつかみなおす。\n「…残リィ……一人ィィ……」\n音は、北町のほうへ曲がった。\n岩崎さんの家が、ある所だ。",
+        "illust": "tale_nanami_drag",
+        "choices": [
+          {
+            "id": "go",
+            "label": "背中を見送る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "pushed": {
+        "text": "そこで、手が離れた。\n「…残リィ……一人ィィ……」\n椅子の音が、北町へ曲がっていく。\n岩崎さんの家が、ある所だ。",
+        "illust": "tale_nanami_drag",
+        "choices": [
+          {
+            "id": "go",
+            "label": "背中を見送る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_nanami_3",
+    "title": "最後の一軒",
+    "area": "residential",
+    "kind": "random",
+    "tale": {
+      "who": "nanami",
+      "step": 3
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "北町のはずれの、岩崎さんの家だ。\n玄関は、開いたままだった。\nがちゃ、がちゃ、と奥の部屋で\n鉄の戸を、引く音がする。"
+          },
+          {
+            "text": "鉄砲をしまう、鉄の棚の音だ。\n開けて、鉄砲を出す気だろうか。\n鍵は、手帳のポケットにある。",
+            "next": "奥の部屋へ行く"
+          },
+          {
+            "text": "赤い目の岩崎さんが、いた。\n棚の取っ手を引いて、耳を当てる。\nそれからまた、がちゃ、と引く。\n爪は、もう残っていなかった。",
+            "illust": "tale_nanami_locker"
+          },
+          {
+            "text": "「…鍵ィ……カカッテルカァ……」\n開けたいのでは、なかった。\n閉まっているかどうかを、\nずっと、確かめていたのだ。",
+            "illust": "tale_nanami_locker",
+            "next": "鍵を見せる"
+          },
+          {
+            "text": "「かかってますよ。鍵は、ここです」\n病室の夜と、同じように言った。\n「……そうか。なら、いいんだ」\n岩崎さんは、壁にもたれて座った。",
+            "illust": "tale_nanami_locker"
+          },
+          {
+            "text": "ずっ。\nすぐうしろで、音がした。",
+            "illust": "tale_nanami_locker",
+            "next": "振り返る"
+          },
+          {
+            "text": "木村さんが、部屋の中にいた。\n二人の間に、丸い椅子を置く。\n座る所を、手のひらで\nていねいに、二度ふいた。",
+            "illust": "tale_nanami_seat"
+          },
+          {
+            "text": "「…ドウゾォ……座ッテェェ……」\n熱い息が、顔にかかる。\n座れば、木村さんの口が\n首の、すぐ上に来てしまう。",
+            "illust": "tale_nanami_seat"
+          }
+        ],
+        "text": "外れた肩が、黒くはれていた。\n傷を見たとたん、\n手の震えが、ぴたりと止まる。",
+        "illust": "tale_nanami_seat",
+        "choices": [
+          {
+            "id": "sit",
+            "label": "座って、腕を診る",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 14,
+              "bonus": {
+                "value": 2,
+                "label": "椅子の紙を読んだ",
+                "if": [
+                  {
+                    "type": "flag",
+                    "key": "tale_nanami_seat",
+                    "value": true
+                  }
+                ]
+              }
+            },
+            "alone": true,
+            "success": {
+              "text": "椅子に座って、手をとった。\n夜勤の時と、同じ高さだ。\n首の上の息が、\n少しずつ、静かになっていく。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ],
+              "illust": "tale_nanami_seat",
+              "next": "treat"
+            },
+            "failure": {
+              "text": "座ろうとして、ひざが震えた。\n椅子が倒れて、大きな音がする。\n木村さんは、椅子を起こすと、\nまた、手のひらでふきはじめた。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_nanami_seat",
+              "next": "fell"
+            }
+          },
+          {
+            "id": "pass",
+            "label": "座らずに、棚へ行く",
+            "kind": "auto",
+            "success": {
+              "text": "椅子の横を、通りすぎた。\n棚に、鍵を差しこむ。\n木村さんは、誰もいない椅子に\n顔を寄せて、うなずいていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "tale_nanami_seat",
+              "next": "pass"
+            }
+          }
+        ]
+      },
+      "treat": {
+        "pages": [
+          {
+            "text": "外れた腕を、布でつった。\nもう、振らなくてもいい。\n手首に、指を当てる。\n脈は速い。でも、数えられた。",
+            "illust": "tale_nanami_seat"
+          },
+          {
+            "text": "寝巻きの胸から、紙が落ちた。\n看護婦を呼ぶ時に、木村さんが\n書いていたメモだった。",
+            "illust": "tale_nanami_seat",
+            "next": "メモを読む"
+          },
+          {
+            "text": "『眠れないと言うと、あの子が来る。\n　話を聞く間は、座っていられる。\n　朝まで、立ちどおしの子だ。\n　今夜も、呼んでやろう』",
+            "illust": "tale_nanami_seat"
+          },
+          {
+            "text": "毎晩、様子を見に行っていた。\nそのつもりだった。\nこの椅子で休ませてもらったのは、\n自分のほうだった。",
+            "illust": "tale_nanami_seat"
+          },
+          {
+            "text": "木村さんが、布団に横になる。\n「……今日は、眠れそうです」\n病気になってから、初めてだった。\n赤い目が、ゆっくり閉じた。",
+            "illust": "tale_nanami_sleep"
+          },
+          {
+            "text": "手帳を開いて、名前をさがす。\n『木村さん　眠った』と書いた。\n岩崎さんが、鉄の棚を指さす。\n持っていけ、と言うように。",
+            "illust": "tale_nanami_sleep",
+            "next": "棚を開ける"
+          }
+        ],
+        "text": "猟銃が一丁と、弾が四発あった。\n戸の裏に、紙が貼ってある。\n『人には、ぜったいに向けるな』",
+        "illust": "tale_nanami_gun",
+        "choices": [
+          {
+            "id": "go",
+            "label": "猟銃を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "空の棚に、もう一度鍵をかけた。\n「かかってますよ」と声をかけると、\n岩崎さんは、うなずいた。\n寝息が一つ、聞こえていた。",
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_shotgun",
+                  "qty": 1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_shell",
+                  "qty": 4
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ],
+              "illust": "tale_nanami_sleep"
+            }
+          }
+        ]
+      },
+      "fell": {
+        "pages": [
+          {
+            "text": "かがんだ胸から、紙が落ちた。\n木村さんの書いた、メモだった。",
+            "illust": "tale_nanami_seat",
+            "next": "メモを読む"
+          },
+          {
+            "text": "『眠れないと言うと、あの子が来る。\n　話を聞く間は、座っていられる。\n　朝まで、立ちどおしの子だ。\n　今夜も、呼んでやろう』",
+            "illust": "tale_nanami_seat"
+          },
+          {
+            "text": "顔を上げると、もういなかった。\n椅子の音が、遠ざかっていく。\n座る人を、さがしながら、\n一軒目から、回り直すのだ。",
+            "illust": "tale_nanami_locker"
+          }
+        ],
+        "text": "鉄の棚に、鍵を差しこんだ。\n猟銃が一丁と、弾が二発ある。\n戸の裏に、紙が貼ってあった。\n『人には、ぜったいに向けるな』",
+        "illust": "tale_nanami_gun",
+        "choices": [
+          {
+            "id": "go",
+            "label": "猟銃を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "棚に、もう一度鍵をかけた。\n岩崎さんは、壁ぎわでうなずく。\nずっ、と遠くで音がした。",
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_shotgun",
+                  "qty": 1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_shell",
+                  "qty": 2
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ],
+              "illust": "tale_nanami_locker"
+            }
+          }
+        ]
+      },
+      "pass": {
+        "pages": [
+          {
+            "text": "話を、聞いているような顔だ。\n眠れないと、毎晩呼ばれた。\n椅子に座ると、木村さんはいつも\n「急がなくていいよ」と言った。",
+            "illust": "tale_nanami_seat"
+          },
+          {
+            "text": "足が痛い夜ほど、よく呼ばれた。\n休ませてくれていたのだと、\n今になって、気がついた。",
+            "illust": "tale_nanami_seat",
+            "next": "棚を開ける"
+          }
+        ],
+        "text": "猟銃が一丁と、弾が二発ある。\n戸の裏に、紙が貼ってあった。\n『人には、ぜったいに向けるな』",
+        "illust": "tale_nanami_gun",
+        "choices": [
+          {
+            "id": "go",
+            "label": "猟銃を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "玄関を出ても、椅子の音は\n追いかけてこなかった。\n「…マタァ……今夜ネェェ……」\nうしろで、声だけがした。",
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_shotgun",
+                  "qty": 1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_shell",
+                  "qty": 2
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   }
 ]

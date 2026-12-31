@@ -754,6 +754,7 @@
     "value": 80,
     "unlock": "miho",
     "gun": {
+      "action": "shoot",
       "damage": { "n": 2, "s": 8, "plus": 6 },
       "accuracy": 0,
       "noise": 3,
@@ -769,6 +770,32 @@
     "description": "拳銃で「撃つ」たびに、1発減る。作ることはできない。",
     "stackLimit": 6,
     "value": 25
+  },
+  {
+    "id": "t_shotgun",
+    "name": "猟銃",
+    "category": "gun",
+    "description": "装備しなくても、戦闘で「撃つ」と10〜38ダメージ。弾を1発使う。騒音+4。指を骨折していると撃てない。",
+    "stackLimit": 1,
+    "value": 100,
+    "unlock": "nanami",
+    "gun": {
+      "action": "blast",
+      "damage": { "n": 4, "s": 8, "plus": 6 },
+      "accuracy": 0,
+      "noise": 4,
+      "guard": 18,
+      "ammo": "t_shell",
+      "loaded": 2
+    }
+  },
+  {
+    "id": "t_shell",
+    "name": "猟銃の弾",
+    "category": "ammo",
+    "description": "猟銃で「撃つ」たびに、1発減る。作ることはできない。",
+    "stackLimit": 4,
+    "value": 40
   },
   {
     "id": "c_drink",

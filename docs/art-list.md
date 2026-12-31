@@ -367,6 +367,8 @@
 | item_t_flare.png | 発煙筒 | 発煙筒 |
 | item_t_pistol.png | 拳銃 | 拳銃 |
 | item_t_bullet.png | 拳銃の弾 | 拳銃の弾 |
+| item_t_shotgun.png | 猟銃 | 猟銃 |
+| item_t_shell.png | 猟銃の弾 | 猟銃の弾 |
 | item_c_drink.png | 栄養ドリンク | 食べ物 |
 | item_c_hot_meal.png | 温かい食事 | 食べ物 |
 | item_t_repair_kit.png | 補修キット | 道具 |
@@ -449,7 +451,7 @@
 
 美穂の話の8枚（`scene_ev_tale_miho_（slot・rail・bag・queue・counter・box）.png` と `item_t_（pistol・bullet）.png`、2026-12-31）も組み込みずみ。指示書は `docs/tale-miho-illustrations.md`。
 
-七海の話の9枚（`scene_ev_tale_nanami_（sheet・drag・windows・locker・seat・sleep・gun）.png` と `item_t_（shotgun・shell）.png`、2026-12-31）は届いた。まだ組み込んでいない（`assets/pending/`）。指示書は `docs/tale-nanami-illustrations.md`。
+七海の話の9枚（`scene_ev_tale_nanami_（sheet・drag・windows・locker・seat・sleep・gun）.png` と `item_t_（shotgun・shell）.png`、2026-12-31）も組み込みずみ。指示書は `docs/tale-nanami-illustrations.md`。
 
 ## 災厄の挿絵（8枚、組み込み済み、2026-12-30）と、雨の真相の挿絵（6枚、組み込み済み、2026-12-31）
 

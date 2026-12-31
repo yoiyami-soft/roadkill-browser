@@ -7539,6 +7539,18 @@
           "id": "x_prayer",
           "weight": 3,
           "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_shotgun",
+          "weight": 4,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_shell",
+          "weight": 10,
+          "qty": 1
         }
       ]
     },
@@ -8090,6 +8102,18 @@
           "kind": "item",
           "id": "x_shoes",
           "weight": 3,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_shotgun",
+          "weight": 4,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_shell",
+          "weight": 10,
           "qty": 1
         }
       ]

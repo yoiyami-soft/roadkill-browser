@@ -184,7 +184,7 @@ export function validate(root) {
     if (it.category === 'throw' && !(it.throw && int(it.throw.damage, 1, 10) && int(it.throw.noise, 0, 10))) errors.push(`item ${it.id}: 投げる物には throw（damage 1〜10、noise 0〜10）が要る`);
     if ((it.category === 'flare') !== !!it.flare || (it.flare && !int(it.flare.rounds, 1, 2))) errors.push(`item ${it.id}: 発煙筒（flare）には flare（rounds 1〜2）が要る。ほかの物には付けない`);
     if ((it.category === 'gun') !== !!it.gun) errors.push(`item ${it.id}: 銃（gun）には gun が要る。ほかの物には付けない`);
-    if (it.gun && !(items.some((x) => x.id === it.gun.ammo && x.category === 'ammo') && int(it.gun.noise, 0, 10) && int(it.gun.guard, 1, 15) && int(it.gun.loaded, 1, 6) && it.gun.damage)) errors.push(`item ${it.id}: gun は damage・accuracy・noise（0〜10）・guard（1〜15）・ammo（弾の道具）・loaded（1〜6）`);
+    if (it.gun && !(['shoot', 'blast'].includes(it.gun.action) && items.filter((x) => x.gun?.action === it.gun.action).length === 1 && items.some((x) => x.id === it.gun.ammo && x.category === 'ammo') && int(it.gun.noise, 0, 10) && int(it.gun.guard, 1, 20) && int(it.gun.loaded, 1, 6) && it.gun.damage)) errors.push(`item ${it.id}: gun は action（shoot・blast、道具ごとに別）・damage・accuracy・noise（0〜10）・guard（1〜20）・ammo（弾の道具）・loaded（1〜6）`);
     if (it.unlock !== undefined && !tales.some((t) => t.id === it.unlock && t.rewardItem === it.id)) errors.push(`item ${it.id}: unlock は、その道具をごほうびにする話（tales）の id`);
     if (it.category !== 'throw' && it.throw) errors.push(`item ${it.id}: throw は投げる物（throw）にだけつける`);
     // リザルトの「口にした食料・水」に足す数。付け忘れると、食べても記録に残らない（どちらにも数えない物は {}）
@@ -674,6 +674,7 @@ export function validate(root) {
           if (!ch.check || !STATS.includes(ch.check.stat)) errors.push(`${cw}: 判定の能力がありません`);
           if (!ch.failure) errors.push(`${cw}: 判定ありの選択肢には失敗の結果が必要`);
           if (ch.check?.bonus && !([1, 2, 3].includes(ch.check.bonus.value) && ch.check.bonus.label && ch.check.bonus.label.length <= 12)) errors.push(`${cw}: 判定の上乗せ（bonus）は1〜3と、12文字までのわけ`);
+          for (const x of ch.check?.bonus?.if ?? []) checkCondition(x, cw);
           if (ch.check && (ch.check.difficulty < 7 || ch.check.difficulty > 17)) errors.push(`${cw}: 目標値は7〜17（10面サイコロ）`);
         }
         // 仲間になるのは、判定に成功した時か、物を渡した時だけ（GDD C111）
@@ -1024,7 +1025,8 @@ export function validate(root) {
       const it = g.kind === 'item' ? items.find((x) => x.id === g.id) : null;
       if (it && it.value === undefined) errors.push(`${where}: 価値のない物 "${g.id}" は品物にできない`);
     };
-    if (items.find((x) => x.id === shop.ammo?.id)?.category !== 'ammo' || !(shop.ammo.slots >= 1 && shop.ammo.slots <= 3)) errors.push(`${w}: ammo は、弾の道具（id）と枠の数（slots、1〜3）`);
+    for (const a of shop.ammo ?? []) if (items.find((x) => x.id === a.id)?.category !== 'ammo' || !(a.slots >= 1 && a.slots <= 3)) errors.push(`${w}: ammo は、弾の道具（id）と枠の数（slots、1〜3）`);
+    for (const x of items) if (x.category === 'ammo' && !(shop.ammo ?? []).some((a) => a.id === x.id)) errors.push(`${w}: ammo に、弾「${x.id}」がない`);
     for (const g of shop.stock) {
       goods(g, `${w}/stock`);
       if (!(g.weight > 0)) errors.push(`${w}/stock ${g.id}: weight`);

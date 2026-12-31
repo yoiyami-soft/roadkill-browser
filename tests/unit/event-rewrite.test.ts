@@ -29,7 +29,7 @@ function start(ev: EventDef, seed: number): RunState {
 }
 
 describe('探索で先に出る出来事の順番（GDD C110）', () => {
-  const list = (area: string): EventDef[] => c.events.filter((e) => e.kind === 'random' && e.area === area && !e.odd && !e.march && !e.onTheWay && e.doubt !== 2);
+  const list = (area: string): EventDef[] => c.events.filter((e) => e.kind === 'random' && e.area === area && !e.odd && !e.tale && !e.march && !e.onTheWay && e.doubt !== 2);
   it(`仲間 → 真相の断片（${FRAGMENT_FROM}回目から、1周に1つ） → 夜だけ → 分からない人`, () => {
     const s = inArea('hospital');
     s.stats.explores = MEET_FROM;
