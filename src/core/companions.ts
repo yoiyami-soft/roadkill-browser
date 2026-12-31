@@ -351,9 +351,15 @@ export function rollCaller(ctx: Ctx): { enemyId: string; text?: string } | null 
   return { enemyId: def.callerEnemyId, text: def.strayText };
 }
 
-/** 呼ぶ者を倒した：遺品が手に入り、もう現れない */
+/** 呼ぶ者を倒した：遺品が手に入り、もう現れない。初めて会った時に感染していた人（GDD C141）も同じ */
 export function onCallerDefeated(ctx: Ctx, enemyId: string, addItemFn: (id: string) => void): void {
   const { s, c } = ctx;
+  const ev = s.event ? c.events.find((e) => e.id === s.event?.eventId) : undefined;
+  const met = ev?.mood === 'sick' && ev.companion ? companionDef(c, ev.companion) : undefined;
+  if (met?.callerEnemyId === enemyId && !s.companions.some((x) => x.id === met.id)) {
+    addItemFn(met.keepsakeItemId);
+    s.log.push(`${met.name}の遺品を手に入れた`);
+  }
   for (const st of s.companions) {
     const def = companionDef(c, st.id);
     if (def.callerEnemyId !== enemyId || st.callerDone) continue;

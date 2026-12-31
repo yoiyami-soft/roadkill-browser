@@ -7,6 +7,8 @@ import companions from '../../data/companions/companions.json';
 import voices from '../../data/companions/voices.json';
 import companionEvents from '../../data/events/companions.json';
 import truthEvents from '../../data/events/truth.json';
+import taleEvents from '../../data/events/tales.json';
+import tales from '../../data/tales/tales.json';
 import fragments from '../../data/fragments/fragments.json';
 import perks from '../../data/traits/perks.json';
 import scarData from '../../data/traits/scars.json';
@@ -80,6 +82,7 @@ import type {
   ClinicDef,
   NewsDef,
   ShopDef,
+  TaleDef,
   VehicleDef,
   WorldChangeDef,
 } from './types';
@@ -121,6 +124,7 @@ export const CONTENT: Content = {
     ...as<EventDef[]>(rainEvents),
     ...as<EventDef[]>(companionEvents),
     ...as<EventDef[]>(truthEvents),
+    ...as<EventDef[]>(taleEvents),
     ...QUEST_FILES.flatMap((f) => as<EventDef[]>(f.events)),
     ...as<EventDef[]>(escapeData.events),
     ...scarEvents(as<ScarData>(scarData)),
@@ -139,6 +143,7 @@ export const CONTENT: Content = {
   companions: as<CompanionDef[]>(companions),
   voices: as<Record<string, CompanionVoice>>(voices),
   fragments: as<FragmentDef[]>(fragments),
+  tales: as<TaleDef[]>(tales),
   perks: as<PerkDef[]>(perks),
   scars: as<ScarData>(scarData),
   shop: as<ShopDef>(shopData),

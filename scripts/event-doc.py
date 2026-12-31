@@ -14,7 +14,7 @@ def load(p):
     return d
 
 
-quote = lambda t: '\n'.join(f'> {l}  ' for l in t.split('\n'))
+quote = lambda t: '\n'.join(f'> {l}  ' for l in t.replace('{player}', '〔名〕').split('\n'))
 sign = lambda v: f'＋{v}' if v > 0 else f'−{-v}'
 STAT = {'STR': '筋力', 'AGI': '敏捷', 'INT': '知力', 'PER': '感覚', 'WIL': '意志', 'CHA': '魅力'}
 HIDDEN = {'shelves': '戦いのあと', 'silent': '失敗したあと', 'peek_survivor': '①妻がふさがれていた時（のぞいた）', 'open_survivor': '①妻がふさがれていた時（板をはがした）', 'peek_homecomer': '②感染した父親だった時（のぞいた）', 'open_homecomer': '②感染した父親だった時（いきなり板をはがした）', 'observed': '観察したあと', 'alive': '生きている患者だった時', 'echo': '感染した看護婦だった時（のぞいた）', 'echo_open': '感染した看護婦だった時（いきなり開けた）', 'tape': '伝言の続き', 'clear': '抜けたあと'}
@@ -52,7 +52,9 @@ def pick(f, ids=None):
 
 
 GROUPS = [('脱出の最後の場面', pick('escape/escape.json', ('ev_escape_north', 'ev_escape_south'))),
-          ('仲間に会う場面', [e for e in pick('events/companions.json') if e.get('companion')]),
+          ('仲間に会う場面', [e for e in pick('events/companions.json') if e.get('companion') and not e.get('mood')]),
+          ('仲間に会う場面：協力しない時', [e for e in pick('events/companions.json') if e.get('mood') == 'no']),
+          ('仲間に会う場面：感染している時', [e for e in pick('events/companions.json') if e.get('mood') == 'sick']),
           ('仲間が危ない目にあう場面', pick('events/companions.json', ('ev_comp_danger',))),
           ('真相の断片', pick('events/truth.json')),
           ('病院地区の出来事', pick('events/hospital.json')),
@@ -68,7 +70,8 @@ GROUPS = [('脱出の最後の場面', pick('escape/escape.json', ('ev_escape_no
 L = ['# 作り直した出来事：全部の文章（読む用）', '',
      '- `scripts/event-doc.py` で作る。文章を直す時は `data/` のほうを直す。**ネタバレがあります。**',
          '- ［　］はページをめくるボタン、▶は選択肢。案と、測った結果は `docs/event-review.md`。',
-     '- 仲間になるのは、魅力の判定に成功した時か、物を渡した時だけ。失敗したら、その周はもう会えない（GDD C111）。']
+     '- 仲間になるのは、魅力の判定に成功した時か、物を渡した時だけ。失敗したら、その周はもう会えない（GDD C111）。',
+     '- 前の周で仲間にした人は、周ごとに「協力しない」「感染している」ことがある（GDD C141）。〔名〕は主人公の名前。']
 for title, evs in GROUPS:
     L += ['', '---', '', f'# {title}（{len(evs)}本）']
     for e in evs:

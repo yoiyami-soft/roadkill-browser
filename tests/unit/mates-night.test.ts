@@ -44,7 +44,7 @@ describe('仲間に必ず会える（GDD C101）', () => {
     expect(met).toBeGreaterThan(5);
   });
   it('どの場所にも、仲間の出来事が1つある', () => {
-    for (const l of c.locations.filter((x) => x.kind === 'area')) expect(c.events.filter((e) => e.companion && e.area === l.id).length, l.id).toBe(1);
+    for (const l of c.locations.filter((x) => x.kind === 'area')) expect(c.events.filter((e) => e.companion && !e.mood && e.area === l.id).length, l.id).toBe(1);
   });
 });
 

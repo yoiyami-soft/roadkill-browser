@@ -105,6 +105,7 @@ export function validate(root) {
   const companions = get('companions/companions.json') ?? [];
   const voices = get('companions/voices.json') ?? {};
   const fragments = get('fragments/fragments.json') ?? [];
+  const tales = get('tales/tales.json') ?? [];
   const perks = get('traits/perks.json') ?? [];
   const scars = get('traits/scars.json') ?? { scenes: [], list: [] };
   const shop = get('shop/shop.json');
@@ -131,6 +132,22 @@ export function validate(root) {
     }
   };
   register(characters, 'character');
+  // 主人公ごとの専用の話（GDD C135）
+  for (const t of tales) {
+    const w = `tale ${t.id}`;
+    if (!characters.some((x) => x.id === t.id)) errors.push(`${w}: 主人公がいない`);
+    const rewards = [...items.filter((x) => x.id === t.rewardItem), ...escape.vehicles.filter((x) => x.id === t.rewardVehicle)];
+    const ro = t.rewardRoster;
+    if (ro && (!ro.name || !ro.description || !(ro.count >= 1 && ro.count <= 3) || ['yes', 'no', 'sick'].some((k) => !ro.lines?.[k] || ro.lines[k].length > 19))) errors.push(`${w}: 名簿（rewardRoster）には、名前・説明・人数（1〜3）と、様子ごとの19文字までの文が要る`);
+    if (ro ? rewards.length !== 0 : rewards.length !== 1 || rewards[0].unlock !== t.id) errors.push(`${w}: ごほうびは、道具（rewardItem）・車（rewardVehicle）・名簿（rewardRoster）のどれか1つ。道具と車は、その側に unlock: "${t.id}" が要る`);
+    if (!t.title || !t.rewardText) errors.push(`${w}: 題とごほうびの説明が要る`);
+    if (t.steps?.length !== 3) errors.push(`${w}: 場面は3つ`);
+    for (const [i, x] of (t.steps ?? []).entries()) {
+      if (!locFile.locations.some((l) => l.id === x.area && l.kind === 'area')) errors.push(`${w}: ${i + 1}番目の場所がない`);
+      if (x.note.split('\n').length !== 2 || x.note.split('\n').some((l) => l.length > 19)) errors.push(`${w}: ${i + 1}番目の手帳の文は、19文字×2行まで`);
+      if (events.filter((e) => e.tale?.who === t.id && e.tale.step === i + 1).length !== 1) errors.push(`${w}: ${i + 1}番目の場面は1つ`);
+    }
+  }
   register(items, 'item');
   register(materials, 'material');
   register(recipes, 'recipe');
@@ -163,11 +180,15 @@ export function validate(root) {
   }
 
   // アイテムの種類と、種類ごとの数値（P4後半⑤）
-  const CATEGORIES = ['weapon', 'armor', 'accessory', 'decoy', 'throw', 'medical', 'food', 'key', 'tool', 'vehicle', 'base'];
+  const CATEGORIES = ['weapon', 'armor', 'accessory', 'decoy', 'throw', 'flare', 'gun', 'ammo', 'medical', 'food', 'key', 'tool', 'vehicle', 'base'];
   const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   for (const it of items) {
     if (!CATEGORIES.includes(it.category)) errors.push(`item ${it.id}: 知らない種類 "${it.category}"`);
     if (it.category === 'throw' && !(it.throw && int(it.throw.damage, 1, 10) && int(it.throw.noise, 0, 10))) errors.push(`item ${it.id}: 投げる物には throw（damage 1〜10、noise 0〜10）が要る`);
+    if ((it.category === 'flare') !== !!it.flare || (it.flare && !int(it.flare.rounds, 1, 2))) errors.push(`item ${it.id}: 発煙筒（flare）には flare（rounds 1〜2）が要る。ほかの物には付けない`);
+    if ((it.category === 'gun') !== !!it.gun) errors.push(`item ${it.id}: 銃（gun）には gun が要る。ほかの物には付けない`);
+    if (it.gun && !(['shoot', 'blast'].includes(it.gun.action) && items.filter((x) => x.gun?.action === it.gun.action).length === 1 && items.some((x) => x.id === it.gun.ammo && x.category === 'ammo') && int(it.gun.noise, 0, 10) && int(it.gun.guard, 1, 20) && int(it.gun.loaded, 1, 6) && it.gun.damage)) errors.push(`item ${it.id}: gun は action（shoot・blast、道具ごとに別）・damage・accuracy・noise（0〜10）・guard（1〜20）・ammo（弾の道具）・loaded（1〜6）`);
+    if (it.unlock !== undefined && !tales.some((t) => t.id === it.unlock && t.rewardItem === it.id)) errors.push(`item ${it.id}: unlock は、その道具をごほうびにする話（tales）の id`);
     if (it.category !== 'throw' && it.throw) errors.push(`item ${it.id}: throw は投げる物（throw）にだけつける`);
     // リザルトの「口にした食料・水」に足す数。付け忘れると、食べても記録に残らない（どちらにも数えない物は {}）
     if (it.dish && it.category !== 'food') errors.push(`item ${it.id}: dish は食べ物・飲み物（food）にだけつける`);
@@ -402,11 +423,11 @@ export function validate(root) {
   // クエストの段階は、そのクエストの中で一意（setStage はイベントの属するクエストの段階を指す）
   const stageOwner = new Map();
   for (const q of quests) for (const ev of questEventsOf.get(q.id) ?? []) stageOwner.set(ev.id, q);
-  const KNOWN_EFFECTS = ['despair', 'hp', 'mind', 'time', 'noise', 'item', 'material', 'loot', 'addCondition', 'removeCondition', 'decode', 'flag', 'revealHidden', 'combat', 'quest', 'loseMaterials', 'escape', 'fragment', 'recruit', 'companionBitten', 'infect', 'trust', 'fear', 'learnRecipe', 'clue', 'searchMiss', 'loseStored', 'breakBarricade', 'followed', 'farewell'];
+  const KNOWN_EFFECTS = ['despair', 'hp', 'mind', 'time', 'noise', 'item', 'material', 'loot', 'addCondition', 'removeCondition', 'decode', 'flag', 'revealHidden', 'combat', 'quest', 'loseMaterials', 'escape', 'fragment', 'recruit', 'companionBitten', 'infect', 'trust', 'fear', 'learnRecipe', 'clue', 'searchMiss', 'loseStored', 'breakBarricade', 'followed', 'farewell', 'tale'];
   const KNOWN_CONDS = ['despairRange', 'flag', 'hasItem', 'hasMaterial', 'decoded', 'trait', 'night', 'period', 'areaNoise', 'arrived', 'worldChange', 'calamity', 'hasVehicleUpgrade', 'companionWith', 'seatFree', 'infected', 'barricade', 'hidden', 'eventSeen', 'questState', 'character', 'truth', 'clue', 'clues', 'spot', 'searchLeft', 'lead'];
   const PAGE_FX = ['flash', 'noise', 'shake', 'dark', 'warp', 'blood', 'jump'];
   /** 本文の枠に、スクロールせずに入るか（スマホで幅320のスマホで1行19文字・4行まで） */
-  const rowsOf = (text) => text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 19)), 0);
+  const rowsOf = (text) => text.replaceAll('{player}', '名前').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 19)), 0);
   const checkRows = (text, where) => {
     if (rowsOf(text) > 4) errors.push(`${where}: 長すぎる（19文字×4行まで。今は${rowsOf(text)}行）：${text.slice(0, 20)}`);
   };
@@ -532,6 +553,21 @@ export function validate(root) {
       if (ev.repeatPolicy?.maxPerRun !== 1) errors.push(`${where}: おかしな行動は1周に1度だけ（maxPerRun: 1）`);
       if (Object.values(ev.nodes ?? {}).some((n) => n.choices.some((ch) => [ch.success, ch.failure].some((o) => (o?.effects ?? []).some((e) => e.type === 'combat'))))) errors.push(`${where}: おかしな行動では、戦いは起きない`);
     }
+    // 主人公ごとの専用の話（GDD C135）：場所と順番は tales.json と同じ。戦いは起きない
+    if (ev.tale !== undefined) {
+      const step = tales.find((t) => t.id === ev.tale.who)?.steps[ev.tale.step - 1];
+      if (!step) errors.push(`${where}: 話（tale）の ${ev.tale.who} の ${ev.tale.step}番目が tales.json にない`);
+      else if (step.area !== ev.area) errors.push(`${where}: 場所が tales.json の ${step.area} とちがう`);
+      if (ev.kind !== 'random' || ev.onTheWay || ev.march || ev.doubt || ev.odd || ev.nightOnly || ev.conditions.length) errors.push(`${where}: 専用の話は、条件のないランダムイベントだけ`);
+      const outs = Object.values(ev.nodes).flatMap((n) => n.choices.flatMap((ch) => [ch.success, ch.failure])).filter((o) => o);
+      const fx = outs.flatMap((o) => o.effects ?? []);
+      if (fx.some((e) => e.type === 'combat')) errors.push(`${where}: 専用の話では、戦いは起きない`);
+      if (!fx.some((e) => e.type === 'tale') || fx.some((e) => e.type === 'tale' && e.step !== ev.tale.step)) errors.push(`${where}: 見終わった印（tale）は、この場面の番号 ${ev.tale.step}`);
+      // 判定は、その主人公にしかできない
+      for (const n of Object.values(ev.nodes)) for (const ch of n.choices) if (ch.kind === 'check' && !ch.alone) errors.push(`${where}/${ch.id}: 専用の話の判定には alone: true が要る`);
+      // 何度でも会える場面（maxPerRun が2以上）のほかは、どの終わり方でも先へ進む
+      if (ev.repeatPolicy.maxPerRun === 1) for (const o of outs) if (!o.next && !(o.effects ?? []).some((e) => e.type === 'tale')) errors.push(`${where}: 話が先へ進まない終わり方がある：${(o.text ?? '').slice(0, 12)}`);
+    }
     const isRaid = ev.kind === 'raid';
     if (isRaid !== !!ev.raid) errors.push(`${where}: 拠点の襲撃（kind: raid）には、相手と形（raid）が要る。ほかの種類には書かない`);
     if (ev.raid) {
@@ -597,7 +633,17 @@ export function validate(root) {
     }
     const evEffects = Object.values(ev.nodes ?? {}).flatMap((n) => n.choices.flatMap((ch) => [ch.success, ch.failure].flatMap((o) => spread('', o).flatMap(([, x]) => x.effects ?? []))));
     if (ev.fragment !== undefined && !evEffects.some((e) => e.type === 'fragment' && e.id === ev.fragment)) errors.push(`${where}: 断片 ${ev.fragment} を見つける選択肢がない`);
-    if (ev.companion !== undefined && !evEffects.some((e) => e.type === 'recruit' && e.companionId === ev.companion)) errors.push(`${where}: 仲間 ${ev.companion} が加わる選択肢がない`);
+    if (ev.mood !== undefined) {
+      // 仲間の様子（GDD C141）：協力しない人は、選べば必ず何かくれる。感染している人は、選択肢の見た目が「協力する」時とまったく同じ
+      const base = events.find((x) => x.companion === ev.companion && x.mood === undefined);
+      const looks = (x) => JSON.stringify(Object.values(x?.nodes ?? {}).flatMap((n) => n.choices.map((ch) => [ch.id, ch.label, ch.kind, ch.check, ch.lock])));
+      const fights = evEffects.filter((e) => e.type === 'combat').flatMap((e) => e.enemies);
+      if (!['no', 'sick'].includes(ev.mood) || !base) errors.push(`${where}: 様子（mood）は no・sick で、「協力する」時の場面がある仲間だけ`);
+      if (base && (base.title !== ev.title || base.area !== ev.area)) errors.push(`${where}: 題名と場所は、「協力する」時と同じにする`);
+      if (ev.mood === 'no' && (fights.length || evEffects.length === 0)) errors.push(`${where}: 協力しない人とは戦わない`);
+      if (ev.mood === 'sick' && (looks(base) !== looks(ev) || fights.length !== 2 || fights.some((x) => x !== companions.find((y) => y.id === ev.companion)?.callerEnemyId))) errors.push(`${where}: 感染している時の選択肢は「協力する」時と同じ、戦う相手はその人の「呼ぶ者」`);
+      if (ev.companion === 'mio' && ev.mood === 'sick') errors.push(`${where}: ミオは感染させない`);
+    } else if (ev.companion !== undefined && !evEffects.some((e) => e.type === 'recruit' && e.companionId === ev.companion)) errors.push(`${where}: 仲間 ${ev.companion} が加わる選択肢がない`);
     for (const e of evEffects) if (e.type === 'recruit' && ev.companion !== e.companionId) errors.push(`${where}: 仲間が加わる効果は、その仲間の加入イベント（companion）でだけ使う`);
     const mystery = stageOwner.get(ev.id)?.mystery;
     let hasEscape = false;
@@ -612,7 +658,7 @@ export function validate(root) {
       const texts = typeof node.text === 'string' ? [node.text] : node.text?.cases ? [...node.text.cases.map((x) => x.text), node.text.else] : Object.values(node.text?.byHidden ? node.text.map : {});
       if (node.text?.cases) for (const x of node.text.cases) for (const y of x.if) checkCondition(y, w);
       else if (typeof node.text !== 'string') checkHidden(node.text?.byHidden, node.text?.map, w);
-      if (node.pages || ev.kind === 'shade' || isRaid || ev.doubt || ev.odd) for (const x of texts) checkRows(x, w);
+      if (node.pages || ev.kind === 'shade' || isRaid || ev.doubt || ev.odd || ev.tale) for (const x of texts) checkRows(x, w);
       // 選択肢は2〜3個。謎を解く依頼だけは5個まで（真相で出し分ける選択肢は、真相ごとに数える）。分かったことの整理（recap）は、出るだけなので1個でよい
       if (mystery) {
         for (const t of mystery.truths) {
@@ -633,13 +679,15 @@ export function validate(root) {
             if (!solo) for (const ch of shown) if (ch.kind === 'auto' && !(ch.success?.effects ?? []).some((e) => e.type === 'combat')) errors.push(`${w}/${ch.id}: 戦わない選択肢には、能力判定が要る`);
           }
         if (node.choices.length > 6) errors.push(`${w}: 選択肢は6個まで`);
-      } else if (!((ev.doubt || ev.odd || ev.fragment) && node.choices.length === 1) && (node.choices.length < 2 || node.choices.length > 3)) errors.push(`${w}: 選択肢は2〜3個（今は${node.choices.length}個）`);
+      } else if (!((ev.doubt || ev.odd || ev.fragment || ev.tale) && node.choices.length === 1) && (node.choices.length < 2 || node.choices.length > 3)) errors.push(`${w}: 選択肢は2〜3個（今は${node.choices.length}個）`);
       if (!node.choices.some((c) => c.kind === 'auto')) errors.push(`${w}: 判定なしの選択肢が最低1つ必要`);
       for (const ch of node.choices) {
         const cw = `${w}/${ch.id}`;
         if (ch.kind === 'check') {
           if (!ch.check || !STATS.includes(ch.check.stat)) errors.push(`${cw}: 判定の能力がありません`);
           if (!ch.failure) errors.push(`${cw}: 判定ありの選択肢には失敗の結果が必要`);
+          if (ch.check?.bonus && !([1, 2, 3].includes(ch.check.bonus.value) && ch.check.bonus.label && ch.check.bonus.label.length <= 12)) errors.push(`${cw}: 判定の上乗せ（bonus）は1〜3と、12文字までのわけ`);
+          for (const x of ch.check?.bonus?.if ?? []) checkCondition(x, cw);
           if (ch.check && (ch.check.difficulty < 7 || ch.check.difficulty > 17)) errors.push(`${cw}: 目標値は7〜17（10面サイコロ）`);
         }
         // 仲間になるのは、判定に成功した時か、物を渡した時だけ（GDD C111）
@@ -669,10 +717,11 @@ export function validate(root) {
         for (const [label, out] of [...spread('成功', ch.success), ...spread('失敗', ch.failure)]) {
           const effects = out.effects ?? [];
           // メモに残すだけの「手がかり（clue）」と、調べそこねた印は数えない
-          if (effects.filter((e) => e.type !== 'clue' && e.type !== 'searchMiss' && !((ev.march || ev.doubt) && e.type === 'flag')).length > (isRaid ? 3 : 2)) errors.push(`${cw}(${label}): 効果は${isRaid ? 3 : 2}つまで`);
+          if (effects.filter((e) => e.type !== 'clue' && e.type !== 'searchMiss' && e.type !== 'tale' && !((ev.march || ev.doubt) && e.type === 'flag')).length > (isRaid ? 3 : 2)) errors.push(`${cw}(${label}): 効果は${isRaid ? 3 : 2}つまで`);
+          if (out.face !== undefined && (!enemies.some((x) => x.spriteId === out.face) || !out.text)) errors.push(`${cw}(${label}): 大写しの顔（face）は敵の絵のidで、文のある結果だけ`);
           if (out.illust !== undefined && (typeof out.illust !== 'string' || !out.text || ev.illust !== undefined)) errors.push(`${cw}(${label}): 結果の挿絵（illust）は、文のある結果と、ずっと出しておく挿絵のないイベントだけ`);
           if (ev.kind === 'shade' && !out.text) errors.push(`${cw}(${label}): 影の結果には文が要る`);
-          if ((mystery || ev.kind === 'shade' || isRaid || ev.doubt || ev.odd) && out.text) checkRows(out.text, `${cw}(${label})`);
+          if ((mystery || ev.kind === 'shade' || isRaid || ev.doubt || ev.odd || ev.tale) && out.text) checkRows(out.text, `${cw}(${label})`);
           for (const e of effects) {
             const ew = `${cw}(${label})`;
             if (!KNOWN_EFFECTS.includes(e.type)) errors.push(`${ew}: 知らない効果 "${e.type}"`);
@@ -886,10 +935,12 @@ export function validate(root) {
   }
 
   // ---------------------------------------------------------------- 車両・脱出・拠点襲撃
-  if (!(escape.vehicles ?? []).length) errors.push('escape: 脱出車両がない');
+  if ((escape.vehicles ?? []).filter((v) => !v.unlock).length !== 1) errors.push('escape: 始めから使える脱出車両は1台');
   for (const v of escape.vehicles ?? []) {
     if (!(v.repairTarget >= 7 && v.repairTarget <= 17)) errors.push(`vehicle ${v.id}: 修理の目標値は7〜17`);
     if (![30, 60].includes(v.repairMinutes)) errors.push(`vehicle ${v.id}: 修理の時間は30分か60分`);
+    if (!v.chosen || !v.description) errors.push(`vehicle ${v.id}: 説明と、この車に決めた時の文が要る`);
+    if (v.unlock !== undefined && !tales.some((t) => t.id === v.unlock && t.rewardVehicle === v.id)) errors.push(`vehicle ${v.id}: unlock は、その車をごほうびにする話（tales）の id`);
   }
   for (const r of escape.routes ?? []) {
     ref('event', r.eventId, `route ${r.id}`);
@@ -990,6 +1041,8 @@ export function validate(root) {
       const it = g.kind === 'item' ? items.find((x) => x.id === g.id) : null;
       if (it && it.value === undefined) errors.push(`${where}: 価値のない物 "${g.id}" は品物にできない`);
     };
+    for (const a of shop.ammo ?? []) if (items.find((x) => x.id === a.id)?.category !== 'ammo' || !(a.slots >= 1 && a.slots <= 3)) errors.push(`${w}: ammo は、弾の道具（id）と枠の数（slots、1〜3）`);
+    for (const x of items) if (x.category === 'ammo' && !(shop.ammo ?? []).some((a) => a.id === x.id)) errors.push(`${w}: ammo に、弾「${x.id}」がない`);
     for (const g of shop.stock) {
       goods(g, `${w}/stock`);
       if (!(g.weight > 0)) errors.push(`${w}/stock ${g.id}: weight`);

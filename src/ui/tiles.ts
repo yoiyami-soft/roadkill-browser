@@ -13,11 +13,12 @@ import {
   canRepair,
   canRest,
   choiceAvailable,
-  choiceCheckMod,
+  choiceBonus, choiceCheckMod,
   EXPLORE_MINUTES,
   exploreDespair,
   partsCount,
   QUEST_SCENE_MINUTES,
+  otherVehicle,
   repairMinutes,
   repairMod,
   REST_MINUTES,
@@ -142,6 +143,8 @@ export function roomTiles(s: RunState, c: Content, room: Room): Tile[] {
     ];
   const mods = s.knownRecipes.filter((id) => isModRecipe(c, id)).length;
   const fix = canRepair(s, c);
+  const other = otherVehicle(s, c);
+  const icon: CmdIcon = s.vehicleId === 'truck' ? 'truck' : 'car';
   return [
     {
       icon: 'wrench',
@@ -152,7 +155,19 @@ export function roomTiles(s: RunState, c: Content, room: Room): Tile[] {
       run: { cmd: { type: 'repair' } },
     },
     { icon: 'gear', label: '車の改造', sub: [mods ? `作れる物${mods}種` : '作り方が不明'], disabled: !mods, run: { panel: 'modify' } },
-    { icon: 'car', label: '脱出', sub: [s.vehicle.repaired ? 'ルートを選ぶ' : '修理が必要'], primary: s.vehicle.repaired, disabled: !s.vehicle.repaired, run: { panel: 'escape' } },
+    { icon, label: '脱出', sub: [s.vehicle.repaired ? 'ルートを選ぶ' : '修理が必要'], primary: s.vehicle.repaired, disabled: !s.vehicle.repaired, run: { panel: 'escape' } },
+    ...(other
+      ? [
+          {
+            icon: other.def.id === 'truck' ? 'truck' : 'car',
+            label: '車を替える',
+            // 小さな画面でも1画面に収まるように、1行だけ。くわしい数字は、替えた時の札に出る
+            sub: [other.ok ? `${other.def.name}に` : (other.reason ?? '')],
+            disabled: !other.ok,
+            run: { cmd: { type: 'chooseVehicle', vehicleId: other.def.id } },
+          } satisfies Tile,
+        ]
+      : []),
   ];
 }
 
@@ -193,6 +208,7 @@ export function choiceTiles(s: RunState, c: Content): Tile[] {
   return shown.flatMap((ch): Tile[] => {
     const ok = choiceAvailable(s, c, ch);
     const check = ch.kind === 'check' ? ch.check : undefined;
+    const bonus = choiceBonus(s, c, ch);
     // 「［要：〇〇］」のかっこは外す。もう持っていれば「✓」
     const need = ch.kind === 'locked' ? (ch.lock?.label ?? '').replace(/^［|］$/g, '') : '';
     const tile: Tile = {
@@ -200,7 +216,7 @@ export function choiceTiles(s: RunState, c: Content): Tile[] {
       ...(hasTraitIcon(ch.id) ? { mark: ch.id } : {}),
       key: `choice:${ch.id}`,
       label: ch.label,
-      sub: check ? [`${STAT_NAME[check.stat]}・成功率${chancePercent(choiceCheckMod(s, c, ch), checkTarget(s, c, ch))}%`] : need ? [ok ? need.replace('要：', '✓ ') : need] : (ch.sub ?? []),
+      sub: check ? [`${STAT_NAME[check.stat]}・成功率${chancePercent(choiceCheckMod(s, c, ch), checkTarget(s, c, ch))}%`, ...(bonus ? [`${bonus.label} +${bonus.value}`] : [])] : need ? [ok ? need.replace('要：', '✓ ') : need] : (ch.sub ?? []),
       ...(ch.sub ? { wide: true } : {}),
       disabled: !ok,
       run: { cmd: { type: 'choose', choiceId: ch.id } },

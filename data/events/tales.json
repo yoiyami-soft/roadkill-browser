@@ -1,0 +1,2330 @@
+[
+  {
+    "id": "ev_tale_aoi_1",
+    "title": "そろえた靴",
+    "area": "station",
+    "kind": "random",
+    "tale": {
+      "who": "aoi",
+      "step": 1
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 3
+    },
+    "conditions": [],
+    "sceneId": "station",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "駅前の広場に、戻ってきた。\nあの夕方、四人の客が\n列になって、回っていた所だ。\nいまは、誰もいない。"
+          },
+          {
+            "text": "駅の軒下に、靴があった。\n泥のついた登山靴が、四足。\nつま先を外へ向けて、\nきちんと並べてある。",
+            "illust": "tale_aoi_boots"
+          },
+          {
+            "text": "（山小屋で、教えたとおりだ。\n　朝、すぐに出られるように、\n　つま先は、外へ向ける）",
+            "if": [
+              {
+                "type": "character",
+                "id": "aoi"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_aoi_boots"
+          },
+          {
+            "text": "四足のとなりに、一足ぶん\nすき間が空けてあった。\nそこに、紙が一枚ある。\n飛ばないように、石がのせてある。",
+            "illust": "tale_aoi_boots",
+            "next": "紙を開く"
+          },
+          {
+            "text": "客に配った、日程表だった。\n宮田さんは、済んだことに\n一つずつ、丸をつける人だ。\n『出発』にも『下山』にも、丸がある。",
+            "illust": "tale_aoi_schedule"
+          }
+        ],
+        "text": "最後の一行にだけ、丸がない。\n『駅前にて　点呼、解散』\n薬を買いに行くのを急いで、\nあの日、言わなかったのだ。",
+        "illust": "tale_aoi_schedule",
+        "choices": [
+          {
+            "id": "take",
+            "label": "日程表を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "紙を、胸のポケットに入れた。\n裏に、震えた字がある。\n『五人目が、まだです』\n山小屋に残した、学生のことだ。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 1
+                }
+              ],
+              "illust": "tale_aoi_schedule"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "触らずに離れる",
+            "kind": "auto",
+            "success": {
+              "text": "靴にも紙にも、触らなかった。\n靴底の泥が、まだ湿っている。\nついさっき、誰かがここで\n並べ直したのだ。",
+              "effects": [],
+              "illust": "tale_aoi_boots"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_aoi_2",
+    "title": "番号",
+    "area": "residential",
+    "kind": "random",
+    "tale": {
+      "who": "aoi",
+      "step": 2
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "坂の下から、足音が来る。\n四人ぶんの音が、一つに\n聞こえるほど、そろっていた。"
+          },
+          {
+            "text": "宮田さんたちだった。\n感染した、赤い目をしている。\nはだしの足が、前の人の\n足跡だけを、踏んでいく。",
+            "illust": "tale_aoi_line"
+          },
+          {
+            "text": "先頭が、おかしい。\n宮田さんの前に、一人ぶん\nすき間が空いている。\n誰もいない背中を、見ているのだ。",
+            "illust": "tale_aoi_line"
+          },
+          {
+            "text": "（私の場所だ。\n　先頭がいないから、\n　どこにも、着けないんだ）",
+            "if": [
+              {
+                "type": "character",
+                "id": "aoi"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_aoi_line"
+          }
+        ],
+        "text": "列が、目の前まで来た。\n外から呼んだ時は、襲われた。\n先頭に入れば、客に戻るかもしれない。",
+        "illust": "tale_aoi_line",
+        "choices": [
+          {
+            "id": "lead",
+            "label": "列の先頭に入る",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "宮田さんの前に、入った。\n四人の息が、首にかかる。\n火のように、熱い。\nそれでも、手はのびてこない。",
+              "effects": [],
+              "next": "count"
+            },
+            "failure": {
+              "text": "足が、すくんで遅れた。\n宮田さんの肩が、胸に当たる。\n「…ゴニン……ゴニンメェェ……」\n四人は、国道へ歩いていった。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                },
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ],
+              "illust": "tale_aoi_line"
+            }
+          },
+          {
+            "id": "hide",
+            "label": "塀のかげで見送る",
+            "kind": "auto",
+            "success": {
+              "text": "塀のかげで、息を止めた。\n四人が、すぐ横を通っていく。\n「…ゴニン……ゴニンメェェ……」\n声は、国道のほうへ遠ざかった。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ],
+              "illust": "tale_aoi_line"
+            }
+          }
+        ]
+      },
+      "count": {
+        "pages": [
+          {
+            "text": "三つ目の角で、足を止めた。\n「番号」と、前を向いて言う。\nいつもの点呼だった。",
+            "next": "耳をすます"
+          },
+          {
+            "text": "「…イチィ……」\n「…ニィィ……」\n「…サァン……」\n「…シィィ……」"
+          },
+          {
+            "text": "声が、そこで止まった。\n四人とも、動かない。\n五つ目の番号を、\n待っているのだ。",
+            "next": "振り返る"
+          }
+        ],
+        "text": "誰も、こちらを見ていない。\n四つの顔が、同じ角度で\n雲に隠れた山を、見上げていた。\n山小屋は、あの上にある。",
+        "illust": "tale_aoi_faces",
+        "choices": [
+          {
+            "id": "step",
+            "label": "列から離れる",
+            "kind": "auto",
+            "success": {
+              "text": "人数が、そろわない。\nだから、解散にならないのだ。\n四人は向きを変え、歩きだした。\n峠へ続く、国道のほうへ。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ],
+              "illust": "tale_aoi_faces"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_aoi_3",
+    "title": "解散",
+    "area": "highway",
+    "kind": "random",
+    "tale": {
+      "who": "aoi",
+      "step": 3
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "highway",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "国道から、細い道が分かれる。\n峠の、登り口だった。\n雨の中に、四人が\n横一列で、並んでいる。"
+          },
+          {
+            "text": "登る前は、横に並んで\n点呼を待ってください。\nそう教えたのも、自分だった。",
+            "illust": "tale_aoi_row"
+          },
+          {
+            "text": "四人の足は、皮がむけている。\nもう、歩ける足ではない。\nそれでも、登るつもりなのだ。\n五人目を、迎えに行くために。",
+            "illust": "tale_aoi_row",
+            "next": "前に立つ"
+          },
+          {
+            "text": "「…イチィ……ニィィ……」\n何も言わないのに、始まった。\n「…サァン……シィィ……」\nそこで、声が止まる。",
+            "illust": "tale_aoi_row"
+          }
+        ],
+        "text": "赤い目が、全部こちらを向いた。\n四人が、一歩だけ近づく。\n五つ目を、待っている。",
+        "illust": "tale_aoi_row",
+        "choices": [
+          {
+            "id": "call",
+            "label": "「五番は、私が迎えに行く」",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 14,
+              "bonus": {
+                "value": 2,
+                "label": "日程表の裏を読んだ"
+              }
+            },
+            "alone": true,
+            "success": {
+              "text": "「五番は、私が迎えに行く。\n　必ず、連れて帰るから」\n四人は、動かない。\n雨の音だけが、続いている。",
+              "effects": [],
+              "illust": "tale_aoi_row",
+              "next": "bow"
+            },
+            "failure": {
+              "text": "最後まで、言えなかった。\n二年前は、間に合わなかった。\n四人は、また数えはじめる。\n「…イチィ……ニィィ……」",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_aoi_row",
+              "next": "lost"
+            }
+          },
+          {
+            "id": "yield",
+            "label": "だまって、道をあける",
+            "kind": "auto",
+            "success": {
+              "text": "横へよけると、四人は\n一人ずつ、頭を下げて通った。\n五人目を、迎えに行くのだ。\n約束した自分の、代わりに。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "tale_aoi_row",
+              "next": "left"
+            }
+          }
+        ]
+      },
+      "bow": {
+        "pages": [
+          {
+            "text": "「全員、下山しました。\n　お疲れさまでした。解散です」\n声が、少しだけ震えた。\n宮田さんの手が、上がる。",
+            "illust": "tale_aoi_row",
+            "next": "手を見る"
+          },
+          {
+            "text": "その手は、ポケットへ入った。\n短い鉛筆を、出している。\n日程表を差し出すと、最後の行に\nゆっくりと、丸をつけた。",
+            "illust": "tale_aoi_row"
+          },
+          {
+            "text": "宮田さんは、深く頭を下げた。\n「おかげで、無事に帰れます」\nあの日と、同じ声だった。",
+            "illust": "tale_aoi_bow"
+          },
+          {
+            "text": "四人は、山に背を向けた。\n列は、もう作らない。\nばらばらに、街へ下りていく。\n誰の足跡も、踏んでいなかった。"
+          }
+        ],
+        "text": "道に、荷物が一つ残っていた。\n山で使う、発煙筒が三本ある。\n五人目のために、\n置いていったのだと思った。",
+        "choices": [
+          {
+            "id": "pick",
+            "label": "発煙筒を拾う",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_flare",
+                  "qty": 3
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "lost": {
+        "text": "四つの背中が、登っていく。\n声は、雨の奥へ消えた。\n道に、荷物が一つ残っている。\n中に、発煙筒が一本あった。",
+        "choices": [
+          {
+            "id": "pick",
+            "label": "発煙筒を拾う",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_flare",
+                  "qty": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "left": {
+        "text": "道に、荷物が一つ残っている。\n中に、発煙筒が一本あった。\n番号の声が、山の上から\nいつまでも、聞こえていた。",
+        "choices": [
+          {
+            "id": "pick",
+            "label": "発煙筒を拾う",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_flare",
+                  "qty": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_miho_1",
+    "title": "同じ紙",
+    "area": "residential",
+    "kind": "random",
+    "tale": {
+      "who": "miho",
+      "step": 1
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 3
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "仕事の帰りに、いつも降りた停留所だ。\n自分のアパートは、その先にある。\n娘の冬の上着を、一枚だけ\n取りに寄りたかった。"
+          },
+          {
+            "text": "二階の、自分の部屋の前で\n足が止まった。\nドアの郵便受けに、白い紙が\nぎっしりと詰めこまれている。",
+            "illust": "tale_miho_slot",
+            "next": "一枚、抜き取る"
+          },
+          {
+            "text": "レジの紙に、鉛筆で書いてある。\n『メンチカツ　二つ　半額』\n次の紙も、その次の紙も、\n全部、同じことが書いてあった。",
+            "illust": "tale_miho_slot"
+          },
+          {
+            "text": "（閉店前の、半額のメンチカツ。\n　仕事の帰りに、二つ買ってた。\n　娘を預けてからは、一つなのに）",
+            "if": [
+              {
+                "type": "character",
+                "id": "miho"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_miho_slot"
+          },
+          {
+            "text": "十一年、となりで見た字だった。\n三番レジの、トシ子さんだ。\n感染した今も、ここまで来て\n紙を入れていくらしい。",
+            "illust": "tale_miho_slot"
+          },
+          {
+            "text": "紙の端に、血の指の跡がある。\nいちばん上の一枚だけ、\nまだ、ぬれていた。",
+            "illust": "tale_miho_slot",
+            "next": "階段を見る"
+          },
+          {
+            "text": "手すりに、同じ指の跡があった。\n一段に、一つずつついている。\nひざの悪いトシ子さんは、いつも\n手すりにつかまって上る。",
+            "illust": "tale_miho_rail"
+          }
+        ],
+        "text": "跡は、上ってきた分しかない。\n下りた跡は、どこにもなかった。\n三階へ続く階段の上で、\nみしり、と音がした。",
+        "illust": "tale_miho_rail",
+        "choices": [
+          {
+            "id": "take",
+            "label": "紙を持って出る",
+            "kind": "auto",
+            "success": {
+              "text": "足音を立てずに、外へ出た。\n紙の裏に、もう一行ある。\n『日曜　駅の改札』\n二階で、郵便受けがかたんと鳴った。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 1
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "紙を戻して出る",
+            "kind": "auto",
+            "success": {
+              "text": "紙を戻して、外へ出た。\n二階で、郵便受けが鳴る。\nかたん。かたん。\nまた、何枚も入れているのだ。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_miho_2",
+    "title": "二つ目",
+    "area": "station",
+    "kind": "random",
+    "tale": {
+      "who": "miho",
+      "step": 2
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "station",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "駅の改札に、人が立っていた。\nエプロンの、丸い背中だ。\nホームから下りてくる階段を、\nじっと見上げている。",
+            "illust": "tale_miho_bag"
+          },
+          {
+            "text": "トシ子さんだった。\n感染した、赤い目をしている。\n胸の前に、店の紙袋を\n大事そうに抱えていた。",
+            "illust": "tale_miho_bag"
+          },
+          {
+            "text": "片手を、袋の底に当てている。\n温かい物を持つ時の、持ち方だ。\nけれど、袋はつぶれている。\n中には、何も入っていない。",
+            "illust": "tale_miho_bag"
+          },
+          {
+            "text": "「…オ帰リィ……ナサイィィ……」\n階段の上で、何かが動いた。\nトシ子さんの顔が、明るくなる。",
+            "illust": "tale_miho_bag",
+            "next": "階段を見上げる"
+          },
+          {
+            "text": "転がってきたのは、空き缶だった。\nトシ子さんは、缶に頭を下げる。\nそれからまた、階段を見上げた。\n何度も、そうしていたらしい。",
+            "illust": "tale_miho_bag"
+          },
+          {
+            "text": "この秋、娘はここから電車に乗った。\n帰ってくるのも、ここだと\n思っているのだろう。\n二つ目のメンチカツは、娘の分だ。",
+            "illust": "tale_miho_bag"
+          }
+        ],
+        "text": "だが、電車はもう来ない。\n娘はまだ、峠の向こうにいる。\nトシ子さんだけが、それを知らずに\nここで、待ちつづけている。",
+        "illust": "tale_miho_bag",
+        "choices": [
+          {
+            "id": "tell",
+            "label": "「これから、迎えに行くの」",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "うしろから、声をかけた。\n「これから、迎えに行くの」\n赤い目が、ゆっくりまばたく。\n「……じゃあ、取っておくね」",
+              "effects": [],
+              "illust": "tale_miho_bag",
+              "next": "home"
+            },
+            "failure": {
+              "text": "声が、かすれて届かない。\n赤い目が、すぐ前に来ていた。\n熱い手が、手首をにぎる。\n「…二ツゥ……デスネェェ……」",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_miho_bag",
+              "next": "run"
+            }
+          },
+          {
+            "id": "hide",
+            "label": "柱のかげで待つ",
+            "kind": "auto",
+            "success": {
+              "text": "しばらくすると、トシ子さんは\n空の紙袋に、話しかけた。\n「…取ットクゥ……カラネェ……」\n店のほうへ、歩いていく。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ],
+              "illust": "tale_miho_bag"
+            }
+          }
+        ]
+      },
+      "home": {
+        "text": "トシ子さんは、空の紙袋を\nエプロンで、そっとくるんだ。\n駅の階段を、一段ずつ下りて、\n店のほうへ帰っていく。",
+        "choices": [
+          {
+            "id": "go",
+            "label": "背中を見送る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "run": {
+        "text": "手を放すと、急に走りだした。\nひざの悪かった人が、\n階段を、三段とばしで下りていく。\nその先に、中央スーパーがある。",
+        "choices": [
+          {
+            "id": "go",
+            "label": "背中を見送る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_miho_3",
+    "title": "次のお客さま",
+    "area": "shopping",
+    "kind": "random",
+    "tale": {
+      "who": "miho",
+      "step": 3
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "shopping",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "中央スーパーは、静かだった。\n客は、大勢いるのに。\n「…ピッ……ピッ……ピッ……」\nトシ子さんの、口まねだけがする。"
+          },
+          {
+            "text": "レジは、五つある。\n感染した客は、一人残らず、\n三番レジに並んでいた。\nみんな、空のかごを提げている。",
+            "illust": "tale_miho_queue"
+          },
+          {
+            "text": "列の横で、かごがつぶれていた。\n割りこんだ人が、いたのだろう。\n並んでさえいれば、\n同じ客だと思われるらしい。",
+            "illust": "tale_miho_queue",
+            "next": "列に並ぶ"
+          },
+          {
+            "text": "「割りこむんじゃないよ」\n千鶴さんが、包丁をかごに入れて\nとなりに並んだ。\nかごが、小さくふるえている。",
+            "if": [
+              {
+                "type": "companionWith",
+                "id": "chizuru",
+                "value": true
+              }
+            ],
+            "illust": "tale_miho_queue"
+          },
+          {
+            "text": "いちばんうしろに、並んだ。\n前の人の背中から、熱が来る。\n「…ピッ……」\n列が、一歩だけ進んだ。",
+            "illust": "tale_miho_queue"
+          },
+          {
+            "text": "うしろに、誰かが並んだ。\n首すじに、熱い息がかかる。\n「…マダァ……デスカァァ……」",
+            "illust": "tale_miho_queue",
+            "next": "前だけを見る"
+          },
+          {
+            "text": "一歩。もう一歩。\n前には、あと一人しかいない。\nその人が、空のかごを台に置く。\n指の割れた手が、のびてきた。",
+            "illust": "tale_miho_queue"
+          },
+          {
+            "text": "ないはずの品物を、一つずつ\n手に取って、口で音を鳴らす。\n最後に、深く頭を下げた。\n前の人が、いなくなる。",
+            "illust": "tale_miho_queue",
+            "next": "前に出る"
+          }
+        ],
+        "text": "「…次ノォ……オ客サマァァ……」\n赤い目が、こちらを見た。\nうしろの列が、一歩つまる。\nポケットで、あの紙が鳴った。",
+        "illust": "tale_miho_counter",
+        "choices": [
+          {
+            "id": "ask",
+            "label": "「取り置きを、取りに来ました」",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 14,
+              "bonus": {
+                "value": 2,
+                "label": "紙を持っている"
+              }
+            },
+            "alone": true,
+            "success": {
+              "text": "『メンチカツ　二つ』の紙を、\n台の上に、そっと置いた。\n「取り置きを、取りに来ました」\n口まねが、ぴたりとやんだ。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ],
+              "illust": "tale_miho_counter",
+              "next": "box"
+            },
+            "failure": {
+              "text": "紙を出す手が、ふるえた。\n台から落ちた紙を、うしろの人が\n踏んで、前へ出てくる。\n「…早クゥ……シテェェ……」",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_miho_counter",
+              "next": "pushed"
+            }
+          },
+          {
+            "id": "reach",
+            "label": "レジの下へ手をのばす",
+            "kind": "auto",
+            "success": {
+              "text": "台の下に、手を入れた。\nかたい箱に、指がふれる。\nその上に、熱い手が重なった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "tale_miho_counter",
+              "next": "reach"
+            }
+          }
+        ]
+      },
+      "box": {
+        "pages": [
+          {
+            "text": "トシ子さんが、台の下から\n菓子の箱を、一つ出した。\n客の忘れた物を、いつもここに\nしまっておく人だった。",
+            "illust": "tale_miho_counter",
+            "next": "箱を開ける"
+          },
+          {
+            "text": "総菜売り場の、予約票があった。\n『日曜　夕方　メンチカツ　二つ』\nそのとなりに、丸の印がある。\n『代金ずみ　トシ子』",
+            "illust": "tale_miho_box"
+          },
+          {
+            "text": "店を辞めてからは、客として\n一つだけ、買いに行っていた。\nトシ子さんは、何も聞かずに\nその一つを、打ってくれた。",
+            "illust": "tale_miho_box"
+          },
+          {
+            "text": "「……みっちゃん、もうすぐだね」\n赤い目が、細くなった。\nレジの打ち方を教えてくれた、\nあの時と同じ顔をしている。",
+            "illust": "tale_miho_counter"
+          },
+          {
+            "text": "箱は、まだ重かった。\n予約票の下に、タオルがある。\n黒い拳銃が、くるんであった。\n紙が一枚、はさんである。",
+            "illust": "tale_miho_box",
+            "next": "紙を読む"
+          },
+          {
+            "text": "『熱が出ました。持っていると、\n　誰かを撃ってしまいそうです。\n　下がるまで、預かって下さい。\n　　　　　　　　　　　駐在』",
+            "illust": "tale_miho_box"
+          }
+        ],
+        "text": "夕方に、よく弁当を買う人だった。\nまだ、取りに来ていない。\nトシ子さんは、うしろの客の\n空のかごに、手をのばした。",
+        "illust": "tale_miho_box",
+        "choices": [
+          {
+            "id": "go",
+            "label": "箱を抱いて、店を出る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_pistol",
+                  "qty": 1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_bullet",
+                  "qty": 5
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "pushed": {
+        "pages": [
+          {
+            "text": "トシ子さんが、菓子の箱を\n胸に、強く押しつけてきた。\n列の外へ、押し出される。\nもう、こちらを見ていない。",
+            "illust": "tale_miho_counter",
+            "next": "箱を開ける"
+          },
+          {
+            "text": "『日曜　夕方　メンチカツ　二つ』\n『代金ずみ　トシ子』\n娘と二人分の、予約票だった。\n帰る日を、待っていてくれたのだ。",
+            "illust": "tale_miho_box"
+          }
+        ],
+        "text": "その下に、拳銃があった。\n『熱が下がるまで、預かって下さい\n　　　　　　　　　　　駐在』\n弾は、二発しか入っていない。",
+        "illust": "tale_miho_box",
+        "choices": [
+          {
+            "id": "go",
+            "label": "箱を抱いて、店を出る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_pistol",
+                  "qty": 1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_bullet",
+                  "qty": 2
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "reach": {
+        "pages": [
+          {
+            "text": "トシ子さんの顔が、目の前にあった。\n手は、つかんでこない。\n箱に貼った札を、はがしただけだ。\n『みっちゃんの分』と書いてある。",
+            "illust": "tale_miho_counter",
+            "next": "箱を開ける"
+          },
+          {
+            "text": "『日曜　夕方　メンチカツ　二つ』\n『代金ずみ　トシ子』\n娘と二人分の、予約票だった。\n帰る日を、待っていてくれたのだ。",
+            "illust": "tale_miho_box"
+          },
+          {
+            "text": "その下に、拳銃があった。\n『熱が下がるまで、預かって下さい\n　　　　　　　　　　　駐在』\n弾は、二発しか入っていない。",
+            "illust": "tale_miho_box"
+          }
+        ],
+        "text": "「…アリガトォ……ゴザイマシタァ」\n声に送られて、店の外へ出た。\n礼を言うのは、こちらのほうだと\n角を曲がってから、気がついた。",
+        "choices": [
+          {
+            "id": "go",
+            "label": "箱を抱えなおす",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_pistol",
+                  "qty": 1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_bullet",
+                  "qty": 2
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_nanami_1",
+    "title": "見回りの表",
+    "area": "hospital",
+    "kind": "random",
+    "tale": {
+      "who": "nanami",
+      "step": 1
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 3
+    },
+    "conditions": [],
+    "sceneId": "ward",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "病院の裏口から、二階へ上がった。\nあの夕方、背を向けて逃げた。\n残してきた患者さんが、\nどうしているか、気になっていた。"
+          },
+          {
+            "text": "鞄には、仕事の手帳がある。\n眠れない人の名前を、書いてきた。\nうしろのポケットに、小さな鍵が\n一つ、はさんである。"
+          },
+          {
+            "text": "猟師の岩崎さんの、鍵だった。\n「家の鉄砲が、気になって眠れん」\n毎晩、預かった鍵を見せると、\n安心して、目を閉じてくれた。"
+          },
+          {
+            "text": "病室のベッドは、全部空だった。\n布団は、きちんとたたんである。\n廊下の壁に、見回りの表が\n下がっていた。",
+            "next": "表を見る"
+          },
+          {
+            "text": "回った看護婦が、名前を書く表だ。\nあの夕方から、今まで、\nどの欄にも『白石』とあった。\n自分の、名前だった。",
+            "illust": "tale_nanami_sheet"
+          },
+          {
+            "text": "一度も、来ていないのに。\n大きくて、ゆっくりした字だ。\n『異常なし　白石』\n『異常なし　白石』",
+            "illust": "tale_nanami_sheet"
+          },
+          {
+            "text": "いちばん下の欄は、『白』だけで\n途中になっている。\nひもで下げた鉛筆が、\nまだ、ゆれていた。",
+            "illust": "tale_nanami_sheet",
+            "next": "うしろを見る"
+          }
+        ],
+        "text": "廊下には、誰もいない。\n床に、新しい傷がついている。\n何かを引きずった跡が、\n階段の下まで、続いていた。",
+        "choices": [
+          {
+            "id": "take",
+            "label": "表を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "表を外すと、裏にも字がある。\n『みんな、家へ帰った。\n　家まで、見て回る』\n一軒目は、商店街の住所だった。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 1
+                }
+              ],
+              "illust": "tale_nanami_sheet"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "表に触らず離れる",
+            "kind": "auto",
+            "success": {
+              "text": "表には触らず、裏口へ戻った。\n階段を下りる途中で、\n上の廊下から、音がした。\n鉛筆が、壁に当たる音だった。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_nanami_2",
+    "title": "椅子の音",
+    "area": "shopping",
+    "kind": "random",
+    "tale": {
+      "who": "nanami",
+      "step": 2
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "shopping",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "ずっ。ずっ。\nアーケードに、音が響いている。\n何かを、引きずる音だった。\n少し進んでは、止まる。"
+          },
+          {
+            "text": "止まると、しばらく静かになる。\nそれからまた、ずっ、と動く。\n店の前で、一軒ずつ\n止まっているらしい。",
+            "next": "角からのぞく"
+          },
+          {
+            "text": "寝巻きの、木村さんだった。\n感染した、赤い目をしている。\n病室にあった丸い椅子を、\n片手で、引きずっていた。",
+            "illust": "tale_nanami_drag"
+          },
+          {
+            "text": "店の前に、そっと椅子を置く。\n二階の窓を見上げて、\n外れたほうの腕を、体ごと揺する。\n手を、振っているつもりなのだ。",
+            "illust": "tale_nanami_drag"
+          },
+          {
+            "text": "「…マタァ……今夜ネェェ……」\n病室を出る時に、いつも\n自分が、言っていた言葉だった。",
+            "illust": "tale_nanami_drag",
+            "next": "二階を見る"
+          },
+          {
+            "text": "窓の奥で、手が揺れていた。\nとなりの窓でも、その先でも、\n赤い目の人が、手を振り返す。\nみんな、二階の患者さんだった。",
+            "illust": "tale_nanami_windows"
+          },
+          {
+            "text": "（顔も、分からない熱なのに。\n　みんな、自分の家には\n　ちゃんと、帰れたんだ）",
+            "if": [
+              {
+                "type": "character",
+                "id": "nanami"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_nanami_windows"
+          },
+          {
+            "text": "木村さんは、つま先で歩きだした。\n寝ている人を、起こさない歩き方だ。\n夜勤の自分を、まねている。\nだから、襲ってこないのだろう。",
+            "illust": "tale_nanami_drag"
+          }
+        ],
+        "text": "椅子のことだけが、分からない。\n見回りに、椅子は使わない。\n座る所に、紙が貼ってあった。",
+        "illust": "tale_nanami_drag",
+        "choices": [
+          {
+            "id": "read",
+            "label": "近づいて、紙を読む",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "木村さんが、手を振る間に、\nうしろから、椅子をのぞいた。\n『白石さんの席』\n表と、同じ字だった。",
+              "effects": [
+                {
+                  "type": "flag",
+                  "key": "tale_nanami_seat",
+                  "value": true
+                }
+              ],
+              "illust": "tale_nanami_drag",
+              "next": "last"
+            },
+            "failure": {
+              "text": "足もとで、空き瓶が転がった。\n熱い手が、肩をつかんでくる。\n下へ、下へと、強く押されて、\n地面に、ひざをついた。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_nanami_drag",
+              "next": "pushed"
+            }
+          },
+          {
+            "id": "hide",
+            "label": "柱のかげで見送る",
+            "kind": "auto",
+            "success": {
+              "text": "椅子の音が、すぐ前を通った。\n「…残リィ……一人ィィ……」\n北町のほうへ、曲がっていく。\n岩崎さんの家が、ある所だ。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ],
+              "illust": "tale_nanami_drag"
+            }
+          }
+        ]
+      },
+      "last": {
+        "text": "木村さんが、椅子をつかみなおす。\n「…残リィ……一人ィィ……」\n音は、北町のほうへ曲がった。\n岩崎さんの家が、ある所だ。",
+        "illust": "tale_nanami_drag",
+        "choices": [
+          {
+            "id": "go",
+            "label": "背中を見送る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "pushed": {
+        "text": "そこで、手が離れた。\n「…残リィ……一人ィィ……」\n椅子の音が、北町へ曲がっていく。\n岩崎さんの家が、ある所だ。",
+        "illust": "tale_nanami_drag",
+        "choices": [
+          {
+            "id": "go",
+            "label": "背中を見送る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_nanami_3",
+    "title": "最後の一軒",
+    "area": "residential",
+    "kind": "random",
+    "tale": {
+      "who": "nanami",
+      "step": 3
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "北町のはずれの、岩崎さんの家だ。\n玄関は、開いたままだった。\nがちゃ、がちゃ、と奥の部屋で\n鉄の戸を、引く音がする。"
+          },
+          {
+            "text": "鉄砲をしまう、鉄の棚の音だ。\n開けて、鉄砲を出す気だろうか。\n鍵は、手帳のポケットにある。",
+            "next": "奥の部屋へ行く"
+          },
+          {
+            "text": "赤い目の岩崎さんが、いた。\n棚の取っ手を引いて、耳を当てる。\nそれからまた、がちゃ、と引く。\n爪は、もう残っていなかった。",
+            "illust": "tale_nanami_locker"
+          },
+          {
+            "text": "「…鍵ィ……カカッテルカァ……」\n開けたいのでは、なかった。\n閉まっているかどうかを、\nずっと、確かめていたのだ。",
+            "illust": "tale_nanami_locker",
+            "next": "鍵を見せる"
+          },
+          {
+            "text": "「かかってますよ。鍵は、ここです」\n病室の夜と、同じように言った。\n「……そうか。なら、いいんだ」\n岩崎さんは、壁にもたれて座った。",
+            "illust": "tale_nanami_locker"
+          },
+          {
+            "text": "ずっ。\nすぐうしろで、音がした。",
+            "illust": "tale_nanami_locker",
+            "next": "振り返る"
+          },
+          {
+            "text": "木村さんが、部屋の中にいた。\n二人の間に、丸い椅子を置く。\n座る所を、手のひらで\nていねいに、二度ふいた。",
+            "illust": "tale_nanami_seat"
+          },
+          {
+            "text": "「…ドウゾォ……座ッテェェ……」\n熱い息が、顔にかかる。\n座れば、木村さんの口が\n首の、すぐ上に来てしまう。",
+            "illust": "tale_nanami_seat"
+          }
+        ],
+        "text": "外れた肩が、黒くはれていた。\n傷を見たとたん、\n手の震えが、ぴたりと止まる。",
+        "illust": "tale_nanami_seat",
+        "choices": [
+          {
+            "id": "sit",
+            "label": "座って、腕を診る",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 14,
+              "bonus": {
+                "value": 2,
+                "label": "椅子の紙を読んだ",
+                "if": [
+                  {
+                    "type": "flag",
+                    "key": "tale_nanami_seat",
+                    "value": true
+                  }
+                ]
+              }
+            },
+            "alone": true,
+            "success": {
+              "text": "椅子に座って、手をとった。\n夜勤の時と、同じ高さだ。\n首の上の息が、\n少しずつ、静かになっていく。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ],
+              "illust": "tale_nanami_seat",
+              "next": "treat"
+            },
+            "failure": {
+              "text": "座ろうとして、ひざが震えた。\n椅子が倒れて、大きな音がする。\n木村さんは、椅子を起こすと、\nまた、手のひらでふきはじめた。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_nanami_seat",
+              "next": "fell"
+            }
+          },
+          {
+            "id": "pass",
+            "label": "座らずに、棚へ行く",
+            "kind": "auto",
+            "success": {
+              "text": "椅子の横を、通りすぎた。\n棚に、鍵を差しこむ。\n木村さんは、誰もいない椅子に\n顔を寄せて、うなずいていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "tale_nanami_seat",
+              "next": "pass"
+            }
+          }
+        ]
+      },
+      "treat": {
+        "pages": [
+          {
+            "text": "外れた腕を、布でつった。\nもう、振らなくてもいい。\n手首に、指を当てる。\n脈は速い。でも、数えられた。",
+            "illust": "tale_nanami_seat"
+          },
+          {
+            "text": "寝巻きの胸から、紙が落ちた。\n看護婦を呼ぶ時に、木村さんが\n書いていたメモだった。",
+            "illust": "tale_nanami_seat",
+            "next": "メモを読む"
+          },
+          {
+            "text": "『眠れないと言うと、あの子が来る。\n　話を聞く間は、座っていられる。\n　朝まで、立ちどおしの子だ。\n　今夜も、呼んでやろう』",
+            "illust": "tale_nanami_seat"
+          },
+          {
+            "text": "毎晩、様子を見に行っていた。\nそのつもりだった。\nこの椅子で休ませてもらったのは、\n自分のほうだった。",
+            "illust": "tale_nanami_seat"
+          },
+          {
+            "text": "木村さんが、布団に横になる。\n「……今日は、眠れそうです」\n病気になってから、初めてだった。\n赤い目が、ゆっくり閉じた。",
+            "illust": "tale_nanami_sleep"
+          },
+          {
+            "text": "手帳を開いて、名前をさがす。\n『木村さん　眠った』と書いた。\n岩崎さんが、鉄の棚を指さす。\n持っていけ、と言うように。",
+            "illust": "tale_nanami_sleep",
+            "next": "棚を開ける"
+          }
+        ],
+        "text": "猟銃が一丁と、弾が四発あった。\n戸の裏に、紙が貼ってある。\n『人には、ぜったいに向けるな』",
+        "illust": "tale_nanami_gun",
+        "choices": [
+          {
+            "id": "go",
+            "label": "猟銃を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "空の棚に、もう一度鍵をかけた。\n「かかってますよ」と声をかけると、\n岩崎さんは、うなずいた。\n寝息が一つ、聞こえていた。",
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_shotgun",
+                  "qty": 1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_shell",
+                  "qty": 4
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ],
+              "illust": "tale_nanami_sleep"
+            }
+          }
+        ]
+      },
+      "fell": {
+        "pages": [
+          {
+            "text": "かがんだ胸から、紙が落ちた。\n木村さんの書いた、メモだった。",
+            "illust": "tale_nanami_seat",
+            "next": "メモを読む"
+          },
+          {
+            "text": "『眠れないと言うと、あの子が来る。\n　話を聞く間は、座っていられる。\n　朝まで、立ちどおしの子だ。\n　今夜も、呼んでやろう』",
+            "illust": "tale_nanami_seat"
+          },
+          {
+            "text": "顔を上げると、もういなかった。\n椅子の音が、遠ざかっていく。\n座る人を、さがしながら、\n一軒目から、回り直すのだ。",
+            "illust": "tale_nanami_locker"
+          }
+        ],
+        "text": "鉄の棚に、鍵を差しこんだ。\n猟銃が一丁と、弾が二発ある。\n戸の裏に、紙が貼ってあった。\n『人には、ぜったいに向けるな』",
+        "illust": "tale_nanami_gun",
+        "choices": [
+          {
+            "id": "go",
+            "label": "猟銃を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "棚に、もう一度鍵をかけた。\n岩崎さんは、壁ぎわでうなずく。\nずっ、と遠くで音がした。",
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_shotgun",
+                  "qty": 1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_shell",
+                  "qty": 2
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ],
+              "illust": "tale_nanami_locker"
+            }
+          }
+        ]
+      },
+      "pass": {
+        "pages": [
+          {
+            "text": "話を、聞いているような顔だ。\n眠れないと、毎晩呼ばれた。\n椅子に座ると、木村さんはいつも\n「急がなくていいよ」と言った。",
+            "illust": "tale_nanami_seat"
+          },
+          {
+            "text": "足が痛い夜ほど、よく呼ばれた。\n休ませてくれていたのだと、\n今になって、気がついた。",
+            "illust": "tale_nanami_seat",
+            "next": "棚を開ける"
+          }
+        ],
+        "text": "猟銃が一丁と、弾が二発ある。\n戸の裏に、紙が貼ってあった。\n『人には、ぜったいに向けるな』",
+        "illust": "tale_nanami_gun",
+        "choices": [
+          {
+            "id": "go",
+            "label": "猟銃を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "玄関を出ても、椅子の音は\n追いかけてこなかった。\n「…マタァ……今夜ネェェ……」\nうしろで、声だけがした。",
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_shotgun",
+                  "qty": 1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_shell",
+                  "qty": 2
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_takuya_1",
+    "title": "外した部品",
+    "area": "residential",
+    "kind": "random",
+    "tale": {
+      "who": "takuya",
+      "step": 1
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 3
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "仕事場に、工具を取りに戻った。\n堀さんの車が、つぶれた扉に\n突っこんだままになっている。\n運転席には、誰もいない。",
+            "art": "workshop"
+          },
+          {
+            "text": "工具は、床に散らばっていた。\n拾って、数えてみる。\n一本も、なくなっていない。\nだが、作業台の皿が空だった。",
+            "next": "皿を見る"
+          },
+          {
+            "text": "外した部品を、入れておく皿だ。\n堀さんの車の、すり減ったブレーキが\nあの夕方まで、ここにあった。\nもう使えない、ただの鉄くずだ。",
+            "illust": "tale_takuya_dish"
+          },
+          {
+            "text": "皿のふちに、血の指の跡がある。\n跡は、扉からまっすぐ来ていた。\n工具には、触ってもいない。\n鉄くずだけを、取りに来たのだ。",
+            "illust": "tale_takuya_dish"
+          },
+          {
+            "text": "（あの夕方、四回も戻ってきた。\n　忘れ物かと、思ってた。\n　……これを、取りに来てたのか）",
+            "if": [
+              {
+                "type": "character",
+                "id": "takuya"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_takuya_dish"
+          },
+          {
+            "text": "キィィ、と外で音がした。\nすり減ったブレーキの、鳴く音だ。\n毎日聞いている。\n聞きまちがえるはずがない。",
+            "illust": "tale_takuya_dish",
+            "next": "外を見る"
+          },
+          {
+            "text": "通りに、車は一台もいない。\n塀の角に、長い傷がついていた。\n腰の高さの、新しい傷だ。\nその先の角にも、同じ傷がある。",
+            "art": "scene"
+          }
+        ],
+        "text": "キィィ。\n一つ先の角で、また鳴った。\n人が歩くのと、同じ速さで\n音が、遠ざかっていく。",
+        "choices": [
+          {
+            "id": "follow",
+            "label": "塀の傷をたどる",
+            "kind": "auto",
+            "success": {
+              "text": "どの角でも、同じほうへ曲がる。\n堀さんが、豆腐を配る道だった。\n毎朝、いちばん多く届けるのは、\n学校の、給食室のはずだ。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 1
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "今は離れる",
+            "kind": "auto",
+            "success": {
+              "text": "裏口から、静かに出た。\nキィィ、と遠くで鳴っている。\n少しすると、また近づいてくる。\nあの夕方と、同じだった。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_takuya_2",
+    "title": "角の音",
+    "area": "school",
+    "kind": "random",
+    "tale": {
+      "who": "takuya",
+      "step": 2
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "school",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "学校の塀にも、あの傷があった。\n校門の角まで、続いている。\nキィィ、とすぐ向こうで鳴った。\n角を曲がった所に、いるのだ。",
+            "next": "角からのぞく"
+          },
+          {
+            "text": "堀さんだった。\n感染した、赤い目をしている。\n折れた腕が、横にたれていた。\n前掛けは、泥で固まっている。",
+            "illust": "tale_takuya_wall"
+          },
+          {
+            "text": "もう片方の手に、鉄くずがある。\n塀に押しつけて、強く引いた。\nキィィ、と長く鳴る。\n指の皮は、とっくになかった。",
+            "illust": "tale_takuya_wall"
+          },
+          {
+            "text": "鳴らし終えると、帽子を取った。\n前掛けの泥を、軽くはらう。\nそれから、じっと前を見て、\n何かが開くのを、待っていた。",
+            "illust": "tale_takuya_wall"
+          },
+          {
+            "text": "そこにあるのは、ただの塀だ。\n開く戸は、どこにもない。\n「…チガウゥ……カァァ……」\n堀さんは、首をかしげた。",
+            "illust": "tale_takuya_wall"
+          },
+          {
+            "text": "（朝は、あの車の音で\n　豆腐屋が来たって、分かった。\n　鳴らないように、俺が直したんだ）",
+            "if": [
+              {
+                "type": "character",
+                "id": "takuya"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_takuya_wall"
+          }
+        ],
+        "text": "鳴らし方は、一回ごとに違う。\n本物の音を、さがしているのだ。\nその音を鳴らせば、\nどこかの戸が、開くらしい。",
+        "illust": "tale_takuya_wall",
+        "choices": [
+          {
+            "id": "listen",
+            "label": "音を聞き分ける",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "目を閉じて、思い出した。\nあの車は、右の前だけ減っていた。\n低く始まって、終わりだけ\n高くはね上がる。それが本物だ。",
+              "effects": [
+                {
+                  "type": "flag",
+                  "key": "tale_takuya_sound",
+                  "value": true
+                }
+              ],
+              "illust": "tale_takuya_wall",
+              "next": "heard"
+            },
+            "failure": {
+              "text": "近づきすぎて、砂利が鳴った。\n堀さんが、鉄くずを胸に隠す。\n「…明日デェ……イイヨォォ……」\n弟も、最後にそう言った。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_takuya_wall",
+              "next": "ran"
+            }
+          },
+          {
+            "id": "hide",
+            "label": "離れて見送る",
+            "kind": "auto",
+            "success": {
+              "text": "「…明日デェ……イイヨォォ……」\n弟も、最後にそう言った。\n声は、商店街のほうへ遠ざかる。\n堀さんの店が、ある所だ。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ],
+              "illust": "tale_takuya_wall"
+            }
+          }
+        ]
+      },
+      "heard": {
+        "text": "堀さんは、それを知らない。\n乗っている人には、外の音が\n違って聞こえるからだ。\n音は、商店街へ曲がっていった。",
+        "illust": "tale_takuya_wall",
+        "choices": [
+          {
+            "id": "go",
+            "label": "音を見送る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ran": {
+        "text": "堀さんは、急に走りだした。\n折れた腕が、うしろで揺れる。\n商店街のほうへ、消えていった。\n堀さんの店が、ある所だ。",
+        "choices": [
+          {
+            "id": "go",
+            "label": "音を見送る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_takuya_3",
+    "title": "合図",
+    "area": "shopping",
+    "kind": "random",
+    "tale": {
+      "who": "takuya",
+      "step": 3
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "shopping",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "堀さんの店の、裏口から入った。\n豆を煮た、甘い匂いがする。\n水をはった流しに、豆腐が\n二丁ずつ、沈めてあった。"
+          },
+          {
+            "text": "奥に、堀さんの奥さんがいた。\n感染した、赤い目をしている。\n長い棒を、両手ににぎって、\n下りたシャッターを見つめていた。",
+            "illust": "tale_takuya_wife"
+          },
+          {
+            "text": "柱に、古い紙が貼ってある。\n『キーッと鳴ったら、開けること。\n　お父さんは、手がふさがってる』\n見習いの人に、書いた物らしい。",
+            "illust": "tale_takuya_wife"
+          },
+          {
+            "text": "配達から帰った、合図だったのだ。\nあのブレーキの音が聞こえると、\n奥さんは毎朝、戸を開けていた。\n直した車は、もう鳴らない。",
+            "illust": "tale_takuya_wife"
+          },
+          {
+            "text": "キィィ、と店の前で鳴った。\n奥さんが、ぱっと顔を上げる。\n「…チガウゥ……コレジャナイィ…」\n棒が、ゆっくりと下がった。",
+            "illust": "tale_takuya_wife"
+          },
+          {
+            "text": "外の足音は、しばらく待って、\nまた、次の角へ歩いていく。\n戸一枚をはさんで、何度も\n同じことを、していたのだ。",
+            "illust": "tale_takuya_wife",
+            "next": "裏庭へ出る"
+          },
+          {
+            "text": "裏庭に、古い軽トラックがあった。\n窓に、紙がはさんである。\n『次は、こっちも頼みます。\n　急がないから、明日でいい。堀』",
+            "illust": "tale_takuya_truck"
+          },
+          {
+            "text": "鍵はあるが、エンジンは死んでいた。\nだが、店の前までは下り坂だ。\n車輪を見ると、右の前だけが\nあの車と、同じ減り方だった。",
+            "illust": "tale_takuya_truck"
+          }
+        ],
+        "text": "坂を下りて踏めば、あの音が出る。\n弟の車が、鳴らしていた音だ。\nこの街で、いちばん\n聞きたくない音だった。",
+        "illust": "tale_takuya_truck",
+        "choices": [
+          {
+            "id": "brake",
+            "label": "ブレーキを鳴らす",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 14,
+              "bonus": {
+                "value": 2,
+                "label": "音を聞き分けた",
+                "if": [
+                  {
+                    "type": "flag",
+                    "key": "tale_takuya_sound",
+                    "value": true
+                  }
+                ]
+              }
+            },
+            "alone": true,
+            "success": {
+              "text": "坂の終わりで、ゆっくり踏んだ。\n低く鳴らして、終わりだけ高く。\nキィィィッ。\n通りじゅうの足音が、止まった。",
+              "effects": [],
+              "next": "home"
+            },
+            "failure": {
+              "text": "足が震えて、強く踏みすぎた。\nがくんと揺れて、車が止まる。\n音は、短くつぶれてしまった。\n「…チガウゥゥ……」",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "next": "close"
+            }
+          },
+          {
+            "id": "pass",
+            "label": "中からシャッターを開ける",
+            "kind": "auto",
+            "success": {
+              "text": "奥さんの横から、手で押し上げた。\nすぐ外に、堀さんが立っている。\n二人は、顔を見合わせた。\n「…チガウゥ……」と、声が重なる。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "tale_takuya_wife",
+              "next": "shut"
+            }
+          }
+        ]
+      },
+      "home": {
+        "pages": [
+          {
+            "text": "がらがらと、シャッターが開いた。\n奥さんが、棒を持って立っている。\nその前へ、堀さんが歩いてきた。\n手から、鉄くずが落ちる。",
+            "illust": "tale_takuya_open"
+          },
+          {
+            "text": "「……遅かったじゃない」\n「……悪い。道が、混んでてさ」\n二人の目は、まだ赤い。\n声だけが、毎朝のままだった。",
+            "illust": "tale_takuya_open"
+          },
+          {
+            "text": "堀さんが、軽トラックを見た。\n「…明日デェ……イイヨォォ……」\n「今日、直す」と答えた。\n弟には、言えなかった言葉だ。",
+            "illust": "tale_takuya_open"
+          },
+          {
+            "text": "堀さんは、まばたきを一つした。\n「……じゃあ、頼むよ」\n二人が、店の中へ入っていく。\nシャッターが、内側から閉まった。",
+            "illust": "tale_takuya_open"
+          },
+          {
+            "text": "仕事場の新品と、取り替えた。\n三度、坂を下って確かめる。\nもう、どこも鳴らない。\n二人とも、もう家の中にいる。"
+          }
+        ],
+        "text": "軽トラックの鍵を、預かった。\n走らせるには、部品が五つ要る。\nガレージの車と、同じ物だ。\nそろえば、どちらか一台が直せる。",
+        "choices": [
+          {
+            "id": "take",
+            "label": "軽トラックを預かる",
+            "kind": "auto",
+            "success": {
+              "text": "ガレージまで、押していった。\n荷台に、豆腐が二丁のっている。\nいつ、置いてくれたのだろう。\nまだ、水がしたたっていた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "fuel",
+                  "qty": 2
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ],
+              "illust": "tale_takuya_tofu"
+            }
+          }
+        ]
+      },
+      "close": {
+        "pages": [
+          {
+            "text": "店の前で、堀さんは帽子を取り、\n開かない戸を、待っている。\nしばらくして、また歩きだした。\nその背中に、声をかけた。"
+          },
+          {
+            "text": "「今日、直す」\n弟には、言えなかった言葉だ。\n堀さんは、足を止めた。\n前を向いたまま、頭を下げた。"
+          }
+        ],
+        "text": "軽トラックの鍵を、預かった。\n走らせるには、部品が五つ要る。\nガレージの車と、同じ物だ。\nそろえば、どちらか一台が直せる。",
+        "choices": [
+          {
+            "id": "take",
+            "label": "軽トラックを預かる",
+            "kind": "auto",
+            "success": {
+              "text": "ガレージまで、押していった。\nキィィ、とうしろで鳴っている。\nどの角を曲がっても、\nまだ、聞こえていた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "fuel",
+                  "qty": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "shut": {
+        "pages": [
+          {
+            "text": "奥さんが、棒で戸を引き下ろした。\nあの音が、しなかったからだ。\n顔では、もう分からない。\n音だけを、覚えていたのだ。",
+            "illust": "tale_takuya_wife"
+          }
+        ],
+        "text": "裏庭で、軽トラックの鍵を抜いた。\n走らせるには、部品が五つ要る。\nガレージの車と、同じ物だ。\nそろえば、どちらか一台が直せる。",
+        "illust": "tale_takuya_truck",
+        "choices": [
+          {
+            "id": "take",
+            "label": "軽トラックを預かる",
+            "kind": "auto",
+            "success": {
+              "text": "軽トラックを押して、路地を出た。\nうしろの角で、キィィと鳴る。\n店の中で、奥さんはまだ\n棒を、にぎっているのだろう。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "fuel",
+                  "qty": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ],
+              "illust": "tale_takuya_truck"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_toko_1",
+    "title": "鳴らない電話",
+    "area": "station",
+    "kind": "random",
+    "tale": {
+      "who": "toko",
+      "step": 1
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 3
+    },
+    "conditions": [],
+    "sceneId": "building",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "灰見日報は、駅前のビルにある。\nあの夕方、飛び出したきりだった。\n編集局の明かりは、消えている。\n奥で、誰かが話していた。"
+          },
+          {
+            "text": "デスクだった。赤い目をしている。\n感染して、まだ席にいたのだ。\n「…ハイィ……灰見日報デスゥ……」\n電話の線は、抜けて床にあった。",
+            "illust": "tale_toko_desk"
+          },
+          {
+            "text": "話しながら、紙に書きとめている。\n「…声ヲォ……聞カセテクダサイィ」\n「…三枝ガァ……折リ返シマスゥ…」\n自分の、名前だった。",
+            "illust": "tale_toko_desk"
+          },
+          {
+            "text": "受話器を置くと、すぐにまた取る。\n書いた紙は、下の引き出しへ。\n電話に出ているあいだは、\n席を立たない人だった。",
+            "illust": "tale_toko_desk",
+            "next": "引き出しを見る"
+          },
+          {
+            "text": "引き出しに、伝言の束があった。\n一枚ずつ、名前と住所がある。\n『主人が、同じことしか言わない』\n『母が、夜中に歩く』",
+            "illust": "tale_toko_slips"
+          },
+          {
+            "text": "どれも、日付は二週間前だ。\n記事が載った日の、夜だった。\n『折り返し　三枝』と書いてある。\n一枚も、渡されていない。",
+            "illust": "tale_toko_slips"
+          },
+          {
+            "text": "（電話は、一本じゃなかった。\n　三十一枚ある。三十一軒が、\n　私の電話を待ってたんだ）",
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_toko_slips"
+          }
+        ],
+        "text": "デスクの手が、こちらへのびる。\n新しい紙を、しまうつもりらしい。\n束を抜くなら、いまだった。",
+        "illust": "tale_toko_slips",
+        "choices": [
+          {
+            "id": "take",
+            "label": "束を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "いちばん上は、北町の家だった。\nうしろで、また声がする。\n「…三枝ハァ……外出中デスゥゥ…」",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 1
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "触らずに離れる",
+            "kind": "auto",
+            "success": {
+              "text": "階段を下りても、聞こえていた。\n「…必ズゥ……折リ返シマスゥ…」\n鳴っていない電話に、何度も\n約束をしている。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_toko_2",
+    "title": "受話器",
+    "area": "residential",
+    "kind": "random",
+    "tale": {
+      "who": "toko",
+      "step": 2
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "livingroom",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "束の、いちばん上の家に着いた。\n玄関に、かばんが四つある。\n車の鍵も、上にのせてあった。\nいつでも、逃げられるように。",
+            "art": "residential"
+          },
+          {
+            "text": "それなのに、誰も逃げていない。\n居間から、男の声が聞こえた。\n「…鍵ィ……カケタカァァ……」\n同じことを、何度も聞いている。",
+            "art": "scene",
+            "next": "居間をのぞく"
+          },
+          {
+            "text": "電話の前に、女の人がいた。\n感染した、赤い目をしている。\n腕をいっぱいにのばして、受話器を\nとなりの男の口に、当てていた。",
+            "illust": "tale_toko_call"
+          },
+          {
+            "text": "男の目も、赤かった。\n「…鍵ィ……カケタカァァ……」\n女の人が、受話器を揺する。\nもっと話せ、というように。",
+            "illust": "tale_toko_call"
+          },
+          {
+            "text": "電話の横に、紙が貼ってある。\n『三枝さんから電話が来たら、\n　主人の声を聞かせること。\n　それまで、家を空けないこと』",
+            "illust": "tale_toko_call"
+          },
+          {
+            "text": "（逃げられなかったんじゃない。\n　私の電話を、待ってたんだ）",
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_toko_call"
+          },
+          {
+            "text": "あの夕方の電話も、そうだった。\n受話器が上がって、誰も話さず、\n奥で、男の声だけがした。\n聞かせようと、していたのだ。",
+            "illust": "tale_toko_call"
+          }
+        ],
+        "text": "女の人の腕は、震えていた。\n何日も、下ろしていないらしい。\nその受話器を、受け取れば、\n下ろせるかもしれない。",
+        "illust": "tale_toko_call",
+        "choices": [
+          {
+            "id": "take",
+            "label": "受話器を受け取る",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "受話器を、自分の耳に当てた。\n「三枝です。よく、聞こえます」\n女の人が、長い息をつく。\n「……ああ。やっと、つながった」",
+              "effects": [
+                {
+                  "type": "flag",
+                  "key": "tale_toko_call",
+                  "value": true
+                }
+              ],
+              "illust": "tale_toko_call",
+              "next": "calm"
+            },
+            "failure": {
+              "text": "指が触れて、受話器が落ちた。\n「…切レタァ……切レチャッタァ…」\n二人の声が、重なって大きくなる。\n走って、玄関から外へ出た。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_toko_call",
+              "next": "sheet"
+            }
+          },
+          {
+            "id": "hear",
+            "label": "戸口で、声を聞いていく",
+            "kind": "auto",
+            "success": {
+              "text": "男の言葉を、手帳に書いた。\n『鍵、かけたか』。それだけだ。\nこれで、一軒。\n受話器は、上がったままだった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "tale_toko_call",
+              "next": "sheet"
+            }
+          }
+        ]
+      },
+      "calm": {
+        "pages": [
+          {
+            "text": "男の言葉を、手帳に書いた。\n『鍵、かけたか』。それだけだ。\n女の人が、すっと立ち上がる。\n「……はいはい。かけたわよ」",
+            "illust": "tale_toko_call"
+          },
+          {
+            "text": "男は、もう何も言わなかった。\n手帳をしまって、外へ出る。\nうしろで、かちり、と音がした。\n女の人が、鍵をかけたのだ。",
+            "illust": "tale_toko_call"
+          },
+          {
+            "text": "塀のかげで、束をめくった。\n最後の一枚にだけ、鉛筆の丸が\n三重に付いている。\nよく知っている、番号だった。",
+            "illust": "tale_toko_circle",
+            "art": "residential"
+          },
+          {
+            "text": "『三枝　川向こうの家。\n　主人が、同じことしか言わない』\n欄の外に、小さな字がある。\n『ご家族か？　本人に言うこと』",
+            "illust": "tale_toko_circle"
+          },
+          {
+            "text": "（母さんだ。デスクは、気づいてた。\n　二週間、となりの席にいて、\n　ひと言も、言わなかった）",
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_toko_circle"
+          }
+        ],
+        "text": "最後の一枚だけを、内側の\nポケットに入れた。\n紙は、何度も出し入れした跡で\n角が、丸くなっていた。",
+        "illust": "tale_toko_circle",
+        "choices": [
+          {
+            "id": "go",
+            "label": "川向こうへ向かう",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "sheet": {
+        "pages": [
+          {
+            "text": "塀のかげで、束をめくった。\n最後の一枚にだけ、鉛筆の丸が\n三重に付いている。\nよく知っている、番号だった。",
+            "illust": "tale_toko_circle",
+            "art": "residential"
+          },
+          {
+            "text": "『三枝　川向こうの家。\n　主人が、同じことしか言わない』\n欄の外に、小さな字がある。\n『ご家族か？　本人に言うこと』",
+            "illust": "tale_toko_circle"
+          },
+          {
+            "text": "（母さんだ。デスクは、気づいてた。\n　二週間、となりの席にいて、\n　ひと言も、言わなかった）",
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_toko_circle"
+          }
+        ],
+        "text": "最後の一枚だけを、内側の\nポケットに入れた。\n紙は、何度も出し入れした跡で\n角が、丸くなっていた。",
+        "illust": "tale_toko_circle",
+        "choices": [
+          {
+            "id": "go",
+            "label": "川向こうへ向かう",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_toko_3",
+    "title": "十三行目",
+    "area": "river",
+    "kind": "random",
+    "tale": {
+      "who": "toko",
+      "step": 3
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "oldhouse",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "川向こうの、実家に着いた。\n雨戸の中から、父の声がする。\n「…夜中ニィ……歩クゥ…人タチィ」\n自分の書いた、記事の文だった。",
+            "next": "戸を開ける"
+          },
+          {
+            "text": "父が、新聞の切り抜きを持っていた。\n感染した、赤い目をしている。\n母が、その口に受話器を当てる。\n母の目も、赤かった。",
+            "illust": "tale_toko_read",
+            "art": "livingroom"
+          },
+          {
+            "text": "父の指が、一行ずつ下りていく。\n十二行目まで来て、止まった。\n切り抜きを、裏返す。\n裏は、安売りの広告だった。",
+            "illust": "tale_toko_read"
+          },
+          {
+            "text": "「…続キハァァ……？」\n父は、広告を最後まで見て、\n首をかしげた。\nそしてまた、一行目へ戻る。",
+            "illust": "tale_toko_read",
+            "next": "部屋を見る"
+          },
+          {
+            "text": "壁いちめんに、切り抜きがあった。\n小さな火事。祭りの知らせ。\n名前の出ない記事ばかりなのに、\n全部、自分が書いた物だった。",
+            "illust": "tale_toko_wall"
+          },
+          {
+            "text": "電話の横に、母の字がある。\n『お父さんが、続きはまだかと\n　同じことしか言わないので、\n　透子に、いつ載るか聞くこと』",
+            "illust": "tale_toko_wall"
+          },
+          {
+            "text": "（感染のことじゃ、なかった。\n　あの夜は、まだ二人とも元気で、\n　続きを、楽しみにしてたんだ）",
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_toko_wall"
+          }
+        ],
+        "text": "父の指が、また十二行目へ近づく。\nその先は、止められた。\nどこにも、載っていない。\n手帳の中にしか、ない。",
+        "illust": "tale_toko_read",
+        "choices": [
+          {
+            "id": "read",
+            "label": "続きを、読んで聞かせる",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 14,
+              "bonus": {
+                "value": 2,
+                "label": "受話器を受け取った",
+                "if": [
+                  {
+                    "type": "flag",
+                    "key": "tale_toko_call",
+                    "value": true
+                  }
+                ]
+              }
+            },
+            "alone": true,
+            "success": {
+              "text": "手帳を開いて、声に出した。\n「灰見市では、三十一軒の家が、\n　新聞社の電話を、待っていた」\n父の指が、紙の上で止まった。",
+              "effects": [],
+              "illust": "tale_toko_read",
+              "next": "heard"
+            },
+            "failure": {
+              "text": "声が、のどで止まった。\n「…続キハァァ……？」\n父が立って、手帳をつかむ。\n引っぱり合って、紙が破れた。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_toko_read",
+              "next": "torn"
+            }
+          },
+          {
+            "id": "mother",
+            "label": "母の受話器を取る",
+            "kind": "auto",
+            "success": {
+              "text": "「透子です。折り返し、遅くなった」\n母の腕が、やっと下りた。\n「……いいのよ。忙しいんだから」\n目は赤いまま、ほほえんでいる。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "tale_toko_read",
+              "next": "phone"
+            }
+          }
+        ]
+      },
+      "heard": {
+        "pages": [
+          {
+            "text": "鍵のことを聞きつづける、北町の人。\n夕飯を待つ人。そのとなりで、\n十四日、書きつけを残した人。\n見てきたことを、全部読んだ。",
+            "illust": "tale_toko_read",
+            "art": "livingroom"
+          },
+          {
+            "text": "読み終わると、静かになった。\n母の腕が、ゆっくり下りる。\n父は、切り抜きをひざに置いて、\n目を閉じて、聞いていた。",
+            "illust": "tale_toko_listen"
+          },
+          {
+            "text": "「……長いな。うん、いい記事だ」\n「……透子。ごはんは？」\n二人の目は、赤いままだった。\n声だけが、いつもの夜のものだ。",
+            "illust": "tale_toko_listen",
+            "next": "答える"
+          },
+          {
+            "text": "「書き終わったら、食べる」\n昔から、そう答えてきた。\n母はうなずいて、台所へ立つ。\n父は、老眼鏡をかけ直した。",
+            "illust": "tale_toko_listen",
+            "art": "scene"
+          }
+        ],
+        "text": "縁側で、束をとじ直した。\n三十一人の、名前と、いた所。\n横に、いまの様子を書いていく。\n街で会った人の分も、足した。",
+        "choices": [
+          {
+            "id": "take",
+            "label": "名簿を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "戸をしめると、声が聞こえた。\n「…灰見市デハァ……三十一軒ノォ」\n父が、続きを読んでいる。\nもう、一行目には戻らなかった。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": 3
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "torn": {
+        "pages": [
+          {
+            "text": "父は、破れた一枚を持って座る。\n指で、一行ずつたどりはじめた。\n終わりまで読むと、裏返す。\n「…続キハァァ……？」",
+            "illust": "tale_toko_read",
+            "art": "scene",
+            "next": "外へ出る"
+          }
+        ],
+        "text": "縁側で、束をとじ直した。\n三十一人の、名前と、いた所。\n横に、いまの様子を書いていく。\n街で会った人の分も、足した。",
+        "choices": [
+          {
+            "id": "take",
+            "label": "名簿を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "「…続キハァァ……？」\n声は、道まで追ってきた。\n「書くよ。全部、書くから」\n振り返らずに、そう答えた。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "phone": {
+        "pages": [
+          {
+            "text": "父は、まだ十二行を読んでいた。\n「…続キハァァ……？」\n手帳を出しかけて、しまった。\nまだ、一行にもなっていない。",
+            "illust": "tale_toko_read",
+            "art": "scene",
+            "next": "外へ出る"
+          }
+        ],
+        "text": "縁側で、束をとじ直した。\n三十一人の、名前と、いた所。\n横に、いまの様子を書いていく。\n街で会った人の分も、足した。",
+        "choices": [
+          {
+            "id": "take",
+            "label": "名簿を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "戸をしめると、また聞こえた。\n「…夜中ニィ……歩クゥ…人タチィ」\n十二行目で、声が止まる。\n少し待って、一行目に戻った。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+]

@@ -5,7 +5,7 @@
 import { byId } from './content';
 import { hasClue, knownLeads, offeredSpots, searched, searchesLeft, truthOf } from './mystery';
 import type { Rng } from './rng';
-import type { CalamityEffects, CheckResult, CompanionBuff, Condition, ConditionDef, Content, EnemyState, InvEntry, ItemDef, LootPoolDef, MealDef, MealEffect, RunState, RunStats, Stat, TraitEffect } from './types';
+import type { CalamityEffects, CheckResult, CompanionBuff, Condition, ConditionDef, Content, EnemyState, GunAction, InvEntry, ItemDef, LootPoolDef, MealDef, MealEffect, RunState, RunStats, Stat, TraitEffect } from './types';
 
 export interface Ctx {
   s: RunState;
@@ -398,10 +398,11 @@ export function neededForQuest(s: RunState, c: Content, itemId: string): boolean
   });
 }
 
-/** 入れられた数を返す。入りきらない分は置いていく。大事な物だけは、いっぱいでも必ず持つ（取り直せないため） */
-export function addItem(ctx: Ctx, itemId: string, qty: number): number {
+/** 入れられた数を返す。入りきらない分は置いていく。大事な物と、keep の時（主人公の話でもらう物）は、いっぱいでも必ず持つ（取り直せないため） */
+export function addItem(ctx: Ctx, itemId: string, qty: number, keep = false): number {
   const { s, c } = ctx;
   const def = byId(c.items, itemId);
+  const must = keep || isPrecious(def);
   let left = qty;
   for (const e of s.inventory) {
     if (left <= 0) break;
@@ -411,7 +412,7 @@ export function addItem(ctx: Ctx, itemId: string, qty: number): number {
     e.qty += put;
     left -= put;
   }
-  while (left > 0 && (s.inventory.length < INVENTORY_SLOTS || isPrecious(def))) {
+  while (left > 0 && (s.inventory.length < INVENTORY_SLOTS || must)) {
     const put = Math.min(def.stackLimit, left);
     const entry: InvEntry = { itemId, qty: put };
     if (def.durability !== undefined) entry.durability = def.durability;
@@ -420,7 +421,7 @@ export function addItem(ctx: Ctx, itemId: string, qty: number): number {
   }
   const added = qty - left;
   if (added > 0) ctx.changes.push(`${def.name} +${added}`);
-  if (s.inventory.length > INVENTORY_SLOTS && added > 0 && isPrecious(def)) ctx.changes.push('持ち物がいっぱいだが、なんとか抱えた');
+  if (s.inventory.length > INVENTORY_SLOTS && added > 0 && must) ctx.changes.push('持ち物がいっぱいだが、なんとか抱えた');
   if (left > 0) ctx.changes.push(`${def.name}は持ちきれず、置いていった`);
   return added;
 }
@@ -474,10 +475,35 @@ export function learnRecipe(ctx: Ctx, recipeId: string): void {
 }
 
 /** 表の中身と、いまの出やすさ。断水で水が半分、燃料の枯渇などで見つかりにくくなった物も半分 */
+/** 街や店で見つかる物か。主人公の話のごほうびは、前の周までに解放していれば見つかる（GDD C135） */
+export function itemOpen(s: RunState, c: Content, id: string): boolean {
+  const tale = byId(c.items, id).unlock;
+  return !tale || !!s.carry.tales?.includes(tale);
+}
+
+/** その行動で撃つ銃（拳銃＝shoot、猟銃＝blast）を持っていれば、それ。なければ null */
+export function gunOf(s: RunState, c: Content, action: GunAction): ItemDef | null {
+  const e = s.inventory.find((x) => byId(c.items, x.itemId).gun?.action === action);
+  return e ? byId(c.items, e.itemId) : null;
+}
+
+/** この弾を使う銃を持っているか（拠点の物置に置いてある物も数える） */
+export function hasGunFor(s: RunState, c: Content, ammo: string): boolean {
+  return [...s.inventory, ...s.base.storage].some((x) => byId(c.items, x.itemId).gun?.ammo === ammo);
+}
+
+/** 銃は種類ごとに1丁あればよいので、持っていれば見つからない。弾は、銃を持っている時だけ見つかる（使えない物を拾わせない） */
+function gunFits(s: RunState, c: Content, id: string): boolean {
+  const { category, gun } = byId(c.items, id);
+  if (gun) return !hasGunFor(s, c, gun.ammo);
+  return category !== 'ammo' || hasGunFor(s, c, id);
+}
+
 export function lootWeights(s: RunState, c: Content, poolId: string): { value: LootPoolDef['entries'][number]; weight: number }[] {
   const waterHalf = s.worldChanges.some((id) => byId(c.worldChanges, id).effects.lootWaterHalf);
   const scarce = new Set(s.worldChanges.flatMap((id) => byId(c.worldChanges, id).effects.lootScarce ?? []));
-  return byId(c.lootPools, poolId).entries.map((e) => ({
+  // 主人公の話のごほうびは、解放されるまで表に入れない（表がなかった時と、出方は変わらない）
+  return byId(c.lootPools, poolId).entries.filter((e) => e.kind !== 'item' || (itemOpen(s, c, e.id) && gunFits(s, c, e.id))).map((e) => ({
     value: e,
     weight: (waterHalf && e.id === 'water') || scarce.has(e.id) ? e.weight / 2 : e.weight,
   }));

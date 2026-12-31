@@ -4,6 +4,7 @@
  * 同じシード・同じコマンド列なら、必ず同じ結果になる。
  */
 import { doubtOpen, nextDoubt } from './doubt';
+import { newReward, rewardOf, TALE_STEPS, taleOf, taleOpen, vehicleOpen } from './tales';
 import { dueScar, scarHidden } from './scars';
 import { nextOdd, ODD_CHANCE } from './odd';
 import { marchStep, nextMarch } from './march';
@@ -39,6 +40,7 @@ import {
 import { clueFlag, hasClue, isKeyClue, keyClueFlag, missFlag } from './mystery';
 import { Rng } from './rng';
 import { activeLead, assignLeads, callOf, questFound } from './leads';
+import { calamityMate, meetOpen } from './moods';
 import { pickNews } from './news';
 import { rollFinds } from './finds';
 import { checkTarget, forcedRaid, hpHalf, raidChance, raidEvents, raidFight, raidWeights, raidWhen, sleepsAtNight } from './raid';
@@ -126,9 +128,7 @@ function rollCalamity(c: Content, rng: Rng, last: string | null | undefined, has
   return pool[Math.floor(rng.next() * pool.length)]?.id ?? null;
 }
 
-const CALAMITY_SALT = 0x2ca1a317;
-
-/** 災厄で変わる、始まりの状態。ほかの抽選をずらさないように、別の乱数を使う */
+/** 災厄で変わる、始まりの状態 */
 function applyCalamity(ctx: Ctx): void {
   const { s, c } = ctx;
   const x = calamityEffects(s, c);
@@ -136,13 +136,8 @@ function applyCalamity(ctx: Ctx): void {
   if (x.condition) addCondition(ctx, x.condition);
   if (x.item) addItem(ctx, x.item, 1);
   if (x.noFood) for (const id of ['food', 'water']) delete s.materials[id];
-  if (x.mate) {
-    const rng = new Rng((s.seed ^ CALAMITY_SALT) >>> 0);
-    // 1つ目の数は、シードの近いもの同士で似るので使わない
-    rng.next();
-    const mate = c.companions[rng.int(0, c.companions.length - 1)];
-    if (mate) recruit(ctx, mate.id);
-  }
+  const mate = calamityMate(s, c);
+  if (mate) recruit(ctx, mate);
   if (x.despair) {
     s.despair += x.despair;
     s.stats.despairMax = s.despair;
@@ -157,7 +152,8 @@ export function newRun(c: Content, characterId: string, traitSetId: string, seed
   const rng = new Rng(seed);
   // ラン生成：災厄 → 脱出車両 → クエスト5件（GDD 2.1）
   const calamityId = rollCalamity(c, rng, carry?.calamity, !!ch.companion);
-  const vehicleId = rng.weighted(c.vehicles.map((v) => ({ value: v.id, weight: 1 }))) ?? 'wagon';
+  // 始めは、いつもハッチバック。軽トラックは、ガレージで入れ替える（GDD C140）
+  const vehicleId = rng.weighted(c.vehicles.filter((v) => !v.unlock).map((v) => ({ value: v.id, weight: 1 }))) ?? 'wagon';
   const questIds = pickQuests(c, rng, calamityId);
   const leads = assignLeads(c, questIds, seed);
   const s: RunState = {
@@ -237,6 +233,8 @@ export function newRun(c: Content, characterId: string, traitSetId: string, seed
     carry: {
       fragments: (carry?.fragments ?? []).filter((id) => c.fragments.some((f) => f.id === id)),
       decoded: (carry?.decoded ?? []).filter((id) => c.enemies.some((e) => e.id === id)),
+      tales: (carry?.tales ?? []).filter((id) => c.tales.some((t) => t.id === id)),
+      companions: (carry?.companions ?? []).filter((id) => c.companions.some((x) => x.id === id)),
     },
     seenEnemies: [],
   };
@@ -413,6 +411,10 @@ function dispatch(ctx: Ctx, cmd: Command): void {
     case 'repair':
       expectPhase(s, ['hub']);
       repair(ctx);
+      return;
+    case 'chooseVehicle':
+      expectPhase(s, ['hub']);
+      chooseVehicle(ctx, cmd.vehicleId);
       return;
     case 'escape':
       expectPhase(s, ['hub']);
@@ -834,20 +836,22 @@ function explore(ctx: Ctx): void {
       !e.onTheWay &&
       !e.march &&
       !e.odd &&
+      (!e.tale || taleOpen(s, e)) &&
       (!e.doubt || (e.doubt === 1 && doubtOpen(s, c, e))) &&
       (e.area === s.locationId || e.area === '*') &&
       (s.eventCounts[e.id] ?? 0) < e.repeatPolicy.maxPerRun &&
-      // もう知っている真相の断片、もう会った仲間のイベントは出ない
+      // もう知っている真相の断片、もう会った仲間のイベントは出ない。仲間の場面は、この周の様子に合うものだけ（GDD C141）
       (!e.fragment || !known.includes(e.fragment)) &&
-      (!e.companion || !s.companions.some((x) => x.id === e.companion)) &&
+      meetOpen(s, c, e) &&
       (!e.nightOnly || nightOpen(s, c)) &&
       e.conditions.every((cond) => evalCondition(s, c, cond)),
   );
   const sense = !!hasTrait(s, c, 'fragmentSense');
   // 先に、敵に会うかを決める。会わなければ、出来事を引く
+  // 主人公の専用の話は、いつも敵より先に出る（GDD C135）。
   // その場所での最初の探索では、「正常か感染者か分からない人」が敵より先に出る（乱数は、いつも同じだけ使う）
   const roll = rng.next() < encounterChance(s, c, s.locationId, 'explore');
-  const met = roll && !(nth === 1 && candidates.some((e) => e.doubt));
+  const met = roll && !candidates.some((e) => e.tale || (nth === 1 && e.doubt));
   type Pick = { kind: 'event'; ev: EventDef } | { kind: 'encounter' } | { kind: 'scavenge' };
   const table: { value: Pick; weight: number }[] = [
     ...candidates.map((ev) => ({ value: { kind: 'event' as const, ev }, weight: eventWeight(s, c, ev, sense) })),
@@ -880,12 +884,14 @@ function explore(ctx: Ctx): void {
 
 /**
  * 抽選より先に出る出来事。なければ undefined（重みの抽選になる）
- * 1. 仲間にまだ会っていなければ、仲間の出来事　2. この周でまだ出ていなければ、真相の断片（元の5つから1つ・雨の真相から1つ）
+ * 0. 主人公の専用の話（GDD C135）　1. 仲間にまだ会っていなければ、仲間の出来事　2. この周でまだ出ていなければ、真相の断片（元の5つから1つ・雨の真相から1つ）
  * 3. 夜だけの出来事　4. 「正常か感染者か分からない人」のはじまり
  * 3と4は、探索の回数が偶数の時は先に出ない（ふつうの出来事の番も残す。GDD C110）
  */
 export function firstEvent(s: RunState, c: Content, candidates: readonly EventDef[]): EventDef | undefined {
   const nth = s.stats.explores;
+  const tale = candidates.find((e) => e.tale);
+  if (tale) return tale;
   if (s.companions.length === 0 && nth >= MEET_FROM) {
     const mate = candidates.find((e) => e.companion);
     if (mate) return mate;
@@ -950,15 +956,21 @@ export function visibleChoices(s: RunState, c: Content): ChoiceDef[] {
 }
 
 /** 選択肢の判定に足す値（記者［聞き込み］は仲間に誘う魅力の判定+2） */
+/** 判定の上乗せ。条件（if）があれば、合う時だけ */
+export function choiceBonus(s: RunState, c: Content, ch: ChoiceDef): { value: number; label: string } | null {
+  const b = ch.check?.bonus;
+  return b && (b.if ?? []).every((x) => evalCondition(s, c, x)) ? b : null;
+}
+
 export function choiceCheckMod(s: RunState, c: Content, ch: ChoiceDef): number {
   if (!ch.check) return 0;
-  let mod = checkMod(s, c, ch.check.stat);
+  let mod = checkMod(s, c, ch.check.stat) + (choiceBonus(s, c, ch)?.value ?? 0);
   const ev = s.event ? byId(c.events, s.event.eventId) : null;
   if (ev?.companion && ch.check.stat === 'CHA' && hasTrait(s, c, 'trustBonus')) mod += RECRUIT_CHA_BONUS;
   // 加藤の「顔が利く」：人間が相手のイベント
   if (ev?.human) mod += activeSkill(s, c, 'humanEventBonus')?.skill.value ?? 0;
   // ［運転の勘］
-  if (ev?.kind === 'escape') mod += traitSum(s, c, 'escapeBonus');
+  if (ev?.kind === 'escape') mod += traitSum(s, c, 'escapeBonus') + (vehicleDef(s, c).escapeBonus ?? 0);
   return mod;
 }
 
@@ -1009,7 +1021,8 @@ function choose(ctx: Ctx, choiceId: string, mateId?: string): void {
   let outcome: OutcomeDef = ch.success;
   let prefix = '';
   // 仲間の一言は、ふだんの出来事のあとだけ（影・活路・加入の場面では言わない）
-  const cueing = here.kind === 'random' && !here.companion;
+  // 主人公の専用の話では、場面の余韻をこわさないように、仲間は話さない
+  const cueing = here.kind === 'random' && !here.companion && !here.tale;
   if (mateId !== undefined) {
     const x = entrust(ctx, ch, mateId);
     ({ prefix, outcome } = x);
@@ -1053,15 +1066,16 @@ function choose(ctx: Ctx, choiceId: string, mateId?: string): void {
   // 影が、戦闘にならずに片づいた（殴ってしまったときは入れない）
   if (byId(c.events, ae.eventId).kind === 'shade' && !s.combat && !next && !outcome.struck) tally(s, 'shadesPassed');
 
-  const text = prefix + fillMate(s, c, outcome.text ?? '');
+  const told = fillMate(s, c, outcome.text ?? '');
+  const text = prefix + told;
   if (!outcome.text && !prefix && ctx.changes.length === 0 && next && next !== '@quest' && !s.combat) {
     // 文章のない分岐は、そのまま次の場面へ
     ae.nodeId = next;
     return;
   }
-  ae.result = { text, changes: ctx.changes.slice(), ...(outcome.fx ? { fx: outcome.fx } : {}), ...(outcome.illust ? { illust: outcome.illust } : {}) };
+  ae.result = { text, changes: ctx.changes.slice(), ...(outcome.fx ? { fx: outcome.fx } : {}), ...(outcome.illust ? { illust: outcome.illust } : {}), ...(outcome.face ? { face: outcome.face } : {}) };
   ae.next = next;
-  if (outcome.text) s.log.push(outcome.text.split('\n')[0] ?? '');
+  if (told) s.log.push(told.split('\n')[0] ?? '');
   // 読むものが何もない結果は、空白の欄を出さずに先へ進む（「家を出る」「このまま向かう」など）
   if (!text && !ae.result.changes.length && !s.combat) continueEvent(ctx);
 }
@@ -1202,7 +1216,7 @@ export function applyEffect(ctx: Ctx, eff: Effect): void {
       addAreaNoise(ctx, eff.value);
       return;
     case 'item':
-      if (eff.qty >= 0) addItem(ctx, eff.itemId, eff.qty);
+      if (eff.qty >= 0) addItem(ctx, eff.itemId, eff.qty, !!(s.event && c.events.find((e) => e.id === s.event?.eventId)?.tale));
       else if (removeItem(ctx, eff.itemId, -eff.qty)) ctx.changes.push(`${byId(c.items, eff.itemId).name} −${-eff.qty}`);
       return;
     case 'material':
@@ -1308,6 +1322,16 @@ export function applyEffect(ctx: Ctx, eff: Effect): void {
         s.log.push(`真相の断片「${f.title}」`);
       }
       return;
+    case 'tale': {
+      if ((s.tale ?? 0) >= eff.step) return;
+      s.tale = eff.step;
+      const t = taleOf(s, c);
+      if (eff.step < TALE_STEPS || !t) return;
+      s.log.push(`「${t.title}」を、最後まで見届けた`);
+      const reward = newReward(s, c) && rewardOf(t, c);
+      if (reward) ctx.changes.push(`${reward.name}が解放された（${reward.where}）`);
+      return;
+    }
     case 'recruit':
       recruit(ctx, eff.companionId);
       return;
@@ -1354,7 +1378,8 @@ export function escapeEndings(s: RunState, c: Content): string[] {
   const known = knownFragments(s);
   if (c.fragments.every((f) => f.extra || known.includes(f.id))) out.push('ED05');
   if (s.player.infection !== null) out.push('ED04');
-  if (present > 0 && present >= seats(s, c)) out.push('ED02');
+  // 「全員で」は、文も絵も「二人」。1人しか乗れない車では見られない（GDD C140）
+  if (present >= 2 && present >= seats(s, c)) out.push('ED02');
   if (present === 0) out.push('ED03');
   out.push('ED01');
   return out;
@@ -1571,9 +1596,30 @@ export function vehicleDef(s: RunState, c: Content): VehicleDef {
   return byId(c.vehicles, s.vehicleId);
 }
 
+/** 修理の時間（分）。時間は30分ごとなので、半分にしても30分より短くはならない */
 export function repairMinutes(s: RunState, c: Content): number {
   const base = vehicleDef(s, c).repairMinutes;
-  return hasTrait(s, c, 'repairHalf') ? Math.ceil(base / 2) : base;
+  return hasTrait(s, c, 'repairHalf') ? Math.max(30, Math.ceil(base / 2)) : base;
+}
+
+/** ガレージで入れ替えられる、もう1台の車。まだなければ null。直したあとは替えられない */
+export function otherVehicle(s: RunState, c: Content): { def: VehicleDef; ok: boolean; reason?: string } | null {
+  const def = s.vehicle.repaired ? undefined : c.vehicles.find((v) => v.id !== s.vehicleId && vehicleOpen(s, v));
+  if (!def) return null;
+  const mates = presentCompanions(s).length;
+  return mates > def.seats ? { def, ok: false, reason: `仲間${mates}人は乗れない` } : { def, ok: true };
+}
+
+/** 直す車を入れ替える。時間はかからない。取り付けた改造は、そのまま使える */
+function chooseVehicle(ctx: Ctx, vehicleId: string): void {
+  const { s, c } = ctx;
+  const other = otherVehicle(s, c);
+  if (other?.def.id !== vehicleId) throw new Error(`入れ替えられない車：${vehicleId}`);
+  if (!other.ok) throw new Error(other.reason);
+  s.vehicleId = vehicleId;
+  s.lastResult = null;
+  ctx.changes.push(`乗れる仲間 ${other.def.seats}人`, `修理 ${repairMinutes(s, c)}分`, ...(other.def.escapeBonus ? [`脱出の判定 +${other.def.escapeBonus}`] : []));
+  setResult(ctx, other.def.chosen);
 }
 
 /** 修理の判定に足す値：知力＋工具 */

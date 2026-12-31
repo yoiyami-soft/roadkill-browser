@@ -2,6 +2,7 @@
  * 周回の記録（メタ進行、GDD 14.2）。ランをまたいで残るのは、図鑑・記録・真相の断片・解放だけ。
  * 基礎能力の永続的な強化はしない。DOMや保存先には触らない純粋な関数だけを置く（保存は src/ui/store.ts）。
  */
+import { taleDone, taleOf } from './tales';
 import type { CharacterDef, Content, RunState } from './types';
 
 export interface MetaState {
@@ -19,12 +20,14 @@ export interface MetaState {
   questEndings: Record<string, string[]>;
   /** 出会ったイベント */
   events: string[];
-  /** 出会った仲間 */
+  /** 一度でも仲間にした人（次の周からは、協力するとは限らない。GDD C141） */
   companions: string[];
   /** 「呼ぶ者」として再会した仲間（図鑑の「知人」欄） */
   friends: string[];
   /** 解放したキャラ */
   unlocked: string[];
+  /** 最後まで見た、主人公ごとの専用の話（ごほうびが解放される。GDD C135） */
+  tales: string[];
   runs: number;
   clears: number;
   /** いちばん新しい周の災厄（次の周には出さない）。まだなければ null */
@@ -46,6 +49,7 @@ export function emptyMeta(): MetaState {
     companions: [],
     friends: [],
     unlocked: [],
+    tales: [],
     runs: 0,
     clears: 0,
     calamity: null,
@@ -73,7 +77,7 @@ export function unlockProgress(meta: MetaState, ch: CharacterDef): { have: numbe
 
 /** 新しいランに引き継ぐもの */
 export function carryOf(meta: MetaState): RunState['carry'] & { calamity: string | null } {
-  return { fragments: meta.fragments.slice(), decoded: meta.decoded.slice(), calamity: meta.calamity };
+  return { fragments: meta.fragments.slice(), decoded: meta.decoded.slice(), tales: meta.tales.slice(), companions: meta.companions.slice(), calamity: meta.calamity };
 }
 
 /**
@@ -100,6 +104,7 @@ export function mergeRun(meta: MetaState, run: RunState, c: Content): { meta: Me
     if (run.outcome.kind === 'clear') m.clears++;
     m.endings = union(m.endings, [run.outcome.endingId, ...(run.outcome.tags ?? [])]);
   }
+  if (taleDone(run) && taleOf(run, c)) m.tales = union(m.tales, [run.player.characterId]);
   const newlyUnlocked: string[] = [];
   for (const ch of c.characters) {
     if (!ch.unlock || m.unlocked.includes(ch.id)) continue;
@@ -137,6 +142,7 @@ export function parseMeta(data: unknown, c: Content): MetaState {
     companions: strs(data['companions'], (id) => c.companions.some((x) => x.id === id)),
     friends: strs(data['friends'], (id) => c.companions.some((x) => x.id === id)),
     unlocked: strs(data['unlocked'], (id) => c.characters.some((x) => x.id === id)),
+    tales: strs(data['tales'], (id) => c.tales.some((x) => x.id === id)),
     runs: count(data['runs']),
     clears: count(data['clears']),
     calamity: c.calamities.some((x) => x.id === data['calamity']) ? (data['calamity'] as string) : null,

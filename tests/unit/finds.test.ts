@@ -31,11 +31,12 @@ function settle(s: RunState, over: 'win' | 'fled' = 'win'): RunState {
 }
 
 describe('探索で見つかる物（GDD C83）', () => {
-  it('8か所とも表の合計は100。約70%で見つかり、出る割合は表のとおり', () => {
+  it('8か所とも表の合計は100（主人公の話のごほうびと、銃がない時の弾は数えない）。約70%で見つかり、出る割合は表のとおり', () => {
     expect(AREAS).toHaveLength(8);
     for (const l of AREAS) {
       const pool = c.lootPools.find((p) => p.id === l.lootPool)!;
-      expect(pool.entries.reduce((n, e) => n + e.weight, 0), l.id).toBe(100);
+      const open = pool.entries.filter((e) => e.kind !== 'item' || !(c.items.find((x) => x.id === e.id)?.unlock || c.items.find((x) => x.id === e.id)?.category === 'ammo'));
+      expect(open.reduce((n, e) => n + e.weight, 0), l.id).toBe(100);
       const s = at(l.id);
       const got: Record<string, number> = {};
       let found = 0;
@@ -49,7 +50,8 @@ describe('探索で見つかる物（GDD C83）', () => {
       expect(Math.abs(found / N - 0.7), l.id).toBeLessThan(0.03);
       // 危険度4からは、1回に2つ見つかる
       const per = l.risk >= RICH_RISK ? 2 : 1;
-      for (const e of pool.entries) expect(Math.abs((got[e.id] ?? 0) / (found * per) - e.weight / 100), `${l.id} ${e.id}`).toBeLessThan(0.03);
+      expect(Object.keys(got).filter((id) => !open.some((e) => e.id === id)), l.id).toEqual([]);
+      for (const e of open) expect(Math.abs((got[e.id] ?? 0) / (found * per) - e.weight / 100), `${l.id} ${e.id}`).toBeLessThan(0.03);
     }
   });
 

@@ -5,7 +5,7 @@
 import { ACTION_DEFS, actionAp, apMax, bossGuarded, canReserve, talkReady, weaponRange } from '../core/combat';
 import { byId } from '../core/content';
 import { entrustOptions, presentCompanions } from '../core/companions';
-import { availableQuestStages, type Carry, canBaseAction, canCraft, canRepair, canRest, choiceAvailable, choiceCheckMod, escapeRoutes, newRun, step, perkOffer, travelCost, visibleChoices } from '../core/engine';
+import { availableQuestStages, type Carry, canBaseAction, canCraft, canRepair, canRest, choiceAvailable, choiceCheckMod, escapeRoutes, newRun, otherVehicle, step, perkOffer, travelCost, visibleChoices } from '../core/engine';
 import { activeLead, openLeads } from '../core/leads';
 import { carryOf, emptyMeta, type MetaState, mergeRun } from '../core/meta';
 import { truthOf } from '../core/mystery';
@@ -13,8 +13,8 @@ import { Rng } from '../core/rng';
 import { canEnterClinic, cureCheck, inClinic } from '../core/clinic';
 import { buyCheck, canEnterShop, shopPrice, shopStock, tradeable } from '../core/shop';
 import { checkTarget } from '../core/raid';
-import { activeMeal, chancePercent, checkMod, countItem, individualKnown, isNight, maxHp } from '../core/rules';
-import type { ChoiceDef, CombatAction, CombatActionId, Command, Content, RunState } from '../core/types';
+import { activeMeal, chancePercent, checkMod, countItem, gunOf, individualKnown, isNight, maxHp } from '../core/rules';
+import type { ChoiceDef, CombatAction, CombatActionId, Command, Content, GunAction, RunState } from '../core/types';
 
 export type Policy = 'random' | 'quest' | 'questSub';
 
@@ -80,6 +80,8 @@ export function planRound(s: RunState, c: Content, rng: Rng, style: Style = 'mix
     const a: CombatAction = eff.type === 'heal' || !target ? { action: 'ask', companionId: st.id } : { action: 'ask', target: target.uid, companionId: st.id };
     if (canReserve(s, c, queue, a).ok) queue.push(a);
   }
+  const loud = (id: GunAction): number => Math.max(0, (gunOf(s, c, id)?.gun?.noise ?? 0) - c.rain.noiseReduce);
+  const quietShot = (id: GunAction): boolean => cs.noise + loud(id) + queue.reduce((n, q) => n + (q.action === 'shoot' || q.action === 'blast' ? loud(q.action) : 0), 0) < 5;
   const mid = (strong: boolean): number => weaponRange(s, c, strong).reduce((a, b) => a + b, 0) / 2;
   // 重い武器：ふつうの攻撃では倒しきれず、強攻撃なら倒せる相手には、狙ってから強攻撃（P4）
   if (w?.weight === 'heavy' && target && !cs.restrained && target.hp > mid(false) && target.hp <= mid(true)) {
@@ -95,9 +97,14 @@ export function planRound(s: RunState, c: Content, rng: Rng, style: Style = 'mix
     if (s.player.hp <= 8 && (tryAdd('heal') || eatInFight(s, c, queue))) continue;
     // 火炎瓶は、敵が2体以上いるときに投げる（屋内では投げられない）
     if (cs.enemies.filter((e) => !e.dead).length >= 2 && tryAdd('throw')) continue;
+    // 発煙筒は、2体以上いるか、体力が少ないか、掴まれた時に、まだ止まっていない敵がいれば使う
+    if ((cs.restrained || s.player.hp <= 8 || cs.enemies.filter((e) => !e.dead).length >= 2) && cs.enemies.some((e) => !e.dead && e.intent !== 'stunned') && tryAdd('flare')) continue;
     if (target && talkGood(target.uid) && tryAdd('talk')) continue;
     // 感覚が高ければ、まず観察して応え方を探る（読めそうなら優先する）
     if (style !== 'hit' && target && !known(target.uid) && (style === 'echo' || decodeGood(target.uid) || rng.next() < 0.3) && tryAdd('observe')) continue;
+    // 銃は、まだ倒れそうにない敵に使う（応え方を探すほうが先）。音で敵が増えそうな時は撃たない
+    if (target && target.hp > 14 && quietShot('blast') && tryAdd('blast')) continue;
+    if (target && target.hp > 8 && quietShot('shoot') && tryAdd('shoot')) continue;
     if (tryAdd('attack')) continue;
     if (tryAdd('aim')) continue;
     if (tryAdd('guard')) continue;
@@ -142,6 +149,8 @@ export function legalCommands(s: RunState, c: Content, rng: Rng, policy: Policy,
       if (canBaseAction(s, c, 'tend').ok) out.push({ type: 'baseAction', action: 'tend' });
       for (const r of s.knownRecipes) if (canCraft(s, c, r).ok && simCraftOk(s, c, r)) out.push({ type: 'craft', recipeId: r });
       if (canRepair(s, c).ok) out.push({ type: 'repair' });
+      const car = otherVehicle(s, c);
+      if (car?.ok) out.push({ type: 'chooseVehicle', vehicleId: car.def.id });
       const routes = escapeRoutes(s, c).filter((r) => r.open);
       if (s.vehicle.repaired) for (const r of routes) out.push({ type: 'escape', routeId: r.route.id });
       if (policy !== 'random') {
@@ -170,7 +179,8 @@ export function legalCommands(s: RunState, c: Content, rng: Rng, policy: Policy,
         // クエストの主に挑む前は、体力を満タン近くまで戻す
         // 依頼は途中で戻れずにボスまで続くことがあるので、出発前は満タン近くまで戻す
         if (sleep && s.player.hp < maxHp(s, c) - 3 && s.despair < 85 && !s.vehicle.repaired) return [{ type: 'rest' }];
-        if (canRepair(s, c).ok) return [{ type: 'repair' }];
+        // 軽トラックを選べて、仲間が1人までなら、直す前に入れ替える（GDD C140）
+        if (canRepair(s, c).ok) return [car?.ok && car.def.escapeBonus ? { type: 'chooseVehicle', vehicleId: car.def.id } : { type: 'repair' }];
         if (s.vehicle.repaired) {
           const best = routes.find((r) => !r.danger) ?? routes[0];
           if (best) return [{ type: 'escape', routeId: best.route.id }];

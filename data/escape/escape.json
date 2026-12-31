@@ -7,7 +7,27 @@
       "repairMinutes": 60,
       "repairTarget": 11,
       "upgradeSlots": 3,
-      "description": "白いハッチバック。走行距離は十八万キロ。標準的な同乗枠（仲間2人）。"
+      "description": "白いハッチバック。走行距離は十八万キロ。標準的な同乗枠（仲間2人）。",
+      "chosen": "部品の箱を、ハッチバックの前へ戻した。\nうしろの席に、まだ二人乗れる。"
+    },
+    {
+      "id": "truck",
+      "name": "軽トラック",
+      "seats": 1,
+      "repairMinutes": 30,
+      "repairTarget": 11,
+      "upgradeSlots": 3,
+      "escapeBonus": 2,
+      "unlock": "takuya",
+      "description": "白い軽トラック。乗れる仲間は1人。修理は30分で、脱出の途中の判定+2。",
+      "chosen": "部品の箱を、軽トラックの前へ動かした。\nとなりの席は、一つしかない。",
+      "garage": "シャッターを下ろしたガレージ。\n白い軽トラックが、足りない部品を待っている。",
+      "art": {
+        "safehouse_03": "safehouse_truck",
+        "act_repair": "safehouse_truck",
+        "ev_ed_dawn": "ev_ed_dawn_truck",
+        "ev_esc_road_open": "ev_esc_road_open_truck"
+      }
     }
   ],
   "routes": [

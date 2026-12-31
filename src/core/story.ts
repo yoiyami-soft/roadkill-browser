@@ -59,11 +59,12 @@ export const endingTitle = (e: QuestEndingDef): string => `結末（${e.route}�
 
 /**
  * 拠点の襲撃「合図」の文に、去った仲間のことを入れる：{mate} 名前、{call} 呼ぶ声、{calm} 正しく応えた時の声、{keep} 遺品。
- * ほかの場面の文は、そのまま返す
+ * どの場面でも、{player} は主人公の名前になる（感染した仲間に会う場面）
  */
 export function fillMate(s: RunState, c: Content, text: string): string {
+  if (!text.includes('{')) return text;
   const id = s.event?.hidden['mate'];
-  if (id === undefined || !text.includes('{')) return text;
+  if (id === undefined) return echoText(s, c, text);
   const def = companionDef(c, id);
   const echo = c.enemies.find((e) => e.id === def.callerEnemyId)?.echo?.speech;
   const words: Record<string, string> = {
@@ -72,7 +73,7 @@ export function fillMate(s: RunState, c: Content, text: string): string {
     calm: echoText(s, c, echo?.right[0] ?? ''),
     keep: c.items.find((x) => x.id === def.keepsakeItemId)?.name ?? '',
   };
-  return text.replace(/\{(\w+)\}/g, (all, k: string) => words[k] ?? all);
+  return echoText(s, c, text).replace(/\{(\w+)\}/g, (all, k: string) => words[k] ?? all);
 }
 
 /** いまの状態で出すページ（条件に合わないページは飛ばす） */

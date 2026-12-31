@@ -12,6 +12,7 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 
 - `companions/`：仲間（バフ、専用コマンド、信頼・恐怖の初期値、会話、気配・別れ・脱出の台詞、「呼ぶ者」の敵と遺品）。加入は `events/companions.json` のイベントで `{"type":"recruit"}`。書けるのは、判定の成功か、素材を1つ減らす鍵付きの選択肢だけ（GDD C111）。
 - `companions/companions.json` の `strayText`：恐怖で去った仲間が「呼ぶ者」として現れた時に足す文（GDD C103）。去る時の台詞 `farewell` につなげる。26字×3行まで、`{who}`・`{me}`。
+- `events/companions.json` の `mood`：仲間が「協力しない」（`no`）・「感染している」（`sick`）時の場面（GDD C141）。題名と場所は、いつもの場面と同じにする。`sick` は、選択肢の文字・判定・渡す物も同じにし（`validate:data` が見つける）、誘った結果は「呼ぶ者」との戦い。文の中の `{player}` は主人公の名前。結果の `face`（敵の絵のid）は、顔の大写し。戦いの始まりの文は `open` に書く
 - `companions/voices.json`：仲間が外で話す一言と、「まかせる」の文（GDD C101）。`stat` は得意な能力、`arrive` は8か所に着いた時、`after` は `success`・`failure`・`hurt`・`fight`・`night`・`blackout`、`entrust` はまかせた時のいつもの文（`success` は書き出し。あとに、その場面の成功の文が続く）。1行19字・4行まで。
 - `characters/`：操作キャラ。`kana` はカタカナ（名前の下の行に出す）、`quote` はひと言を改行してよい所で区切った並び（1つ7文字、全部で30文字まで。「」は画面で付ける）、`profile` は背景（80〜200文字、改行で段落）。
 - `traits/perks.json`：部品を手に入れるたびに選べる特性（GDD C128。`characterId` があればキャラ専用、なければ共通）。`learn` は身につけた時の文（19文字×4行まで）。読む用は `docs/perks.md`（`scripts/perk-doc.py` で作る）。効果はエンジンが用意した種類だけ（`src/core/types.ts` の TraitEffect）。
@@ -19,6 +20,9 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 - 特性・狂痕を足す時は、16×16の絵も `src/ui/art/traitIcons.ts` に足す（名前は `id` と同じ。足りないとテストが見つける）。
 - `fragments/`：真相の断片。見つかる場所は、イベントの `fragment` 欄か効果 `{"type":"fragment"}`（病院の依頼の結末など）。`extra: true` は雨の真相（GDD C134）で、結末「記録者」の条件には数えず、別の枠で先に出る。
 
+- `tales/tales.json` と `events/tales.json`：主人公ごとの専用の話（GDD C135）。`tales.json` は題・ごほうび（道具の `rewardItem`・車の `rewardVehicle`・取材の名簿 `rewardRoster` のどれか1つ。その道具・車の側にも `unlock: "（主人公のid）"`）・場面ごとの場所と手帳の文（19字×2行）。場面は、イベントの `tale: { who, step }`（1〜3）で、見終わる結果に効果 `{"type":"tale","step":n}` を書く。判定には `alone: true`、上乗せは `check.bonus`（値とわけ。条件 `if` を書くと、合う時だけ付く）。話の結果で渡す道具は、持ち物がいっぱいでも必ず持つ。話のあとは、仲間の一言は出ない。読む用は `docs/tales.md`（`scripts/tale-doc.py` で作る）。
+- `escape/escape.json` の `vehicles`：脱出の車（GDD C140）。始めに使う車には `unlock` を書かない（1台だけ）。`escapeBonus` は脱出の途中の判定への上乗せ、`chosen` は入れ替えた時の文、`garage` は部品がそろう前のガレージの文、`art` はその車の時だけ差しかえる絵（いつもの絵のid → その車の絵のid）。
+- 銃（`category: "gun"`）は `gun` に、`action`（どの行動で撃つか。`shoot` 拳銃・`blast` 猟銃）・`damage`・`accuracy`・`noise`・`guard`（動いている主に通る上限）・`ammo`（弾の道具）・`loaded`（探索で見つけた時に入っている弾）を書く。弾（`ammo`）は、その銃を持っている時だけ見つかる。八木質店に並ぶ弾は `shop.json` の `ammo`（道具と枠の数の並び。足す時は後ろに足す）。撃てなくなる状態には `noShoot`。
 - `quests/`：1ファイル1クエスト（部品1種につき1本、P2は5本）。結末はイベントの効果 `{"type":"quest","action":"complete","ending":"normal|special|cost"}` で指定する（A=special、B=normal、C=cost）。
 - `endings/`：結末。`illust` は結末の絵のid（`assets/scenes/scene_ev_（id）.png`、`ed_○○`）、`characterIllust` はキャラごとの絵（あれば `closing` の前まで出し、`closing` で `illust` に切りかえる）。**絵がなければ、いまの場所の絵のまま。あとからファイルを置くだけで、1枚ずつ出る。** `truth` は、断片が全部そろっている時だけ最後に足すページ。`linesFirst: true` は、仲間の脱出の台詞を結末の文より先に読ませる。仲間の脱出の台詞には、座っている場所を書かない（ひとりなら助手席、ふたりなら後部座席にいる）。
 - 料理は `items/` に `dish: true` と `use`（回復は `hp`・`mind`、仲間の恐怖は `fear`、しばらく効く物は `meal`：短い名前 `label`、効果 `effect` は `endure` こらえる・`ap`・`mindGuard` 精神力の減り・`power` ダメージ、`value`、匂い `smell`）で、作り方は `recipes/` に `kitchen: true` と `cookText`（作った時の文）で書く。食材と水は素材（`food`・`water`）。

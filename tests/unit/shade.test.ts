@@ -34,6 +34,8 @@ const at = (seed: number, who = 'miho', set = 'miho_a', area = 'residential'): R
   s.phase = 'area';
   s.arriving = null;
   s.companions = [];
+  // 主人公の専用の話は、もう見終わったあと
+  s.tale = 3;
   // 最初の探索では「正常か感染者か分からない人」が先に出るので、2回目の探索にする
   s.areaExplores = { [area]: 1 };
   s.eventCounts = { ...s.eventCounts, ...ODD_DONE };

@@ -3,7 +3,7 @@
  * 体力などの数値をUIが直接書き換えることはない（GDD 15.3）。
  * 見た目は「紙とインクのカード」＋差し色1色（GDD 4.1）。
  */
-import { ACTION_DEFS, actionAp, apMax, canReserve, combatTurns, eatable, EDGE_LABEL, enemyLine, intentLabel, OPENING_LABEL, talkReady, weaponRange, weaponWeightText, biteCount, bossGuarded, threats } from '../core/combat';
+import { ACTION_DEFS, actionAp, ammoLeft, apMax, canReserve, combatTurns, diceRange, eatable, EDGE_LABEL, enemyLine, intentLabel, OPENING_LABEL, talkReady, weaponRange, weaponWeightText, biteCount, bossGuarded, threats } from '../core/combat';
 import { clinicCost, cureCheck, inClinic, waitingText } from '../core/clinic';
 import { buyCheck, goodsName, isWanted, shopPrice, shopStock, shopWanted, takeInValue, tradeable } from '../core/shop';
 import { ASK_REFUSE_FEAR, askPercent, companionDef, presentCompanions } from '../core/companions';
@@ -37,6 +37,7 @@ import {
   effectiveStat,
   infectionStage,
   growthOf,
+  gunOf,
   hasTrait,
   individualKnown,
   maxHp,
@@ -48,6 +49,7 @@ import {
 import {
   type CombatAction,
   type CombatActionId,
+  type GunAction,
   type CombatState,
   type Command,
   type EnemyState,
@@ -84,7 +86,7 @@ import { chooseMusic, chooseRain } from './audio/choose';
 import { type Cue, soundCues } from './audio/cues';
 import { easyFinds, findCount, firstFind, nextFinds } from '../core/finds';
 import { applyMusic } from './audio/music';
-import { type ActScreen, actScreen, newsArtId, newsScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
+import { type ActScreen, actScreen, carArt, newsArtId, newsScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
 import { scarsOf } from '../core/scars';
 import { areaTiles, choiceTiles, clinicTiles, homeButton, perkTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
 import { hudHintDone, markHudHint } from './hints';
@@ -94,7 +96,7 @@ import { hasTraitIcon, traitIconSvg } from './art/traitIcons';
 import { openDice } from './dice';
 import { fxClasses, jumpLevel, jumpSeen, markJump } from './pages';
 import { markPrologue, prologueRead } from './prologue';
-import { areaMarks, areaName, areaTag, carRow, foundTitle, type NotebookRow, notebookRows, pathCommand, PLAN_NAME, planCount, type PlanRow, planRows } from './plan';
+import { areaMarks, areaName, areaTag, carRow, foundTitle, type NotebookRow, notebookRows, pathCommand, PLAN_NAME, planCount, rosterRows, taleRow, type PlanRow, planRows } from './plan';
 import { holdOthers, releaseAll } from './overlay';
 import { settings } from './settings';
 import { IGNORED_KEYS } from './boot';
@@ -188,6 +190,9 @@ const ACTION_KIND: Record<CombatActionId, string> = {
   ask: '仲間',
   talk: '説得',
   throw: '全体',
+  flare: '全員を止める',
+  shoot: '射撃',
+  blast: '射撃',
 };
 
 export function mountGame(
@@ -916,12 +921,12 @@ export function mountGame(
     if (state.phase === 'prologue') return page?.art && !page.art.startsWith('enemy:') ? page.art : 'city_panorama';
     const shown = actView && newsScreen(actView, newsAt);
     const special = (actView && shown ? newsArtId(actView, shown) : actView?.art) ?? (panel === 'craft' ? 'act_workbench' : panel === 'kitchen' ? 'act_cook' : panel === 'modify' ? 'act_repair' : panel === 'storage' ? 'act_storage' : null);
-    if (special && hasScene(special)) return special;
+    if (special && hasScene(special)) return carArt(state, c, special);
     if (page?.art && !page.art.startsWith('enemy:')) return page.art;
     const id = sceneId();
     // 狂痕の場面は、車のあるガレージで起きる（GDD C132）
-    if (state.event && byId(c.events, state.event.eventId).kind === 'scar') return ROOM_ART.garage;
-    return id === 'safehouse' && !state.event ? ROOM_ART[artRoom()] : id;
+    if (state.event && byId(c.events, state.event.eventId).kind === 'scar') return carArt(state, c, ROOM_ART.garage);
+    return id === 'safehouse' && !state.event ? carArt(state, c, ROOM_ART[artRoom()]) : id;
   };
 
   /** 戦闘の結果の絵：倒れた敵の絵。まだ用意されていなければ、いまの場所の絵を暗くして代わりにする */
@@ -959,14 +964,15 @@ export function mountGame(
   /** 物語の挿絵のファイル名の頭（scene_ev_○○.png）。どの回でも同じ見せ方にする（雨の絵の月と太陽だけは隠す） */
   const ILLUST = 'ev_';
   const ILLUST_OPTS: ArtOpts = { period: '昼', blackout: false, fire: false, blockade: false, rainy: true };
-  /** 顔の大写し：用意された敵の絵（256×384）の、上のほうだけを画面いっぱいに */
+  /** 顔の大写し：用意された敵の絵（256×384）の、上のほうだけを画面いっぱいに。顔の低い絵は、その分だけ下げる */
   const CLOSE_TOP = 6;
+  const closeTop = (spriteId: string): number => (foeFaceY(spriteId) > 16 ? Math.round((foeFaceY(spriteId) / 100) * 384) - 46 : CLOSE_TOP);
   const drawCloseUp = (spriteId: string): boolean => {
     const img = enemySprite(spriteId, true);
     if (!img) return false;
     big.fillStyle = INK.ink;
     big.fillRect(0, 0, canvas.width, canvas.height);
-    big.drawImage(img, 0, CLOSE_TOP, SCENE_W, SCENE_H, 0, 0, canvas.width, canvas.height);
+    big.drawImage(img, 0, closeTop(spriteId), SCENE_W, SCENE_H, 0, 0, canvas.width, canvas.height);
     return true;
   };
 
@@ -995,12 +1001,15 @@ export function mountGame(
     const steady = screenEl.dataset.view === 'explore' && s.phase !== 'result' && s.event ? byId(c.events, s.event.eventId).illust : undefined;
     const shade = steady?.startsWith('shade_') ? steady : undefined;
     const illustId = search ? undefined : perkIllust() ?? endingIllust() ?? (screenEl.dataset.view === 'explore' ? (page?.illust ?? steady ?? (currentPages()?.pages[pageAt] ? null : nodeIllust(s, c)) ?? arrivalIllust(s, c)) : undefined);
-    const illust = illustId ? sceneArt(ILLUST + illustId, ILLUST_OPTS) : null;
+    const illust = illustId ? sceneArt(carArt(s, c, ILLUST + illustId), ILLUST_OPTS) : null;
     if (illust) {
       big.drawImage(illust.cv, 0, 0, canvas.width, canvas.height);
       return;
     }
     if (screenEl.dataset.view === 'explore' && page?.art?.startsWith('enemy:') && drawCloseUp(page.art.slice(6))) return;
+    // 感染していた仲間の顔（驚かせる演出を切っていれば、文章だけ）
+    const face = screenEl.dataset.view === 'explore' && s.phase === 'event' ? s.event?.result?.face : undefined;
+    if (face && jumpLevel(settings, false) !== 'off' && drawCloseUp(face)) return;
     const news = actView && screenEl.dataset.view === 'act' ? newsScreen(actView, newsAt) : null;
     if (news && drawNews(big, news, actView?.news?.story.when !== 'dark', artFont)) return;
     const id = artId();
@@ -1313,6 +1322,7 @@ export function mountGame(
       const node = state.phase === 'event' && state.event ? byId(c.events, state.event.eventId).nodes[state.event.nodeId] : undefined;
       for (const ch of node?.choices ?? []) for (const o of [ch.success, ch.failure]) {
         if (o?.illust) sceneImage(ILLUST + o.illust);
+        if (o?.face) enemySprite(o.face, true);
         // 進んだ先の場面が、1枚目から挿絵のことがある
         const next = typeof o?.next === 'string' && state.event ? byId(c.events, state.event.eventId).nodes[o.next] : undefined;
         for (const x of next?.pages ?? []) if (x.illust) sceneImage(ILLUST + x.illust);
@@ -1418,12 +1428,15 @@ export function mountGame(
       });
     return li;
   };
+  /** 取材の名簿の行（GDD C142）。もう会った人は、線を引いて消す */
+  const rosterList = (): HTMLElement[] => rosterRows(state, c).map((r) => notebookRow(r, esc(r.name), `${r.done ? '☑ ' : ''}${esc(r.area)}`, r.done ? '<span>もう会った</span>' : noteHtml(r), r.done));
   const noteHtml = (r: NotebookRow): string => r.lines.map((x) => `<span>${esc(x)}</span>`).join('');
 
   /** 手帳：画面いっぱいの1ページに、まだ見つけていない活路を、場所の絵といっしょに並べる（GDD C122） */
   const renderNotebook = (n: Notice): void => {
-    const { list } = notebookPage(n.title, clockLabel(state.clock), n.text);
-    list.append(...notebookRows(state, c).map((r) => notebookRow(r, esc(r.area), esc(r.part), noteHtml(r))));
+    const { page, list } = notebookPage(n.title, clockLabel(state.clock), n.text);
+    list.append(...notebookRows(state, c).map((r) => notebookRow(r, esc(r.area), esc(r.part), noteHtml(r))), ...rosterList());
+    watchMore(page);
     renderCmds([{ label: '手帳をしまう ▶', primary: true, run: () => act({ type: 'ackNotice' }) }]);
   };
 
@@ -2209,7 +2222,7 @@ export function mountGame(
       showQueue();
       return;
     }
-    const order: CombatActionId[] = ['attack', 'strong', 'push', 'guard', 'aim', 'flee', 'shake', 'talk', 'observe', 'answer', 'heal', 'eat', 'throw', 'ask', 'decoy'];
+    const order: CombatActionId[] = ['attack', 'strong', 'shoot', 'blast', 'push', 'guard', 'aim', 'flee', 'shake', 'talk', 'observe', 'answer', 'heal', 'eat', 'throw', 'flare', 'ask', 'decoy'];
     /** いつも出す基本の行動 */
     const BASIC: CombatActionId[] = ['attack', 'strong', 'push', 'guard', 'aim', 'flee'];
     const alive = living.map((x) => byId(c.enemies, x.enemyId));
@@ -2218,6 +2231,9 @@ export function mountGame(
     const lowHp = state.player.hp <= Math.floor(maxHp(state, c) / 2);
     const main: Cmd[] = [];
     const more: Cmd[] = [];
+    const guns: Cmd[] = [];
+    /** 「8〜22・弾5」。予約した分は、弾から引いて見せる */
+    const shootText = (by: GunAction): string => `${diceRange(gunOf(state, c, by)!.gun!.damage).join('〜')}・弾${ammoLeft(state, c, by) - queue.filter((x) => x.action === by).length}`;
     for (const id of order) {
       const def = ACTION_DEFS[id];
       const a: CombatAction = def.needsTarget && target !== null ? { action: id, target } : { action: id };
@@ -2228,6 +2244,9 @@ export function mountGame(
       if ((id === 'observe' || id === 'answer') && !anyEcho) continue;
       // 火炎瓶は持っているときだけ出す（屋内では理由つきで押せない）
       if (id === 'throw' && !state.inventory.some((x) => byId(c.items, x.itemId).category === 'throw')) continue;
+      if (id === 'flare' && !state.inventory.some((x) => byId(c.items, x.itemId).category === 'flare')) continue;
+      const gun = id === 'shoot' || id === 'blast' ? id : null;
+      if (gun && !gunOf(state, c, gun)) continue;
       if (id === 'eat') {
         // 料理は、持っている種類ごとにボタンを出す
         for (const iid of new Set(state.inventory.map((x) => x.itemId).filter((x) => eatable(c, x)))) {
@@ -2276,7 +2295,7 @@ export function mountGame(
       if (id === 'flee' && cs.bossFight) continue;
       const cmd: Cmd = {
         label: def.label,
-        sub: check.ok ? (id === 'attack' || id === 'strong' ? weaponRange(state, c, id === 'strong', living.find((e) => e.uid === target)).join('〜') : ACTION_KIND[id]) : whyNot(check.reason),
+        sub: check.ok ? (id === 'attack' || id === 'strong' ? weaponRange(state, c, id === 'strong', living.find((e) => e.uid === target)).join('〜') : gun ? shootText(gun) : ACTION_KIND[id]) : whyNot(check.reason),
         ap: actionAp(state, c, id),
         disabled: !check.ok,
         run: () => {
@@ -2291,12 +2310,17 @@ export function mountGame(
         },
       };
       // 敵や状態に応じて大事な行動は、たたまずに出す（掴まれたら振りほどく、人間には話しかける、
-      // 残響を読める・応えられるとき、体力が半分以下の応急処置、群れへの火炎瓶）
+      // 残響を読める・応えられるとき、体力が半分以下の応急処置、群れへの火炎瓶、追いつめられた時の発煙筒）
       const important =
         id === 'shake' ||
-        (check.ok && (id === 'talk' || id === 'observe' || id === 'answer' || (id === 'heal' && lowHp) || (id === 'throw' && living.length > 1)));
-      (BASIC.includes(id) || important ? main : more).push(cmd);
+        (check.ok && (id === 'talk' || id === 'observe' || id === 'answer' || (id === 'heal' && lowHp) || (id === 'throw' && living.length > 1) || (id === 'flare' && (lowHp || cs.restrained))));
+      if (gun) guns.push(cmd);
+      (BASIC.includes(id) || important || gun ? main : more).push(cmd);
     }
+    // 銃は、ボタンが3段に収まる時だけ表に出す。4段になる時は、段が減るだけの数を「その他」の先頭へ（猟銃を先に残す）
+    const rows = (n: number): number => Math.ceil((n + 1) / 3);
+    const hide = rows(main.length) > 3 ? guns.findIndex((_, i) => rows(main.length - i - 1) < rows(main.length)) + 1 : 0;
+    more.unshift(...guns.slice(0, hide).map((g) => main.splice(main.indexOf(g), 1)[0]!));
     // 「その他」は、同じ場所で中身を入れかえる（画面の高さが変わらないように）。1つ予約すると、もとに戻る
     if (!more.length) combatMore = false;
     const flip = (to: boolean) => (): void => {
@@ -2662,6 +2686,9 @@ export function mountGame(
       if (more.childElementCount) li.appendChild(more);
       list.appendChild(li);
     }
+    const tale = taleRow(s, c);
+    if (tale) list.appendChild(notebookRow(tale, esc(tale.area), '気がかり', noteHtml(tale)));
+    list.append(...rosterList());
     const car = carRow(s, c);
     list.insertAdjacentHTML('beforeend', `<li class="nb-car${car.done ? ' done' : ''}"><div class="nb-place"><b>${car.done ? '☑' : '☐'} ${esc(car.text)}</b></div></li>`);
     watchMore(page);

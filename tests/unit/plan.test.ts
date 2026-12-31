@@ -7,7 +7,8 @@ import { areaMarks, areaName, areaTag, carRow, foundTitle, notebookRows, noteLin
 import { recordMore } from '../../src/ui/result';
 import { BASE_CONTENT as c, foundRun } from './fixtures';
 
-const fresh = (): RunState => newRun(c, 'aoi', 'aoi_a', 1);
+/** 葵の話は、もう終わっている（話の印と行は tale.test.ts） */
+const fresh = (): RunState => ({ ...newRun(c, 'aoi', 'aoi_a', 1), tale: 3 });
 const quest = (s: RunState, id: string) => s.quests.find((q) => q.questId === id)!;
 
 describe('手帳', () => {

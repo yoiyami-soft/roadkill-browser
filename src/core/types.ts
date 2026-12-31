@@ -237,7 +237,10 @@ export interface CharacterDef {
 /** 武器の重さ（GDD 7.3、P4）：攻撃のAPが変わる。軽い3・ふつう4・重い5、強攻撃は+2 */
 export type WeaponWeight = 'light' | 'normal' | 'heavy';
 
-export type ItemCategory = 'weapon' | 'armor' | 'accessory' | 'decoy' | 'throw' | 'medical' | 'food' | 'key' | 'tool' | 'vehicle' | 'base';
+/** 銃で撃つ行動：拳銃（shoot）・猟銃（blast） */
+export type GunAction = 'shoot' | 'blast';
+
+export type ItemCategory = 'weapon' | 'armor' | 'accessory' | 'decoy' | 'throw' | 'flare' | 'gun' | 'ammo' | 'medical' | 'food' | 'key' | 'tool' | 'vehicle' | 'base';
 
 /** 料理の効き目（GDD C97）：倒れる一撃を1回こらえる・戦闘のAP・精神力の減りを減らす・攻撃のダメージ */
 export type MealEffect = 'endure' | 'ap' | 'mindGuard' | 'power';
@@ -273,6 +276,12 @@ export interface ItemDef {
   decoy?: { rounds: number };
   /** 戦闘で投げる（火炎瓶）：敵全員にダメージ。屋内では使えない */
   throw?: { damage: number; noise: number };
+  /** 戦闘でたく（発煙筒）：敵全員の気を、rounds ターンそらす */
+  flare?: { rounds: number };
+  /** 戦闘で撃つ（拳銃・猟銃）。装備はしない。action：どの行動で撃つか、guard：動いている主に通るダメージの上限、ammo：1回に1つ減る弾の道具、loaded：探索で見つけた時に、いっしょに入っている弾の数 */
+  gun?: { action: GunAction; damage: Dice; accuracy: number; noise: number; guard: number; ammo: string; loaded: number };
+  /** 主人公の話のごほうび：この話（tales の id）を最後まで見るまで、街でも店でも見つからない（GDD C135） */
+  unlock?: string;
   /** 使ったときの効果（治療・食事）。suppress：感染の進行を止める時間（分、抑制薬）、meal：食べてからしばらく効く（1つだけ。戦闘中は食べられない）、fear：同行している仲間の恐怖の増減、light：夜の不利をなくす時間（分）、repairWeapon：装備中の武器の耐久を戻す */
   use?: { hp?: number; mind?: number; meal?: MealDef; fear?: number; cures?: string[]; suppress?: number; light?: number; repairWeapon?: boolean };
   /** 台所で作った料理。千鶴がいると回復が2倍、戦闘中にも食べられる、「食べた料理」に数える */
@@ -287,6 +296,36 @@ export interface MaterialDef {
   stackLimit: number;
   /** 物々交換の価値（P4） */
   value: number;
+}
+
+// ---------------------------------------------------------------- 主人公ごとの専用の話（GDD C135）
+
+export interface TaleStep {
+  /** 次の場面が出る場所と、「脱出計画」に出す場所の絵・手帳の文（2行） */
+  area: string;
+  art: string;
+  note: string;
+}
+
+/** 取材の名簿（GDD C142）：周の始めから手帳に出る、仲間の居場所と様子。lines は様子ごとの文 */
+export interface RosterDef {
+  name: string;
+  description: string;
+  /** 出す人数 */
+  count: number;
+  lines: Record<Mood, string>;
+}
+
+export interface TaleDef {
+  /** 主人公のid */
+  id: string;
+  title: string;
+  /** 最後まで見ると解放される道具・車・名簿（どれか1つ）と、記録の画面に出す説明 */
+  rewardItem?: string;
+  rewardVehicle?: string;
+  rewardRoster?: RosterDef;
+  rewardText: string;
+  steps: TaleStep[];
 }
 
 // ---------------------------------------------------------------- 物々交換の店（P4、GDD 3.5）
@@ -329,6 +368,8 @@ export interface ShopDef {
   texts: { enter: string; again: string; trade: string; leave: string; sell: string; sellWanted: string; buy: string };
   wanted: ShopWantedDef[];
   stock: (ShopGoodsRef & { weight: number })[];
+  /** 銃を持っている時だけ、品ぞろえとは別に並ぶ弾と、その枠の数 */
+  ammo: { id: string; slots: number }[];
   priceMods: ShopPriceMod[];
 }
 
@@ -409,6 +450,8 @@ export interface ConditionDef {
   noStrongAttack?: boolean;
   /** 攻撃・強攻撃にかかるAPの増え方（指の骨折） */
   attackAp?: number;
+  /** 銃を撃てない（指の骨折） */
+  noShoot?: boolean;
   restMindHalf?: boolean;
   /** 治し方。治す道具は、道具の use.cures に書く */
   cure: { rests?: number; afterCombat?: boolean };
@@ -535,6 +578,11 @@ export interface CombatText {
   aim: string[];
   decoy: string[];
   lured: string[];
+  flare: string[];
+  flared: string[];
+  /** 拳銃で撃つ（{item} は銃の名前） */
+  shoot: string[];
+  shootMiss: string[];
   throw: string[];
   heal: string[];
   eat: string[];
@@ -646,6 +694,8 @@ export type Effect =
   | { type: 'escape' }
   /** 真相の断片を見つける（GDD 14.2） */
   | { type: 'fragment'; id: string }
+  /** 専用の話の、step 番目の場面を見終わった（GDD C135） */
+  | { type: 'tale'; step: number }
   /** 仲間が加わる（同行の空きがあるとき） */
   | { type: 'recruit'; companionId: string }
   /** 設計メモ：作り方を覚える */
@@ -721,6 +771,8 @@ export interface OutcomeDef {
   text?: string;
   /** 結果の文を読むあいだの挿絵。まだ絵がなければ、場面の絵のまま */
   illust?: string;
+  /** 結果の文を読むあいだ、敵の顔を大写しにする（敵の絵のid）。「驚かせる演出」を切っていれば出さない */
+  face?: string;
   effects?: Effect[];
   fx?: Fx;
   next?: NextRef;
@@ -734,7 +786,8 @@ export interface ChoiceDef {
   id: string;
   label: string;
   kind: 'auto' | 'check' | 'locked';
-  check?: { stat: Stat; difficulty: number };
+  /** bonus：上乗せと、そのわけ（ボタンに出す）。if があれば、条件に合う時だけ付く */
+  check?: { stat: Stat; difficulty: number; bonus?: { value: number; label: string; if?: Condition[] } };
   lock?: { condition: Condition; label: string };
   /** 表示する条件（満たさないと選択肢ごと出ない。真相などの隠し選択肢用） */
   visibleIf?: Condition[];
@@ -808,6 +861,9 @@ export interface EventNodeDef {
   choices: ChoiceDef[];
 }
 
+/** 仲間の、この周の様子：協力する・協力しない・感染している */
+export type Mood = 'yes' | 'no' | 'sick';
+
 export interface EventDef {
   id: string;
   title: string;
@@ -837,8 +893,10 @@ export interface EventDef {
   nodes: Record<string, EventNodeDef>;
   /** 真相の断片のイベント：その断片をもう知っていれば（前のランを含む）出ない */
   fragment?: string;
-  /** 仲間の加入イベント：その仲間にこのランでもう会っていれば出ない */
+  /** 仲間に会う場面：その仲間にこのランでもう会っていれば出ない */
   companion?: string;
+  /** 仲間に会う場面のうち、協力しない（no）・感染している（sick）時のもの。なければ「協力する」時（選び方は src/core/moods.ts、GDD C141） */
+  mood?: Exclude<Mood, 'yes'>;
   /** 人間が相手のイベント（加藤の「顔が利く」が効く） */
   human?: boolean;
   /** 夜だけの出来事：夜の探索で、ほかの出来事より先に出る（GDD C102） */
@@ -853,6 +911,8 @@ export interface EventDef {
   doubtExtra?: true;
   /** 感染者のおかしな行動：襲ってこない感染者に会う。探索で敵に会うはずの時に、代わりに出る（GDD C109） */
   odd?: true;
+  /** 主人公ごとの専用の話：だれの、何番目の場面か（1〜3）。その主人公の時だけ、順番に出る（GDD C135） */
+  tale?: { who: string; step: number };
   /** 条件を満たすと、出やすさが factor 倍になる（人間のイベントと崩壊など） */
   boost?: { condition: Condition; factor: number };
 }
@@ -1072,6 +1132,16 @@ export interface VehicleDef {
   repairTarget: number;
   /** 取り付けられる強化の数 */
   upgradeSlots: number;
+  /** 脱出の途中の判定への上乗せ */
+  escapeBonus?: number;
+  /** この主人公の話（tales の id）を最後まで見るまで、選べない（GDD C140） */
+  unlock?: string;
+  /** この車に決めた時の文 */
+  chosen: string;
+  /** 部品がそろう前の、ガレージの説明（なければ、いつもの文） */
+  garage?: string;
+  /** この車の時だけ差しかえる絵（いつもの絵のid → この車の絵のid） */
+  art?: Record<string, string>;
 }
 
 export interface EscapeRouteDef {
@@ -1386,6 +1456,7 @@ export interface Content {
   /** 仲間のidごとの一言 */
   voices: Record<string, CompanionVoice>;
   fragments: FragmentDef[];
+  tales: TaleDef[];
   perks: PerkDef[];
   scars: ScarData;
   shop: ShopDef;
@@ -1433,6 +1504,8 @@ export interface ResultView {
   fx?: Fx;
   /** 結果を読むあいだの挿絵 */
   illust?: string;
+  /** 大写しにする敵の顔 */
+  face?: string;
   /** 先に読む、街のニュースのid */
   newsId?: string;
 }
@@ -1516,7 +1589,9 @@ export type CombatActionId =
   | 'flee'
   | 'ask'
   | 'talk'
-  | 'throw';
+  | 'throw'
+  | 'flare'
+  | GunAction;
 
 /**
  * その戦闘だけの、始まりの有利・不利（影の場面の結果）。
@@ -1825,7 +1900,9 @@ export interface RunState {
   /** このランで見つけた真相の断片 */
   fragments: string[];
   /** 前のランから引き継いだもの（周回の記録、GDD 14.2）。ランの開始時に決まる */
-  carry: { fragments: string[]; decoded: string[] };
+  carry: { fragments: string[]; decoded: string[]; /** 最後まで見た専用の話（前の版のセーブにはない） */ tales?: string[]; /** 一度でも仲間にした人（前の版のセーブにはない） */ companions?: string[] };
+  /** 専用の話を、何番目の場面まで見たか。まだなら、ない（GDD C135） */
+  tale?: number;
   /** このランで出会ったエコーズ（図鑑用） */
   seenEnemies: string[];
 }
@@ -1838,6 +1915,8 @@ export type Command =
   | { type: 'explore' }
   | { type: 'questDepart'; questId: string; stageId: string }
   | { type: 'repair' }
+  /** 直す前に、直す車を入れ替える（GDD C140） */
+  | { type: 'chooseVehicle'; vehicleId: string }
   | { type: 'escape'; routeId: string }
   | { type: 'choose'; choiceId: string; mateId?: string }
   | { type: 'continue' }

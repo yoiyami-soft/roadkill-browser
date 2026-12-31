@@ -3,7 +3,7 @@
  * どの部屋を見ているかは画面だけの状態。ゲームの状態・時間・乱数は変えない。
  */
 import { companionDef } from '../core/companions';
-import { canRest, REST_MINUTES } from '../core/engine';
+import { canRest, REST_MINUTES, vehicleDef } from '../core/engine';
 import { restDanger } from '../core/raid';
 import { LAST_NEWS_STAGE, newsView } from '../core/news';
 import type { Command, Content, NewsDef, ResultView, RunState } from '../core/types';
@@ -12,6 +12,9 @@ export type Room = 'living' | 'back' | 'garage';
 export const ROOMS: Room[] = ['living', 'back', 'garage'];
 /** 部屋の絵（assets/scenes/scene_○○.png） */
 export const ROOM_ART: Record<Room, string> = { living: 'safehouse_01', back: 'safehouse_02', garage: 'safehouse_03' };
+
+/** 選んでいる車に合わせた絵のid（軽トラックの時だけ、差しかえる絵がある。GDD C140） */
+export const carArt = (s: RunState, c: Content, id: string): string => vehicleDef(s, c).art?.[id] ?? id;
 
 /** 部屋の説明。ガレージは、部品がそろったとき・車が直ったときに変わる */
 export function roomText(s: RunState, c: Content, room: Room): string {
@@ -23,7 +26,7 @@ export function roomText(s: RunState, c: Content, room: Room): string {
   }
   if (room !== 'garage') return c.text.safehouse.rooms[room].text;
   if (s.vehicle.repaired) return g.repaired;
-  return s.parts.length >= c.parts.length ? g.ready : g.text;
+  return s.parts.length >= c.parts.length ? g.ready : (vehicleDef(s, c).garage ?? g.text);
 }
 
 export interface ActScreen {

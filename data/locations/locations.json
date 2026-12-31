@@ -7539,6 +7539,18 @@
           "id": "x_prayer",
           "weight": 3,
           "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_shotgun",
+          "weight": 4,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_shell",
+          "weight": 10,
+          "qty": 1
         }
       ]
     },
@@ -7617,6 +7629,12 @@
           "id": "x_dictionary",
           "weight": 3,
           "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_bullet",
+          "weight": 10,
+          "qty": 2
         }
       ]
     },
@@ -7743,6 +7761,24 @@
           "id": "x_grip",
           "weight": 5,
           "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_flare",
+          "weight": 10,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_pistol",
+          "weight": 5,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_bullet",
+          "weight": 12,
+          "qty": 2
         }
       ]
     },
@@ -7821,6 +7857,24 @@
           "id": "x_armband",
           "weight": 3,
           "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_flare",
+          "weight": 8,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_pistol",
+          "weight": 5,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_bullet",
+          "weight": 12,
+          "qty": 2
         }
       ]
     },
@@ -7971,6 +8025,12 @@
           "id": "x_grip",
           "weight": 6,
           "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_flare",
+          "weight": 8,
+          "qty": 1
         }
       ]
     },
@@ -8042,6 +8102,18 @@
           "kind": "item",
           "id": "x_shoes",
           "weight": 3,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_shotgun",
+          "weight": 4,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_shell",
+          "weight": 10,
           "qty": 1
         }
       ]

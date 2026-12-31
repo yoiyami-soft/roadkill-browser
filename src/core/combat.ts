@@ -41,6 +41,7 @@ import {
   checkMod,
   effectiveStat,
   growthOf,
+  gunOf,
   individualKnown,
   revealStep,
   conditionAttackAp,
@@ -77,6 +78,7 @@ import type {
   EnemyDef,
   EnemyState,
   IntentKind,
+  GunAction,
   ItemDef,
   RunState,
   WeaponWeight,
@@ -97,6 +99,9 @@ export const ACTION_DEFS: Record<CombatActionId, { label: string; ap: number; ne
   answer: { label: '残響に応える', ap: 2, needsTarget: true, help: '応え方を順に選ぶ。正解で停止、失敗で激昂' },
   talk: { label: '話しかける', ap: 3, needsTarget: true, help: '人間を説得して退かせる（魅力）' },
   throw: { label: '火炎瓶を投げる', ap: 3, needsTarget: false, help: '敵全員にダメージ。騒音が大きい。屋内では使えない' },
+  flare: { label: '発煙筒をたく', ap: 3, needsTarget: false, help: '敵全員の次の行動を止める。掴まれていても使える' },
+  shoot: { label: '拳銃を撃つ', ap: 4, needsTarget: true, help: '弾を1発使って撃つ。騒音が大きい。動いている主にも、少し深く入る' },
+  blast: { label: '猟銃を撃つ', ap: 5, needsTarget: true, help: '弾を1発使って撃つ。拳銃より強く、騒音も大きい。動いている主にも、深く入る' },
   flee: { label: '逃げる', ap: 7, needsTarget: false, help: '敏捷で判定。敵が止まっていると有利' },
   ask: { label: '仲間に頼む', ap: 4, needsTarget: false, help: '同行している仲間に手を借りる。1人につき1戦闘1回。頼むたびに恐怖が上がり、噛まれるおそれもある' },
 };
@@ -273,8 +278,8 @@ export function actionAp(s: RunState, c: Content, id: CombatActionId): number {
 }
 
 /** 特性による命中の補正（［狙いすまし］、［工具さばき］は決まった武器のときだけ） */
-export function traitAccuracy(s: RunState, c: Content): number {
-  const w = s.equipment.weapon?.itemId;
+export function traitAccuracy(s: RunState, c: Content, gun = false): number {
+  const w = gun ? undefined : s.equipment.weapon?.itemId;
   return traitsOf(s, c, 'accuracyBonus').reduce((n, x) => n + (!x.weaponIds || (w && x.weaponIds.includes(w)) ? x.value : 0), 0);
 }
 
@@ -513,6 +518,18 @@ export function canReserve(s: RunState, c: Content, queue: CombatAction[], next:
       if (decoys <= queued('decoy')) return { ok: false, reason: '囮がない' };
       return { ok: true };
     }
+    case 'flare': {
+      if (queued('flare') > 0) return { ok: false, reason: '1ターンに1本まで' };
+      if (!s.inventory.some((e) => byId(c.items, e.itemId).category === 'flare')) return { ok: false, reason: '発煙筒がない' };
+      return { ok: true };
+    }
+    case 'shoot':
+    case 'blast': {
+      if (!gunOf(s, c, next.action)) return { ok: false, reason: '銃がない' };
+      if (s.player.conditions.some((x) => byId(c.conditions, x.id).noShoot)) return { ok: false, reason: '指が折れて撃てない' };
+      if (ammoLeft(s, c, next.action) <= queued(next.action)) return { ok: false, reason: '弾がない' };
+      return { ok: true };
+    }
     case 'throw': {
       if (cs.indoor) return { ok: false, reason: '屋内では投げられない' };
       const n = s.inventory.filter((e) => byId(c.items, e.itemId).category === 'throw').reduce((k, e) => k + e.qty, 0);
@@ -582,6 +599,12 @@ export function canReserve(s: RunState, c: Content, queue: CombatAction[], next:
     default:
       return { ok: true };
   }
+}
+
+/** その行動で撃てる弾の数（銃がなければ0） */
+export function ammoLeft(s: RunState, c: Content, action: GunAction): number {
+  const id = gunOf(s, c, action)?.gun?.ammo;
+  return s.inventory.reduce((n, e) => n + (e.itemId === id ? e.qty : 0), 0);
 }
 
 // ---------------------------------------------------------------- 実行
@@ -731,27 +754,40 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
   const who = target ? whoOf(c, cs, target) : '';
   switch (a.action) {
     case 'attack':
-    case 'strong': {
+    case 'strong':
+    case 'shoot':
+    case 'blast': {
       if (!target) return;
       const strong = a.action === 'strong';
+      // 銃は、装備中の武器とは別。筋力・料理・武器の特性は乗らない
+      const shooting = a.action === 'shoot' || a.action === 'blast';
+      const gunItem = shooting ? gunOf(s, c, a.action as GunAction) : null;
+      const gun = gunItem?.gun;
+      const item = gunItem?.name ?? '';
+      if (shooting && (!gun || !removeItem(ctx, gun.ammo, 1))) {
+        log.push('（弾がない）');
+        return;
+      }
       const aimed = cs.aim > 0;
-      const mod = playerHitMod(ctx) + weapon.accuracy + traitAccuracy(s, c) + cs.aim - (cs.restrained ? 2 : 0);
+      const mod = playerHitMod(ctx) + (gun ?? weapon).accuracy + traitAccuracy(s, c, !!gun) + cs.aim - (cs.restrained ? 2 : 0);
       cs.aim = 0;
-      addNoise(ctx, cs, weapon.noise + (strong ? 1 : 0));
+      const quiet = cs.noise;
+      addNoise(ctx, cs, (gun ?? weapon).noise + (strong ? 1 : 0));
+      const loud = gun ? [`（騒音+${cs.noise - quiet}）`] : [];
       const roll = hitRoll(ctx, mod);
       if (roll !== 'miss') {
-        const raw = scaled(rollDice(ctx, weapon.damage) + strengthBonus(s, c), strong) + mealValue(s, c, 'power') + traitDamage(s, c, strong, target);
+        const raw = gun ? rollDice(ctx, gun.damage) : scaled(rollDice(ctx, weapon.damage) + strengthBonus(s, c), strong) + mealValue(s, c, 'power') + traitDamage(s, c, strong, target);
         const dmg = Math.max(1, (roll === 'crit' ? Math.floor(raw * BALANCE.crit) : raw) - (byId(c.enemies, target.enemyId).human?.armor ?? 0));
         const before = target.hp;
-        const { dealt, cut } = hurtEnemy(ctx, target, dmg, BALANCE.bossGuard[weapon.weight] + (strong ? BALANCE.bossGuardStrong : 0));
-        log.push(attackLine(ctx, who, strong ? 'strong' : 'hit'));
+        const { dealt, cut } = hurtEnemy(ctx, target, dmg, gun ? gun.guard : BALANCE.bossGuard[weapon.weight] + (strong ? BALANCE.bossGuardStrong : 0));
+        log.push(gun ? tell(ctx, 'shoot', t.shoot, { who, item }) : attackLine(ctx, who, strong ? 'strong' : 'hit'), ...loud);
         const own = byId(c.enemies, target.enemyId).narration.guarded;
         if (cut) log.push(own ? tell(ctx, `${target.enemyId}.guarded`, own, { who }) : tell(ctx, 'guarded', t.guarded, { who }));
         else if (roll === 'crit') log.push(tell(ctx, 'crit', t.crit, { who }));
         log.push(`（${enemyName(ctx, target)}に${dealt}ダメージ${cut ? '：動いているあいだは、深く入らない' : ''}）`);
         sayHurt(ctx, target, before, log);
         react(ctx, target, before, log);
-        wearWeapon(ctx, log);
+        if (!gun) wearWeapon(ctx, log);
         // 叫ぶ敵は、狙って当てると喉を打たれて叫べなくなる（GDD 8.4 叫び手）
         if (aimed && !target.silenced && byId(c.enemies, target.enemyId).screamNoise && target.hp > 0) {
           target.silenced = true;
@@ -759,7 +795,8 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
         }
         if (target.hp <= 0) killEnemy(ctx, target, log);
       } else {
-        if (strong && !hasTrait(s, c, 'steadyStrong')) {
+        if (gun) log.push(tell(ctx, 'shootMiss', t.shootMiss, { who, item }), ...loud, '（外れた）');
+        else if (strong && !hasTrait(s, c, 'steadyStrong')) {
           cs.offBalance = true;
           log.push(tell(ctx, 'strongMiss', t.strongMiss, { who }), '（外れた・次のターンのAP−2）');
         } else log.push(attackLine(ctx, who, 'miss'), '（外れた）');
@@ -808,6 +845,24 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
       cs.noise = Math.max(0, cs.noise - 2);
       log.push(tell(ctx, 'decoy', t.decoy, { item: item.name }), '（騒音−2）');
       log.push(asFoe(tell(ctx, 'lured', t.lured, { who }), target), asFoe(`（${who}は動かない）`, target));
+      return;
+    }
+    case 'flare': {
+      const entry = s.inventory.find((e) => byId(c.items, e.itemId).category === 'flare');
+      if (!entry) {
+        log.push('（発煙筒がない）');
+        return;
+      }
+      const item = byId(c.items, entry.itemId);
+      removeItem(ctx, entry.itemId, 1);
+      log.push(tell(ctx, 'flare', t.flare, { item: item.name }));
+      for (const e of alive(cs)) {
+        e.stun = Math.max(e.stun, item.flare?.rounds ?? 1);
+        e.intent = 'stunned';
+        log.push(asFoe(tell(ctx, 'flared', t.flared, { who: whoOf(c, cs, e) }), e));
+      }
+      if (cs.restrained) cs.restrained = false;
+      log.push('（敵は、次に動けない）');
       return;
     }
     case 'throw': {

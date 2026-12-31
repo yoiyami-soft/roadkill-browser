@@ -7,10 +7,10 @@ import type { Ctx } from '../../src/core/rules';
 import type { EventDef, RunState } from '../../src/core/types';
 
 /** 出る順番（GDD C110）・仲間の勧誘（C111）・作り直した文章（C112） */
-const mates = c.events.filter((e) => e.companion);
+const mates = c.events.filter((e) => e.companion && !e.mood);
 const rewritten = c.events.filter((e) => e.companion || e.id === 'ev_comp_danger' || e.fragment || e.kind === 'escape' || /^ev_(hosp|hu|hw|ind|rain|res|riv|sch|shop|sta)_/.test(e.id));
-/** 挿絵を待っている出来事（届いたら、ここから外す） */
-const noArt = (e: EventDef): boolean => e.id.startsWith('ev_none_');
+/** 挿絵を求めない出来事：挿絵待ち（届いたら、ここから外す）と、仲間の様子（いつもの場面の挿絵のうち、文と合う物だけを使う。GDD C141） */
+const noArt = (e: EventDef): boolean => e.id.startsWith('ev_none_') || !!e.mood;
 
 const ctxOf = (s: RunState): Ctx => ({ s, c, rng: Rng.fromState(s.rng), changes: [] });
 
@@ -29,7 +29,7 @@ function start(ev: EventDef, seed: number): RunState {
 }
 
 describe('探索で先に出る出来事の順番（GDD C110）', () => {
-  const list = (area: string): EventDef[] => c.events.filter((e) => e.kind === 'random' && e.area === area && !e.odd && !e.march && !e.onTheWay && e.doubt !== 2);
+  const list = (area: string): EventDef[] => c.events.filter((e) => e.kind === 'random' && e.area === area && !e.odd && !e.tale && !e.march && !e.onTheWay && e.doubt !== 2);
   it(`仲間 → 真相の断片（${FRAGMENT_FROM}回目から、1周に1つ） → 夜だけ → 分からない人`, () => {
     const s = inArea('hospital');
     s.stats.explores = MEET_FROM;
@@ -105,12 +105,12 @@ describe('作り直した文章（GDD C112）', () => {
     expect(used.size).toBe(36 + 11 + 12 + 10 + 11 + 12 + 13 + 14 + 14 + 20 + 10 + 4); // 最後の4枚は雨の真相（GDD C134）
   });
   it('どの文も1行19字・4行まで。地の文に「……」「——」がない', () => {
-    expect(rewritten).toHaveLength(58 + 2); // 2つは雨の真相の断片（GDD C134）
+    expect(rewritten).toHaveLength(58 + 2 + 15); // 2つは雨の真相の断片（GDD C134）、15は仲間の様子（GDD C141）
     for (const ev of rewritten)
       for (const [id, n] of Object.entries(ev.nodes)) {
         const texts = [...(n.pages ?? []).map((p) => p.text), String(n.text), ...n.choices.flatMap((x) => [x.success?.text, x.failure?.text, ...Object.values(x.mates ?? {}).flatMap((m) => [m.success, m.failure])])].filter((x): x is string => !!x);
         for (const t of texts) {
-          const rows = t.split('\n');
+          const rows = t.replaceAll('{player}', '名前').split('\n');
           expect(rows.length, `${ev.id}/${id}: ${t}`).toBeLessThanOrEqual(4);
           for (const r of rows) expect(r.length, `${ev.id}/${id}: ${r}`).toBeLessThanOrEqual(19);
           expect(t.replace(/「[^」]*」|『[^』]*』/g, ''), `${ev.id}/${id}`).not.toMatch(/…|——|あなた/);

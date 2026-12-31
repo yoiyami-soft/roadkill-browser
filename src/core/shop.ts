@@ -5,7 +5,7 @@
  */
 import { byId } from './content';
 import { Rng } from './rng';
-import { addItem, addMaterial, calamityEffects, canAddItem, type Ctx, hasTrait } from './rules';
+import { addItem, addMaterial, calamityEffects, canAddItem, type Ctx, hasGunFor, hasTrait, itemOpen } from './rules';
 import type { Content, InvEntry, RunState, ShopGoodsRef, ShopState, ShopWantedDef } from './types';
 
 export function emptyShop(): ShopState {
@@ -24,7 +24,7 @@ function roundRng(s: RunState, salt: number): Rng {
 /** この回の品ぞろえ（買った枠も含む。slot は並びの番号） */
 export function shopLineup(s: RunState, c: Content): ShopGoodsRef[] {
   const rng = roundRng(s, 0x51a7);
-  const pool = c.shop.stock.slice();
+  const pool = c.shop.stock.filter((g) => g.kind !== 'item' || itemOpen(s, c, g.id));
   const out: ShopGoodsRef[] = [];
   const size = c.shop.stockSize + (calamityEffects(s, c).shopStock ?? 0);
   while (out.length < size && pool.length > 0) {
@@ -41,11 +41,18 @@ function boughtSlots(s: RunState): number[] {
   return s.shop.round === shopRound(s) ? s.shop.bought : [];
 }
 
-/** 店に残っている品物 */
+/** 弾の枠の番号。ふだんの品ぞろえの番号と重ならないように、離しておく */
+const AMMO_SLOT = 100;
+
+/** 店に残っている品物。銃を持っている時は、弾がいつもの品ぞろえとは別に並ぶ */
 export function shopStock(s: RunState, c: Content): { slot: number; ref: ShopGoodsRef }[] {
   const bought = boughtSlots(s);
-  return shopLineup(s, c)
-    .map((ref, slot) => ({ slot, ref }))
+  // 番号は、どの銃を持っているかで変わらないように、先に全部の弾へ付けてから、使える弾だけを残す
+  const ammo = c.shop.ammo
+    .flatMap(({ id, slots }) => Array.from({ length: slots }, () => ({ kind: 'item' as const, id })))
+    .map((ref, i) => ({ slot: AMMO_SLOT + i, ref }))
+    .filter((x) => hasGunFor(s, c, x.ref.id));
+  return [...shopLineup(s, c).map((ref, slot) => ({ slot, ref })), ...ammo]
     .filter((x) => !bought.includes(x.slot));
 }
 

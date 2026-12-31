@@ -1,0 +1,66 @@
+[
+  {
+    "id": "aoi",
+    "title": "五人目",
+    "rewardItem": "t_flare",
+    "rewardText": "次の周から、だれで遊んでも、幹線道路・駅前・工業地帯と八木質店で見つかる。",
+    "steps": [
+      { "area": "station", "art": "station", "note": "四人の客を、残してきた。\nあの広場が、気になる。" },
+      { "area": "residential", "art": "residential", "note": "『五人目が、まだです』\n坂のほうで、四人ぶんの足音がした。" },
+      { "area": "highway", "art": "highway", "note": "四人は、国道へ向かった。\nその先に、峠の登り口がある。" }
+    ]
+  },
+  {
+    "id": "miho",
+    "title": "もうすぐだね",
+    "rewardItem": "t_pistol",
+    "rewardText": "次の周から、だれで遊んでも、駅前・幹線道路と八木質店で、まれに見つかる。弾は、拳銃を持っていると見つかる。",
+    "steps": [
+      { "area": "residential", "art": "residential", "note": "娘の上着を、取りに帰りたい。\nアパートに、置いたままだ。" },
+      { "area": "station", "art": "station", "note": "紙の裏に『日曜　駅の改札』。\n娘を見送った、あの駅だ。" },
+      { "area": "shopping", "art": "shopping", "note": "トシ子さんは、店へ帰った。\n三番レジに、いるはずだ。" }
+    ]
+  },
+  {
+    "id": "nanami",
+    "title": "また今夜ね",
+    "rewardItem": "t_shotgun",
+    "rewardText": "次の周から、だれで遊んでも、住宅街・河川・郊外と八木質店で、まれに見つかる。弾は、猟銃を持っていると見つかる。",
+    "steps": [
+      { "area": "hospital", "art": "hospital", "note": "二階の患者さんを、残してきた。\n手帳の名前が、気になる。" },
+      { "area": "shopping", "art": "shopping", "note": "『家まで、見て回る』\n一軒目は、商店街の住所だった。" },
+      { "area": "residential", "art": "residential", "note": "椅子の音は、北町へ曲がった。\n残りの一人は、岩崎さんだ。" }
+    ]
+  },
+  {
+    "id": "takuya",
+    "title": "急がないから",
+    "rewardVehicle": "truck",
+    "rewardText": "だれで遊んでも、拠点のガレージで、修理する前にハッチバックと入れ替えられる。",
+    "steps": [
+      { "area": "residential", "art": "residential", "note": "仕事場に、工具が残っている。\n堀さんの車も、あのままだ。" },
+      { "area": "school", "art": "school", "note": "塀の傷は、配達の道に続く。\n次は、学校の給食室だ。" },
+      { "area": "shopping", "art": "shopping", "note": "堀さんは、店へ向かった。\n商店街の、豆腐屋だ。" }
+    ]
+  },
+  {
+    "id": "toko",
+    "title": "十三行目",
+    "rewardRoster": {
+      "name": "取材の名簿",
+      "description": "仲間2人の居場所と、いまの様子が分かる。",
+      "count": 2,
+      "lines": {
+        "yes": "一人でいる。人をさがしている",
+        "no": "支度をしていた。行く所がある",
+        "sick": "同じことを、くり返している"
+      }
+    },
+    "rewardText": "次の周から、だれで遊んでも、周の始めから手帳に出る。書いてあることは、必ず当たる。",
+    "steps": [
+      { "area": "station", "art": "station", "note": "あの夕方から、戻っていない。\n駅前の、灰見日報の編集局だ。" },
+      { "area": "residential", "art": "residential", "note": "伝言の束は、三十一枚。\nいちばん上は、北町の家だ。" },
+      { "area": "river", "art": "river", "note": "最後の一枚は、実家だった。\n川向こうで、二人が待っている。" }
+    ]
+  }
+]
