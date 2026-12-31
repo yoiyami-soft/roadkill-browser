@@ -4,7 +4,7 @@
  */
 import { titleOf } from '../core/narrate';
 import { CONTENT } from '../core/content';
-import { type MetaState, unlockProgress } from '../core/meta';
+import { isUnlocked, type MetaState, unlockProgress } from '../core/meta';
 import { setRain } from './audio/ambience';
 import { playMusic } from './audio/music';
 import { sfx } from './audio/sound';
@@ -96,7 +96,15 @@ export function mountRecords(root: HTMLElement, opts: { meta: MetaState; onBack:
           <div>条件：${esc(ch.unlock?.text ?? '')}</div><div class="dim">いま ${Math.min(prog?.have ?? 0, prog?.need ?? 0)} / ${prog?.need ?? 0}</div>
           </div>`;
       });
-    return `<h3>解放</h3><p class="dim small">解放しなくても、だれでも脱出できる。</p>${rows.join('')}`;
+    const tales = c.tales.map((t) => {
+      const who = c.characters.find((x) => x.id === t.id);
+      const item = c.items.find((x) => x.id === t.rewardItem);
+      if (!who || !item) return '';
+      const done = m.tales.includes(t.id);
+      return `<div class="info-card${done ? '' : ' unknown'}"><div class="info-name">${done ? `${esc(item.name)}（解放ずみ）` : '？？？'}</div>${done ? `<div>${esc(item.description)}</div><div>${esc(t.rewardText)}</div>` : ''}
+        <div${done ? ' class="dim"' : ''}>${done ? `${esc(who.name)}の話「${esc(t.title)}」` : `条件：${isUnlocked(m, who) ? `${esc(who.name)}で遊び、専用の話を最後まで見る` : 'まだ会っていない主人公の話'}`}</div></div>`;
+    });
+    return `<h3>解放</h3><p class="dim small">解放しなくても、だれでも脱出できる。</p>${rows.join('')}<h3>話のごほうび（${m.tales.length} / ${c.tales.length}）</h3>${tales.join('')}`;
   };
 
   const render = (): void => {

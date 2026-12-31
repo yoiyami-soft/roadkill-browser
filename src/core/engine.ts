@@ -4,6 +4,7 @@
  * 同じシード・同じコマンド列なら、必ず同じ結果になる。
  */
 import { doubtOpen, nextDoubt } from './doubt';
+import { newReward, TALE_STEPS, taleOf, taleOpen } from './tales';
 import { dueScar, scarHidden } from './scars';
 import { nextOdd, ODD_CHANCE } from './odd';
 import { marchStep, nextMarch } from './march';
@@ -237,6 +238,7 @@ export function newRun(c: Content, characterId: string, traitSetId: string, seed
     carry: {
       fragments: (carry?.fragments ?? []).filter((id) => c.fragments.some((f) => f.id === id)),
       decoded: (carry?.decoded ?? []).filter((id) => c.enemies.some((e) => e.id === id)),
+      tales: (carry?.tales ?? []).filter((id) => c.tales.some((t) => t.id === id)),
     },
     seenEnemies: [],
   };
@@ -834,6 +836,7 @@ function explore(ctx: Ctx): void {
       !e.onTheWay &&
       !e.march &&
       !e.odd &&
+      (!e.tale || taleOpen(s, e)) &&
       (!e.doubt || (e.doubt === 1 && doubtOpen(s, c, e))) &&
       (e.area === s.locationId || e.area === '*') &&
       (s.eventCounts[e.id] ?? 0) < e.repeatPolicy.maxPerRun &&
@@ -845,9 +848,10 @@ function explore(ctx: Ctx): void {
   );
   const sense = !!hasTrait(s, c, 'fragmentSense');
   // 先に、敵に会うかを決める。会わなければ、出来事を引く
+  // 主人公の専用の話は、いつも敵より先に出る（GDD C135）。
   // その場所での最初の探索では、「正常か感染者か分からない人」が敵より先に出る（乱数は、いつも同じだけ使う）
   const roll = rng.next() < encounterChance(s, c, s.locationId, 'explore');
-  const met = roll && !(nth === 1 && candidates.some((e) => e.doubt));
+  const met = roll && !candidates.some((e) => e.tale || (nth === 1 && e.doubt));
   type Pick = { kind: 'event'; ev: EventDef } | { kind: 'encounter' } | { kind: 'scavenge' };
   const table: { value: Pick; weight: number }[] = [
     ...candidates.map((ev) => ({ value: { kind: 'event' as const, ev }, weight: eventWeight(s, c, ev, sense) })),
@@ -880,12 +884,14 @@ function explore(ctx: Ctx): void {
 
 /**
  * 抽選より先に出る出来事。なければ undefined（重みの抽選になる）
- * 1. 仲間にまだ会っていなければ、仲間の出来事　2. この周でまだ出ていなければ、真相の断片（元の5つから1つ・雨の真相から1つ）
+ * 0. 主人公の専用の話（GDD C135）　1. 仲間にまだ会っていなければ、仲間の出来事　2. この周でまだ出ていなければ、真相の断片（元の5つから1つ・雨の真相から1つ）
  * 3. 夜だけの出来事　4. 「正常か感染者か分からない人」のはじまり
  * 3と4は、探索の回数が偶数の時は先に出ない（ふつうの出来事の番も残す。GDD C110）
  */
 export function firstEvent(s: RunState, c: Content, candidates: readonly EventDef[]): EventDef | undefined {
   const nth = s.stats.explores;
+  const tale = candidates.find((e) => e.tale);
+  if (tale) return tale;
   if (s.companions.length === 0 && nth >= MEET_FROM) {
     const mate = candidates.find((e) => e.companion);
     if (mate) return mate;
@@ -952,7 +958,7 @@ export function visibleChoices(s: RunState, c: Content): ChoiceDef[] {
 /** 選択肢の判定に足す値（記者［聞き込み］は仲間に誘う魅力の判定+2） */
 export function choiceCheckMod(s: RunState, c: Content, ch: ChoiceDef): number {
   if (!ch.check) return 0;
-  let mod = checkMod(s, c, ch.check.stat);
+  let mod = checkMod(s, c, ch.check.stat) + (ch.check.bonus?.value ?? 0);
   const ev = s.event ? byId(c.events, s.event.eventId) : null;
   if (ev?.companion && ch.check.stat === 'CHA' && hasTrait(s, c, 'trustBonus')) mod += RECRUIT_CHA_BONUS;
   // 加藤の「顔が利く」：人間が相手のイベント
@@ -1308,6 +1314,15 @@ export function applyEffect(ctx: Ctx, eff: Effect): void {
         s.log.push(`真相の断片「${f.title}」`);
       }
       return;
+    case 'tale': {
+      if ((s.tale ?? 0) >= eff.step) return;
+      s.tale = eff.step;
+      const t = taleOf(s, c);
+      if (eff.step < TALE_STEPS || !t) return;
+      s.log.push(`「${t.title}」を、最後まで見届けた`);
+      if (newReward(s, c)) ctx.changes.push(`${byId(c.items, t.rewardItem).name}が解放された（次の周から、街で見つかる）`);
+      return;
+    }
     case 'recruit':
       recruit(ctx, eff.companionId);
       return;

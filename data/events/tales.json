@@ -1,0 +1,388 @@
+[
+  {
+    "id": "ev_tale_aoi_1",
+    "title": "そろえた靴",
+    "area": "station",
+    "kind": "random",
+    "tale": {
+      "who": "aoi",
+      "step": 1
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 3
+    },
+    "conditions": [],
+    "sceneId": "station",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "駅前の広場に、戻ってきた。\nあの夕方、四人の客が\n列になって、回っていた所だ。\nいまは、誰もいない。"
+          },
+          {
+            "text": "駅の軒下に、靴があった。\n泥のついた登山靴が、四足。\nつま先を外へ向けて、\nきちんと並べてある。",
+            "illust": "tale_aoi_boots"
+          },
+          {
+            "text": "（山小屋で、教えたとおりだ。\n　朝、すぐに出られるように、\n　つま先は、外へ向ける）",
+            "if": [
+              {
+                "type": "character",
+                "id": "aoi"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_aoi_boots"
+          },
+          {
+            "text": "四足のとなりに、一足ぶん\nすき間が空けてあった。\nそこに、紙が一枚ある。\n飛ばないように、石がのせてある。",
+            "illust": "tale_aoi_boots",
+            "next": "紙を開く"
+          },
+          {
+            "text": "客に配った、日程表だった。\n宮田さんは、済んだことに\n一つずつ、丸をつける人だ。\n『出発』にも『下山』にも、丸がある。",
+            "illust": "tale_aoi_schedule"
+          }
+        ],
+        "text": "最後の一行にだけ、丸がない。\n『駅前にて　点呼、解散』\n薬を買いに行くのを急いで、\nあの日、言わなかったのだ。",
+        "illust": "tale_aoi_schedule",
+        "choices": [
+          {
+            "id": "take",
+            "label": "日程表を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "紙を、胸のポケットに入れた。\n裏に、震えた字がある。\n『五人目が、まだです』\n山小屋に残した、学生のことだ。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 1
+                }
+              ],
+              "illust": "tale_aoi_schedule"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "触らずに離れる",
+            "kind": "auto",
+            "success": {
+              "text": "靴にも紙にも、触らなかった。\n靴底の泥が、まだ湿っている。\nついさっき、誰かがここで\n並べ直したのだ。",
+              "effects": [],
+              "illust": "tale_aoi_boots"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_aoi_2",
+    "title": "番号",
+    "area": "residential",
+    "kind": "random",
+    "tale": {
+      "who": "aoi",
+      "step": 2
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "坂の下から、足音が来る。\n四人ぶんの音が、一つに\n聞こえるほど、そろっていた。"
+          },
+          {
+            "text": "宮田さんたちだった。\n感染した、赤い目をしている。\nはだしの足が、前の人の\n足跡だけを、踏んでいく。",
+            "illust": "tale_aoi_line"
+          },
+          {
+            "text": "先頭が、おかしい。\n宮田さんの前に、一人ぶん\nすき間が空いている。\n誰もいない背中を、見ているのだ。",
+            "illust": "tale_aoi_line"
+          },
+          {
+            "text": "（私の場所だ。\n　先頭がいないから、\n　どこにも、着けないんだ）",
+            "if": [
+              {
+                "type": "character",
+                "id": "aoi"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_aoi_line"
+          }
+        ],
+        "text": "列が、目の前まで来た。\n外から呼んだ時は、襲われた。\n先頭に入れば、客に戻るかもしれない。",
+        "illust": "tale_aoi_line",
+        "choices": [
+          {
+            "id": "lead",
+            "label": "列の先頭に入る",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "宮田さんの前に、入った。\n四人の息が、首にかかる。\n火のように、熱い。\nそれでも、手はのびてこない。",
+              "effects": [],
+              "next": "count"
+            },
+            "failure": {
+              "text": "足が、すくんで遅れた。\n宮田さんの肩が、胸に当たる。\n「…ゴニン……ゴニンメェェ……」\n四人は、国道へ歩いていった。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                },
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ],
+              "illust": "tale_aoi_line"
+            }
+          },
+          {
+            "id": "hide",
+            "label": "塀のかげで見送る",
+            "kind": "auto",
+            "success": {
+              "text": "塀のかげで、息を止めた。\n四人が、すぐ横を通っていく。\n「…ゴニン……ゴニンメェェ……」\n声は、国道のほうへ遠ざかった。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ],
+              "illust": "tale_aoi_line"
+            }
+          }
+        ]
+      },
+      "count": {
+        "pages": [
+          {
+            "text": "三つ目の角で、足を止めた。\n「番号」と、前を向いて言う。\nいつもの点呼だった。",
+            "next": "耳をすます"
+          },
+          {
+            "text": "「…イチィ……」\n「…ニィィ……」\n「…サァン……」\n「…シィィ……」"
+          },
+          {
+            "text": "声が、そこで止まった。\n四人とも、動かない。\n五つ目の番号を、\n待っているのだ。",
+            "next": "振り返る"
+          }
+        ],
+        "text": "誰も、こちらを見ていない。\n四つの顔が、同じ角度で\n雲に隠れた山を、見上げていた。\n山小屋は、あの上にある。",
+        "illust": "tale_aoi_faces",
+        "choices": [
+          {
+            "id": "step",
+            "label": "列から離れる",
+            "kind": "auto",
+            "success": {
+              "text": "人数が、そろわない。\nだから、解散にならないのだ。\n四人は向きを変え、歩きだした。\n峠へ続く、国道のほうへ。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ],
+              "illust": "tale_aoi_faces"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_aoi_3",
+    "title": "解散",
+    "area": "highway",
+    "kind": "random",
+    "tale": {
+      "who": "aoi",
+      "step": 3
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "highway",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "国道から、細い道が分かれる。\n峠の、登り口だった。\n雨の中に、四人が\n横一列で、並んでいる。"
+          },
+          {
+            "text": "登る前は、横に並んで\n点呼を待ってください。\nそう教えたのも、自分だった。",
+            "illust": "tale_aoi_row"
+          },
+          {
+            "text": "四人の足は、皮がむけている。\nもう、歩ける足ではない。\nそれでも、登るつもりなのだ。\n五人目を、迎えに行くために。",
+            "illust": "tale_aoi_row",
+            "next": "前に立つ"
+          },
+          {
+            "text": "「…イチィ……ニィィ……」\n何も言わないのに、始まった。\n「…サァン……シィィ……」\nそこで、声が止まる。",
+            "illust": "tale_aoi_row"
+          }
+        ],
+        "text": "赤い目が、全部こちらを向いた。\n四人が、一歩だけ近づく。\n五つ目を、待っている。",
+        "illust": "tale_aoi_row",
+        "choices": [
+          {
+            "id": "call",
+            "label": "「五番は、私が迎えに行く」",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 14,
+              "bonus": {
+                "value": 2,
+                "label": "日程表の裏を読んだ"
+              }
+            },
+            "alone": true,
+            "success": {
+              "text": "「五番は、私が迎えに行く。\n　必ず、連れて帰るから」\n四人は、動かない。\n雨の音だけが、続いている。",
+              "effects": [],
+              "illust": "tale_aoi_row",
+              "next": "bow"
+            },
+            "failure": {
+              "text": "最後まで、言えなかった。\n二年前は、間に合わなかった。\n四人は、また数えはじめる。\n「…イチィ……ニィィ……」",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_aoi_row",
+              "next": "lost"
+            }
+          },
+          {
+            "id": "yield",
+            "label": "だまって、道をあける",
+            "kind": "auto",
+            "success": {
+              "text": "横へよけると、四人は\n一人ずつ、頭を下げて通った。\n五人目を、迎えに行くのだ。\n約束した自分の、代わりに。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "tale_aoi_row",
+              "next": "left"
+            }
+          }
+        ]
+      },
+      "bow": {
+        "pages": [
+          {
+            "text": "「全員、下山しました。\n　お疲れさまでした。解散です」\n声が、少しだけ震えた。\n宮田さんの手が、上がる。",
+            "illust": "tale_aoi_row",
+            "next": "手を見る"
+          },
+          {
+            "text": "その手は、ポケットへ入った。\n短い鉛筆を、出している。\n日程表を差し出すと、最後の行に\nゆっくりと、丸をつけた。"
+          },
+          {
+            "text": "宮田さんは、深く頭を下げた。\n「おかげで、無事に帰れます」\nあの日と、同じ声だった。",
+            "illust": "tale_aoi_bow"
+          },
+          {
+            "text": "四人は、山に背を向けた。\n列は、もう作らない。\nばらばらに、街へ下りていく。\n誰の足跡も、踏んでいなかった。"
+          }
+        ],
+        "text": "道に、荷物が一つ残っていた。\n山で使う、発煙筒が三本ある。\n五人目のために、\n置いていったのだと思った。",
+        "choices": [
+          {
+            "id": "pick",
+            "label": "発煙筒を拾う",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_flare",
+                  "qty": 3
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "lost": {
+        "text": "四つの背中が、登っていく。\n声は、雨の奥へ消えた。\n道に、荷物が一つ残っている。\n中に、発煙筒が一本あった。",
+        "choices": [
+          {
+            "id": "pick",
+            "label": "発煙筒を拾う",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_flare",
+                  "qty": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "left": {
+        "text": "道に、荷物が一つ残っている。\n中に、発煙筒が一本あった。\n番号の声が、山の上から\nいつまでも、聞こえていた。",
+        "choices": [
+          {
+            "id": "pick",
+            "label": "発煙筒を拾う",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_flare",
+                  "qty": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+]

@@ -7743,6 +7743,12 @@
           "id": "x_grip",
           "weight": 5,
           "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_flare",
+          "weight": 10,
+          "qty": 1
         }
       ]
     },
@@ -7820,6 +7826,12 @@
           "kind": "item",
           "id": "x_armband",
           "weight": 3,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_flare",
+          "weight": 8,
           "qty": 1
         }
       ]
@@ -7970,6 +7982,12 @@
           "kind": "item",
           "id": "x_grip",
           "weight": 6,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_flare",
+          "weight": 8,
           "qty": 1
         }
       ]

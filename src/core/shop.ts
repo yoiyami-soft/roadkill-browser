@@ -5,7 +5,7 @@
  */
 import { byId } from './content';
 import { Rng } from './rng';
-import { addItem, addMaterial, calamityEffects, canAddItem, type Ctx, hasTrait } from './rules';
+import { addItem, addMaterial, calamityEffects, canAddItem, type Ctx, hasTrait, itemOpen } from './rules';
 import type { Content, InvEntry, RunState, ShopGoodsRef, ShopState, ShopWantedDef } from './types';
 
 export function emptyShop(): ShopState {
@@ -24,7 +24,7 @@ function roundRng(s: RunState, salt: number): Rng {
 /** この回の品ぞろえ（買った枠も含む。slot は並びの番号） */
 export function shopLineup(s: RunState, c: Content): ShopGoodsRef[] {
   const rng = roundRng(s, 0x51a7);
-  const pool = c.shop.stock.slice();
+  const pool = c.shop.stock.filter((g) => g.kind !== 'item' || itemOpen(s, c, g.id));
   const out: ShopGoodsRef[] = [];
   const size = c.shop.stockSize + (calamityEffects(s, c).shopStock ?? 0);
   while (out.length < size && pool.length > 0) {

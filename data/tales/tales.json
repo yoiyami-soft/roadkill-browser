@@ -1,0 +1,13 @@
+[
+  {
+    "id": "aoi",
+    "title": "五人目",
+    "rewardItem": "t_flare",
+    "rewardText": "次の周から、だれで遊んでも、幹線道路・駅前・工業地帯と八木質店で見つかる。",
+    "steps": [
+      { "area": "station", "art": "station", "note": "四人の客を、残してきた。\nあの広場が、気になる。" },
+      { "area": "residential", "art": "residential", "note": "『五人目が、まだです』\n坂のほうで、四人ぶんの足音がした。" },
+      { "area": "highway", "art": "highway", "note": "四人は、国道へ向かった。\nその先に、峠の登り口がある。" }
+    ]
+  }
+]

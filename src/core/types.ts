@@ -237,7 +237,7 @@ export interface CharacterDef {
 /** 武器の重さ（GDD 7.3、P4）：攻撃のAPが変わる。軽い3・ふつう4・重い5、強攻撃は+2 */
 export type WeaponWeight = 'light' | 'normal' | 'heavy';
 
-export type ItemCategory = 'weapon' | 'armor' | 'accessory' | 'decoy' | 'throw' | 'medical' | 'food' | 'key' | 'tool' | 'vehicle' | 'base';
+export type ItemCategory = 'weapon' | 'armor' | 'accessory' | 'decoy' | 'throw' | 'flare' | 'medical' | 'food' | 'key' | 'tool' | 'vehicle' | 'base';
 
 /** 料理の効き目（GDD C97）：倒れる一撃を1回こらえる・戦闘のAP・精神力の減りを減らす・攻撃のダメージ */
 export type MealEffect = 'endure' | 'ap' | 'mindGuard' | 'power';
@@ -273,6 +273,10 @@ export interface ItemDef {
   decoy?: { rounds: number };
   /** 戦闘で投げる（火炎瓶）：敵全員にダメージ。屋内では使えない */
   throw?: { damage: number; noise: number };
+  /** 戦闘でたく（発煙筒）：敵全員の気を、rounds ターンそらす */
+  flare?: { rounds: number };
+  /** 主人公の話のごほうび：この話（tales の id）を最後まで見るまで、街でも店でも見つからない（GDD C135） */
+  unlock?: string;
   /** 使ったときの効果（治療・食事）。suppress：感染の進行を止める時間（分、抑制薬）、meal：食べてからしばらく効く（1つだけ。戦闘中は食べられない）、fear：同行している仲間の恐怖の増減、light：夜の不利をなくす時間（分）、repairWeapon：装備中の武器の耐久を戻す */
   use?: { hp?: number; mind?: number; meal?: MealDef; fear?: number; cures?: string[]; suppress?: number; light?: number; repairWeapon?: boolean };
   /** 台所で作った料理。千鶴がいると回復が2倍、戦闘中にも食べられる、「食べた料理」に数える */
@@ -287,6 +291,25 @@ export interface MaterialDef {
   stackLimit: number;
   /** 物々交換の価値（P4） */
   value: number;
+}
+
+// ---------------------------------------------------------------- 主人公ごとの専用の話（GDD C135）
+
+export interface TaleStep {
+  /** 次の場面が出る場所と、「脱出計画」に出す場所の絵・手帳の文（2行） */
+  area: string;
+  art: string;
+  note: string;
+}
+
+export interface TaleDef {
+  /** 主人公のid */
+  id: string;
+  title: string;
+  /** 最後まで見ると解放される道具と、記録の画面に出す説明 */
+  rewardItem: string;
+  rewardText: string;
+  steps: TaleStep[];
 }
 
 // ---------------------------------------------------------------- 物々交換の店（P4、GDD 3.5）
@@ -535,6 +558,8 @@ export interface CombatText {
   aim: string[];
   decoy: string[];
   lured: string[];
+  flare: string[];
+  flared: string[];
   throw: string[];
   heal: string[];
   eat: string[];
@@ -646,6 +671,8 @@ export type Effect =
   | { type: 'escape' }
   /** 真相の断片を見つける（GDD 14.2） */
   | { type: 'fragment'; id: string }
+  /** 専用の話の、step 番目の場面を見終わった（GDD C135） */
+  | { type: 'tale'; step: number }
   /** 仲間が加わる（同行の空きがあるとき） */
   | { type: 'recruit'; companionId: string }
   /** 設計メモ：作り方を覚える */
@@ -734,7 +761,8 @@ export interface ChoiceDef {
   id: string;
   label: string;
   kind: 'auto' | 'check' | 'locked';
-  check?: { stat: Stat; difficulty: number };
+  /** bonus：必ず付く上乗せと、そのわけ（ボタンに出す） */
+  check?: { stat: Stat; difficulty: number; bonus?: { value: number; label: string } };
   lock?: { condition: Condition; label: string };
   /** 表示する条件（満たさないと選択肢ごと出ない。真相などの隠し選択肢用） */
   visibleIf?: Condition[];
@@ -853,6 +881,8 @@ export interface EventDef {
   doubtExtra?: true;
   /** 感染者のおかしな行動：襲ってこない感染者に会う。探索で敵に会うはずの時に、代わりに出る（GDD C109） */
   odd?: true;
+  /** 主人公ごとの専用の話：だれの、何番目の場面か（1〜3）。その主人公の時だけ、順番に出る（GDD C135） */
+  tale?: { who: string; step: number };
   /** 条件を満たすと、出やすさが factor 倍になる（人間のイベントと崩壊など） */
   boost?: { condition: Condition; factor: number };
 }
@@ -1386,6 +1416,7 @@ export interface Content {
   /** 仲間のidごとの一言 */
   voices: Record<string, CompanionVoice>;
   fragments: FragmentDef[];
+  tales: TaleDef[];
   perks: PerkDef[];
   scars: ScarData;
   shop: ShopDef;
@@ -1516,7 +1547,8 @@ export type CombatActionId =
   | 'flee'
   | 'ask'
   | 'talk'
-  | 'throw';
+  | 'throw'
+  | 'flare';
 
 /**
  * その戦闘だけの、始まりの有利・不利（影の場面の結果）。
@@ -1825,7 +1857,9 @@ export interface RunState {
   /** このランで見つけた真相の断片 */
   fragments: string[];
   /** 前のランから引き継いだもの（周回の記録、GDD 14.2）。ランの開始時に決まる */
-  carry: { fragments: string[]; decoded: string[] };
+  carry: { fragments: string[]; decoded: string[]; /** 最後まで見た専用の話（前の版のセーブにはない） */ tales?: string[] };
+  /** 専用の話を、何番目の場面まで見たか。まだなら、ない（GDD C135） */
+  tale?: number;
   /** このランで出会ったエコーズ（図鑑用） */
   seenEnemies: string[];
 }

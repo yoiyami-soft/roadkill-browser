@@ -94,7 +94,7 @@ import { hasTraitIcon, traitIconSvg } from './art/traitIcons';
 import { openDice } from './dice';
 import { fxClasses, jumpLevel, jumpSeen, markJump } from './pages';
 import { markPrologue, prologueRead } from './prologue';
-import { areaMarks, areaName, areaTag, carRow, foundTitle, type NotebookRow, notebookRows, pathCommand, PLAN_NAME, planCount, type PlanRow, planRows } from './plan';
+import { areaMarks, areaName, areaTag, carRow, foundTitle, type NotebookRow, notebookRows, pathCommand, PLAN_NAME, planCount, taleRow, type PlanRow, planRows } from './plan';
 import { holdOthers, releaseAll } from './overlay';
 import { settings } from './settings';
 import { IGNORED_KEYS } from './boot';
@@ -188,6 +188,7 @@ const ACTION_KIND: Record<CombatActionId, string> = {
   ask: '仲間',
   talk: '説得',
   throw: '全体',
+  flare: '全員を止める',
 };
 
 export function mountGame(
@@ -2209,7 +2210,7 @@ export function mountGame(
       showQueue();
       return;
     }
-    const order: CombatActionId[] = ['attack', 'strong', 'push', 'guard', 'aim', 'flee', 'shake', 'talk', 'observe', 'answer', 'heal', 'eat', 'throw', 'ask', 'decoy'];
+    const order: CombatActionId[] = ['attack', 'strong', 'push', 'guard', 'aim', 'flee', 'shake', 'talk', 'observe', 'answer', 'heal', 'eat', 'throw', 'flare', 'ask', 'decoy'];
     /** いつも出す基本の行動 */
     const BASIC: CombatActionId[] = ['attack', 'strong', 'push', 'guard', 'aim', 'flee'];
     const alive = living.map((x) => byId(c.enemies, x.enemyId));
@@ -2228,6 +2229,7 @@ export function mountGame(
       if ((id === 'observe' || id === 'answer') && !anyEcho) continue;
       // 火炎瓶は持っているときだけ出す（屋内では理由つきで押せない）
       if (id === 'throw' && !state.inventory.some((x) => byId(c.items, x.itemId).category === 'throw')) continue;
+      if (id === 'flare' && !state.inventory.some((x) => byId(c.items, x.itemId).category === 'flare')) continue;
       if (id === 'eat') {
         // 料理は、持っている種類ごとにボタンを出す
         for (const iid of new Set(state.inventory.map((x) => x.itemId).filter((x) => eatable(c, x)))) {
@@ -2291,10 +2293,10 @@ export function mountGame(
         },
       };
       // 敵や状態に応じて大事な行動は、たたまずに出す（掴まれたら振りほどく、人間には話しかける、
-      // 残響を読める・応えられるとき、体力が半分以下の応急処置、群れへの火炎瓶）
+      // 残響を読める・応えられるとき、体力が半分以下の応急処置、群れへの火炎瓶、追いつめられた時の発煙筒）
       const important =
         id === 'shake' ||
-        (check.ok && (id === 'talk' || id === 'observe' || id === 'answer' || (id === 'heal' && lowHp) || (id === 'throw' && living.length > 1)));
+        (check.ok && (id === 'talk' || id === 'observe' || id === 'answer' || (id === 'heal' && lowHp) || (id === 'throw' && living.length > 1) || (id === 'flare' && (lowHp || cs.restrained))));
       (BASIC.includes(id) || important ? main : more).push(cmd);
     }
     // 「その他」は、同じ場所で中身を入れかえる（画面の高さが変わらないように）。1つ予約すると、もとに戻る
@@ -2662,6 +2664,8 @@ export function mountGame(
       if (more.childElementCount) li.appendChild(more);
       list.appendChild(li);
     }
+    const tale = taleRow(s, c);
+    if (tale) list.appendChild(notebookRow(tale, esc(tale.area), '気がかり', noteHtml(tale)));
     const car = carRow(s, c);
     list.insertAdjacentHTML('beforeend', `<li class="nb-car${car.done ? ' done' : ''}"><div class="nb-place"><b>${car.done ? '☑' : '☐'} ${esc(car.text)}</b></div></li>`);
     watchMore(page);

@@ -364,6 +364,7 @@
 | item_a_kendo.png | 剣道の防具 | 防具 |
 | item_a_glove.png | 防咬手袋 | 防具 |
 | item_t_molotov.png | 火炎瓶 | 投げる物 |
+| item_t_flare.png | 発煙筒（待っている。`docs/tale-aoi-illustrations.md`） | 発煙筒 |
 | item_c_drink.png | 栄養ドリンク | 食べ物 |
 | item_c_hot_meal.png | 温かい食事 | 食べ物 |
 | item_t_repair_kit.png | 補修キット | 道具 |

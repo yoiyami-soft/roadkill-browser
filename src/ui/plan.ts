@@ -5,6 +5,7 @@
 import { byId } from '../core/content';
 import { availableQuestStages, partsCount, vehicleDef, type QuestStageRef } from '../core/engine';
 import { openLeads, questFound } from '../core/leads';
+import { nextTale } from '../core/tales';
 import type { Content, QuestState, RunState } from '../core/types';
 
 export const PLAN_NAME = '脱出計画';
@@ -24,6 +25,7 @@ export const noteLine = (note: string): string => note.replace(/\n　*/g, '');
 
 export interface NotebookRow {
   area: string;
+  /** 部品の名前（主人公の話の行は空） */
   part: string;
   /** 手帳の文。『　』と字下げをはずして、1行ずつ */
   lines: string[];
@@ -55,25 +57,34 @@ export function planRows(s: RunState, c: Content): PlanRow[] {
   return rows.sort((a, b) => rank(a) - rank(b));
 }
 
+/** 主人公の専用の話で、次に行く場所（GDD C135）。話がないか、終わっていれば null */
+export function taleRow(s: RunState, c: Content): NotebookRow | null {
+  const t = nextTale(s, c);
+  return t && { area: areaName(c, t.area), part: '', lines: t.note.replace(/[『』]/g, '').split('\n'), art: t.art };
+}
+
 /** 最後の行：車を直す */
 export function carRow(s: RunState, c: Content): { text: string; done: boolean } {
   return { text: `${vehicleDef(s, c).name}を直す`, done: s.vehicle.repaired };
 }
 
-export type AreaMark = '！' | '？';
-/** 地図の印：進める活路があれば「！」、まだ見つけていない活路があれば「？」。両方あれば「！」 */
+export type AreaMark = '！' | '？' | '…';
+/** 地図の印：進める活路があれば「！」、まだ見つけていない活路があれば「？」。両方あれば「！」。ほかに何もなければ、主人公の話の次の場所に「…」 */
 export function areaMarks(s: RunState, c: Content): Map<string, AreaMark> {
   const marks = new Map<string, AreaMark>();
+  const tale = nextTale(s, c);
+  if (tale) marks.set(tale.area, '…');
   for (const q of openLeads(s)) marks.set(byId(c.quests, q.questId).area, '？');
   for (const st of availableQuestStages(s, c)) marks.set(st.stage.area, '！');
   return marks;
 }
 
-/** 場所の名前の横に出す札。見つけていない活路も「活路あり」。寄り道だけなら「寄り道あり」（GDD C114） */
-export function areaTag(s: RunState, c: Content, id: string): '活路あり' | '寄り道あり' | null {
+/** 場所の名前の横に出す札。見つけていない活路も「活路あり」。寄り道だけなら「寄り道あり」（GDD C114）。ほかに何もなければ、主人公の話の次の場所に「気がかり」 */
+export function areaTag(s: RunState, c: Content, id: string): '活路あり' | '寄り道あり' | '気がかり' | null {
   const stages = availableQuestStages(s, c).filter((st) => st.stage.area === id);
   if (stages.some((st) => !st.sub) || openLeads(s).some((q) => byId(c.quests, q.questId).area === id)) return '活路あり';
-  return stages.length ? '寄り道あり' : null;
+  if (stages.length) return '寄り道あり';
+  return nextTale(s, c)?.area === id ? '気がかり' : null;
 }
 
 /** 見つけた活路の題名。まだなら null（ボタンや印には、行き先だけを出す） */

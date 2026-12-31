@@ -474,10 +474,17 @@ export function learnRecipe(ctx: Ctx, recipeId: string): void {
 }
 
 /** 表の中身と、いまの出やすさ。断水で水が半分、燃料の枯渇などで見つかりにくくなった物も半分 */
+/** 街や店で見つかる物か。主人公の話のごほうびは、前の周までに解放していれば見つかる（GDD C135） */
+export function itemOpen(s: RunState, c: Content, id: string): boolean {
+  const tale = byId(c.items, id).unlock;
+  return !tale || !!s.carry.tales?.includes(tale);
+}
+
 export function lootWeights(s: RunState, c: Content, poolId: string): { value: LootPoolDef['entries'][number]; weight: number }[] {
   const waterHalf = s.worldChanges.some((id) => byId(c.worldChanges, id).effects.lootWaterHalf);
   const scarce = new Set(s.worldChanges.flatMap((id) => byId(c.worldChanges, id).effects.lootScarce ?? []));
-  return byId(c.lootPools, poolId).entries.map((e) => ({
+  // 主人公の話のごほうびは、解放されるまで表に入れない（表がなかった時と、出方は変わらない）
+  return byId(c.lootPools, poolId).entries.filter((e) => e.kind !== 'item' || itemOpen(s, c, e.id)).map((e) => ({
     value: e,
     weight: (waterHalf && e.id === 'water') || scarce.has(e.id) ? e.weight / 2 : e.weight,
   }));

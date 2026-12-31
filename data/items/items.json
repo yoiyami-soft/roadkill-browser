@@ -734,6 +734,18 @@
     }
   },
   {
+    "id": "t_flare",
+    "name": "発煙筒",
+    "category": "flare",
+    "description": "戦闘で「たく」と、敵全員の次の行動を止める。掴まれていても使える。騒音は増えない。",
+    "stackLimit": 3,
+    "value": 35,
+    "unlock": "aoi",
+    "flare": {
+      "rounds": 1
+    }
+  },
+  {
     "id": "c_drink",
     "name": "栄養ドリンク",
     "category": "food",

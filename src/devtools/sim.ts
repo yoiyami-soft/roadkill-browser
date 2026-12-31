@@ -95,6 +95,8 @@ export function planRound(s: RunState, c: Content, rng: Rng, style: Style = 'mix
     if (s.player.hp <= 8 && (tryAdd('heal') || eatInFight(s, c, queue))) continue;
     // 火炎瓶は、敵が2体以上いるときに投げる（屋内では投げられない）
     if (cs.enemies.filter((e) => !e.dead).length >= 2 && tryAdd('throw')) continue;
+    // 発煙筒は、2体以上いるか、体力が少ないか、掴まれた時に、まだ止まっていない敵がいれば使う
+    if ((cs.restrained || s.player.hp <= 8 || cs.enemies.filter((e) => !e.dead).length >= 2) && cs.enemies.some((e) => !e.dead && e.intent !== 'stunned') && tryAdd('flare')) continue;
     if (target && talkGood(target.uid) && tryAdd('talk')) continue;
     // 感覚が高ければ、まず観察して応え方を探る（読めそうなら優先する）
     if (style !== 'hit' && target && !known(target.uid) && (style === 'echo' || decodeGood(target.uid) || rng.next() < 0.3) && tryAdd('observe')) continue;

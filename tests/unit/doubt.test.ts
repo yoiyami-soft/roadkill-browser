@@ -352,6 +352,8 @@ describe('証明写真（5本目）', () => {
     for (let seed = 1; seed <= 60; seed++) {
       const s = walker(seed);
       s.locationId = 'station';
+      // 葵の話（駅前から始まる）は、もう終わっている
+      s.tale = 3;
       if (step(s, { type: 'explore' }, c).event?.eventId === 'ev_doubt_photo') seen++;
     }
     expect(seen).toBeGreaterThan(10);

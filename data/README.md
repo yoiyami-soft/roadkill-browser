@@ -19,6 +19,7 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 - 特性・狂痕を足す時は、16×16の絵も `src/ui/art/traitIcons.ts` に足す（名前は `id` と同じ。足りないとテストが見つける）。
 - `fragments/`：真相の断片。見つかる場所は、イベントの `fragment` 欄か効果 `{"type":"fragment"}`（病院の依頼の結末など）。`extra: true` は雨の真相（GDD C134）で、結末「記録者」の条件には数えず、別の枠で先に出る。
 
+- `tales/tales.json` と `events/tales.json`：主人公ごとの専用の話（GDD C135）。`tales.json` は題・ごほうびの道具（`rewardItem`。道具の側にも `unlock: "（主人公のid）"`）・場面ごとの場所と手帳の文（19字×2行）。場面は、イベントの `tale: { who, step }`（1〜3）で、見終わる結果に効果 `{"type":"tale","step":n}` を書く。判定には `alone: true`、必ず付く上乗せは `check.bonus`（値とわけ）。読む用は `docs/tales.md`（`scripts/tale-doc.py` で作る）。
 - `quests/`：1ファイル1クエスト（部品1種につき1本、P2は5本）。結末はイベントの効果 `{"type":"quest","action":"complete","ending":"normal|special|cost"}` で指定する（A=special、B=normal、C=cost）。
 - `endings/`：結末。`illust` は結末の絵のid（`assets/scenes/scene_ev_（id）.png`、`ed_○○`）、`characterIllust` はキャラごとの絵（あれば `closing` の前まで出し、`closing` で `illust` に切りかえる）。**絵がなければ、いまの場所の絵のまま。あとからファイルを置くだけで、1枚ずつ出る。** `truth` は、断片が全部そろっている時だけ最後に足すページ。`linesFirst: true` は、仲間の脱出の台詞を結末の文より先に読ませる。仲間の脱出の台詞には、座っている場所を書かない（ひとりなら助手席、ふたりなら後部座席にいる）。
 - 料理は `items/` に `dish: true` と `use`（回復は `hp`・`mind`、仲間の恐怖は `fear`、しばらく効く物は `meal`：短い名前 `label`、効果 `effect` は `endure` こらえる・`ap`・`mindGuard` 精神力の減り・`power` ダメージ、`value`、匂い `smell`）で、作り方は `recipes/` に `kitchen: true` と `cookText`（作った時の文）で書く。食材と水は素材（`food`・`water`）。

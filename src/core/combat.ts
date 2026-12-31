@@ -97,6 +97,7 @@ export const ACTION_DEFS: Record<CombatActionId, { label: string; ap: number; ne
   answer: { label: '残響に応える', ap: 2, needsTarget: true, help: '応え方を順に選ぶ。正解で停止、失敗で激昂' },
   talk: { label: '話しかける', ap: 3, needsTarget: true, help: '人間を説得して退かせる（魅力）' },
   throw: { label: '火炎瓶を投げる', ap: 3, needsTarget: false, help: '敵全員にダメージ。騒音が大きい。屋内では使えない' },
+  flare: { label: '発煙筒をたく', ap: 3, needsTarget: false, help: '敵全員の次の行動を止める。掴まれていても使える' },
   flee: { label: '逃げる', ap: 7, needsTarget: false, help: '敏捷で判定。敵が止まっていると有利' },
   ask: { label: '仲間に頼む', ap: 4, needsTarget: false, help: '同行している仲間に手を借りる。1人につき1戦闘1回。頼むたびに恐怖が上がり、噛まれるおそれもある' },
 };
@@ -513,6 +514,11 @@ export function canReserve(s: RunState, c: Content, queue: CombatAction[], next:
       if (decoys <= queued('decoy')) return { ok: false, reason: '囮がない' };
       return { ok: true };
     }
+    case 'flare': {
+      if (queued('flare') > 0) return { ok: false, reason: '1ターンに1本まで' };
+      if (!s.inventory.some((e) => byId(c.items, e.itemId).category === 'flare')) return { ok: false, reason: '発煙筒がない' };
+      return { ok: true };
+    }
     case 'throw': {
       if (cs.indoor) return { ok: false, reason: '屋内では投げられない' };
       const n = s.inventory.filter((e) => byId(c.items, e.itemId).category === 'throw').reduce((k, e) => k + e.qty, 0);
@@ -808,6 +814,24 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
       cs.noise = Math.max(0, cs.noise - 2);
       log.push(tell(ctx, 'decoy', t.decoy, { item: item.name }), '（騒音−2）');
       log.push(asFoe(tell(ctx, 'lured', t.lured, { who }), target), asFoe(`（${who}は動かない）`, target));
+      return;
+    }
+    case 'flare': {
+      const entry = s.inventory.find((e) => byId(c.items, e.itemId).category === 'flare');
+      if (!entry) {
+        log.push('（発煙筒がない）');
+        return;
+      }
+      const item = byId(c.items, entry.itemId);
+      removeItem(ctx, entry.itemId, 1);
+      log.push(tell(ctx, 'flare', t.flare, { item: item.name }));
+      for (const e of alive(cs)) {
+        e.stun = Math.max(e.stun, item.flare?.rounds ?? 1);
+        e.intent = 'stunned';
+        log.push(asFoe(tell(ctx, 'flared', t.flared, { who: whoOf(c, cs, e) }), e));
+      }
+      if (cs.restrained) cs.restrained = false;
+      log.push('（敵は、次に動けない）');
       return;
     }
     case 'throw': {
