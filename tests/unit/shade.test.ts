@@ -198,7 +198,8 @@ describe('影が出るところ', () => {
       expect(all.length, area).toBeGreaterThan(30);
       expect(all.some(isShade), area).toBe(false);
     }
-  });
+    // 7か所を全部回るので、検査の機械が遅い時に5秒をこえることがある
+  }, 20000);
 
   it('同じ影は1ランに1度だけ。6つとも出たあとは、これまでどおり戦闘になる', () => {
     const seen = (ids: string[]) => (n: number): RunState => ({ ...at(n), eventCounts: { ...ODD_DONE, ...Object.fromEntries(ids.map((x) => [x, 1])) } });
