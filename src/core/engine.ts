@@ -1015,7 +1015,8 @@ function choose(ctx: Ctx, choiceId: string, mateId?: string): void {
   let outcome: OutcomeDef = ch.success;
   let prefix = '';
   // 仲間の一言は、ふだんの出来事のあとだけ（影・活路・加入の場面では言わない）
-  const cueing = here.kind === 'random' && !here.companion;
+  // 主人公の専用の話では、場面の余韻をこわさないように、仲間は話さない
+  const cueing = here.kind === 'random' && !here.companion && !here.tale;
   if (mateId !== undefined) {
     const x = entrust(ctx, ch, mateId);
     ({ prefix, outcome } = x);
@@ -1208,7 +1209,7 @@ export function applyEffect(ctx: Ctx, eff: Effect): void {
       addAreaNoise(ctx, eff.value);
       return;
     case 'item':
-      if (eff.qty >= 0) addItem(ctx, eff.itemId, eff.qty);
+      if (eff.qty >= 0) addItem(ctx, eff.itemId, eff.qty, !!(s.event && c.events.find((e) => e.id === s.event?.eventId)?.tale));
       else if (removeItem(ctx, eff.itemId, -eff.qty)) ctx.changes.push(`${byId(c.items, eff.itemId).name} −${-eff.qty}`);
       return;
     case 'material':

@@ -9,5 +9,16 @@
       { "area": "residential", "art": "residential", "note": "『五人目が、まだです』\n坂のほうで、四人ぶんの足音がした。" },
       { "area": "highway", "art": "highway", "note": "四人は、国道へ向かった。\nその先に、峠の登り口がある。" }
     ]
+  },
+  {
+    "id": "miho",
+    "title": "もうすぐだね",
+    "rewardItem": "t_pistol",
+    "rewardText": "次の周から、だれで遊んでも、駅前・幹線道路と八木質店で、まれに見つかる。弾は、拳銃を持っていると見つかる。",
+    "steps": [
+      { "area": "residential", "art": "residential", "note": "娘の上着を、取りに帰りたい。\nアパートに、置いたままだ。" },
+      { "area": "station", "art": "station", "note": "紙の裏に『日曜　駅の改札』。\n娘を見送った、あの駅だ。" },
+      { "area": "shopping", "art": "shopping", "note": "トシ子さんは、店へ帰った。\n三番レジに、いるはずだ。" }
+    ]
   }
 ]

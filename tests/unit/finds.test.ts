@@ -31,11 +31,11 @@ function settle(s: RunState, over: 'win' | 'fled' = 'win'): RunState {
 }
 
 describe('探索で見つかる物（GDD C83）', () => {
-  it('8か所とも表の合計は100（主人公の話のごほうびは、解放するまで数えない）。約70%で見つかり、出る割合は表のとおり', () => {
+  it('8か所とも表の合計は100（主人公の話のごほうびと、銃がない時の弾は数えない）。約70%で見つかり、出る割合は表のとおり', () => {
     expect(AREAS).toHaveLength(8);
     for (const l of AREAS) {
       const pool = c.lootPools.find((p) => p.id === l.lootPool)!;
-      const open = pool.entries.filter((e) => e.kind !== 'item' || !c.items.find((x) => x.id === e.id)?.unlock);
+      const open = pool.entries.filter((e) => e.kind !== 'item' || !(c.items.find((x) => x.id === e.id)?.unlock || c.items.find((x) => x.id === e.id)?.category === 'ammo'));
       expect(open.reduce((n, e) => n + e.weight, 0), l.id).toBe(100);
       const s = at(l.id);
       const got: Record<string, number> = {};

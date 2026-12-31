@@ -385,5 +385,485 @@
         ]
       }
     }
+  },
+  {
+    "id": "ev_tale_miho_1",
+    "title": "同じ紙",
+    "area": "residential",
+    "kind": "random",
+    "tale": {
+      "who": "miho",
+      "step": 1
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 3
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "仕事の帰りに、いつも降りた停留所だ。\n自分のアパートは、その先にある。\n娘の冬の上着を、一枚だけ\n取りに寄りたかった。"
+          },
+          {
+            "text": "二階の、自分の部屋の前で\n足が止まった。\nドアの郵便受けに、白い紙が\nぎっしりと詰めこまれている。",
+            "illust": "tale_miho_slot",
+            "next": "一枚、抜き取る"
+          },
+          {
+            "text": "レジの紙に、鉛筆で書いてある。\n『メンチカツ　二つ　半額』\n次の紙も、その次の紙も、\n全部、同じことが書いてあった。",
+            "illust": "tale_miho_slot"
+          },
+          {
+            "text": "（閉店前の、半額のメンチカツ。\n　仕事の帰りに、二つ買ってた。\n　娘を預けてからは、一つなのに）",
+            "if": [
+              {
+                "type": "character",
+                "id": "miho"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_miho_slot"
+          },
+          {
+            "text": "十一年、となりで見た字だった。\n三番レジの、トシ子さんだ。\n感染した今も、ここまで来て\n紙を入れていくらしい。",
+            "illust": "tale_miho_slot"
+          },
+          {
+            "text": "紙の端に、血の指の跡がある。\nいちばん上の一枚だけ、\nまだ、ぬれていた。",
+            "illust": "tale_miho_slot",
+            "next": "階段を見る"
+          },
+          {
+            "text": "手すりに、同じ指の跡があった。\n一段に、一つずつついている。\nひざの悪いトシ子さんは、いつも\n手すりにつかまって上る。",
+            "illust": "tale_miho_rail"
+          }
+        ],
+        "text": "跡は、上ってきた分しかない。\n下りた跡は、どこにもなかった。\n三階へ続く階段の上で、\nみしり、と音がした。",
+        "illust": "tale_miho_rail",
+        "choices": [
+          {
+            "id": "take",
+            "label": "紙を持って出る",
+            "kind": "auto",
+            "success": {
+              "text": "足音を立てずに、外へ出た。\n紙の裏に、もう一行ある。\n『日曜　駅の改札』\n二階で、郵便受けがかたんと鳴った。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 1
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "紙を戻して出る",
+            "kind": "auto",
+            "success": {
+              "text": "紙を戻して、外へ出た。\n二階で、郵便受けが鳴る。\nかたん。かたん。\nまた、何枚も入れているのだ。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_miho_2",
+    "title": "二つ目",
+    "area": "station",
+    "kind": "random",
+    "tale": {
+      "who": "miho",
+      "step": 2
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "station",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "駅の改札に、人が立っていた。\nエプロンの、丸い背中だ。\nホームから下りてくる階段を、\nじっと見上げている。",
+            "illust": "tale_miho_bag"
+          },
+          {
+            "text": "トシ子さんだった。\n感染した、赤い目をしている。\n胸の前に、店の紙袋を\n大事そうに抱えていた。",
+            "illust": "tale_miho_bag"
+          },
+          {
+            "text": "片手を、袋の底に当てている。\n温かい物を持つ時の、持ち方だ。\nけれど、袋はつぶれている。\n中には、何も入っていない。",
+            "illust": "tale_miho_bag"
+          },
+          {
+            "text": "「…オ帰リィ……ナサイィィ……」\n階段の上で、何かが動いた。\nトシ子さんの顔が、明るくなる。",
+            "illust": "tale_miho_bag",
+            "next": "階段を見上げる"
+          },
+          {
+            "text": "転がってきたのは、空き缶だった。\nトシ子さんは、缶に頭を下げる。\nそれからまた、階段を見上げた。\n何度も、そうしていたらしい。",
+            "illust": "tale_miho_bag"
+          },
+          {
+            "text": "この秋、娘はここから電車に乗った。\n帰ってくるのも、ここだと\n思っているのだろう。\n二つ目のメンチカツは、娘の分だ。",
+            "illust": "tale_miho_bag"
+          }
+        ],
+        "text": "だが、電車はもう来ない。\n娘はまだ、峠の向こうにいる。\nトシ子さんだけが、それを知らずに\nここで、待ちつづけている。",
+        "illust": "tale_miho_bag",
+        "choices": [
+          {
+            "id": "tell",
+            "label": "「これから、迎えに行くの」",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "うしろから、声をかけた。\n「これから、迎えに行くの」\n赤い目が、ゆっくりまばたく。\n「……じゃあ、取っておくね」",
+              "effects": [],
+              "illust": "tale_miho_bag",
+              "next": "home"
+            },
+            "failure": {
+              "text": "声が、かすれて届かない。\n赤い目が、すぐ前に来ていた。\n熱い手が、手首をにぎる。\n「…二ツゥ……デスネェェ……」",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_miho_bag",
+              "next": "run"
+            }
+          },
+          {
+            "id": "hide",
+            "label": "柱のかげで待つ",
+            "kind": "auto",
+            "success": {
+              "text": "しばらくすると、トシ子さんは\n空の紙袋に、話しかけた。\n「…取ットクゥ……カラネェ……」\n店のほうへ、歩いていく。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ],
+              "illust": "tale_miho_bag"
+            }
+          }
+        ]
+      },
+      "home": {
+        "text": "トシ子さんは、空の紙袋を\nエプロンで、そっとくるんだ。\n駅の階段を、一段ずつ下りて、\n店のほうへ帰っていく。",
+        "choices": [
+          {
+            "id": "go",
+            "label": "背中を見送る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "run": {
+        "text": "手を放すと、急に走りだした。\nひざの悪かった人が、\n階段を、三段とばしで下りていく。\nその先に、中央スーパーがある。",
+        "choices": [
+          {
+            "id": "go",
+            "label": "背中を見送る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_miho_3",
+    "title": "次のお客さま",
+    "area": "shopping",
+    "kind": "random",
+    "tale": {
+      "who": "miho",
+      "step": 3
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "shopping",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "中央スーパーは、静かだった。\n客は、大勢いるのに。\n「…ピッ……ピッ……ピッ……」\nトシ子さんの、口まねだけがする。"
+          },
+          {
+            "text": "レジは、五つある。\n感染した客は、一人残らず、\n三番レジに並んでいた。\nみんな、空のかごを提げている。",
+            "illust": "tale_miho_queue"
+          },
+          {
+            "text": "列の横で、かごがつぶれていた。\n割りこんだ人が、いたのだろう。\n並んでさえいれば、\n同じ客だと思われるらしい。",
+            "illust": "tale_miho_queue",
+            "next": "列に並ぶ"
+          },
+          {
+            "text": "「割りこむんじゃないよ」\n千鶴さんが、包丁をかごに入れて\nとなりに並んだ。\nかごが、小さくふるえている。",
+            "if": [
+              {
+                "type": "companionWith",
+                "id": "chizuru",
+                "value": true
+              }
+            ],
+            "illust": "tale_miho_queue"
+          },
+          {
+            "text": "いちばんうしろに、並んだ。\n前の人の背中から、熱が来る。\n「…ピッ……」\n列が、一歩だけ進んだ。",
+            "illust": "tale_miho_queue"
+          },
+          {
+            "text": "うしろに、誰かが並んだ。\n首すじに、熱い息がかかる。\n「…マダァ……デスカァァ……」",
+            "illust": "tale_miho_queue",
+            "next": "前だけを見る"
+          },
+          {
+            "text": "一歩。もう一歩。\n前には、あと一人しかいない。\nその人が、空のかごを台に置く。\n指の割れた手が、のびてきた。",
+            "illust": "tale_miho_queue"
+          },
+          {
+            "text": "ないはずの品物を、一つずつ\n手に取って、口で音を鳴らす。\n最後に、深く頭を下げた。\n前の人が、いなくなる。",
+            "illust": "tale_miho_queue",
+            "next": "前に出る"
+          }
+        ],
+        "text": "「…次ノォ……オ客サマァァ……」\n赤い目が、こちらを見た。\nうしろの列が、一歩つまる。\nポケットで、あの紙が鳴った。",
+        "illust": "tale_miho_counter",
+        "choices": [
+          {
+            "id": "ask",
+            "label": "「取り置きを、取りに来ました」",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 14,
+              "bonus": {
+                "value": 2,
+                "label": "紙を持っている"
+              }
+            },
+            "alone": true,
+            "success": {
+              "text": "『メンチカツ　二つ』の紙を、\n台の上に、そっと置いた。\n「取り置きを、取りに来ました」\n口まねが、ぴたりとやんだ。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ],
+              "illust": "tale_miho_counter",
+              "next": "box"
+            },
+            "failure": {
+              "text": "紙を出す手が、ふるえた。\n台から落ちた紙を、うしろの人が\n踏んで、前へ出てくる。\n「…早クゥ……シテェェ……」",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_miho_counter",
+              "next": "pushed"
+            }
+          },
+          {
+            "id": "reach",
+            "label": "レジの下へ手をのばす",
+            "kind": "auto",
+            "success": {
+              "text": "台の下に、手を入れた。\nかたい箱に、指がふれる。\nその上に、熱い手が重なった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "tale_miho_counter",
+              "next": "reach"
+            }
+          }
+        ]
+      },
+      "box": {
+        "pages": [
+          {
+            "text": "トシ子さんが、台の下から\n菓子の箱を、一つ出した。\n客の忘れた物を、いつもここに\nしまっておく人だった。",
+            "illust": "tale_miho_counter",
+            "next": "箱を開ける"
+          },
+          {
+            "text": "総菜売り場の、予約票があった。\n『日曜　夕方　メンチカツ　二つ』\nそのとなりに、丸の印がある。\n『代金ずみ　トシ子』",
+            "illust": "tale_miho_box"
+          },
+          {
+            "text": "店を辞めてからは、客として\n一つだけ、買いに行っていた。\nトシ子さんは、何も聞かずに\nその一つを、打ってくれた。",
+            "illust": "tale_miho_box"
+          },
+          {
+            "text": "「……みっちゃん、もうすぐだね」\n赤い目が、細くなった。\nレジの打ち方を教えてくれた、\nあの時と同じ顔をしている。",
+            "illust": "tale_miho_counter"
+          },
+          {
+            "text": "箱は、まだ重かった。\n予約票の下に、タオルがある。\n黒い拳銃が、くるんであった。\n紙が一枚、はさんである。",
+            "illust": "tale_miho_box",
+            "next": "紙を読む"
+          },
+          {
+            "text": "『熱が出ました。持っていると、\n　誰かを撃ってしまいそうです。\n　下がるまで、預かって下さい。\n　　　　　　　　　　　駐在』",
+            "illust": "tale_miho_box"
+          }
+        ],
+        "text": "夕方に、よく弁当を買う人だった。\nまだ、取りに来ていない。\nトシ子さんは、うしろの客の\n空のかごに、手をのばした。",
+        "illust": "tale_miho_box",
+        "choices": [
+          {
+            "id": "go",
+            "label": "箱を抱いて、店を出る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_pistol",
+                  "qty": 1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_bullet",
+                  "qty": 5
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "pushed": {
+        "pages": [
+          {
+            "text": "トシ子さんが、菓子の箱を\n胸に、強く押しつけてきた。\n列の外へ、押し出される。\nもう、こちらを見ていない。",
+            "illust": "tale_miho_counter",
+            "next": "箱を開ける"
+          },
+          {
+            "text": "『日曜　夕方　メンチカツ　二つ』\n『代金ずみ　トシ子』\n娘と二人分の、予約票だった。\n帰る日を、待っていてくれたのだ。",
+            "illust": "tale_miho_box"
+          }
+        ],
+        "text": "その下に、拳銃があった。\n『熱が下がるまで、預かって下さい\n　　　　　　　　　　　駐在』\n弾は、二発しか入っていない。",
+        "illust": "tale_miho_box",
+        "choices": [
+          {
+            "id": "go",
+            "label": "箱を抱いて、店を出る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_pistol",
+                  "qty": 1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_bullet",
+                  "qty": 2
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "reach": {
+        "pages": [
+          {
+            "text": "トシ子さんの顔が、目の前にあった。\n手は、つかんでこない。\n箱に貼った札を、はがしただけだ。\n『みっちゃんの分』と書いてある。",
+            "illust": "tale_miho_counter",
+            "next": "箱を開ける"
+          },
+          {
+            "text": "『日曜　夕方　メンチカツ　二つ』\n『代金ずみ　トシ子』\n娘と二人分の、予約票だった。\n帰る日を、待っていてくれたのだ。",
+            "illust": "tale_miho_box"
+          },
+          {
+            "text": "その下に、拳銃があった。\n『熱が下がるまで、預かって下さい\n　　　　　　　　　　　駐在』\n弾は、二発しか入っていない。",
+            "illust": "tale_miho_box"
+          }
+        ],
+        "text": "「…アリガトォ……ゴザイマシタァ」\n声に送られて、店の外へ出た。\n礼を言うのは、こちらのほうだと\n角を曲がってから、気がついた。",
+        "choices": [
+          {
+            "id": "go",
+            "label": "箱を抱えなおす",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "t_pistol",
+                  "qty": 1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_bullet",
+                  "qty": 2
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   }
 ]

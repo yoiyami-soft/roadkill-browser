@@ -365,6 +365,8 @@
 | item_a_glove.png | 防咬手袋 | 防具 |
 | item_t_molotov.png | 火炎瓶 | 投げる物 |
 | item_t_flare.png | 発煙筒 | 発煙筒 |
+| item_t_pistol.png | 拳銃 | 拳銃 |
+| item_t_bullet.png | 拳銃の弾 | 拳銃の弾 |
 | item_c_drink.png | 栄養ドリンク | 食べ物 |
 | item_c_hot_meal.png | 温かい食事 | 食べ物 |
 | item_t_repair_kit.png | 補修キット | 道具 |
@@ -445,7 +447,7 @@
 
 `scene_ev_tale_aoi_（boots・schedule・line・faces・row・bow）.png`（512×288）と `item_t_flare.png`（64×64）。赤は、感染した四人の目だけ。指示書は `docs/tale-aoi-illustrations.md`。
 
-美穂の話の8枚（`scene_ev_tale_miho_（slot・rail・bag・queue・counter・box）.png` と `item_t_（pistol・bullet）.png`、2026-12-31）も届いた。まだ組み込んでいないので `assets/pending/` に置いてある。指示書は `docs/tale-miho-illustrations.md`。
+美穂の話の8枚（`scene_ev_tale_miho_（slot・rail・bag・queue・counter・box）.png` と `item_t_（pistol・bullet）.png`、2026-12-31）も組み込みずみ。指示書は `docs/tale-miho-illustrations.md`。
 
 ## 災厄の挿絵（8枚、組み込み済み、2026-12-30）と、雨の真相の挿絵（6枚、組み込み済み、2026-12-31）
 

@@ -36,6 +36,12 @@ export function rollFinds(s: RunState, c: Content, area: string, nth: number): F
   const out: Find[] = [];
   const add = (x: Find | undefined): void => {
     if (!x) return;
+    // 銃は、弾が入ったまま見つかる。1回に2つ見つかる場所でも、2丁目は弾だけになる
+    const gun = x.kind === 'item' ? byId(c.items, x.id).gun : undefined;
+    if (gun) {
+      if (!out.some((o) => o.id === x.id)) out.push({ kind: 'item', id: x.id, qty: 1 });
+      return add({ kind: 'item', id: gun.ammo, qty: gun.loaded });
+    }
     const same = out.find((o) => o.kind === x.kind && o.id === x.id);
     if (same) same.qty += x.qty;
     else out.push({ kind: x.kind, id: x.id, qty: x.qty });

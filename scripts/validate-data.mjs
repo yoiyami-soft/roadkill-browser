@@ -177,12 +177,14 @@ export function validate(root) {
   }
 
   // アイテムの種類と、種類ごとの数値（P4後半⑤）
-  const CATEGORIES = ['weapon', 'armor', 'accessory', 'decoy', 'throw', 'flare', 'medical', 'food', 'key', 'tool', 'vehicle', 'base'];
+  const CATEGORIES = ['weapon', 'armor', 'accessory', 'decoy', 'throw', 'flare', 'gun', 'ammo', 'medical', 'food', 'key', 'tool', 'vehicle', 'base'];
   const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   for (const it of items) {
     if (!CATEGORIES.includes(it.category)) errors.push(`item ${it.id}: 知らない種類 "${it.category}"`);
     if (it.category === 'throw' && !(it.throw && int(it.throw.damage, 1, 10) && int(it.throw.noise, 0, 10))) errors.push(`item ${it.id}: 投げる物には throw（damage 1〜10、noise 0〜10）が要る`);
     if ((it.category === 'flare') !== !!it.flare || (it.flare && !int(it.flare.rounds, 1, 2))) errors.push(`item ${it.id}: 発煙筒（flare）には flare（rounds 1〜2）が要る。ほかの物には付けない`);
+    if ((it.category === 'gun') !== !!it.gun) errors.push(`item ${it.id}: 銃（gun）には gun が要る。ほかの物には付けない`);
+    if (it.gun && !(items.some((x) => x.id === it.gun.ammo && x.category === 'ammo') && int(it.gun.noise, 0, 10) && int(it.gun.guard, 1, 15) && int(it.gun.loaded, 1, 6) && it.gun.damage)) errors.push(`item ${it.id}: gun は damage・accuracy・noise（0〜10）・guard（1〜15）・ammo（弾の道具）・loaded（1〜6）`);
     if (it.unlock !== undefined && !tales.some((t) => t.id === it.unlock && t.rewardItem === it.id)) errors.push(`item ${it.id}: unlock は、その道具をごほうびにする話（tales）の id`);
     if (it.category !== 'throw' && it.throw) errors.push(`item ${it.id}: throw は投げる物（throw）にだけつける`);
     // リザルトの「口にした食料・水」に足す数。付け忘れると、食べても記録に残らない（どちらにも数えない物は {}）
@@ -1022,6 +1024,7 @@ export function validate(root) {
       const it = g.kind === 'item' ? items.find((x) => x.id === g.id) : null;
       if (it && it.value === undefined) errors.push(`${where}: 価値のない物 "${g.id}" は品物にできない`);
     };
+    if (items.find((x) => x.id === shop.ammo?.id)?.category !== 'ammo' || !(shop.ammo.slots >= 1 && shop.ammo.slots <= 3)) errors.push(`${w}: ammo は、弾の道具（id）と枠の数（slots、1〜3）`);
     for (const g of shop.stock) {
       goods(g, `${w}/stock`);
       if (!(g.weight > 0)) errors.push(`${w}/stock ${g.id}: weight`);

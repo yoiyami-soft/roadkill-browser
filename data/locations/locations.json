@@ -7617,6 +7617,12 @@
           "id": "x_dictionary",
           "weight": 3,
           "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_bullet",
+          "weight": 10,
+          "qty": 2
         }
       ]
     },
@@ -7749,6 +7755,18 @@
           "id": "t_flare",
           "weight": 10,
           "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_pistol",
+          "weight": 5,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_bullet",
+          "weight": 12,
+          "qty": 2
         }
       ]
     },
@@ -7833,6 +7851,18 @@
           "id": "t_flare",
           "weight": 8,
           "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_pistol",
+          "weight": 5,
+          "qty": 1
+        },
+        {
+          "kind": "item",
+          "id": "t_bullet",
+          "weight": 12,
+          "qty": 2
         }
       ]
     },

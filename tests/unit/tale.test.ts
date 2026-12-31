@@ -86,7 +86,7 @@ describe('主人公ごとの専用の話', () => {
     const lead = { ...s, quests: [{ questId: 'q_station', stageId: null, sub: 'hidden' as const, subStageId: null, done: false, endingId: null, lead: { at: 3, count: 0, order: 0 } }] };
     expect(areaMarks(lead, c).get('station')).toBe('？');
     expect(areaTag(lead, c, 'station')).toBe('活路あり');
-    expect(taleRow({ ...at('base', 0, 'miho'), quests: [] }, c)).toBeNull();
+    expect(taleRow({ ...at('base', 0, 'toko'), quests: [] }, c)).toBeNull();
   });
 });
 

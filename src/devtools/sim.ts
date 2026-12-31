@@ -13,7 +13,7 @@ import { Rng } from '../core/rng';
 import { canEnterClinic, cureCheck, inClinic } from '../core/clinic';
 import { buyCheck, canEnterShop, shopPrice, shopStock, tradeable } from '../core/shop';
 import { checkTarget } from '../core/raid';
-import { activeMeal, chancePercent, checkMod, countItem, individualKnown, isNight, maxHp } from '../core/rules';
+import { activeMeal, chancePercent, checkMod, countItem, gunOf, individualKnown, isNight, maxHp } from '../core/rules';
 import type { ChoiceDef, CombatAction, CombatActionId, Command, Content, RunState } from '../core/types';
 
 export type Policy = 'random' | 'quest' | 'questSub';
@@ -80,6 +80,7 @@ export function planRound(s: RunState, c: Content, rng: Rng, style: Style = 'mix
     const a: CombatAction = eff.type === 'heal' || !target ? { action: 'ask', companionId: st.id } : { action: 'ask', target: target.uid, companionId: st.id };
     if (canReserve(s, c, queue, a).ok) queue.push(a);
   }
+  const quietShot = (): boolean => cs.noise + (queue.filter((q) => q.action === 'shoot').length + 1) * ((gunOf(s, c)?.gun?.noise ?? 0) - c.rain.noiseReduce) < 5;
   const mid = (strong: boolean): number => weaponRange(s, c, strong).reduce((a, b) => a + b, 0) / 2;
   // 重い武器：ふつうの攻撃では倒しきれず、強攻撃なら倒せる相手には、狙ってから強攻撃（P4）
   if (w?.weight === 'heavy' && target && !cs.restrained && target.hp > mid(false) && target.hp <= mid(true)) {
@@ -100,6 +101,8 @@ export function planRound(s: RunState, c: Content, rng: Rng, style: Style = 'mix
     if (target && talkGood(target.uid) && tryAdd('talk')) continue;
     // 感覚が高ければ、まず観察して応え方を探る（読めそうなら優先する）
     if (style !== 'hit' && target && !known(target.uid) && (style === 'echo' || decodeGood(target.uid) || rng.next() < 0.3) && tryAdd('observe')) continue;
+    // 拳銃は、まだ倒れそうにない敵に使う（応え方を探すほうが先）。音で敵が増えそうな時は撃たない
+    if (target && target.hp > 8 && quietShot() && tryAdd('shoot')) continue;
     if (tryAdd('attack')) continue;
     if (tryAdd('aim')) continue;
     if (tryAdd('guard')) continue;

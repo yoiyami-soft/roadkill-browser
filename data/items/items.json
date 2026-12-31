@@ -746,6 +746,31 @@
     }
   },
   {
+    "id": "t_pistol",
+    "name": "拳銃",
+    "category": "gun",
+    "description": "装備しなくても、戦闘で「撃つ」と8〜22ダメージ。弾を1発使う。騒音+3。指を骨折していると撃てない。",
+    "stackLimit": 1,
+    "value": 80,
+    "unlock": "miho",
+    "gun": {
+      "damage": { "n": 2, "s": 8, "plus": 6 },
+      "accuracy": 0,
+      "noise": 3,
+      "guard": 12,
+      "ammo": "t_bullet",
+      "loaded": 3
+    }
+  },
+  {
+    "id": "t_bullet",
+    "name": "拳銃の弾",
+    "category": "ammo",
+    "description": "拳銃で「撃つ」たびに、1発減る。作ることはできない。",
+    "stackLimit": 6,
+    "value": 25
+  },
+  {
     "id": "c_drink",
     "name": "栄養ドリンク",
     "category": "food",
