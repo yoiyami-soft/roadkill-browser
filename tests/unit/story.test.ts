@@ -46,7 +46,7 @@ describe('ページのデータ', () => {
 
   it('挿絵は、依頼ごとの一覧（docs/（名前）-illustrations.md）に書いたファイル名だけを使う。届いた絵は、どれも使っている', () => {
     // 影の絵は、ページではなくイベントに付く（一覧は docs/encounter-（場所）.md）
-    const ids = [...ALL.flatMap(({ pages }) => pages.map((p) => p.illust)), ...c.events.flatMap((e) => [e.illust, ...Object.values(e.nodes).flatMap((n) => [n.illust, ...n.choices.flatMap((x) => [x.success.illust, x.failure?.illust])])]), ...c.locations.flatMap((l) => (l.arrivals ?? []).map((a) => a.illust)), ...c.endings.flatMap((e) => [e.illust, ...Object.values(e.characterIllust ?? {})]), ...c.worldChanges.map((w) => w.illust), ...c.news.flatMap((n) => n.pages.flatMap((p) => (p.view?.startsWith('news_') ? [p.view] : []))), 'levelup'];
+    const ids = [...ALL.flatMap(({ pages }) => pages.map((p) => p.illust)), ...c.events.flatMap((e) => [e.illust, ...Object.values(e.nodes).flatMap((n) => [n.illust, ...n.choices.flatMap((x) => [x.success.illust, x.failure?.illust])])]), ...c.locations.flatMap((l) => (l.arrivals ?? []).map((a) => a.illust)), ...c.endings.flatMap((e) => [e.illust, ...Object.values(e.characterIllust ?? {}), ...(e.truth ?? []).map((p) => p.illust)]), ...c.worldChanges.map((w) => w.illust), ...c.news.flatMap((n) => n.pages.flatMap((p) => (p.view?.startsWith('news_') ? [p.view] : []))), 'levelup'];
     const used = new Set(ids.flatMap((id) => (id ? [`scene_ev_${id}.png`] : [])));
     const listed = Object.values(import.meta.glob<string>(['../../docs/*-illustrations.md', '../../docs/encounter-*.md', '../../docs/result-screen-plan.md', '../../docs/quest-trigger-plan.md', '../../docs/playtest-fixes-1.md'], { eager: true, query: '?raw', import: 'default' })).join('');
     for (const f of used) expect(listed, f).toContain(f);

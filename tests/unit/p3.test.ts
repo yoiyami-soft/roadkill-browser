@@ -319,10 +319,10 @@ describe('結末の優先順位（GDD 14.3）', () => {
     expect(escapeEndings(s, c)[0]).toBe('ED02');
   });
 
-  it('真相の断片が前のランと合わせて5つなら、記録者（ED05）が最優先', () => {
+  it('元の断片が前のランと合わせて5つなら、記録者（ED05）が最優先（雨の真相は数えない）', () => {
     const s = foundRun(c, 'aoi', 'aoi_a', 3, { fragments: ['tf_delirium', 'tf_voicemail', 'tf_order'], decoded: [] });
-    applyEffect(ctxOf(s), { type: 'fragment', id: 'tf_report' });
-    expect(knownFragments(s)).toHaveLength(4);
+    for (const id of ['tf_report', 'tf_water', 'tf_flight']) applyEffect(ctxOf(s), { type: 'fragment', id });
+    expect(knownFragments(s)).toHaveLength(6);
     expect(escapeEndings(s, c)[0]).not.toBe('ED05');
     applyEffect(ctxOf(s), { type: 'fragment', id: 'tf_diary' });
     s.player.infection = 40;

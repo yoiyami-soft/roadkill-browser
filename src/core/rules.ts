@@ -722,3 +722,8 @@ export function checkDefeat(ctx: Ctx): boolean {
   s.phase = 'result';
   return true;
 }
+
+/** これまでに知っている真相の断片（前のランの分を含む） */
+export function knownFragments(s: RunState): string[] {
+  return [...new Set([...s.carry.fragments, ...s.fragments])];
+}

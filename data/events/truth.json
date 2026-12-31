@@ -427,5 +427,172 @@
       }
     },
     "fragment": "tf_report"
+  },
+  {
+    "id": "ev_tf_water",
+    "title": "沢のポンプ小屋",
+    "area": "river",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "river",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "川上の家へ、沢の水を送る\n小さなポンプ小屋だ。\n棚に、水を詰めた一升瓶が\n日付の順に、並んでいる。",
+            "illust": "tf_bottles"
+          },
+          {
+            "text": "当番の人が、毎朝味を見ていた。\n札に、几帳面な字で書いてある。\n『うまい』『うまい』『うまい』\n自慢の水だったのだろう。",
+            "illust": "tf_bottles"
+          },
+          {
+            "text": "一か月前の札から、字が乱れる。\n『苦い。役所へ検査に出した』\nとなりに、その紙が貼ってある。\n『不適。口外しないこと』",
+            "illust": "tf_bottles"
+          },
+          {
+            "text": "『沢の家から、九人が病院へ』\nそれでも、札は毎日増えている。\n元の味に戻る日を、自分で飲んで\n待っていたのだ。",
+            "next": "最後の札を読む",
+            "illust": "tf_bottles"
+          },
+          {
+            "text": "最後の札は、大きな字だった。\n『うまい　うまい　うまい』\n糊が、まだ濡れている。\nうしろで、水を注ぐ音がした。",
+            "next": "振り返る",
+            "illust": "tf_bottles"
+          }
+        ],
+        "text": "感染した老人が、すぐそこにいた。\n赤い目を細めて、\n茶わんを差し出している。\n「…ウマイィ……水ダヨォォ…」",
+        "illust": "tf_oldman",
+        "choices": [
+          {
+            "id": "take",
+            "label": "茶わんを受け取る",
+            "kind": "auto",
+            "success": {
+              "text": "飲むふりをして、茶わんを返した。\n触れた指は、火のように熱い。\n老人は満足そうにうなずき、\n新しい札に、字を書きはじめた。",
+              "effects": [
+                {
+                  "type": "fragment",
+                  "id": "tf_water"
+                },
+                {
+                  "type": "mind",
+                  "value": -1
+                }
+              ],
+              "illust": "tf_oldman"
+            }
+          },
+          {
+            "id": "run",
+            "label": "紙をはがして逃げる",
+            "kind": "auto",
+            "success": {
+              "text": "検査の紙をつかんで、外へ走った。\n振り返ると、戸のすき間から\n茶わんを持った手が出ている。\nまだ、客を待っているのだ。",
+              "effects": [
+                {
+                  "type": "fragment",
+                  "id": "tf_water"
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "fragment": "tf_water"
+  },
+  {
+    "id": "ev_tf_flight",
+    "title": "軒下のてるてる坊主",
+    "area": "industrial",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "industrial",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "農薬をまく、小さな航空会社だ。\n軒下に、てるてる坊主が\n何十も、並べてつるしてあった。\nどれも、雨で顔が流れている。",
+            "illust": "tf_dolls"
+          },
+          {
+            "text": "頭の中身は、丸めた書類だった。\n会社の判と、細かい字が、\nぬれた布から透けて見える。",
+            "next": "ほどいて読む",
+            "illust": "tf_dolls"
+          },
+          {
+            "text": "『飛行の記録。薬を三回まく。\n　病を運ぶ霧を、雨にして落とす』\n雨が降りはじめる、前の日だ。\nこの雨は、人が降らせていた。",
+            "illust": "tf_dolls"
+          },
+          {
+            "text": "『場所』の欄は、書き直してある。\n『山の上』が、線で消されていた。\nその横に、別の人の字がある。",
+            "next": "横の字を読む",
+            "illust": "tf_dolls"
+          },
+          {
+            "text": "『灰見市の上に、変更。\n　霧が、隣の市へ流れる前に』\nこの街の人が濡れることは、\n初めから分かっていたのだ。",
+            "illust": "tf_dolls"
+          }
+        ],
+        "text": "裏に、操縦士の字があった。\n『半日でやむと聞いて、飛んだ。\n　娘の学校も、灰見にあるのに』\n奥で、布を裂く音がする。",
+        "illust": "tf_dolls",
+        "choices": [
+          {
+            "id": "call",
+            "label": "奥へ声をかける",
+            "kind": "auto",
+            "success": {
+              "text": "感染した操縦士が、床にいた。\n赤い目で、紙を丸めている。\n「…ヤンデェ……クレェェ……」\n一つ包むたび、窓の空を見上げた。",
+              "effects": [
+                {
+                  "type": "fragment",
+                  "id": "tf_flight"
+                },
+                {
+                  "type": "mind",
+                  "value": -1
+                }
+              ],
+              "illust": "tf_pilot"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "記録を持って離れる",
+            "kind": "auto",
+            "success": {
+              "text": "記録をたたんで、軒下へ戻った。\nてるてる坊主が、一つ増えている。\nその顔だけが、\nまだ雨に流れていなかった。",
+              "effects": [
+                {
+                  "type": "fragment",
+                  "id": "tf_flight"
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "tf_dolls"
+            }
+          }
+        ]
+      }
+    },
+    "fragment": "tf_flight"
   }
 ]

@@ -2416,7 +2416,7 @@ export function mountGame(
       typeText(endingTitleOf(state, c), p.text, []);
       renderCmds([
         {
-          label: '次へ ▶',
+          label: `${p.next ?? '次へ'} ▶`,
           primary: true,
           run: () => {
             if (skipTyping()) return;
