@@ -2980,6 +2980,30 @@ button.chip.meal:focus-visible {
 .pv-row b {
   font-size: 15px;
 }
+/* 特性・狂痕：左に絵（GDD C133） */
+.pv-row.marked {
+  position: relative;
+  min-height: 44px;
+  padding-left: 44px;
+}
+.pv-row.marked > .px-icon {
+  position: absolute;
+  top: 6px;
+  left: 2px;
+}
+.pv-row.marked > .scar-icon {
+  top: 4px;
+  left: 0;
+}
+/* どの画面でも、ドットがちょうど2倍になる大きさ（狂痕は、まわりの1ドットもふくめて18ドット） */
+:is(.cmds.tiles .tile, .pv-row) > .px-icon.trait-icon {
+  width: 32px;
+  height: 32px;
+}
+:is(.cmds.tiles .tile, .pv-row) > .px-icon.scar-icon {
+  width: 36px;
+  height: 36px;
+}
 .pv-row .sub {
   color: var(--dim);
 }
