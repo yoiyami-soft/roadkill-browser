@@ -21,6 +21,8 @@ const hub = (o: { seed?: number; despair?: number; changes?: number; barricade?:
   s.despair = o.despair ?? 0;
   s.worldChanges = ['WC01', 'WC02', 'WC04', 'WC07', 'WC11'].slice(0, o.changes ?? 0);
   s.base.barricade = o.barricade ?? 0;
+  // 狂痕の場面（GDD C132）は、もう見た。襲撃だけを確かめる
+  s.eventCounts['ev_scar_50'] = s.eventCounts['ev_scar_75'] = 1;
   return s;
 };
 const lost = (id: string, bittenAt: number): CompanionState => ({ id, status: 'lost', trust: 50, fear: 0, warned: false, talked: false, spoken: [], shortCount: 0, bittenAt, uses: 0, callerDone: false });

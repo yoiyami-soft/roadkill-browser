@@ -252,6 +252,7 @@ function checkRun(r: Record<string, unknown>, c: Content): string | null {
   if (!isObj(r['base']) || !isObj(r['stats']) || !isObj(r['flags'])) return 'base';
   if (!(p['infection'] === null || isNum(p['infection'])) || !isNum(p['infectionBank']) || !isNum(p['suppressedUntil'])) return 'infection';
   if (!Array.isArray(p['perks']) || !p['perks'].every((id) => has(c.perks, id))) return 'perks';
+  if (p['scars'] !== undefined && !(isStrArr(p['scars']) && p['scars'].every((id) => has(c.scars.list, id)))) return 'scars';
   const pend = p['pendingPerks'];
   if (!Array.isArray(pend) || !pend.every((x) => isObj(x) && isNum(x['parts']) && ['special', 'normal', 'cost'].includes(String(x['route'])))) return 'pendingPerks';
   const comps = r['companions'];

@@ -3,6 +3,7 @@
  * 点数・ランク・戦いの強さをほめる記録は出さない（倒した相手は、病気の人だった）。
  * 前の版のセーブから続けたランで、数えていなかったものは「記録なし」と出す。
  */
+import { scarsOf } from '../core/scars';
 import { companionDef, presentCompanions } from '../core/companions';
 import { byId } from '../core/content';
 import { knownFragments, partsCount, START_CLOCK } from '../core/engine';
@@ -81,6 +82,7 @@ export function recordMore(s: RunState, c: Content): { rows: RecordRow[]; quests
       { label: '真相の断片', value: `${knownFragments(s).length}/${c.fragments.length}（今回 ${s.fragments.length}）` },
       { label: '解読した感染者', value: `${s.decoded.length}種` },
       { label: '身につけた特性', value: s.player.perks.map((id) => byId(c.perks, id).name).join('、') || NONE, long: s.player.perks.length > 1 },
+      { label: '狂痕', value: scarsOf(s, c).map((x) => x.name).join('、') || NONE, long: scarsOf(s, c).length > 1 },
       { label: '集めた部品', value: partsCount(s, c) },
       { label: '探索', value: `${st.explores}回` },
       { label: '戦闘', value: `${st.battles}回` },

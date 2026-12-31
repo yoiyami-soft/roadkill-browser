@@ -101,6 +101,8 @@ export function changeTrust(ctx: Ctx, st: CompanionState, delta: number, report 
 /** 恐怖を変える。美穂［母の強さ］は上昇が半分 */
 export function changeFear(ctx: Ctx, st: CompanionState, delta: number, report = true): void {
   let d = delta;
+  // ［借りた声］で増えてから、［母の強さ］で半分になる
+  if (d > 0) d = Math.ceil((d * (100 + traitsOf(ctx.s, ctx.c, 'fearMore').reduce((n, x) => n + x.percent, 0))) / 100);
   if (d > 0 && hasTrait(ctx.s, ctx.c, 'fearHalf')) d = Math.floor(d / 2);
   const before = st.fear;
   st.fear = clamp(st.fear + d);

@@ -99,7 +99,7 @@ export function echoText(s: RunState, c: Content, text: string): string {
 
 // ---------------------------------------------------------------- 特性
 
-/** 特性セットの効果と、あとから身につけた特性の効果をすべて */
+/** 特性セットの効果と、あとから身につけた特性・狂痕の効果をすべて */
 export function traitEffects(s: RunState, c: Content): TraitEffect[] {
   const ch = byId(c.characters, s.player.characterId);
   const set = ch.traitSets.find((t) => t.id === s.player.traitSetId);
@@ -108,6 +108,7 @@ export function traitEffects(s: RunState, c: Content): TraitEffect[] {
     const d = c.perks.find((x) => x.id === id);
     if (d) out.push(...d.effects);
   }
+  for (const id of s.player.scars ?? []) out.push(...(c.scars.list.find((x) => x.id === id)?.effects ?? []));
   return out;
 }
 
@@ -266,6 +267,22 @@ export function changeHp(ctx: Ctx, delta: number, label = '体力'): void {
   }
   const real = s.player.hp - prev;
   if (real !== 0) ctx.changes.push(label === '体力' ? `体力 ${sign(real)}` : `${label}：体力 ${sign(real)}`);
+}
+
+/** 体力・精神力の最大値を変える（特性・狂痕）。上がった分は回復し、下がった時は、いまの値を上限に合わせる */
+export function changeMax(ctx: Ctx, hp: number, mind: number): void {
+  const { s, c } = ctx;
+  const p = s.player;
+  if (hp) {
+    p.hpMax += hp;
+    if (hp > 0) changeHp(ctx, hp);
+    else p.hp = Math.min(p.hp, maxHp(s, c));
+  }
+  if (mind) {
+    p.mindMax += mind;
+    if (mind > 0) changeMind(ctx, mind);
+    else p.mind = Math.min(p.mind, p.mindMax);
+  }
 }
 
 export function changeMind(ctx: Ctx, delta: number): void {
@@ -490,6 +507,8 @@ export const ENCOUNTER = {
 
 /** 探索・移動で、ふつうの敵に会う確率（0〜1） */
 export function encounterChance(s: RunState, c: Content, locId: string, how: 'explore' | 'move'): number {
+  // ［いつもの道］
+  if (how === 'move' && hasTrait(s, c, 'moveSafe')) return 0;
   const x = ENCOUNTER[how];
   // ［風下］：探索の時だけ、会いにくい
   const less = how === 'explore' ? traitSum(s, c, 'encounterLess') : 0;

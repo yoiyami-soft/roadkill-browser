@@ -193,10 +193,11 @@ export function choiceTiles(s: RunState, c: Content): Tile[] {
     // 「［要：〇〇］」のかっこは外す。もう持っていれば「✓」
     const need = ch.kind === 'locked' ? (ch.lock?.label ?? '').replace(/^［|］$/g, '') : '';
     const tile: Tile = {
-      icon: check ? 'dice' : ch.kind === 'locked' ? 'key' : /^「|話しかけ|声をかけ|誘う/.test(ch.label) ? 'talk' : 'step',
+      icon: check ? 'dice' : ch.kind === 'locked' ? 'key' : ch.sub && ch.id !== 'refuse' ? 'star' : /^「|話しかけ|声をかけ|誘う/.test(ch.label) ? 'talk' : 'step',
       key: `choice:${ch.id}`,
       label: ch.label,
-      sub: check ? [`${STAT_NAME[check.stat]}・成功率${chancePercent(choiceCheckMod(s, c, ch), checkTarget(s, c, ch))}%`] : need ? [ok ? need.replace('要：', '✓ ') : need] : [],
+      sub: check ? [`${STAT_NAME[check.stat]}・成功率${chancePercent(choiceCheckMod(s, c, ch), checkTarget(s, c, ch))}%`] : need ? [ok ? need.replace('要：', '✓ ') : need] : (ch.sub ?? []),
+      ...(ch.sub ? { wide: true } : {}),
       disabled: !ok,
       run: { cmd: { type: 'choose', choiceId: ch.id } },
     };

@@ -106,6 +106,7 @@ export function validate(root) {
   const voices = get('companions/voices.json') ?? {};
   const fragments = get('fragments/fragments.json') ?? [];
   const perks = get('traits/perks.json') ?? [];
+  const scars = get('traits/scars.json') ?? { scenes: [], list: [] };
   const shop = get('shop/shop.json');
   const clinic = get('clinic/clinic.json');
   const news = get('news/news.json') ?? [];
@@ -209,7 +210,7 @@ export function validate(root) {
   }
   if (!characters.some((ch) => ch.available && !ch.unlock)) errors.push('character: 最初から選べるキャラがいない');
   // 部品ごとに選ぶ特性（GDD C128）：1周で5〜6回選ぶので、共通は16以上、キャラ専用は各キャラ6つ。効果は知っている種類だけ
-  const TRAIT_TYPES = ['apBonus', 'showNoiseNumber', 'dangerSense', 'predecoded', 'extraEvents', 'mindLossReduce', 'craftTimeHalf', 'healBonus', 'noNightPenalty', 'repairHalf', 'fatigueInterval', 'recipes', 'upgradeSlots', 'biteCare', 'fearHalf', 'fragmentSense', 'trustBonus', 'fleeBonus', 'maxUp', 'noiseReduce', 'lootExtra', 'findExtra', 'decodeBonus', 'accuracyBonus', 'pushBonus', 'restBonus', 'restCure', 'talkBonus', 'firstStrike', 'cookSave', 'repairBonus', 'apCost', 'infectionSlow', 'checkBonus', 'statUp', 'stunDamage', 'weaponDamage', 'weightAp', 'steadyStrong', 'softMiss', 'firstObserve', 'observeExtra', 'answerStun', 'answerMind', 'shakeBonus', 'woundHalf', 'durabilitySave', 'medSave', 'fleeCalm', 'fleeSafe', 'askBonus', 'exploreCalm', 'encounterLess', 'firstFind', 'foresight', 'mealLonger', 'raidReduce', 'craftDouble', 'restWeapon', 'fullTrade', 'unshaken', 'escapeBonus', 'escapeFirst'];
+  const TRAIT_TYPES = ['apBonus', 'showNoiseNumber', 'dangerSense', 'predecoded', 'extraEvents', 'mindLossReduce', 'craftTimeHalf', 'healBonus', 'noNightPenalty', 'repairHalf', 'fatigueInterval', 'recipes', 'upgradeSlots', 'biteCare', 'fearHalf', 'fragmentSense', 'trustBonus', 'fleeBonus', 'maxUp', 'noiseReduce', 'lootExtra', 'findExtra', 'decodeBonus', 'accuracyBonus', 'pushBonus', 'restBonus', 'restCure', 'talkBonus', 'firstStrike', 'cookSave', 'repairBonus', 'apCost', 'infectionSlow', 'checkBonus', 'statUp', 'stunDamage', 'weaponDamage', 'weightAp', 'steadyStrong', 'softMiss', 'firstObserve', 'observeExtra', 'answerStun', 'answerMind', 'shakeBonus', 'woundHalf', 'durabilitySave', 'medSave', 'fleeCalm', 'fleeSafe', 'askBonus', 'exploreCalm', 'encounterLess', 'firstFind', 'foresight', 'mealLonger', 'raidReduce', 'craftDouble', 'restWeapon', 'fullTrade', 'unshaken', 'escapeBonus', 'escapeFirst', 'restHalf', 'firstTurnAp', 'moveSafe', 'fearMore', 'strongDamage', 'dishHalf'];
   const ACTIONS = ['attack', 'strong', 'push', 'guard', 'decoy', 'aim', 'heal', 'shake', 'observe', 'answer', 'flee', 'talk', 'ask'];
   for (const set of characters.flatMap((ch) => ch.traitSets ?? [])) for (const e of set.effects ?? []) if (!TRAIT_TYPES.includes(e.type)) errors.push(`traitSet ${set.id}: 知らない特性の効果 "${e.type}"`);
   if (perks.filter((x) => !x.characterId).length < 16) errors.push('perk: 共通の特性は16以上');
@@ -235,6 +236,28 @@ export function validate(root) {
       if ((e.type === 'checkBonus' || e.type === 'statUp') && !STATS.includes(e.stat)) errors.push(`${w}: 知らない能力値 "${e.stat}"`);
       if (e.type === 'maxUp' && !(e.hp >= 0 && e.mind >= 0 && e.hp + e.mind > 0)) errors.push(`${w}: maxUp の値`);
     }
+  }
+  // 狂痕（GDD C132）：文は19文字×4行まで、よい効果と悪い効果を必ず書く。読む文は、入口3枚＋兆し2枚
+  const scarText = (text, w) => {
+    const rows = String(text ?? '').split('\n');
+    if (!text || rows.length > 4 || rows.some((l) => l.length > 19)) errors.push(`${w}: 19文字×4行まで`);
+  };
+  if (scars.list.length < 3) errors.push('scar: 狂痕は3つ以上（2つ付いたあとでも選べるように）');
+  if (scars.scenes.map((x) => x.at).join() !== '50,75') errors.push('scar: 場面は、絶望値50と75の2つ');
+  if (!(scars.refuse?.mind < 0) || !scars.refuse?.label || !scars.refuse?.sub) errors.push('scar: 受け入れない時の文字と、精神力（マイナス）が要る');
+  scarText(scars.choose, 'scar 選ぶ時の文');
+  for (const x of scars.scenes) {
+    if (!x.title || !(x.pages?.length >= 1 && x.pages.length <= 7)) errors.push(`scar ${x.at}: 題名と、入口の文（1〜7枚）が要る`);
+    for (const p of x.pages ?? []) scarText(p.text, `scar ${x.at}`);
+    scarText(x.refuse, `scar ${x.at} 受け入れない`);
+  }
+  for (const x of scars.list) {
+    const w = `scar ${x.id}`;
+    if (!/^sc_[a-z]+$/.test(x.id) || !x.name || !x.label || !x.good || !x.bad) errors.push(`${w}: id（sc_○○）・name・label・good・bad が要る`);
+    scarText(x.sign, `${w} 兆し`);
+    scarText(x.text, `${w} 選んだあと`);
+    if (!x.effects?.length) errors.push(`${w}: 効果がない`);
+    for (const e of x.effects ?? []) if (!TRAIT_TYPES.includes(e.type)) errors.push(`${w}: 知らない効果 "${e.type}"`);
   }
   for (const r of recipes) {
     for (const m of r.materials) ref('material', m.materialId, `recipe ${r.id}`);

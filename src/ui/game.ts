@@ -85,6 +85,7 @@ import { type Cue, soundCues } from './audio/cues';
 import { easyFinds, findCount, firstFind, nextFinds } from '../core/finds';
 import { applyMusic } from './audio/music';
 import { type ActScreen, actScreen, newsArtId, newsScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
+import { scarsOf } from '../core/scars';
 import { areaTiles, choiceTiles, clinicTiles, homeButton, perkTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
 import { hudHintDone, markHudHint } from './hints';
 import { cityMap, MAP_H, MAP_W, PLACE_ICON, type Point, type Road } from './art/cityMap';
@@ -103,6 +104,7 @@ const c = CONTENT;
 
 /** 変化の一覧の色分け：悪い変化は差し色 */
 function changeTone(text: string): string {
+  if (/^(よい|悪い)効果：/.test(text)) return text.startsWith('よ') ? 'good' : 'bad';
   if (/^(絶望値|気配) \+/.test(text)) return 'bad';
   if (/感染した|噛まれた|恐怖 \+|信頼 −/.test(text)) return 'bad';
   if (/^仲間：|真相の断片|信頼 \+|恐怖 −|感染を防いだ|進行が止まった/.test(text)) return 'good';
@@ -916,6 +918,8 @@ export function mountGame(
     if (special && hasScene(special)) return special;
     if (page?.art && !page.art.startsWith('enemy:')) return page.art;
     const id = sceneId();
+    // 狂痕の場面は、車のあるガレージで起きる（GDD C132）
+    if (state.event && byId(c.events, state.event.eventId).kind === 'scar') return ROOM_ART.garage;
     return id === 'safehouse' && !state.event ? ROOM_ART[artRoom()] : id;
   };
 
@@ -2770,10 +2774,11 @@ export function mountGame(
 
     // 特性（はじめから持っている特性と、部品を手に入れるたびに身につけた特性）と、判定のしくみ
     const set = ch.traitSets.find((t) => t.id === p.traitSetId);
-    const trait = (tag: string, name: string, desc: string): string => `<div class="pv-row"><span class="pv-tag">${tag}</span><b>${esc(name)}</b><div>${esc(desc)}</div></div>`;
+    const trait = (tag: string, name: string, ...desc: string[]): string => `<div class="pv-row"><span class="pv-tag">${tag}</span><b>${esc(name)}</b>${desc.map((x) => `<div>${esc(x)}</div>`).join('')}</div>`;
     const traits = [
       set ? trait('固有', set.name, set.description.split('\n')[0] ?? '') : '',
       ...p.perks.map((id) => trait('習得', byId(c.perks, id).name, byId(c.perks, id).description)),
+      ...scarsOf(s, c).map((x) => trait('狂痕', x.name, `○ ${x.good}`, `× ${x.bad}`)),
       p.perks.length ? '' : '<div class="pv-row dim">部品を1つ手に入れるたびに、特性を1つ身につけられる。</div>',
     ].join('');
     const rules = `<div class="pv-row"><b>判定のしくみ</b>${sheet.why.length ? `<div>いまかかっているもの：${sheet.why.join('・')}</div>` : ''}<div class="sub">10面サイコロ＋能力値が、目標（ふつう11・難しい14・とても難しい17）以上で成功。出目1は必ず失敗。能力値は、装備の分もふくむ。</div></div>`;
@@ -3375,6 +3380,9 @@ export function mountGame(
     // 結末でも隠す：読んでいる途中で、数字を見せない
     screenEl.classList.toggle('in-result', state.phase === 'result');
     screenEl.classList.toggle('in-perk', perkShown() !== null);
+    // 狂痕を選ぶところ：3つとも大きなタイルなので、低い画面では本文の欄を縮める
+    const scarEv = view === 'explore' && !panel && state.event && !state.event.result && byId(c.events, state.event.eventId).kind === 'scar';
+    screenEl.classList.toggle('in-scar', !!scarEv && currentPages()?.pages[pageAt] === undefined);
     // 本文の欄を隠す画面では、文字送りを終わらせておく（隠れた文字送りでキー入力が消えないように）
     if (view === 'map' || view === 'equip' || view === 'person' || view === 'record' || view === 'notebook' || view === 'combat') skipTyping();
     updatePage();

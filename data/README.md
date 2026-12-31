@@ -15,6 +15,7 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 - `companions/voices.json`：仲間が外で話す一言と、「まかせる」の文（GDD C101）。`stat` は得意な能力、`arrive` は8か所に着いた時、`after` は `success`・`failure`・`hurt`・`fight`・`night`・`blackout`、`entrust` はまかせた時のいつもの文（`success` は書き出し。あとに、その場面の成功の文が続く）。1行19字・4行まで。
 - `characters/`：操作キャラ。`kana` はカタカナ（名前の下の行に出す）、`quote` はひと言を改行してよい所で区切った並び（1つ7文字、全部で30文字まで。「」は画面で付ける）、`profile` は背景（80〜200文字、改行で段落）。
 - `traits/perks.json`：部品を手に入れるたびに選べる特性（GDD C128。`characterId` があればキャラ専用、なければ共通）。`learn` は身につけた時の文（19文字×4行まで）。読む用は `docs/perks.md`（`scripts/perk-doc.py` で作る）。効果はエンジンが用意した種類だけ（`src/core/types.ts` の TraitEffect）。
+- `traits/scars.json`：狂痕（GDD C132）。`scenes` は絶望値50用と75用の入口の文（`pages`）と、受け入れない時の文（`refuse`）、`choose` は選ぶ時の文、`list` は8つの狂痕（`good`・`bad` は選ぶ前に見せる効果、`sign` は兆し、`label` は選択肢の文字、`text` は選んだあとの文）。文は19文字×4行まで。効果は特性と同じ種類（TraitEffect）。出来事の形には `src/core/scars.ts` が直すので、`events/` には書かない。
 - `fragments/`：真相の断片。見つかる場所は、イベントの `fragment` 欄か効果 `{"type":"fragment"}`（病院の依頼の結末など）。
 
 - `quests/`：1ファイル1クエスト（部品1種につき1本、P2は5本）。結末はイベントの効果 `{"type":"quest","action":"complete","ending":"normal|special|cost"}` で指定する（A=special、B=normal、C=cost）。
