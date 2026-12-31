@@ -40,6 +40,7 @@ import {
 import { clueFlag, hasClue, isKeyClue, keyClueFlag, missFlag } from './mystery';
 import { Rng } from './rng';
 import { activeLead, assignLeads, callOf, questFound } from './leads';
+import { meetOpen } from './moods';
 import { pickNews } from './news';
 import { rollFinds } from './finds';
 import { checkTarget, forcedRaid, hpHalf, raidChance, raidEvents, raidFight, raidWeights, raidWhen, sleepsAtNight } from './raid';
@@ -240,6 +241,7 @@ export function newRun(c: Content, characterId: string, traitSetId: string, seed
       fragments: (carry?.fragments ?? []).filter((id) => c.fragments.some((f) => f.id === id)),
       decoded: (carry?.decoded ?? []).filter((id) => c.enemies.some((e) => e.id === id)),
       tales: (carry?.tales ?? []).filter((id) => c.tales.some((t) => t.id === id)),
+      companions: (carry?.companions ?? []).filter((id) => c.companions.some((x) => x.id === id)),
     },
     seenEnemies: [],
   };
@@ -845,9 +847,9 @@ function explore(ctx: Ctx): void {
       (!e.doubt || (e.doubt === 1 && doubtOpen(s, c, e))) &&
       (e.area === s.locationId || e.area === '*') &&
       (s.eventCounts[e.id] ?? 0) < e.repeatPolicy.maxPerRun &&
-      // もう知っている真相の断片、もう会った仲間のイベントは出ない
+      // もう知っている真相の断片、もう会った仲間のイベントは出ない。仲間の場面は、この周の様子に合うものだけ（GDD C141）
       (!e.fragment || !known.includes(e.fragment)) &&
-      (!e.companion || !s.companions.some((x) => x.id === e.companion)) &&
+      meetOpen(s, c, e) &&
       (!e.nightOnly || nightOpen(s, c)) &&
       e.conditions.every((cond) => evalCondition(s, c, cond)),
   );
@@ -1071,15 +1073,16 @@ function choose(ctx: Ctx, choiceId: string, mateId?: string): void {
   // 影が、戦闘にならずに片づいた（殴ってしまったときは入れない）
   if (byId(c.events, ae.eventId).kind === 'shade' && !s.combat && !next && !outcome.struck) tally(s, 'shadesPassed');
 
-  const text = prefix + fillMate(s, c, outcome.text ?? '');
+  const told = fillMate(s, c, outcome.text ?? '');
+  const text = prefix + told;
   if (!outcome.text && !prefix && ctx.changes.length === 0 && next && next !== '@quest' && !s.combat) {
     // 文章のない分岐は、そのまま次の場面へ
     ae.nodeId = next;
     return;
   }
-  ae.result = { text, changes: ctx.changes.slice(), ...(outcome.fx ? { fx: outcome.fx } : {}), ...(outcome.illust ? { illust: outcome.illust } : {}) };
+  ae.result = { text, changes: ctx.changes.slice(), ...(outcome.fx ? { fx: outcome.fx } : {}), ...(outcome.illust ? { illust: outcome.illust } : {}), ...(outcome.face ? { face: outcome.face } : {}) };
   ae.next = next;
-  if (outcome.text) s.log.push(outcome.text.split('\n')[0] ?? '');
+  if (told) s.log.push(told.split('\n')[0] ?? '');
   // 読むものが何もない結果は、空白の欄を出さずに先へ進む（「家を出る」「このまま向かう」など）
   if (!text && !ae.result.changes.length && !s.combat) continueEvent(ctx);
 }

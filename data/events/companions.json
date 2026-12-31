@@ -1108,5 +1108,1437 @@
         ]
       }
     }
+  },
+  {
+    "id": "ev_comp_sayuri_no",
+    "title": "調剤室の扉",
+    "area": "hospital",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "hospital",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "灰見総合病院の、薬剤部。\n調剤室の扉が、開いていた。\n白衣の女の人が、薬の袋を\n数えながら、かごに入れている。"
+          },
+          {
+            "text": "「……噛まれてない？　よかった。\n　森下です。ここの薬剤師」\n顔色は悪いが、目は赤くない。\n扉には、手の跡が残っていた。",
+            "illust": "comp_sayuri_open"
+          },
+          {
+            "text": "「取りに来るのを、待ってたの。\n　でも、来られるわけがない。\n　四階の人は、歩けないんだから」",
+            "illust": "comp_sayuri_open"
+          }
+        ],
+        "text": "袋には、部屋の番号が書いてある。\n四階の、端から端までだった。\n「全員に、届けてくる。\n　だから、一緒には行けない」",
+        "illust": "comp_sayuri_open",
+        "choices": [
+          {
+            "id": "medicine",
+            "label": "薬を分けてもらう",
+            "kind": "auto",
+            "success": {
+              "text": "「余分は、これだけ。\n　使わずに済むと、いいんだけど」\n足音が、階段を上がっていく。\n一度も、止まらなかった。",
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "m_suppressant",
+                  "qty": 1
+                }
+              ]
+            }
+          },
+          {
+            "id": "breath",
+            "label": "眠り方を教わる",
+            "kind": "auto",
+            "success": {
+              "text": "「四つ数えて、息を吸うの。\n　吐く時は、六つ。ゆっくりね」\n当直の夜は、そうしていたという。\n手の震えが、少しおさまった。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "companion": "sayuri",
+    "mood": "no"
+  },
+  {
+    "id": "ev_comp_gen_no",
+    "title": "郵便ポストの横",
+    "area": "residential",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "路地の奥に、郵便ポストがある。\n老人が、口から手を入れて、\n封筒を一枚ずつ出していた。\n足もとに、大きなかばんがある。"
+          },
+          {
+            "text": "「集めの者は、もう来んよ。\n　三日待って、やっと分かった」\n目は、赤くない。手描きの地図に、\n鉛筆で丸をつけている。",
+            "illust": "comp_gen_map"
+          },
+          {
+            "text": "「歩いて行けるのが、二十六通。\n　坂上源一郎、もう一度だけ\n　配達に出る」",
+            "illust": "comp_gen_map"
+          }
+        ],
+        "text": "誘うより先に、首を振られた。\n「すまんな。わしには、\n　まだ回る家があるんじゃ」",
+        "illust": "comp_gen_map",
+        "choices": [
+          {
+            "id": "cloth",
+            "label": "雨よけの布をもらう",
+            "kind": "auto",
+            "success": {
+              "text": "「濡れた体は、こたえるぞ」\nかばんの布を、分けてくれた。\n手紙の上には、かわりに\n自分の上着を、かぶせていた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "cloth",
+                  "qty": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "map",
+            "label": "地図を写させてもらう",
+            "kind": "auto",
+            "success": {
+              "text": "紙に、抜け道を写した。\n「この三本は、あの連中も知らん」\n老人が、かばんを肩にかける。\n背すじが、急に伸びて見えた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "companion": "gen",
+    "mood": "no"
+  },
+  {
+    "id": "ev_comp_chizuru_no",
+    "title": "つじや",
+    "area": "shopping",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "shopping",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "閉まった店の中で、音がする。\nとん、とん、とん、とん。\n包丁の音だ。ゆっくりしている。\n看板に『つじや』と書いてあった。",
+            "next": "裏へ回る"
+          },
+          {
+            "text": "まな板の上に、大根があった。\n前掛けの女の人が、刻んでいる。\n「静かにね。やっと寝たんだ」\n赤くない目が、座敷を見た。",
+            "illust": "comp_chizuru_face"
+          },
+          {
+            "text": "布団から、小さな足が出ていた。\n数えると、六本ある。\n「通りで、泣いてた子らだよ。\n　聞こえたら、ほっとけないだろ」"
+          }
+        ],
+        "text": "「あたしは、行けないよ。\n　朝めしの約束を、したからね」\n表では、まだ感染者が呼んでいる。\n包丁の手は、震えていなかった。",
+        "illust": "comp_chizuru_face",
+        "choices": [
+          {
+            "id": "food",
+            "label": "食べる物を分けてもらう",
+            "kind": "auto",
+            "success": {
+              "text": "「三人分も四人分も、同じだよ」\nにぎり飯を、包んでくれた。\n子どもたちの分より、\n一つだけ、大きかった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 2
+                }
+              ],
+              "illust": "comp_chizuru_face"
+            }
+          },
+          {
+            "id": "sit",
+            "label": "少し座って休む",
+            "kind": "auto",
+            "success": {
+              "text": "座敷のはしに、腰をおろした。\nとん、とん、と音が続く。\n子どもの寝息と、同じ速さだった。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "companion": "chizuru",
+    "mood": "no"
+  },
+  {
+    "id": "ev_comp_otsuka_no",
+    "title": "雑居ビルの三階",
+    "area": "station",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "building",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "駅前の雑居ビルの、三階。\n窓から、背広の男が見ていた。\n「上がってくるな。いま、下りる」",
+            "next": "待つ",
+            "illust": "comp_otsuka_window"
+          },
+          {
+            "text": "男の背広は、両そでが破れている。\n目は、赤くない。\n「感染した若いのを、押さえてた。\n　もう、押さえなくていい」"
+          },
+          {
+            "text": "手に、小さな手帳を持っていた。\n三人の名前と、親の家の場所だ。\n「知らせに行くのは、俺の役目だ。\n　三軒ある」"
+          }
+        ],
+        "text": "「誘うなよ。断るのも、つらい」\n男は、手帳を胸に入れた。\n「一軒目は、川の向こうだ」",
+        "choices": [
+          {
+            "id": "aid",
+            "label": "救急箱をもらう",
+            "kind": "auto",
+            "success": {
+              "text": "「持ってけ。もう、使うやつが\n　いねえんだ」\n男は、雨の中へ出ていく。\n煙草を、三箱持っていた。",
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "m_bandage",
+                  "qty": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "listen",
+            "label": "若い人たちの話を聞く",
+            "kind": "auto",
+            "success": {
+              "text": "「いちばん下は、字が下手でな。\n　年賀状だけは、毎年よこした」\n男は、少しだけ笑った。\n「そういうのを、話してくる」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "companion": "otsuka",
+    "mood": "no"
+  },
+  {
+    "id": "ev_comp_makoto_no",
+    "title": "町工場の残業",
+    "area": "industrial",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "factory",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "町工場の前に、人がいた。\n作業着の若者が、シャッターに\n鍵をかけている。\n機械の音は、もうしなかった。"
+          },
+          {
+            "text": "「人だ。……噛まれて、ないですね」\n若者の目も、赤くない。\n手に、タイムカードがあった。\n帰りの時刻が、押してある。"
+          },
+          {
+            "text": "「残業だって、言ってあるんです。\n　だから、帰らなくてよかった。\n　でも、もう終わりにします」"
+          }
+        ],
+        "text": "「家を見るのが、怖いんです。\n　だけど、一緒に行ってしまったら、\n　ずっと残業のままになる」",
+        "choices": [
+          {
+            "id": "parts",
+            "label": "部品を分けてもらう",
+            "kind": "auto",
+            "success": {
+              "text": "「作りすぎたので」と、袋をくれた。\n同じ形の部品が、光っている。\n若者は走らずに、\n雨の中を、歩いていった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "metal",
+                  "qty": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "walk",
+            "label": "家の前まで送る",
+            "kind": "auto",
+            "success": {
+              "text": "門の前で、若者は息を吸った。\n「……ただいま」\n少しして、中で明かりが動いた。\n若者が、走りだした。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "companion": "makoto",
+    "mood": "no"
+  },
+  {
+    "id": "ev_comp_mio_no",
+    "title": "屋上の毛布",
+    "area": "school",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "school",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "学校の、古い校舎の屋上に出た。\n毛布が、きれいにたたんである。\nその上に、弁当箱が二つあった。",
+            "next": "給水塔の裏へ"
+          },
+          {
+            "text": "制服の女の子と、先生がいた。\n二人とも、目は赤くない。\n「よかった。まだ、人がいた」\n先生が、長い息をついた。"
+          },
+          {
+            "text": "「この子を、家へ送ります。\n　歩いて、十五分ですから」\n先生は、女の子の手をにぎった。"
+          }
+        ],
+        "text": "校舎の扉が、内側から鳴った。\n「…ミオォ……オベントォォ……」\n感染した、友だちの声だ。\n「……行ってくるね」と、答えた。",
+        "choices": [
+          {
+            "id": "lunch",
+            "label": "弁当を受け取る",
+            "kind": "auto",
+            "success": {
+              "text": "「あの子の分、食べてください」\n布の包みを、両手で渡された。\n「残すと、怒る子なので」",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "watch",
+            "label": "屋上から道を見る",
+            "kind": "auto",
+            "success": {
+              "text": "手すりから、裏道を見てやった。\nだれもいない時に、手で知らせる。\n角を曲がる前に、小さな手が\n一度だけ、大きく振られた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "companion": "mio",
+    "mood": "no"
+  },
+  {
+    "id": "ev_comp_kato_no",
+    "title": "国道の交番",
+    "area": "highway",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "koban",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "国道ぞいの交番に、人がいた。\n制服の警察官が、自転車に\n毛布と水筒を、くくっている。"
+          },
+          {
+            "text": "「返事が、あったんだ」\n赤くない目が、こちらを見た。\n「四十回呼んで、初めてだ。\n　署じゃない。子どもの声だった」"
+          },
+          {
+            "text": "机に、迷子の届けが三枚ある。\n一枚に、丸がついていた。\n『おもちゃの無線機を持っている』\n遠くまでは、届かない物だ。",
+            "illust": "comp_kato_wall"
+          }
+        ],
+        "text": "「すまないが、誘わんでくれ。\n　三人のうち、一人だけだ。\n　一人でも、見つけて帰したい」",
+        "illust": "comp_kato_wall",
+        "choices": [
+          {
+            "id": "light",
+            "label": "懐中電灯をもらう",
+            "kind": "auto",
+            "success": {
+              "text": "「夜は、足もとを照らすんだ」\n警察官は、自分の笛を確かめた。\n子どもに、聞こえるように\n吹きながら行くのだという。",
+              "effects": [
+                {
+                  "type": "item",
+                  "itemId": "x_flashlight",
+                  "qty": 1
+                }
+              ]
+            }
+          },
+          {
+            "id": "radio",
+            "label": "無線を聞かせてもらう",
+            "kind": "auto",
+            "success": {
+              "text": "雑音の奥で、歌が聞こえた。\n「いま行くからな。どうぞ」\n歌が止まって、小さな声がした。\n「……どうぞ」",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "companion": "kato",
+    "mood": "no"
+  },
+  {
+    "id": "ev_comp_ritsu_no",
+    "title": "図書館の分館",
+    "area": "river",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "library",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "大学の図書館の、分館。\n貸し出しの机に、司書がいた。\n感染している。だが、判を持つ手は\n上がったまま、止まっていた。",
+            "illust": "comp_ritsu_clerk"
+          },
+          {
+            "text": "机の前に、学生が立っている。\n丸い眼鏡の奥の目は、赤くない。\n「これで、全部です。返します」\n本を一冊、司書に渡した。"
+          },
+          {
+            "text": "「…返却ゥ……アリガトォ……」\n「三日、遅れました。すみません」\n司書は、満足そうにうなずく。\nもう、判を押さなかった。"
+          }
+        ],
+        "text": "「宮下律です。本館へ行きます。\n　ファクスが、まだ使えれば、\n　この手帳を、街の外へ送れます」",
+        "choices": [
+          {
+            "id": "water",
+            "label": "水を分けてもらう",
+            "kind": "auto",
+            "success": {
+              "text": "書庫の水を、分けてくれた。\n「ぼくが、着けなかったら、\n　だれかに、話してください」\n手帳を抱いて、雨へ出ていった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "water",
+                  "qty": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "notes",
+            "label": "手帳を見せてもらう",
+            "kind": "auto",
+            "success": {
+              "text": "感染した人の言葉が、細かい字で\n一人ずつ、書き分けてあった。\n「口ぐせは、最後まで残るんです。\n　だれだったのか、分かります」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "companion": "ritsu",
+    "mood": "no"
+  },
+  {
+    "id": "ev_comp_sayuri_sick",
+    "title": "調剤室の扉",
+    "area": "hospital",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "hospital",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "灰見総合病院の、薬剤部。\n調剤室の扉が、閉まっている。\n横の小窓から、薬の袋が\n一つ、そっと押し出された。",
+            "next": "小窓に近づく",
+            "illust": "comp_sayuri_window"
+          },
+          {
+            "text": "小窓の前に、袋が並んでいた。\n名前と、飲む時間が書いてある。\nもう、七つもたまっていた。\nどれも『森下　小百合』だった。",
+            "illust": "comp_sayuri_window"
+          },
+          {
+            "text": "七つとも、痛み止めだった。\n飲む時間が、六時間おきから\n三時間、一時間と短くなる。\nどこかを、ひどく痛めている。",
+            "illust": "comp_sayuri_window"
+          },
+          {
+            "text": "「お薬、出しますね。お名前は？」\n扉の中から、女の人の声がした。\n名前を言うと、鉛筆の音がする。\n「{player}さん。噛まれた傷は？」",
+            "illust": "comp_sayuri_window"
+          }
+        ],
+        "text": "「わたしは、ないです」\n聞いていないのに、声が答えた。\n「ないです。ない。みんな、最初は\n　ないって言うの」",
+        "illust": "comp_sayuri_window",
+        "choices": [
+          {
+            "id": "invite",
+            "label": "「一緒に来ないか」と誘う",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "鍵の音が、小さく鳴った。\n扉のすき間から、熱い息がもれる。\n「{player}さん。お薬の、時間……\n　デスゥゥ……」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_SAYURI"
+                  ],
+                  "start": "normal",
+                  "open": {
+                    "normal": "扉のすき間から、白衣の腕が出てきた。\n{who}だ。赤い目が、{me}の傷を探している。"
+                  }
+                }
+              ],
+              "face": "sayuri",
+              "fx": "shake"
+            },
+            "failure": {
+              "text": "鍵の音は、しなかった。\n扉は、はじめから開いていたのだ。\n「…{player}サァンン……\n　傷ゥ……見セテェ……」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_SAYURI"
+                  ],
+                  "start": "ambush",
+                  "open": {
+                    "normal": "扉のすき間から、白衣の腕が出てきた。\n{who}だ。赤い目が、{me}の傷を探している。",
+                    "ambush": "{me}の腕を、熱い手がつかんだ。\n{who}だ。赤い目が、もう目の前にあった。"
+                  }
+                }
+              ],
+              "face": "sayuri",
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "give",
+            "label": "水を渡す",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "water"
+              },
+              "label": "［要：水］"
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "小窓から、手が出てきた。\n触れた指が、火のように熱い。\n「……行って。わたしが、まだ\n　ないって、言えるうちに」",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "water",
+                  "qty": -1
+                },
+                {
+                  "type": "item",
+                  "itemId": "m_bandage",
+                  "qty": 1
+                }
+              ],
+              "illust": "comp_sayuri_window"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "そっとしておく",
+            "kind": "auto",
+            "success": {
+              "text": "八つめの袋が、押し出された。\n『{player}　様　一時間おき』\n袋の中には、何も入っていない。",
+              "effects": [],
+              "illust": "comp_sayuri_window"
+            }
+          }
+        ]
+      }
+    },
+    "companion": "sayuri",
+    "mood": "sick"
+  },
+  {
+    "id": "ev_comp_gen_sick",
+    "title": "郵便ポストの横",
+    "area": "residential",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "路地の奥の郵便ポストに、\n黒い傘が、さしかけてある。\n傘を持っているのは、老人だった。\n自分は、ずぶ濡れのままでいる。",
+            "next": "近づく"
+          },
+          {
+            "text": "ポストの中は、からっぽだった。\n封筒は、一枚も入っていない。\n何もない口を、雨から\n守りつづけているのだ。"
+          },
+          {
+            "text": "「おや。宛名は、なんと読むね」\n帽子の陰で、目は見えない。\n名前を言うと、うなずいた。\n「{player}さん。はい、はい」"
+          },
+          {
+            "text": "「{player}さん、郵便です」\nふくらんだかばんから、\n封筒を一枚、出してくれた。\n字は流れて、もう読めない。"
+          }
+        ],
+        "text": "「{player}さん、郵便です」\n同じ声で、もう一枚出てきた。\n「{player}さん、郵便です」\nかばんの中は、全部そうだった。",
+        "choices": [
+          {
+            "id": "invite",
+            "label": "「一緒に来ないか」と誘う",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "「道案内なら、まかせなさい」\n老人が、帽子のつばを上げた。\n目が、まっ赤だった。\n「…{player}……コッチダァ……」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_GEN"
+                  ],
+                  "start": "normal",
+                  "open": {
+                    "normal": "老人が、一歩ずつ近づいてくる。\n{who}だ。赤い目で、{me}を手招きしている。"
+                  }
+                }
+              ],
+              "face": "gen",
+              "fx": "shake"
+            },
+            "failure": {
+              "text": "「まだ、一通残っとる」\n傘が落ちて、熱い手が\n手首を、強くつかんでいた。\n「…{player}……デェ……最後ォォ…」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_GEN"
+                  ],
+                  "start": "ambush",
+                  "open": {
+                    "normal": "老人が、一歩ずつ近づいてくる。\n{who}だ。赤い目で、{me}を手招きしている。",
+                    "ambush": "{me}の手首が、強く引かれた。\n{who}だ。赤い目が、帽子の下にあった。"
+                  }
+                }
+              ],
+              "face": "gen",
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "give",
+            "label": "布を渡す",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "cloth"
+              },
+              "label": "［要：布］"
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "濡れた肩に、布をかけた。\n肩から、湯気が上がっている。\n「……わしは、もう濡れてもいい。\n　あんたは、早く行きなさい」",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "cloth",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -1
+                }
+              ]
+            }
+          },
+          {
+            "id": "ask",
+            "label": "道を尋ねるだけにする",
+            "kind": "auto",
+            "success": {
+              "text": "「北へ抜けるなら、塀の切れ目だ」\n指の先は、行き止まりだった。\n老人は、塀まで歩いていき、\n封筒を、板のすき間に入れた。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    },
+    "companion": "gen",
+    "mood": "sick"
+  },
+  {
+    "id": "ev_comp_chizuru_sick",
+    "title": "つじや",
+    "area": "shopping",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "shopping",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "閉まった店の中で、音がする。\nとん、とん、とん、とん。\n包丁の音だ。少しも休まない。\n看板に『つじや』と書いてあった。",
+            "next": "裏へ回る"
+          },
+          {
+            "text": "勝手口の戸が、少し開いていた。\nとん、とん、とん、とん。\n焦げた匂いが、もれてくる。\n火に、鍋がかけたままだった。",
+            "next": "中をのぞく"
+          },
+          {
+            "text": "前掛けの女の人が、立っていた。\n包丁を動かす、背中が見える。\nそのすぐ横で、空の鍋が\n赤くなるまで、焼けていた。"
+          },
+          {
+            "text": "「お客さん、名前は？　うちは、\n　名前で呼ぶ店だからね」\n名前を言うと、笑い声がした。\n「{player}だね。すぐ出すよ」",
+            "illust": "comp_chizuru_board"
+          }
+        ],
+        "text": "「{player}、腹減ってるだろ。\n　何人分だい。……何人分だい」\n鍋から、煙が上がっている。\n一度も、見ようとしなかった。",
+        "illust": "comp_chizuru_board",
+        "choices": [
+          {
+            "id": "invite",
+            "label": "「一緒に来ないか」と誘う",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "包丁の音が、やっと止まった。\n振り向いた目が、まっ赤だった。\n「…{player}……ゴハンン……\n　出来タヨォォ……」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_CHIZURU"
+                  ],
+                  "start": "normal",
+                  "open": {
+                    "normal": "包丁を置いた手が、前へのびてくる。\n{who}だ。赤い目で、{me}に笑いかけている。"
+                  }
+                }
+              ],
+              "face": "chizuru",
+              "fx": "shake"
+            },
+            "failure": {
+              "text": "包丁の音は、止まらなかった。\nとん、とん、と鳴らしながら、\nこちらへ、歩いてくる。\n「…食ベナァ……食ベナァァ……」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_CHIZURU"
+                  ],
+                  "start": "ambush",
+                  "open": {
+                    "normal": "包丁を置いた手が、前へのびてくる。\n{who}だ。赤い目で、{me}に笑いかけている。",
+                    "ambush": "とん、という音が、{me}の耳もとで鳴った。\n{who}だ。赤い目が、すぐ横にあった。"
+                  }
+                }
+              ],
+              "face": "chizuru",
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "give",
+            "label": "食材を渡す",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "food"
+              },
+              "label": "［要：食材］"
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "食材を、まな板のはしに置いた。\n女の人は、手を止めて見ている。\n「……あんたが、お食べ。うちは、\n　もう、鍋を焦がしちまった」",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": -1
+                },
+                {
+                  "type": "mind",
+                  "value": 3
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "邪魔をしないで離れる",
+            "kind": "auto",
+            "success": {
+              "text": "出る前に、鍋の火だけを消した。\n「{player}、お代はいいよ」\n何も食べていないのに、\n背中が、そう言った。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    },
+    "companion": "chizuru",
+    "mood": "sick"
+  },
+  {
+    "id": "ev_comp_otsuka_sick",
+    "title": "雑居ビルの三階",
+    "area": "station",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "building",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "駅前の雑居ビルの、三階。\n窓から、背広の男が見ていた。\n「おい、そこの。名前を言え。\n　名乗ったら、上がってこい」",
+            "next": "階段を上がる",
+            "illust": "comp_otsuka_window"
+          },
+          {
+            "text": "男は、事務所の床に座っていた。\n奥の戸に、背中をつけている。\n「{player}、か」\n下を向いたまま、男は言った。",
+            "next": "戸に耳をすます",
+            "illust": "comp_otsuka_door"
+          },
+          {
+            "text": "戸の向こうは、静かだった。\n物音も、人の声もしない。\n「おう。ここにいる」\n男が、戸に向かって答えた。",
+            "illust": "comp_otsuka_door"
+          },
+          {
+            "text": "「おう。ここにいる」\nだれも、呼んではいない。\n「おう。……{player}も、来たぞ。\n　茶を、いれてやれ」",
+            "illust": "comp_otsuka_door"
+          }
+        ],
+        "text": "取っ手の鎖は、切れていた。\n閉じこめられていた人は、\nもう、中にいないのだ。\n男の手首に、布が巻いてある。",
+        "choices": [
+          {
+            "id": "invite",
+            "label": "「一緒に来ないか」と誘う",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "「……乗せて、行ってくれるか」\n立ち上がると、布が落ちた。\n手首に、歯の跡が並んでいる。\n「…{player}……乗セテェ……」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_OTSUKA"
+                  ],
+                  "start": "normal",
+                  "open": {
+                    "normal": "背広の男が、壁に手をついて立つ。\n{who}だ。赤い目を細めて、{me}を見ている。"
+                  }
+                }
+              ],
+              "face": "otsuka",
+              "fx": "shake"
+            },
+            "failure": {
+              "text": "「おう」と、男が言った。\n今度は、こちらへの返事だった。\n背広の腕が、足をつかんでいる。\n「…{player}……乗セテェ……」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_OTSUKA"
+                  ],
+                  "start": "ambush",
+                  "open": {
+                    "normal": "背広の男が、壁に手をついて立つ。\n{who}だ。赤い目を細めて、{me}を見ている。",
+                    "ambush": "{me}の足首に、太い指が食いこんだ。\n{who}だ。赤い目が、下から見上げている。"
+                  }
+                }
+              ],
+              "face": "otsuka",
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "give",
+            "label": "食材を渡す",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "food"
+              },
+              "label": "［要：食材］"
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "男は受け取って、三つに分けた。\n自分の分は、ないらしい。\n「……救急箱、持ってけ。\n　俺には、もう効かねえ」",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": -1
+                },
+                {
+                  "type": "item",
+                  "itemId": "m_bandage",
+                  "qty": 2
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "そっとしておく",
+            "kind": "auto",
+            "success": {
+              "text": "階段を下りるあいだ、聞こえていた。\n「おう」「おう。ここにいる」\n答える声だけが、いつまでも\n途切れなかった。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    },
+    "companion": "otsuka",
+    "mood": "sick"
+  },
+  {
+    "id": "ev_comp_makoto_sick",
+    "title": "町工場の残業",
+    "area": "industrial",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "factory",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "町工場の奥で、音がしていた。\nやすりで、鉄をこする音だ。\nこんな時に、誰が仕事を\nしているのだろう。",
+            "next": "奥へ進む"
+          },
+          {
+            "text": "床いっぱいに、部品が並んでいる。\n手前の列は、どれも同じ形だ。\n奥の列ほど、少しずつゆがむ。\n最後は、ただの鉄の塊だった。",
+            "illust": "comp_makoto_parts"
+          },
+          {
+            "text": "若者が、背中を向けて座っていた。\n「注文の方ですか。お名前、\n　書いておきます」\nその手に、鉛筆はなかった。"
+          },
+          {
+            "text": "「{player}さん。二十個ですね」\n爪で、机に字を書いている。\n「あと、二十個で終わりです」\nまた、やすりの音が始まった。"
+          }
+        ],
+        "text": "「あと、二十個で終わりです」\nいくら待っても、数は同じだ。\nやすりは、鉄に当たっていない。\n机のふちを、けずっていた。",
+        "choices": [
+          {
+            "id": "invite",
+            "label": "「一緒に来ないか」と誘う",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "「帰って、いいんですか」\n振り向いた目が、赤かった。\n「…{player}サァンン……残業ゥ……\n　終ワラナイィ……」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_MAKOTO"
+                  ],
+                  "start": "normal",
+                  "open": {
+                    "normal": "椅子が倒れて、若者が立ち上がった。\n{who}だ。謝りながら、{me}へ手をのばしてくる。"
+                  }
+                }
+              ],
+              "face": "makoto",
+              "fx": "shake"
+            },
+            "failure": {
+              "text": "「終わらないと、帰れないんです」\n若者は、背中を向けたままだ。\nその手が、うしろへ伸びてきて\n腕を、つかんだ。",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_MAKOTO"
+                  ],
+                  "start": "ambush",
+                  "open": {
+                    "normal": "椅子が倒れて、若者が立ち上がった。\n{who}だ。謝りながら、{me}へ手をのばしてくる。",
+                    "ambush": "{me}の腕は、つかまれたままだ。\n{who}だ。振り向いた目が、赤かった。"
+                  }
+                }
+              ],
+              "face": "makoto",
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "give",
+            "label": "電池を渡す",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "battery"
+              },
+              "label": "［要：電池］"
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "懐中電灯の、電池を替えた。\n明かりが、ゆがんだ部品を照らす。\n若者は、それを見つめていた。\n「……これ、ぼくが作ったんですか」",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "battery",
+                  "qty": -1
+                },
+                {
+                  "type": "material",
+                  "materialId": "metal",
+                  "qty": 2
+                }
+              ],
+              "illust": "comp_makoto_parts"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "そっとしておく",
+            "kind": "auto",
+            "success": {
+              "text": "出口で、うしろから声がした。\n「{player}さん。あと、二十個です」\n工場を離れても、また聞こえた。\n「あと、二十個です」",
+              "effects": []
+            }
+          }
+        ]
+      }
+    },
+    "companion": "makoto",
+    "mood": "sick"
+  },
+  {
+    "id": "ev_comp_kato_sick",
+    "title": "国道の交番",
+    "area": "highway",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "koban",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "国道ぞいの交番に、人がいた。\n制服の警察官が、無線機に\n向かって話している。",
+            "next": "窓口に近づく"
+          },
+          {
+            "text": "「灰見署、こちら国道交番。\n　迷子の届けが、三件あります。\n　まだ、見つかりません。どうぞ」\n雑音さえ、返ってこなかった。"
+          },
+          {
+            "text": "無線機の線が、切れている。\n切れ目は、床に垂れていた。\n何度も、足で踏んだ跡がある。\nそれでも、話しつづけているのだ。"
+          },
+          {
+            "text": "「お名前を、どうぞ」\n帽子の陰で、顔がよく見えない。\n名前を言うと、紙に書いた。\n写真の欄は、空けてある。"
+          }
+        ],
+        "text": "「灰見署、こちら国道交番。\n　迷子の届けが、四件あります。\n　四件目は、{player}さんです。\n　まだ、見つかりません」",
+        "illust": "comp_kato_wall",
+        "choices": [
+          {
+            "id": "invite",
+            "label": "「一緒に来ないか」と誘う",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "「……ああ。見つかった」\n警察官が、帽子を上げた。\nうれしそうな目が、まっ赤だった。\n「…{player}サァンン……保護ォォ…」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_KATO"
+                  ],
+                  "start": "normal",
+                  "open": {
+                    "normal": "警察官が、窓口を乗りこえてくる。\n{who}だ。赤い目で、{me}だけを見ている。"
+                  }
+                }
+              ],
+              "face": "kato",
+              "fx": "shake"
+            },
+            "failure": {
+              "text": "「迷子は、動かないように」\n窓口から、両腕が伸びてきた。\n「…{player}サァンン……\n　オウチハァ……ドコォォ……」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_KATO"
+                  ],
+                  "start": "ambush",
+                  "open": {
+                    "normal": "警察官が、窓口を乗りこえてくる。\n{who}だ。赤い目で、{me}だけを見ている。",
+                    "ambush": "{me}の両肩が、強い力で押さえられた。\n{who}だ。赤い目が、窓口の中で光った。"
+                  }
+                }
+              ],
+              "face": "kato",
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "give",
+            "label": "電池を渡す",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "battery"
+              },
+              "label": "［要：電池］"
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "警察官は、電池をていねいに替えた。\n線は、切れたままだった。\n「四件目は、取り消します。どうぞ」\n目を閉じて、行け、と手を振った。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "battery",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "そっとしておく",
+            "kind": "auto",
+            "success": {
+              "text": "離れていくと、うしろで聞こえた。\n「{player}さんが、見つかりません。\n　繰り返します。{player}さんが、\n　見つかりません。どうぞ」",
+              "effects": []
+            }
+          }
+        ]
+      }
+    },
+    "companion": "kato",
+    "mood": "sick"
+  },
+  {
+    "id": "ev_comp_ritsu_sick",
+    "title": "図書館の分館",
+    "area": "river",
+    "kind": "random",
+    "weight": 20,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "library",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "大学の図書館の、分館。\n貸し出しの机に、司書がいた。\n「…返却ゥ……期限デスゥ……」\n感染している。判を押し続けていた。",
+            "next": "足を止める",
+            "illust": "comp_ritsu_clerk"
+          },
+          {
+            "text": "奥の書庫で、声がした。\n「……延滞は、三日です」\n司書は、まだ次の言葉を\n言っていない。答えが、早いのだ。"
+          },
+          {
+            "text": "「……延滞は、三日です」\n司書が、あわてて判を押す。\n「…返却ゥ……期限……」\n「……延滞は、三日です」",
+            "next": "書庫の戸へ",
+            "illust": "comp_ritsu_clerk"
+          },
+          {
+            "text": "戸のすき間は、暗かった。\n丸い眼鏡だけが、光っている。\n「お名前を。記録しますから」\n名前を言うと、紙の音がした。"
+          }
+        ],
+        "text": "「{player}さん。もう、書きました」\n手帳が、すき間から見えた。\nどのページにも、同じ字がある。\n『延滞は、三日です』",
+        "choices": [
+          {
+            "id": "invite",
+            "label": "「一緒に来ないか」と誘う",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "本棚の、ずれる音がした。\n眼鏡の奥の目が、まっ赤だった。\n「…{player}サァンン……\n　今ノォ……記録シテェ……」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_RITSU"
+                  ],
+                  "start": "normal",
+                  "open": {
+                    "normal": "書庫の戸が、内側から開いた。\n{who}だ。赤い目が、{me}を書きとめるように動く。"
+                  }
+                }
+              ],
+              "face": "ritsu",
+              "fx": "shake"
+            },
+            "failure": {
+              "text": "「返事が、違います」\nすき間から、腕が伸びてきた。\n「…{player}サァンン……\n　延滞ィ……三日ァァ……」",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN15_RITSU"
+                  ],
+                  "start": "ambush",
+                  "open": {
+                    "normal": "書庫の戸が、内側から開いた。\n{who}だ。赤い目が、{me}を書きとめるように動く。",
+                    "ambush": "すき間の腕が、{me}の袖をつかんだ。\n{who}だ。丸い眼鏡の奥が、赤い。"
+                  }
+                }
+              ],
+              "face": "ritsu",
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "give",
+            "label": "水を渡す",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "water"
+              },
+              "label": "［要：水］"
+            },
+            "visibleIf": [
+              {
+                "type": "seatFree",
+                "value": true
+              }
+            ],
+            "success": {
+              "text": "水を飲んで、声が変わった。\n「……ぼくの前のページは、\n　ちゃんと、書けていますか」\n書けている、と答えた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "water",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "そっとしておく",
+            "kind": "auto",
+            "success": {
+              "text": "出口で、司書の声が追ってきた。\n「……延滞は、三日です」\n書庫の声が、それに答える。\n「…返却ゥ……期限デスゥゥ……」",
+              "effects": []
+            }
+          }
+        ]
+      }
+    },
+    "companion": "ritsu",
+    "mood": "sick"
   }
 ]

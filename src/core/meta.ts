@@ -20,7 +20,7 @@ export interface MetaState {
   questEndings: Record<string, string[]>;
   /** 出会ったイベント */
   events: string[];
-  /** 出会った仲間 */
+  /** 一度でも仲間にした人（次の周からは、協力するとは限らない。GDD C141） */
   companions: string[];
   /** 「呼ぶ者」として再会した仲間（図鑑の「知人」欄） */
   friends: string[];
@@ -77,7 +77,7 @@ export function unlockProgress(meta: MetaState, ch: CharacterDef): { have: numbe
 
 /** 新しいランに引き継ぐもの */
 export function carryOf(meta: MetaState): RunState['carry'] & { calamity: string | null } {
-  return { fragments: meta.fragments.slice(), decoded: meta.decoded.slice(), tales: meta.tales.slice(), calamity: meta.calamity };
+  return { fragments: meta.fragments.slice(), decoded: meta.decoded.slice(), tales: meta.tales.slice(), companions: meta.companions.slice(), calamity: meta.calamity };
 }
 
 /**

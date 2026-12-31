@@ -761,6 +761,8 @@ export interface OutcomeDef {
   text?: string;
   /** 結果の文を読むあいだの挿絵。まだ絵がなければ、場面の絵のまま */
   illust?: string;
+  /** 結果の文を読むあいだ、敵の顔を大写しにする（敵の絵のid）。「驚かせる演出」を切っていれば出さない */
+  face?: string;
   effects?: Effect[];
   fx?: Fx;
   next?: NextRef;
@@ -849,6 +851,9 @@ export interface EventNodeDef {
   choices: ChoiceDef[];
 }
 
+/** 仲間の、この周の様子：協力する・協力しない・感染している */
+export type Mood = 'yes' | 'no' | 'sick';
+
 export interface EventDef {
   id: string;
   title: string;
@@ -878,8 +883,10 @@ export interface EventDef {
   nodes: Record<string, EventNodeDef>;
   /** 真相の断片のイベント：その断片をもう知っていれば（前のランを含む）出ない */
   fragment?: string;
-  /** 仲間の加入イベント：その仲間にこのランでもう会っていれば出ない */
+  /** 仲間に会う場面：その仲間にこのランでもう会っていれば出ない */
   companion?: string;
+  /** 仲間に会う場面のうち、協力しない（no）・感染している（sick）時のもの。なければ「協力する」時（選び方は src/core/moods.ts、GDD C141） */
+  mood?: Exclude<Mood, 'yes'>;
   /** 人間が相手のイベント（加藤の「顔が利く」が効く） */
   human?: boolean;
   /** 夜だけの出来事：夜の探索で、ほかの出来事より先に出る（GDD C102） */
@@ -1487,6 +1494,8 @@ export interface ResultView {
   fx?: Fx;
   /** 結果を読むあいだの挿絵 */
   illust?: string;
+  /** 大写しにする敵の顔 */
+  face?: string;
   /** 先に読む、街のニュースのid */
   newsId?: string;
 }
@@ -1881,7 +1890,7 @@ export interface RunState {
   /** このランで見つけた真相の断片 */
   fragments: string[];
   /** 前のランから引き継いだもの（周回の記録、GDD 14.2）。ランの開始時に決まる */
-  carry: { fragments: string[]; decoded: string[]; /** 最後まで見た専用の話（前の版のセーブにはない） */ tales?: string[] };
+  carry: { fragments: string[]; decoded: string[]; /** 最後まで見た専用の話（前の版のセーブにはない） */ tales?: string[]; /** 一度でも仲間にした人（前の版のセーブにはない） */ companions?: string[] };
   /** 専用の話を、何番目の場面まで見たか。まだなら、ない（GDD C135） */
   tale?: number;
   /** このランで出会ったエコーズ（図鑑用） */

@@ -425,7 +425,7 @@ export function validate(root) {
   const KNOWN_CONDS = ['despairRange', 'flag', 'hasItem', 'hasMaterial', 'decoded', 'trait', 'night', 'period', 'areaNoise', 'arrived', 'worldChange', 'calamity', 'hasVehicleUpgrade', 'companionWith', 'seatFree', 'infected', 'barricade', 'hidden', 'eventSeen', 'questState', 'character', 'truth', 'clue', 'clues', 'spot', 'searchLeft', 'lead'];
   const PAGE_FX = ['flash', 'noise', 'shake', 'dark', 'warp', 'blood', 'jump'];
   /** 本文の枠に、スクロールせずに入るか（スマホで幅320のスマホで1行19文字・4行まで） */
-  const rowsOf = (text) => text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 19)), 0);
+  const rowsOf = (text) => text.replaceAll('{player}', '名前').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 19)), 0);
   const checkRows = (text, where) => {
     if (rowsOf(text) > 4) errors.push(`${where}: 長すぎる（19文字×4行まで。今は${rowsOf(text)}行）：${text.slice(0, 20)}`);
   };
@@ -631,7 +631,17 @@ export function validate(root) {
     }
     const evEffects = Object.values(ev.nodes ?? {}).flatMap((n) => n.choices.flatMap((ch) => [ch.success, ch.failure].flatMap((o) => spread('', o).flatMap(([, x]) => x.effects ?? []))));
     if (ev.fragment !== undefined && !evEffects.some((e) => e.type === 'fragment' && e.id === ev.fragment)) errors.push(`${where}: 断片 ${ev.fragment} を見つける選択肢がない`);
-    if (ev.companion !== undefined && !evEffects.some((e) => e.type === 'recruit' && e.companionId === ev.companion)) errors.push(`${where}: 仲間 ${ev.companion} が加わる選択肢がない`);
+    if (ev.mood !== undefined) {
+      // 仲間の様子（GDD C141）：協力しない人は、選べば必ず何かくれる。感染している人は、選択肢の見た目が「協力する」時とまったく同じ
+      const base = events.find((x) => x.companion === ev.companion && x.mood === undefined);
+      const looks = (x) => JSON.stringify(Object.values(x?.nodes ?? {}).flatMap((n) => n.choices.map((ch) => [ch.id, ch.label, ch.kind, ch.check, ch.lock])));
+      const fights = evEffects.filter((e) => e.type === 'combat').flatMap((e) => e.enemies);
+      if (!['no', 'sick'].includes(ev.mood) || !base) errors.push(`${where}: 様子（mood）は no・sick で、「協力する」時の場面がある仲間だけ`);
+      if (base && (base.title !== ev.title || base.area !== ev.area)) errors.push(`${where}: 題名と場所は、「協力する」時と同じにする`);
+      if (ev.mood === 'no' && (fights.length || evEffects.length === 0)) errors.push(`${where}: 協力しない人とは戦わない`);
+      if (ev.mood === 'sick' && (looks(base) !== looks(ev) || fights.length !== 2 || fights.some((x) => x !== companions.find((y) => y.id === ev.companion)?.callerEnemyId))) errors.push(`${where}: 感染している時の選択肢は「協力する」時と同じ、戦う相手はその人の「呼ぶ者」`);
+      if (ev.companion === 'mio' && ev.mood === 'sick') errors.push(`${where}: ミオは感染させない`);
+    } else if (ev.companion !== undefined && !evEffects.some((e) => e.type === 'recruit' && e.companionId === ev.companion)) errors.push(`${where}: 仲間 ${ev.companion} が加わる選択肢がない`);
     for (const e of evEffects) if (e.type === 'recruit' && ev.companion !== e.companionId) errors.push(`${where}: 仲間が加わる効果は、その仲間の加入イベント（companion）でだけ使う`);
     const mystery = stageOwner.get(ev.id)?.mystery;
     let hasEscape = false;
@@ -706,6 +716,7 @@ export function validate(root) {
           const effects = out.effects ?? [];
           // メモに残すだけの「手がかり（clue）」と、調べそこねた印は数えない
           if (effects.filter((e) => e.type !== 'clue' && e.type !== 'searchMiss' && e.type !== 'tale' && !((ev.march || ev.doubt) && e.type === 'flag')).length > (isRaid ? 3 : 2)) errors.push(`${cw}(${label}): 効果は${isRaid ? 3 : 2}つまで`);
+          if (out.face !== undefined && (!enemies.some((x) => x.spriteId === out.face) || !out.text)) errors.push(`${cw}(${label}): 大写しの顔（face）は敵の絵のidで、文のある結果だけ`);
           if (out.illust !== undefined && (typeof out.illust !== 'string' || !out.text || ev.illust !== undefined)) errors.push(`${cw}(${label}): 結果の挿絵（illust）は、文のある結果と、ずっと出しておく挿絵のないイベントだけ`);
           if (ev.kind === 'shade' && !out.text) errors.push(`${cw}(${label}): 影の結果には文が要る`);
           if ((mystery || ev.kind === 'shade' || isRaid || ev.doubt || ev.odd || ev.tale) && out.text) checkRows(out.text, `${cw}(${label})`);

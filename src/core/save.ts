@@ -259,7 +259,7 @@ function checkRun(r: Record<string, unknown>, c: Content): string | null {
   if (!Array.isArray(comps) || !comps.every((x) => isObj(x) && has(c.companions, x['id']) && isNum(x['trust']) && isNum(x['fear']))) return 'companions';
   if (!isStrArr(r['fragments']) || !r['fragments'].every((id) => has(c.fragments, id))) return 'fragments';
   const carry = r['carry'];
-  if (!isObj(carry) || !isStrArr(carry['fragments']) || !isStrArr(carry['decoded']) || !(carry['tales'] === undefined || isStrArr(carry['tales']))) return 'carry';
+  if (!isObj(carry) || !isStrArr(carry['fragments']) || !isStrArr(carry['decoded']) || !(['tales', 'companions'] as const).every((k) => carry[k] === undefined || isStrArr(carry[k]))) return 'carry';
   if (r['tale'] !== undefined && !isNum(r['tale'])) return 'tale';
   if (!isStrArr(r['seenEnemies'])) return 'seenEnemies';
   // 画面や計算がそのまま使う項目。欠けていると、開いたあとで止まってしまう

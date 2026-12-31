@@ -964,14 +964,15 @@ export function mountGame(
   /** 物語の挿絵のファイル名の頭（scene_ev_○○.png）。どの回でも同じ見せ方にする（雨の絵の月と太陽だけは隠す） */
   const ILLUST = 'ev_';
   const ILLUST_OPTS: ArtOpts = { period: '昼', blackout: false, fire: false, blockade: false, rainy: true };
-  /** 顔の大写し：用意された敵の絵（256×384）の、上のほうだけを画面いっぱいに */
+  /** 顔の大写し：用意された敵の絵（256×384）の、上のほうだけを画面いっぱいに。顔の低い絵は、その分だけ下げる */
   const CLOSE_TOP = 6;
+  const closeTop = (spriteId: string): number => (foeFaceY(spriteId) > 16 ? Math.round((foeFaceY(spriteId) / 100) * 384) - 46 : CLOSE_TOP);
   const drawCloseUp = (spriteId: string): boolean => {
     const img = enemySprite(spriteId, true);
     if (!img) return false;
     big.fillStyle = INK.ink;
     big.fillRect(0, 0, canvas.width, canvas.height);
-    big.drawImage(img, 0, CLOSE_TOP, SCENE_W, SCENE_H, 0, 0, canvas.width, canvas.height);
+    big.drawImage(img, 0, closeTop(spriteId), SCENE_W, SCENE_H, 0, 0, canvas.width, canvas.height);
     return true;
   };
 
@@ -1006,6 +1007,9 @@ export function mountGame(
       return;
     }
     if (screenEl.dataset.view === 'explore' && page?.art?.startsWith('enemy:') && drawCloseUp(page.art.slice(6))) return;
+    // 感染していた仲間の顔（驚かせる演出を切っていれば、文章だけ）
+    const face = screenEl.dataset.view === 'explore' && s.phase === 'event' ? s.event?.result?.face : undefined;
+    if (face && jumpLevel(settings, false) !== 'off' && drawCloseUp(face)) return;
     const news = actView && screenEl.dataset.view === 'act' ? newsScreen(actView, newsAt) : null;
     if (news && drawNews(big, news, actView?.news?.story.when !== 'dark', artFont)) return;
     const id = artId();
@@ -1318,6 +1322,7 @@ export function mountGame(
       const node = state.phase === 'event' && state.event ? byId(c.events, state.event.eventId).nodes[state.event.nodeId] : undefined;
       for (const ch of node?.choices ?? []) for (const o of [ch.success, ch.failure]) {
         if (o?.illust) sceneImage(ILLUST + o.illust);
+        if (o?.face) enemySprite(o.face, true);
         // 進んだ先の場面が、1枚目から挿絵のことがある
         const next = typeof o?.next === 'string' && state.event ? byId(c.events, state.event.eventId).nodes[o.next] : undefined;
         for (const x of next?.pages ?? []) if (x.illust) sceneImage(ILLUST + x.illust);
