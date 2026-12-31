@@ -877,6 +877,11 @@ export function mountGame(
     // 倒れた結末の絵（病んだあとの景色など）は、最後の場所とは限らない。地名は記録の表だけに出す
     if (s.phase === 'result') return s.outcome?.kind === 'defeat' && endingIllust() ? '' : lastPlace(s, c);
     const loc = byId(c.locations, s.locationId).name.replace(/（.*）/, '');
+    // 活路へ向かう途中：まだ活路の話ではないと分かるようにする（GDD C131）
+    if (s.pendingQuestStage && (s.phase === 'notice' || s.event)) {
+      if (s.pendingQuestStage.step === 'ready') return `${loc} / ${byId(c.quests, s.pendingQuestStage.questId).title}`;
+      return s.event ? `向かう途中 / ${byId(c.events, s.event.eventId).title}` : `${loc} / 向かう途中`;
+    }
     if (s.event) {
       const ev = byId(c.events, s.event.eventId);
       // 「行進」と、拠点に戻った時の「続き」（GDD C107）は、拠点へ帰る道の途中で会う

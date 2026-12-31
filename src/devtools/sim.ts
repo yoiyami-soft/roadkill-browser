@@ -417,7 +417,13 @@ export function pickCommand(s: RunState, c: Content, cmds: Command[], rng: Rng, 
     if (q?.mystery && inMain) {
       const t = truthOf(s, c, q.id);
       const ready = !!t && countItem(s, t.itemId) > 0;
-      const order = policy === 'questSub' ? ['backdoor', 'enter', 'look', ...q.mystery.alwaysSpots, 'more', 'go', 'think', ...(ready && t ? [t.answer] : ['unsure'])] : ['fight', 'straight', 'belt'];
+      // 調べる場所は、成功しやすい順に選ぶ（GDD C130）
+      const chance = (id: string): number => {
+        const ch = byId(id);
+        return ch?.check ? chancePercent(choiceCheckMod(s, c, ch), checkTarget(s, c, ch)) : 0;
+      };
+      const spots = q.mystery.clues.filter((x) => x.spot).map((x) => x.id).sort((a, b) => chance(b) - chance(a));
+      const order = policy === 'questSub' ? ['backdoor', 'enter', 'look', ...spots, 'more', 'go', 'think', ...(ready && t ? [t.answer] : ['unsure'])] : ['fight', 'straight', 'belt'];
       const pick = order.map((id) => choices.find((x) => x.choiceId === id)).find((x) => x);
       if (pick) return pick;
     }

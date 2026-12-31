@@ -38,6 +38,12 @@
         "label": "院長の家を訪ねる",
         "if": [
           {
+            "type": "lead",
+            "questId": "q_hospital",
+            "id": "home",
+            "value": true
+          },
+          {
             "type": "clue",
             "questId": "q_hospital",
             "id": "home",
@@ -51,6 +57,12 @@
         "eventId": "ev_q_hosp_b2",
         "label": "薬局を訪ねる",
         "if": [
+          {
+            "type": "lead",
+            "questId": "q_hospital",
+            "id": "pharmacy",
+            "value": true
+          },
           {
             "type": "clue",
             "questId": "q_hospital",
@@ -93,6 +105,11 @@
             "self": "ベッドは十。九つは血だらけなのに、十番目だけがきれい。枕もとに、老眼鏡と聴診器。",
             "child": "十番目は、子ども用の小さなベッド。布団の下は枕で、寝ているように見せかけてある。",
             "bound": "ベッドに革の帯。留め金は、鍵でしか開かない。三つのベッドでは、まだ誰かが息をしている。"
+          },
+          "points": {
+            "self": "home",
+            "child": "home",
+            "bound": "pharmacy"
           }
         },
         {
@@ -103,6 +120,11 @@
             "self": "九人の下に、名前のない十本目の線。毎晩二十三時に、自分の熱を書いた人がいる。",
             "child": "一人だけ、熱のない患者がいる。二十三時に、薬。騒ぎのあとも、書き足されている。",
             "bound": "毎晩二十三時に、眠らせる注射。騒ぎの夜だけ判がない。『帯の鍵が、どこにもない』"
+          },
+          "points": {
+            "self": "pharmacy",
+            "child": "pharmacy",
+            "bound": "pharmacy"
           }
         },
         {
@@ -113,6 +135,11 @@
             "self": "『地下』の灯だけがついていた。放送と同じ声が、「診てくれ」と言った。",
             "child": "『地下』の灯だけがついていた。小さなせきと、ふつうの子どもの声がした。",
             "bound": "三階の三つの灯が、つきっぱなし。三人の声が「ほどいて」と言い続けている。"
+          },
+          "points": {
+            "self": "home",
+            "child": "pharmacy",
+            "bound": "home"
           }
         },
         {
@@ -123,6 +150,11 @@
             "self": "院長は三週間前、患者に手を噛まれた。薬局の薬を、自分で飲んでいたらしい。",
             "child": "さとみちゃん、七つ、ぜんそく。『眠っていれば、素通りする』と院長の字。",
             "bound": "九人を革の帯で縛った。鍵は一本だけで、院長が持ち歩いている。みんなは逃げた。"
+          },
+          "points": {
+            "self": "pharmacy",
+            "child": "pharmacy",
+            "bound": "home"
           }
         },
         {
@@ -133,6 +165,11 @@
             "self": "血のついた手袋は、右手だけ。血は、内側についていた。",
             "child": "絵本にはさんだ、院長の便せん。『ほうそうがなったら、めをとじること』",
             "bound": "眠り薬の空き箱の山。革の帯の鍵は『持ち出し　院長　二十二時』。返した記録がない。"
+          },
+          "points": {
+            "self": "home",
+            "child": "home",
+            "bound": "home"
           }
         },
         {
@@ -1005,8 +1042,20 @@
             {
               "id": "beds",
               "label": "並んだベッド",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "WIL",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_hospital",
+                  "id": "beds"
+                }
+              ],
               "success": {
+                "text": "血と汗の匂いに、息が詰まる。\nそれでも、奥まで歩いた。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1015,19 +1064,48 @@
                 ],
                 "next": "s_beds"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_hospital",
-                  "id": "beds"
+              "failure": {
+                "text": "布団のふくらみが、動いた気がした。\n一度そう思うと、もう近づけない。\n数えようとしても、目が\nベッドから逃げてしまう。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "beds"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_hospital",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "chart",
               "label": "体温の表",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "INT",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_hospital",
+                  "id": "chart"
+                }
+              ],
               "success": {
+                "text": "壁の数字が、暗がりに並んでいる。\n意味を、一つずつ考えた。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1036,19 +1114,48 @@
                 ],
                 "next": "s_chart"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_hospital",
-                  "id": "chart"
+              "failure": {
+                "text": "数字と線が、多すぎる。\n目で追ううちに、足音が近づいた。\n戸の陰で、通りすぎるのを待つ。\n何の数字かは、分からなかった。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "chart"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_hospital",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "call",
               "label": "ナースコールの盤",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "PER",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_hospital",
+                  "id": "call"
+                }
+              ],
               "success": {
+                "text": "暗い壁に、目をこらす。\n小さな明かりが、見えてきた。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1057,19 +1164,48 @@
                 ],
                 "next": "s_call"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_hospital",
-                  "id": "call"
+              "failure": {
+                "text": "盤の灯が、いっせいについた。\nどの部屋が呼んでいるのか、\n見分けられない。その音に、\n足音が、こちらへ向きを変えた。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "call"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_hospital",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "log",
               "label": "当直の日誌",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "AGI",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_hospital",
+                  "id": "log"
+                }
+              ],
               "success": {
+                "text": "足音が遠ざかるすきに、\n机まで、低い姿勢で走った。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1078,19 +1214,48 @@
                 ],
                 "next": "s_log"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_hospital",
-                  "id": "log"
+              "failure": {
+                "text": "手をのばしたとき、足音がした。\n机の下から、ぬれた足が見える。\n足が去ったあと、机の上を見ると、\n日誌がなくなっていた。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "log"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_hospital",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "cart",
               "label": "回診の台車",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "STR",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_hospital",
+                  "id": "cart"
+                }
+              ],
               "success": {
+                "text": "重い扉を、音を立てずに押さえた。\nすき間から、廊下へ出る。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1099,13 +1264,30 @@
                 ],
                 "next": "s_cart"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_hospital",
-                  "id": "cart"
+              "failure": {
+                "text": "廊下へ出る扉が、重い。\n押さえきれずに、大きな音がした。\n廊下の奥で、看護婦が\nこちらを向いて、笑っていた。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "cart"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_hospital",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "out",
@@ -1945,7 +2127,50 @@
               "text": "看護婦が次の部屋に入るのを待って、\n階段まで走った。"
             }
           ],
-          "text": "階段の踊り場に、院長の鞄があった。\n薬局の袋と、北町の住所が入った葉書。\n院長の家か、薬局へ行けば、\nもっとくわしいことが分かるだろう。",
+          "text": {
+            "cases": [
+              {
+                "if": [
+                  {
+                    "type": "lead",
+                    "questId": "q_hospital",
+                    "id": "home",
+                    "value": true
+                  },
+                  {
+                    "type": "lead",
+                    "questId": "q_hospital",
+                    "id": "pharmacy",
+                    "value": true
+                  }
+                ],
+                "text": "階段の踊り場に、院長の鞄があった。\n薬局の袋と、北町の住所が入った葉書。\n院長の家か、薬局へ行けば、\nもっとくわしいことが分かるだろう。"
+              },
+              {
+                "if": [
+                  {
+                    "type": "lead",
+                    "questId": "q_hospital",
+                    "id": "home",
+                    "value": true
+                  }
+                ],
+                "text": "階段の踊り場に、院長の鞄があった。\n中に、北町の住所が入った葉書。\n院長の家へ行けば、もっと\nくわしいことが分かるだろう。"
+              },
+              {
+                "if": [
+                  {
+                    "type": "lead",
+                    "questId": "q_hospital",
+                    "id": "pharmacy",
+                    "value": true
+                  }
+                ],
+                "text": "階段の踊り場に、院長の鞄があった。\n中に、薬局の袋が入っている。\n薬局へ行けば、もっと\nくわしいことが分かるだろう。"
+              }
+            ],
+            "else": "階段の踊り場に、院長の鞄があった。\n中は、空だった。\n次にどこを調べればいいのか、\n分からないままだ。"
+          },
           "choices": [
             {
               "id": "go",
@@ -3359,7 +3584,7 @@
               "label": "今は離れる",
               "kind": "auto",
               "success": {
-                "text": "目をそらさずに、階段まで下がった。\n院長に見せる物を見つけて、\nまた来よう。",
+                "text": "目をそらさずに、階段まで下がった。\n院長に見せる物が、一つでも\nあれば、届くのだろうか。",
                 "effects": []
               }
             }

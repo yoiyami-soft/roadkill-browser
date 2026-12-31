@@ -7,7 +7,7 @@ import { countItem, neededForQuest } from '../../src/core/rules';
 import { parseSave, wrapRun } from '../../src/core/save';
 import { epilogueOf, shownPages } from '../../src/core/story';
 import type { RunState } from '../../src/core/types';
-import { atShade, passShade, foundRun } from './fixtures';
+import { atShade, passShade, foundRun, chooseUntil } from './fixtures';
 
 const Q = 'q_garage';
 const QUEST = c.quests.find((q) => q.id === Q)!;
@@ -39,13 +39,16 @@ function settle(s0: RunState): RunState {
       s = structuredClone(s);
       s.combat!.over = 'win';
       s = step(s, { type: 'continue' }, c);
-    } else if (s.phase === 'event' && s.event?.result) s = step(s, { type: 'continue' }, c);
+    } else if (s.phase === 'notice' && s.pendingQuestStage?.step) s = step(s, { type: 'ackNotice' }, c);
+    else if (s.phase === 'event' && s.event?.result) s = step(s, { type: 'continue' }, c);
     else if (atShade(s)) s = passShade(s);
     else return s;
   }
   throw new Error('進まない');
 }
 const choose = (s: RunState, id: string): RunState => settle(step(s, { type: 'choose', choiceId: id }, c));
+/** 調べる場所を選ぶ。ok が false なら、判定に失敗したことにする（GDD C130） */
+const look = (s: RunState, id: string, ok = true): RunState => settle(chooseUntil(s, id, ok));
 /** 街の崩壊の知らせが出ていたら閉じる */
 function ack(s0: RunState): RunState {
   let s = s0;
@@ -68,7 +71,7 @@ function searched(seed: number): RunState {
   let s = pass(choose(depart(hub(seed), 'a1'), 'backdoor'));
   s = choose(s, 'look');
   while (s.event?.nodeId === 'search') {
-    s = choose(s, ids(s)[0]!);
+    s = look(s, ids(s)[0]!);
     s = choose(s, ids(s).includes('more') ? 'more' : 'out');
   }
   return choose(s, 'go');
@@ -111,7 +114,7 @@ describe('周回ごとの真相と、調べられる場所', () => {
     expect(ids(s)).toHaveLength(5);
     const t0 = s.clock;
     for (let i = 0; i < 3; i++) {
-      s = choose(s, ids(s)[0]!);
+      s = look(s, ids(s)[0]!);
       expect(ids(s)).toEqual(i < 2 ? ['more', 'out'] : ['out']);
       if (i < 2) s = choose(s, 'more');
     }
@@ -155,7 +158,7 @@ describe('真相3つ×答え4つ', () => {
       s = choose(choose(depart(s, 'a3'), 'think'), t.answer);
       expect(s.event?.nodeId).toBe(`a_${t.id}`);
       const battles = s.stats.battles;
-      s = choose(s, ids(s)[0]!);
+      s = look(s, ids(s)[0]!);
       expect(s.stats.battles).toBe(battles);
       expect(battles - kills).toBeLessThanOrEqual(1); // 移動中の遭遇だけ
       expect(questState(s, Q).endingId, t.id).toBe('special');

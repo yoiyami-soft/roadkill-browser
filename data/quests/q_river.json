@@ -38,6 +38,12 @@
         "label": "消防団の詰所を訪ねる",
         "if": [
           {
+            "type": "lead",
+            "questId": "q_river",
+            "id": "post",
+            "value": true
+          },
+          {
             "type": "clue",
             "questId": "q_river",
             "id": "post",
@@ -51,6 +57,12 @@
         "eventId": "ev_q_riv_b2",
         "label": "北橋のたもとへ行く",
         "if": [
+          {
+            "type": "lead",
+            "questId": "q_river",
+            "id": "bridge",
+            "value": true
+          },
           {
             "type": "clue",
             "questId": "q_river",
@@ -93,6 +105,11 @@
             "signal": "『橋が開いたら半鐘で知らせる。それまで手を離すな、と約束した』",
             "wall": "『土のうが足りない。みんなで体を並べ、堤防を押さえている』",
             "lost": "『手をつないで川を渡らせた。まん中で、一人流された』"
+          },
+          "points": {
+            "signal": "post",
+            "wall": "post",
+            "lost": "bridge"
           }
         },
         {
@@ -103,6 +120,11 @@
             "signal": "二十三個の湯のみに、名前の紙。『橋が開くまで』と添えてあった。",
             "wall": "湯のみは泥だらけ。川の土を運んだ手で、飲んでいる。",
             "lost": "湯のみは二十四個。並んでいる人は、二十三人だった。"
+          },
+          "points": {
+            "signal": "bridge",
+            "wall": "bridge",
+            "lost": "post"
           }
         },
         {
@@ -113,6 +135,11 @@
             "signal": "土間に、旅行鞄が二十三個。みんな、北橋を渡るつもりだった。",
             "wall": "土のうの袋は、もう一枚もない。スコップの柄が、折れている。",
             "lost": "男物の長靴が片方だけ。川の泥がつまっている。"
+          },
+          "points": {
+            "signal": "bridge",
+            "wall": "post",
+            "lost": "bridge"
           }
         },
         {
@@ -123,6 +150,11 @@
             "signal": "亡くなった夫は半鐘の番だった。木槌は、消防団の詰所にある。",
             "wall": "三十年前の水害の写真。人が手をつなぎ、堤防を押さえていた。",
             "lost": "『清造』という新しい紙。騒ぎの夜の日付だった。"
+          },
+          "points": {
+            "signal": "post",
+            "wall": "post",
+            "lost": "post"
           }
         },
         {
@@ -133,6 +165,11 @@
             "signal": "列の人は、川を見ていない。みんな、火の見櫓を見上げている。",
             "wall": "列の足もとから、水がしみ出している。堤防は切れかけている。",
             "lost": "列のまん中に、一人ぶんのすき間。両側の手が、誰かを探している。"
+          },
+          "points": {
+            "signal": "post",
+            "wall": "bridge",
+            "lost": "bridge"
           }
         },
         {
@@ -998,8 +1035,20 @@
             {
               "id": "log",
               "label": "水門の日誌",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "INT",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_river",
+                  "id": "log"
+                }
+              ],
               "success": {
+                "text": "棚の背表紙を、年の順に目で追った。\nどこを見ればいいか、分かってきた。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1008,19 +1057,48 @@
                 ],
                 "next": "s_log"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_river",
-                  "id": "log"
+              "failure": {
+                "text": "同じ表紙が、何十冊も並んでいる。\n最後の一冊を、探しきれない。\n勝手口で、湯のみの鳴る音がした。\nあわてて、棚を元に戻した。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "log"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_river",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "cups",
               "label": "湯のみ",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "CHA",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_river",
+                  "id": "cups"
+                }
+              ],
               "success": {
+                "text": "「手伝いましょうか」と声をかけた。\n「助かるよ。奥の湯のみをお願い」\nとめは、外から返事をした。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1029,19 +1107,48 @@
                 ],
                 "next": "s_cups"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_river",
-                  "id": "cups"
+              "failure": {
+                "text": "「そこは、見なくていいよ」\nすぐうしろで、とめの声がした。\n笑っている。だが、その手は\nお盆を、強く握りしめていた。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "cups"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_river",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "boots",
               "label": "土間",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "STR",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_river",
+                  "id": "boots"
+                }
+              ],
               "success": {
+                "text": "重い板戸を、少しだけ\n持ち上げて、ずらした。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1050,19 +1157,48 @@
                 ],
                 "next": "s_boots"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_river",
-                  "id": "boots"
+              "failure": {
+                "text": "土間へ出る板戸が、重い。\n押しても引いても、動かなかった。\nすき間から、川の匂いと、\n大勢の息の音が、入ってくる。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "boots"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_river",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "altar",
               "label": "仏壇",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "WIL",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_river",
+                  "id": "altar"
+                }
+              ],
               "success": {
+                "text": "線香の煙が、目にしみる。\n手を合わせてから、顔を上げた。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1071,19 +1207,48 @@
                 ],
                 "next": "s_altar"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_river",
-                  "id": "altar"
+              "failure": {
+                "text": "仏壇の前で、足がすくんだ。\n供えた茶の表面が、揺れている。\n誰かが、いま飲んだように。\nそれ以上は、見られなかった。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "altar"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_river",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "scope",
               "label": "窓の双眼鏡",
-              "kind": "auto",
+              "kind": "check",
+              "check": {
+                "stat": "PER",
+                "difficulty": 14
+              },
+              "visibleIf": [
+                {
+                  "type": "spot",
+                  "questId": "q_river",
+                  "id": "scope"
+                }
+              ],
               "success": {
+                "text": "障子のすき間から、外をうかがう。\n誰も、この家を見ていない。",
                 "effects": [
                   {
                     "type": "clue",
@@ -1092,13 +1257,30 @@
                 ],
                 "next": "s_scope"
               },
-              "visibleIf": [
-                {
-                  "type": "spot",
-                  "questId": "q_river",
-                  "id": "scope"
+              "failure": {
+                "text": "レンズがくもって、よく見えない。\n袖でふいて、もう一度のぞいた。\n列の全員が、こちらを見ていた。",
+                "effects": [
+                  {
+                    "type": "searchMiss",
+                    "id": "scope"
+                  }
+                ],
+                "next": {
+                  "cases": [
+                    {
+                      "if": [
+                        {
+                          "type": "searchLeft",
+                          "questId": "q_river",
+                          "value": true
+                        }
+                      ],
+                      "next": "search"
+                    }
+                  ],
+                  "else": "out"
                 }
-              ]
+              }
             },
             {
               "id": "out",
@@ -1910,7 +2092,50 @@
               "text": "とめが戻る足音を聞いて、\n使った物を、元の場所に戻した。"
             }
           ],
-          "text": "電話の横に、二枚の紙が貼ってある。\n『消防団の詰所』と『北橋の検問所』。\nどちらかへ行けば、あの人たちが\n待っているものが、分かるだろう。",
+          "text": {
+            "cases": [
+              {
+                "if": [
+                  {
+                    "type": "lead",
+                    "questId": "q_river",
+                    "id": "post",
+                    "value": true
+                  },
+                  {
+                    "type": "lead",
+                    "questId": "q_river",
+                    "id": "bridge",
+                    "value": true
+                  }
+                ],
+                "text": "電話の横に、二枚の紙が貼ってある。\n『消防団の詰所』と『北橋の検問所』。\nどちらかへ行けば、あの人たちが\n待っているものが、分かるだろう。"
+              },
+              {
+                "if": [
+                  {
+                    "type": "lead",
+                    "questId": "q_river",
+                    "id": "post",
+                    "value": true
+                  }
+                ],
+                "text": "電話の横に、紙が貼ってある。\n『消防団の詰所』と読めた。\n行けば、あの人たちが待っている\nものが、分かるだろう。"
+              },
+              {
+                "if": [
+                  {
+                    "type": "lead",
+                    "questId": "q_river",
+                    "id": "bridge",
+                    "value": true
+                  }
+                ],
+                "text": "電話の横に、紙が貼ってある。\n『北橋の検問所』と読めた。\n行けば、あの人たちが待っている\nものが、分かるだろう。"
+              }
+            ],
+            "else": "電話の横に、紙が貼ってあった。\n水にぬれて、字は流れている。\nあの人たちが待っているものは、\n分からないままだ。"
+          },
           "choices": [
             {
               "id": "go",

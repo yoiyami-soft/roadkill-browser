@@ -23,6 +23,8 @@ export function truthOf(s: RunState, c: Content, questId: string): TruthDef | nu
 }
 
 export const clueFlag = (questId: string, clueId: string): string => `clue:${questId}:${clueId}`;
+/** 調べる判定に失敗した場所 */
+export const missFlag = (questId: string, clueId: string): string => `miss:${questId}:${clueId}`;
 export const keyClueFlag = (questId: string): string => `clue:${questId}!`;
 
 export function hasClue(s: RunState, questId: string, clueId: string): boolean {
@@ -49,7 +51,25 @@ export function offeredSpots(s: RunState, c: Content, questId: string): string[]
 export function searchesLeft(s: RunState, c: Content, questId: string): number {
   const m = defOf(c, questId)?.mystery;
   if (!m) return 0;
-  return Math.max(0, m.searchLimit - m.clues.filter((x) => x.spot && hasClue(s, questId, x.id)).length);
+  return Math.max(0, m.searchLimit - m.clues.filter((x) => x.spot && searched(s, questId, x.id)).length);
+}
+
+/** もう調べた場所か（見つけた・失敗した） */
+export function searched(s: RunState, questId: string, clueId: string): boolean {
+  return hasClue(s, questId, clueId) || (s.flags[missFlag(questId, clueId)] ?? false);
+}
+
+/** 行き先（寄り道の手がかり）が分かるのに要る、調べて見つけた手がかりの数 */
+export const LEADS_ALL = 2;
+
+/** 調べて分かった行き先（GDD C130）。2つ以上見つければ全部、1つなら、その手がかりが指す1か所だけ、なければどこも分からない */
+export function knownLeads(s: RunState, c: Content, questId: string): string[] {
+  const m = defOf(c, questId)?.mystery;
+  const t = truthOf(s, c, questId);
+  if (!m || !t) return [];
+  const found = m.clues.filter((x) => x.spot && hasClue(s, questId, x.id));
+  if (found.length >= LEADS_ALL) return m.clues.filter((x) => !x.spot).map((x) => x.id);
+  return found.flatMap((x) => x.points?.[t.id] ?? []);
 }
 
 export interface ClueNote {

@@ -360,14 +360,15 @@ export function validate(root) {
     if (cond.type === 'character') ref('character', cond.id, where);
     if (cond.type === 'eventSeen') ref('event', cond.id, where);
     if (cond.type === 'barricade' && !((cond.min ?? 0) >= 0 && (cond.max ?? 3) <= 3 && (cond.min ?? 0) <= (cond.max ?? 3))) errors.push(`${where}: バリケードの段階は0〜3`);
-    if (['truth', 'clue', 'clues', 'spot', 'searchLeft'].includes(cond.type)) {
+    if (['truth', 'clue', 'clues', 'spot', 'searchLeft', 'lead'].includes(cond.type)) {
       const m = quests.find((q) => q.id === cond.questId)?.mystery;
       if (!m) errors.push(`${where}: "${cond.questId}" は謎を解く依頼ではありません`);
       else if (cond.type === 'truth' && !m.truths.some((t) => t.id === cond.id)) errors.push(`${where}: 真相 "${cond.id}" がありません`);
       else if (cond.type === 'clue' && !m.clues.some((x) => x.id === cond.id)) errors.push(`${where}: 手がかり "${cond.id}" がありません`);
       else if (cond.type === 'clues' && !(cond.any?.length && cond.any.every((id) => m.clues.some((x) => x.id === id)))) errors.push(`${where}: 手がかりの並び（any）が空か、ない手がかりが入っています`);
       else if (cond.type === 'spot' && !m.clues.some((x) => x.id === cond.id && x.spot)) errors.push(`${where}: 調べる場所 "${cond.id}" がありません`);
-      if (['clue', 'clues', 'searchLeft'].includes(cond.type) && typeof cond.value !== 'boolean') errors.push(`${where}: ${cond.type} には value（true・false）が必要`);
+      else if (cond.type === 'lead' && !m.clues.some((x) => x.id === cond.id && !x.spot)) errors.push(`${where}: 行き先（lead）は、寄り道で見つかる手がかりにする`);
+      if (['clue', 'clues', 'searchLeft', 'lead'].includes(cond.type) && typeof cond.value !== 'boolean') errors.push(`${where}: ${cond.type} には value（true・false）が必要`);
     }
     if (cond.type === 'companionWith' && cond.id !== undefined) ref('companion', cond.id, where);
     if (cond.type === 'hasVehicleUpgrade') {
@@ -378,8 +379,8 @@ export function validate(root) {
   // クエストの段階は、そのクエストの中で一意（setStage はイベントの属するクエストの段階を指す）
   const stageOwner = new Map();
   for (const q of quests) for (const ev of questEventsOf.get(q.id) ?? []) stageOwner.set(ev.id, q);
-  const KNOWN_EFFECTS = ['despair', 'hp', 'mind', 'time', 'noise', 'item', 'material', 'loot', 'addCondition', 'removeCondition', 'decode', 'flag', 'revealHidden', 'combat', 'quest', 'loseMaterials', 'escape', 'fragment', 'recruit', 'companionBitten', 'infect', 'trust', 'fear', 'learnRecipe', 'clue', 'loseStored', 'breakBarricade', 'followed', 'farewell'];
-  const KNOWN_CONDS = ['despairRange', 'flag', 'hasItem', 'hasMaterial', 'decoded', 'trait', 'night', 'period', 'areaNoise', 'arrived', 'worldChange', 'calamity', 'hasVehicleUpgrade', 'companionWith', 'seatFree', 'infected', 'barricade', 'hidden', 'eventSeen', 'questState', 'character', 'truth', 'clue', 'clues', 'spot', 'searchLeft'];
+  const KNOWN_EFFECTS = ['despair', 'hp', 'mind', 'time', 'noise', 'item', 'material', 'loot', 'addCondition', 'removeCondition', 'decode', 'flag', 'revealHidden', 'combat', 'quest', 'loseMaterials', 'escape', 'fragment', 'recruit', 'companionBitten', 'infect', 'trust', 'fear', 'learnRecipe', 'clue', 'searchMiss', 'loseStored', 'breakBarricade', 'followed', 'farewell'];
+  const KNOWN_CONDS = ['despairRange', 'flag', 'hasItem', 'hasMaterial', 'decoded', 'trait', 'night', 'period', 'areaNoise', 'arrived', 'worldChange', 'calamity', 'hasVehicleUpgrade', 'companionWith', 'seatFree', 'infected', 'barricade', 'hidden', 'eventSeen', 'questState', 'character', 'truth', 'clue', 'clues', 'spot', 'searchLeft', 'lead'];
   const PAGE_FX = ['flash', 'noise', 'shake', 'dark', 'warp', 'blood', 'jump'];
   /** 本文の枠に、スクロールせずに入るか（スマホで幅320のスマホで1行19文字・4行まで） */
   const rowsOf = (text) => text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 19)), 0);
@@ -585,8 +586,9 @@ export function validate(root) {
       const outs = [];
       checkPages(node.pages, w);
       if (node.illust !== undefined && (typeof node.illust !== 'string' || ev.illust !== undefined)) errors.push(`${w}: 選ぶあいだの挿絵（illust）は、ずっと出しておく挿絵のないイベントだけ`);
-      const texts = typeof node.text === 'string' ? [node.text] : Object.values(node.text?.byHidden ? node.text.map : {});
-      if (typeof node.text !== 'string') checkHidden(node.text?.byHidden, node.text?.map, w);
+      const texts = typeof node.text === 'string' ? [node.text] : node.text?.cases ? [...node.text.cases.map((x) => x.text), node.text.else] : Object.values(node.text?.byHidden ? node.text.map : {});
+      if (node.text?.cases) for (const x of node.text.cases) for (const y of x.if) checkCondition(y, w);
+      else if (typeof node.text !== 'string') checkHidden(node.text?.byHidden, node.text?.map, w);
       if (node.pages || ev.kind === 'shade' || isRaid || ev.doubt || ev.odd) for (const x of texts) checkRows(x, w);
       // 選択肢は2〜3個。謎を解く依頼だけは5個まで（真相で出し分ける選択肢は、真相ごとに数える）。分かったことの整理（recap）は、出るだけなので1個でよい
       if (mystery) {
@@ -643,8 +645,8 @@ export function validate(root) {
         for (const o of [ch.success, ch.failure]) if (o?.byHidden) checkHidden(o.byHidden.key, o.byHidden.map, cw);
         for (const [label, out] of [...spread('成功', ch.success), ...spread('失敗', ch.failure)]) {
           const effects = out.effects ?? [];
-          // メモに残すだけの「手がかり（clue）」は数えない
-          if (effects.filter((e) => e.type !== 'clue' && !((ev.march || ev.doubt) && e.type === 'flag')).length > (isRaid ? 3 : 2)) errors.push(`${cw}(${label}): 効果は${isRaid ? 3 : 2}つまで`);
+          // メモに残すだけの「手がかり（clue）」と、調べそこねた印は数えない
+          if (effects.filter((e) => e.type !== 'clue' && e.type !== 'searchMiss' && !((ev.march || ev.doubt) && e.type === 'flag')).length > (isRaid ? 3 : 2)) errors.push(`${cw}(${label}): 効果は${isRaid ? 3 : 2}つまで`);
           if (out.illust !== undefined && (typeof out.illust !== 'string' || !out.text || ev.illust !== undefined)) errors.push(`${cw}(${label}): 結果の挿絵（illust）は、文のある結果と、ずっと出しておく挿絵のないイベントだけ`);
           if (ev.kind === 'shade' && !out.text) errors.push(`${cw}(${label}): 影の結果には文が要る`);
           if ((mystery || ev.kind === 'shade' || isRaid || ev.doubt || ev.odd) && out.text) checkRows(out.text, `${cw}(${label})`);
@@ -795,6 +797,13 @@ export function validate(root) {
     for (const x of m.clues) {
       for (const t of m.truths) if (!x.texts?.[t.id]) errors.push(`${w}/${x.id}: 真相 ${t.id} のときの文がない`);
       for (const id of x.keyFor ?? []) if (!m.truths.some((t) => t.id === id)) errors.push(`${w}/${x.id}: 真相 "${id}" がありません`);
+      // 調べる場面は、どこも能力判定（GDD C130）。成功なら手がかり、失敗なら1回分を使う
+      if (x.spot) {
+        for (const t of m.truths) if (!m.clues.some((y) => !y.spot && y.id === x.points?.[t.id])) errors.push(`${w}/${x.id}: 真相 ${t.id} のときに分かる行き先（points）がない`);
+        const chs = evs.flatMap((e) => Object.values(e.nodes).flatMap((n) => n.choices)).filter((ch) => (ch.visibleIf ?? []).some((y) => y.type === 'spot' && y.id === x.id));
+        const has = (o, type) => (o?.effects ?? []).some((e) => e.type === type && e.id === x.id);
+        if (chs.length !== 1 || chs.some((ch) => ch.kind !== 'check' || !ch.success?.text || !has(ch.success, 'clue') || !ch.failure?.text || !has(ch.failure, 'searchMiss'))) errors.push(`${w}/${x.id}: 調べる選択肢は、判定にして、成功に clue、失敗に searchMiss と文を書く`);
+      }
       if (!m.__found?.has(x.id)) errors.push(`${w}/${x.id}: 見つける場面がない`);
     }
   };

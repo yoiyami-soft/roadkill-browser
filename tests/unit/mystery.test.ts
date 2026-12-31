@@ -2,13 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT as c } from '../../src/core/content';
 import { availableQuestStages, BIG_QUESTS, pickQuests, questState, step, visibleChoices } from '../../src/core/engine';
-import { clueNotes, hasClue, offeredSpots, searchesLeft, truthOf } from '../../src/core/mystery';
+import { clueNotes, hasClue, knownLeads, offeredSpots, searchesLeft, truthOf } from '../../src/core/mystery';
 import { Rng } from '../../src/core/rng';
 import { countItem, neededForQuest } from '../../src/core/rules';
 import { parseSave, wrapRun } from '../../src/core/save';
-import { epilogueOf, shownPages } from '../../src/core/story';
+import { epilogueOf, nodeText, shownPages } from '../../src/core/story';
 import type { MysteryDef, RunState } from '../../src/core/types';
-import { atShade, passShade, foundRun } from './fixtures';
+import { atShade, passShade, foundRun, chooseUntil } from './fixtures';
 
 /** 段階のidは、main＝入口・調べる場所・主の場所。boss＝戦う主（2つめがあれば、答えは合っていて物がないときの主）。cost＝部品だけ取って逃げる場面 */
 const QUESTS = [
@@ -39,7 +39,8 @@ function settle(s0: RunState): RunState {
       s = structuredClone(s);
       s.combat!.over = 'win';
       s = step(s, { type: 'continue' }, c);
-    } else if (s.phase === 'event' && s.event?.result) s = step(s, { type: 'continue' }, c);
+    } else if (s.phase === 'notice' && s.pendingQuestStage?.step) s = step(s, { type: 'ackNotice' }, c);
+    else if (s.phase === 'event' && s.event?.result) s = step(s, { type: 'continue' }, c);
     else if (atShade(s)) s = passShade(s);
     else return s;
   }
@@ -52,6 +53,8 @@ function ack(s0: RunState): RunState {
   return s;
 }
 const choose = (s: RunState, id: string): RunState => settle(step(s, { type: 'choose', choiceId: id }, c));
+/** 調べる場所を選ぶ。ok が false なら、判定に失敗したことにする（GDD C130） */
+const look = (s: RunState, id: string, ok = true): RunState => settle(chooseUntil(s, id, ok));
 const ids = (s: RunState): string[] => visibleChoices(s, c).map((x) => x.id);
 
 /** 途中の戦い（難しさの見直し）を、判定のない道で越える */
@@ -76,7 +79,7 @@ describe.each(QUESTS)('$id', ({ id: Q, main, boss, cost }) => {
   const searched = (seed: number): RunState => {
     let s = search(seed);
     while (s.event?.nodeId === 'search') {
-      s = choose(s, ids(s)[0]!);
+      s = look(s, ids(s)[0]!);
       s = choose(s, ids(s).includes('more') ? 'more' : 'out');
     }
     return choose(s, 'go');
@@ -104,7 +107,7 @@ describe.each(QUESTS)('$id', ({ id: Q, main, boss, cost }) => {
     expect(seen.size).toBe(4);
     let s = search(5);
     for (let i = 0; i < 3; i++) {
-      s = choose(s, ids(s)[0]!);
+      s = look(s, ids(s)[0]!);
       expect(ids(s)).toEqual(i < 2 ? ['more', 'out'] : ['out']);
       if (i < 2) s = choose(s, 'more');
     }
@@ -126,6 +129,57 @@ describe.each(QUESTS)('$id', ({ id: Q, main, boss, cost }) => {
       expect(s.despairReductionTotal - before, t.id).toBeGreaterThanOrEqual(2);
       expect(s.despairReductionTotal - before, t.id).toBeLessThan(6);
     }
+  });
+
+  it('調べる場面は、5か所とも能力判定。失敗したら手がかりなしで1回分を使い、同じ場所は選べない（GDD C130）', () => {
+    const node = events.find((e) => e.nodes['search'])!.nodes['search']!;
+    const spots = node.choices.filter((x) => x.id !== 'out');
+    expect(spots).toHaveLength(5);
+    expect(new Set(spots.map((x) => x.check?.stat)).size, '能力は5つとも違う').toBe(5);
+    let s = search(5);
+    for (let i = 0; i < 3; i++) {
+      const id = ids(s)[0]!;
+      const mind = s.player.mind;
+      s = look(s, id, false);
+      expect(hasClue(s, Q, id)).toBe(false);
+      expect(s.player.mind).toBe(mind);
+      expect(searchesLeft(s, c, Q)).toBe(2 - i);
+      expect(s.event?.nodeId).toBe(i < 2 ? 'search' : 'out');
+      expect(ids(s)).not.toContain(id);
+    }
+    expect(clueNotes(s, c, Q)).toEqual([]);
+    // 何も見つけられなければ、寄り道の行き先が分からない＝Aには行けない
+    expect(knownLeads(s, c, Q)).toEqual([]);
+    s = choose(s, 'go');
+    expect(stages(s)).toEqual([main[2]]);
+  });
+
+  it('2つ見つければ行き先は両方、1つなら1か所だけ。調べずに進めば、どこも分からない（GDD C130）', () => {
+    const sideClues = M.clues.filter((x) => !x.spot).map((x) => x.id);
+    for (const t of M.truths) {
+      const s = structuredClone(foundRun(c, 'aoi', 'aoi_a', seedOf(t.id)));
+      expect(knownLeads(s, c, Q)).toEqual([]);
+      const texts = new Set<string>();
+      const spots = M.clues.filter((x) => x.spot);
+      const say = (x: RunState): string => {
+        const ev = events.find((e) => e.nodes['out'])!;
+        return nodeText({ ...x, event: { eventId: ev.id, nodeId: 'out', hidden: {}, revealed: [], result: null, next: null, resolvedChoices: [] } }, c);
+      };
+      texts.add(say(s));
+      for (const x of spots) {
+        const one = { ...s, flags: { [`clue:${Q}:${x.id}`]: true } };
+        expect(knownLeads(one, c, Q)).toEqual([x.points![t.id]]);
+        texts.add(say(one));
+        for (const y of spots) if (y !== x) expect(knownLeads({ ...s, flags: { ...one.flags, [`clue:${Q}:${y.id}`]: true } }, c, Q)).toEqual(sideClues);
+      }
+      texts.add(say({ ...s, flags: Object.fromEntries(spots.map((x) => [`clue:${Q}:${x.id}`, true])) }));
+      // 行き先は、どちらか一方だけに片寄らない。文は4通り
+      expect(new Set(spots.map((x) => x.points![t.id])).size, t.id).toBe(2);
+      expect(texts.size, t.id).toBe(4);
+    }
+    let s = choose(pass(choose(depart(hub(Q, 5), main[0]), 'enter')), 'straight');
+    for (let i = 0; i < 6 && s.event; i++) s = ids(s).includes('leave') ? choose(s, 'leave') : choose(s, visibleChoices(s, c).find((x) => x.kind === 'auto')!.id);
+    if (!questState(s, Q).done) expect(stages(s)).toEqual([main[2]]);
   });
 
   it('正しい答え＋見せる物なら、戦わずにA。物は手元から消える', () => {
@@ -315,7 +369,7 @@ describe.each(RECAPS)('分かったことの整理：$id', ({ id: Q, finds, gate
         Object.assign(s, { phase: 'event', currentQuestId: Q, locationId: ev.area });
         const from = Object.entries(ev.nodes).find(([, n]) => n.choices.some((ch) => 'next' in ch.success && ch.success.next === 'recap'))![0];
         s.event = { eventId, nodeId: from, hidden: {}, revealed: [], result: null, next: null, resolvedChoices: [] };
-        s = choose(s, ids(s)[0]!);
+        s = look(s, ids(s)[0]!);
         expect(s.event?.nodeId).toBe('recap');
         expect(hasClue(s, Q, clue)).toBe(true);
         const clock = s.clock;

@@ -35,7 +35,7 @@ import {
   talk,
   trustAll,
 } from './companions';
-import { clueFlag, hasClue, isKeyClue, keyClueFlag } from './mystery';
+import { clueFlag, hasClue, isKeyClue, keyClueFlag, missFlag } from './mystery';
 import { Rng } from './rng';
 import { activeLead, assignLeads, callOf, questFound } from './leads';
 import { pickNews } from './news';
@@ -512,6 +512,21 @@ function afterNotices(ctx: Ctx): void {
     s.phase = 'result';
     return;
   }
+  // 活路へ向かう途中の知らせのあと（GDD C131）
+  const p = s.pendingQuestStage;
+  if (p?.step === 'meet') {
+    delete p.step;
+    startEncounter(ctx, false, metLine(c, s.locationId));
+    return;
+  }
+  if (p?.step === 'ready') {
+    const found = availableQuestStages(s, c).find((x) => x.questId === p.questId && x.stage.id === p.stageId);
+    s.pendingQuestStage = null;
+    if (found) {
+      beginQuestScene(ctx, found.questId, found.stage);
+      return;
+    }
+  }
   returnToLocation(s, c);
 }
 
@@ -607,8 +622,10 @@ export function travelCost(s: RunState, c: Content, to: string): { path: string[
   return { path, minutes, despair };
 }
 
-/** 移動する。目的地で遭遇したら true（影の場面か、戦闘が始まっている） */
-function moveTo(ctx: Ctx, to: string): boolean {
+const metLine = (c: Content, to: string): string => `${byId(c.locations, to).name}に入ったところで、何かが動いた。`;
+
+/** 移動する。目的地で遭遇したら true（影の場面か、戦闘が始まっている。hold なら、まだ始めない） */
+function moveTo(ctx: Ctx, to: string, hold = false): boolean {
   const { s, c, rng } = ctx;
   const cost = travelCost(s, c, to);
   if (!cost) throw new Error(`そこへは行けない：${to}`);
@@ -623,7 +640,7 @@ function moveTo(ctx: Ctx, to: string): boolean {
   if (checkDefeat(ctx)) return false;
   if (dest.kind === 'area') {
     if (rng.next() < encounterChance(s, c, to, 'move')) {
-      startEncounter(ctx, false, `${dest.name}に入ったところで、何かが動いた。`);
+      if (!hold) startEncounter(ctx, false, metLine(c, to));
       return true;
     }
   }
@@ -1062,15 +1079,20 @@ function continueEvent(ctx: Ctx): void {
   endEvent(ctx);
 }
 
-/** 依頼へ向かう途中の遭遇（影か戦闘）が片づいたら、着いた先の依頼の場面を始める。始めたら true */
+/** 依頼へ向かう途中の遭遇（影か戦闘）が片づいたら、活路に戻る知らせを出す（そのあと、依頼の場面が始まる）。出したら true */
 function resumeQuest(ctx: Ctx): boolean {
   const { s, c } = ctx;
   const p = s.pendingQuestStage;
   if (!p) return false;
   const found = availableQuestStages(s, c).find((x) => x.questId === p.questId && x.stage.id === p.stageId);
-  s.pendingQuestStage = null;
-  if (!found) return false;
-  beginQuestScene(ctx, found.questId, found.stage);
+  if (!found) {
+    s.pendingQuestStage = null;
+    return false;
+  }
+  s.pendingQuestStage = { questId: p.questId, stageId: p.stageId, step: 'ready' };
+  s.lastResult = null;
+  s.notices.push({ title: `活路「${byId(c.quests, p.questId).title}」`, text: c.text.onTheWay.resume, changes: [found.stage.label] });
+  s.phase = 'notice';
   return true;
 }
 
@@ -1229,6 +1251,10 @@ export function applyEffect(ctx: Ctx, eff: Effect): void {
     case 'clue':
       findClue(ctx, eff.id);
       return;
+    case 'searchMiss':
+      if (!s.currentQuestId) throw new Error('謎を解く依頼の場面ではない');
+      s.flags[missFlag(s.currentQuestId, eff.id)] = true;
+      return;
     case 'loseMaterials': {
       let lost = 0;
       for (const key of Object.keys(s.materials)) {
@@ -1382,8 +1408,12 @@ function questDepart(ctx: Ctx, questId: string, stageId: string): void {
     beginQuestScene(ctx, questId, found.stage);
     return;
   }
-  if (moveTo(ctx, found.stage.area)) {
-    s.pendingQuestStage = { questId, stageId };
+  if (moveTo(ctx, found.stage.area, true)) {
+    // 活路の話とまちがえないように、「向かう途中」の知らせを先に出す（GDD C131）
+    s.pendingQuestStage = { questId, stageId, step: 'meet' };
+    const t = c.text.onTheWay;
+    s.notices.push({ title: t.title, text: t.meet.replace('{dest}', byId(c.locations, found.stage.area).name.replace(/（.*）/, '')), changes: [] });
+    s.phase = 'notice';
     return;
   }
   if (s.phase === 'result') return;
