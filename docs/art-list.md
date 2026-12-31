@@ -455,6 +455,8 @@
 
 拓也の話の8枚（`scene_ev_tale_takuya_（dish・wall・wife・truck・open・tofu）.png`・`scene_safehouse_truck.png`・`scene_ev_ed_dawn_truck.png`、2026-12-31）も組み込みずみ。指示書は `docs/tale-takuya-illustrations.md`。`scene_ev_esc_road_open_truck.png` は、`scene_ev_esc_road_open.png` から車の鼻先を外して、こちらで作った。軽トラックの夜のガレージの絵はなく、昼の絵を暗くして使う。
 
+透子の話の7枚（`scene_ev_tale_toko_（desk・slips・call・circle・read・wall・listen）.png`、2026-12-31）も組み込みずみ。指示書は `docs/tale-toko-illustrations.md`。
+
 ## 災厄の挿絵（8枚、組み込み済み、2026-12-30）と、雨の真相の挿絵（6枚、組み込み済み、2026-12-31）
 
 災厄8つの始まりの話の挿絵（`scene_ev_cal_（dark・bath・police・crowd・highway・wound・two・signal）.png`、512×288）。赤は、感染者の目と「靴の中の血」だけ。雨の真相の6枚（`scene_ev_tf_（bottles・oldman・dolls・pilot）.png`、`scene_ev_ed_truth_（stars・cloud）.png`）は、断片「沢の水」「飛行の記録」と、結末「記録者」の続きに使う。絵の内容とAIへの頼み方は `docs/calamity-rain-illustrations.md`。
