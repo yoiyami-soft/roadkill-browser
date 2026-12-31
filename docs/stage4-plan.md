@@ -102,7 +102,7 @@
 | 3 | 七海の話＋猟銃 | 9（`docs/tale-nanami-plan.md`、組み込みずみ） |
 | 4 | 拓也の話＋軽トラック | 8（`docs/tale-takuya-plan.md`、組み込みずみ） |
 | 5 | 仲間が周ごとに変わる（`docs/mates-vary-plan.md`、組み込みずみ） | 0 |
-| 6 | 透子の話＋取材の名簿（5で作る「仲間の様子」を使う。案と全文：`docs/tale-toko-plan.md`。承認待ち） | 5〜7 |
+| 6 | 透子の話＋取材の名簿（5で作る「仲間の様子」を使う。`docs/tale-toko-plan.md`、組み込みずみ） | 7（未着） |
 
 ---
 

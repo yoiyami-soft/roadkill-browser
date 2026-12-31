@@ -40,7 +40,7 @@ import {
 import { clueFlag, hasClue, isKeyClue, keyClueFlag, missFlag } from './mystery';
 import { Rng } from './rng';
 import { activeLead, assignLeads, callOf, questFound } from './leads';
-import { meetOpen } from './moods';
+import { calamityMate, meetOpen } from './moods';
 import { pickNews } from './news';
 import { rollFinds } from './finds';
 import { checkTarget, forcedRaid, hpHalf, raidChance, raidEvents, raidFight, raidWeights, raidWhen, sleepsAtNight } from './raid';
@@ -128,9 +128,7 @@ function rollCalamity(c: Content, rng: Rng, last: string | null | undefined, has
   return pool[Math.floor(rng.next() * pool.length)]?.id ?? null;
 }
 
-const CALAMITY_SALT = 0x2ca1a317;
-
-/** 災厄で変わる、始まりの状態。ほかの抽選をずらさないように、別の乱数を使う */
+/** 災厄で変わる、始まりの状態 */
 function applyCalamity(ctx: Ctx): void {
   const { s, c } = ctx;
   const x = calamityEffects(s, c);
@@ -138,13 +136,8 @@ function applyCalamity(ctx: Ctx): void {
   if (x.condition) addCondition(ctx, x.condition);
   if (x.item) addItem(ctx, x.item, 1);
   if (x.noFood) for (const id of ['food', 'water']) delete s.materials[id];
-  if (x.mate) {
-    const rng = new Rng((s.seed ^ CALAMITY_SALT) >>> 0);
-    // 1つ目の数は、シードの近いもの同士で似るので使わない
-    rng.next();
-    const mate = c.companions[rng.int(0, c.companions.length - 1)];
-    if (mate) recruit(ctx, mate.id);
-  }
+  const mate = calamityMate(s, c);
+  if (mate) recruit(ctx, mate);
   if (x.despair) {
     s.despair += x.despair;
     s.stats.despairMax = s.despair;

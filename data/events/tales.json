@@ -1819,5 +1819,512 @@
         ]
       }
     }
+  },
+  {
+    "id": "ev_tale_toko_1",
+    "title": "鳴らない電話",
+    "area": "station",
+    "kind": "random",
+    "tale": {
+      "who": "toko",
+      "step": 1
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 3
+    },
+    "conditions": [],
+    "sceneId": "building",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "灰見日報は、駅前のビルにある。\nあの夕方、飛び出したきりだった。\n編集局の明かりは、消えている。\n奥で、誰かが話していた。"
+          },
+          {
+            "text": "デスクだった。赤い目をしている。\n感染して、まだ席にいたのだ。\n「…ハイィ……灰見日報デスゥ……」\n電話の線は、抜けて床にあった。",
+            "illust": "tale_toko_desk"
+          },
+          {
+            "text": "話しながら、紙に書きとめている。\n「…声ヲォ……聞カセテクダサイィ」\n「…三枝ガァ……折リ返シマスゥ…」\n自分の、名前だった。",
+            "illust": "tale_toko_desk"
+          },
+          {
+            "text": "受話器を置くと、すぐにまた取る。\n書いた紙は、下の引き出しへ。\n電話に出ているあいだは、\n席を立たない人だった。",
+            "illust": "tale_toko_desk",
+            "next": "引き出しを見る"
+          },
+          {
+            "text": "引き出しに、伝言の束があった。\n一枚ずつ、名前と住所がある。\n『主人が、同じことしか言わない』\n『母が、夜中に歩く』",
+            "illust": "tale_toko_slips"
+          },
+          {
+            "text": "どれも、日付は二週間前だ。\n記事が載った日の、夜だった。\n『折り返し　三枝』と書いてある。\n一枚も、渡されていない。",
+            "illust": "tale_toko_slips"
+          },
+          {
+            "text": "（電話は、一本じゃなかった。\n　三十一枚ある。三十一軒が、\n　私の電話を待ってたんだ）",
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_toko_slips"
+          }
+        ],
+        "text": "デスクの手が、こちらへのびる。\n新しい紙を、しまうつもりらしい。\n束を抜くなら、いまだった。",
+        "illust": "tale_toko_slips",
+        "choices": [
+          {
+            "id": "take",
+            "label": "束を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "いちばん上は、北町の家だった。\nうしろで、また声がする。\n「…三枝ハァ……外出中デスゥゥ…」",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 1
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "触らずに離れる",
+            "kind": "auto",
+            "success": {
+              "text": "階段を下りても、聞こえていた。\n「…必ズゥ……折リ返シマスゥ…」\n鳴っていない電話に、何度も\n約束をしている。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_toko_2",
+    "title": "受話器",
+    "area": "residential",
+    "kind": "random",
+    "tale": {
+      "who": "toko",
+      "step": 2
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "livingroom",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "束の、いちばん上の家に着いた。\n玄関に、かばんが四つある。\n車の鍵も、上にのせてあった。\nいつでも、逃げられるように。",
+            "art": "residential"
+          },
+          {
+            "text": "それなのに、誰も逃げていない。\n居間から、男の声が聞こえた。\n「…鍵ィ……カケタカァァ……」\n同じことを、何度も聞いている。",
+            "art": "scene",
+            "next": "居間をのぞく"
+          },
+          {
+            "text": "電話の前に、女の人がいた。\n感染した、赤い目をしている。\n腕をいっぱいにのばして、受話器を\nとなりの男の口に、当てていた。",
+            "illust": "tale_toko_call"
+          },
+          {
+            "text": "男の目も、赤かった。\n「…鍵ィ……カケタカァァ……」\n女の人が、受話器を揺する。\nもっと話せ、というように。",
+            "illust": "tale_toko_call"
+          },
+          {
+            "text": "電話の横に、紙が貼ってある。\n『三枝さんから電話が来たら、\n　主人の声を聞かせること。\n　それまで、家を空けないこと』",
+            "illust": "tale_toko_call"
+          },
+          {
+            "text": "（逃げられなかったんじゃない。\n　私の電話を、待ってたんだ）",
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_toko_call"
+          },
+          {
+            "text": "あの夕方の電話も、そうだった。\n受話器が上がって、誰も話さず、\n奥で、男の声だけがした。\n聞かせようと、していたのだ。",
+            "illust": "tale_toko_call"
+          }
+        ],
+        "text": "女の人の腕は、震えていた。\n何日も、下ろしていないらしい。\nその受話器を、受け取れば、\n下ろせるかもしれない。",
+        "illust": "tale_toko_call",
+        "choices": [
+          {
+            "id": "take",
+            "label": "受話器を受け取る",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "受話器を、自分の耳に当てた。\n「三枝です。よく、聞こえます」\n女の人が、長い息をつく。\n「……ああ。やっと、つながった」",
+              "effects": [
+                {
+                  "type": "flag",
+                  "key": "tale_toko_call",
+                  "value": true
+                }
+              ],
+              "illust": "tale_toko_call",
+              "next": "calm"
+            },
+            "failure": {
+              "text": "指が触れて、受話器が落ちた。\n「…切レタァ……切レチャッタァ…」\n二人の声が、重なって大きくなる。\n走って、玄関から外へ出た。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_toko_call",
+              "next": "sheet"
+            }
+          },
+          {
+            "id": "hear",
+            "label": "戸口で、声を聞いていく",
+            "kind": "auto",
+            "success": {
+              "text": "男の言葉を、手帳に書いた。\n『鍵、かけたか』。それだけだ。\nこれで、一軒。\n受話器は、上がったままだった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "tale_toko_call",
+              "next": "sheet"
+            }
+          }
+        ]
+      },
+      "calm": {
+        "pages": [
+          {
+            "text": "男の言葉を、手帳に書いた。\n『鍵、かけたか』。それだけだ。\n女の人が、すっと立ち上がる。\n「……はいはい。かけたわよ」",
+            "illust": "tale_toko_call"
+          },
+          {
+            "text": "男は、もう何も言わなかった。\n手帳をしまって、外へ出る。\nうしろで、かちり、と音がした。\n女の人が、鍵をかけたのだ。",
+            "illust": "tale_toko_call"
+          },
+          {
+            "text": "塀のかげで、束をめくった。\n最後の一枚にだけ、鉛筆の丸が\n三重に付いている。\nよく知っている、番号だった。",
+            "illust": "tale_toko_circle",
+            "art": "residential"
+          },
+          {
+            "text": "『三枝　川向こうの家。\n　主人が、同じことしか言わない』\n欄の外に、小さな字がある。\n『ご家族か？　本人に言うこと』",
+            "illust": "tale_toko_circle"
+          },
+          {
+            "text": "（母さんだ。デスクは、気づいてた。\n　二週間、となりの席にいて、\n　ひと言も、言わなかった）",
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_toko_circle"
+          }
+        ],
+        "text": "最後の一枚だけを、内側の\nポケットに入れた。\n紙は、何度も出し入れした跡で\n角が、丸くなっていた。",
+        "illust": "tale_toko_circle",
+        "choices": [
+          {
+            "id": "go",
+            "label": "川向こうへ向かう",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "sheet": {
+        "pages": [
+          {
+            "text": "塀のかげで、束をめくった。\n最後の一枚にだけ、鉛筆の丸が\n三重に付いている。\nよく知っている、番号だった。",
+            "illust": "tale_toko_circle",
+            "art": "residential"
+          },
+          {
+            "text": "『三枝　川向こうの家。\n　主人が、同じことしか言わない』\n欄の外に、小さな字がある。\n『ご家族か？　本人に言うこと』",
+            "illust": "tale_toko_circle"
+          },
+          {
+            "text": "（母さんだ。デスクは、気づいてた。\n　二週間、となりの席にいて、\n　ひと言も、言わなかった）",
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_toko_circle"
+          }
+        ],
+        "text": "最後の一枚だけを、内側の\nポケットに入れた。\n紙は、何度も出し入れした跡で\n角が、丸くなっていた。",
+        "illust": "tale_toko_circle",
+        "choices": [
+          {
+            "id": "go",
+            "label": "川向こうへ向かう",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_tale_toko_3",
+    "title": "十三行目",
+    "area": "river",
+    "kind": "random",
+    "tale": {
+      "who": "toko",
+      "step": 3
+    },
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "oldhouse",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "川向こうの、実家に着いた。\n雨戸の中から、父の声がする。\n「…夜中ニィ……歩クゥ…人タチィ」\n自分の書いた、記事の文だった。",
+            "next": "戸を開ける"
+          },
+          {
+            "text": "父が、新聞の切り抜きを持っていた。\n感染した、赤い目をしている。\n母が、その口に受話器を当てる。\n母の目も、赤かった。",
+            "illust": "tale_toko_read",
+            "art": "livingroom"
+          },
+          {
+            "text": "父の指が、一行ずつ下りていく。\n十二行目まで来て、止まった。\n切り抜きを、裏返す。\n裏は、安売りの広告だった。",
+            "illust": "tale_toko_read"
+          },
+          {
+            "text": "「…続キハァァ……？」\n父は、広告を最後まで見て、\n首をかしげた。\nそしてまた、一行目へ戻る。",
+            "illust": "tale_toko_read",
+            "next": "部屋を見る"
+          },
+          {
+            "text": "壁いちめんに、切り抜きがあった。\n小さな火事。祭りの知らせ。\n名前の出ない記事ばかりなのに、\n全部、自分が書いた物だった。",
+            "illust": "tale_toko_wall"
+          },
+          {
+            "text": "電話の横に、母の字がある。\n『お父さんが、続きはまだかと\n　同じことしか言わないので、\n　透子に、いつ載るか聞くこと』",
+            "illust": "tale_toko_wall"
+          },
+          {
+            "text": "（感染のことじゃ、なかった。\n　あの夜は、まだ二人とも元気で、\n　続きを、楽しみにしてたんだ）",
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ],
+            "thought": true,
+            "illust": "tale_toko_wall"
+          }
+        ],
+        "text": "父の指が、また十二行目へ近づく。\nその先は、止められた。\nどこにも、載っていない。\n手帳の中にしか、ない。",
+        "illust": "tale_toko_read",
+        "choices": [
+          {
+            "id": "read",
+            "label": "続きを、読んで聞かせる",
+            "kind": "check",
+            "check": {
+              "stat": "WIL",
+              "difficulty": 14,
+              "bonus": {
+                "value": 2,
+                "label": "受話器を受け取った",
+                "if": [
+                  {
+                    "type": "flag",
+                    "key": "tale_toko_call",
+                    "value": true
+                  }
+                ]
+              }
+            },
+            "alone": true,
+            "success": {
+              "text": "手帳を開いて、声に出した。\n「灰見市では、三十一軒の家が、\n　新聞社の電話を、待っていた」\n父の指が、紙の上で止まった。",
+              "effects": [],
+              "illust": "tale_toko_read",
+              "next": "heard"
+            },
+            "failure": {
+              "text": "声が、のどで止まった。\n「…続キハァァ……？」\n父が立って、手帳をつかむ。\n引っぱり合って、紙が破れた。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "tale_toko_read",
+              "next": "torn"
+            }
+          },
+          {
+            "id": "mother",
+            "label": "母の受話器を取る",
+            "kind": "auto",
+            "success": {
+              "text": "「透子です。折り返し、遅くなった」\n母の腕が、やっと下りた。\n「……いいのよ。忙しいんだから」\n目は赤いまま、ほほえんでいる。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "tale_toko_read",
+              "next": "phone"
+            }
+          }
+        ]
+      },
+      "heard": {
+        "pages": [
+          {
+            "text": "鍵のことを聞きつづける、北町の人。\n夕飯を待つ人。そのとなりで、\n十四日、書きつけを残した人。\n見てきたことを、全部読んだ。",
+            "illust": "tale_toko_read",
+            "art": "livingroom"
+          },
+          {
+            "text": "読み終わると、静かになった。\n母の腕が、ゆっくり下りる。\n父は、切り抜きをひざに置いて、\n目を閉じて、聞いていた。",
+            "illust": "tale_toko_listen"
+          },
+          {
+            "text": "「……長いな。うん、いい記事だ」\n「……透子。ごはんは？」\n二人の目は、赤いままだった。\n声だけが、いつもの夜のものだ。",
+            "illust": "tale_toko_listen",
+            "next": "答える"
+          },
+          {
+            "text": "「書き終わったら、食べる」\n昔から、そう答えてきた。\n母はうなずいて、台所へ立つ。\n父は、老眼鏡をかけ直した。",
+            "illust": "tale_toko_listen",
+            "art": "scene"
+          }
+        ],
+        "text": "縁側で、束をとじ直した。\n三十一人の、名前と、いた所。\n横に、いまの様子を書いていく。\n街で会った人の分も、足した。",
+        "choices": [
+          {
+            "id": "take",
+            "label": "名簿を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "戸をしめると、声が聞こえた。\n「…灰見市デハァ……三十一軒ノォ」\n父が、続きを読んでいる。\nもう、一行目には戻らなかった。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": 3
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                },
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "torn": {
+        "pages": [
+          {
+            "text": "父は、破れた一枚を持って座る。\n指で、一行ずつたどりはじめた。\n終わりまで読むと、裏返す。\n「…続キハァァ……？」",
+            "illust": "tale_toko_read",
+            "art": "scene",
+            "next": "外へ出る"
+          }
+        ],
+        "text": "縁側で、束をとじ直した。\n三十一人の、名前と、いた所。\n横に、いまの様子を書いていく。\n街で会った人の分も、足した。",
+        "choices": [
+          {
+            "id": "take",
+            "label": "名簿を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "「…続キハァァ……？」\n声は、道まで追ってきた。\n「書くよ。全部、書くから」\n振り返らずに、そう答えた。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "phone": {
+        "pages": [
+          {
+            "text": "父は、まだ十二行を読んでいた。\n「…続キハァァ……？」\n手帳を出しかけて、しまった。\nまだ、一行にもなっていない。",
+            "illust": "tale_toko_read",
+            "art": "scene",
+            "next": "外へ出る"
+          }
+        ],
+        "text": "縁側で、束をとじ直した。\n三十一人の、名前と、いた所。\n横に、いまの様子を書いていく。\n街で会った人の分も、足した。",
+        "choices": [
+          {
+            "id": "take",
+            "label": "名簿を持っていく",
+            "kind": "auto",
+            "success": {
+              "text": "戸をしめると、また聞こえた。\n「…夜中ニィ……歩クゥ…人タチィ」\n十二行目で、声が止まる。\n少し待って、一行目に戻った。",
+              "effects": [
+                {
+                  "type": "tale",
+                  "step": 3
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   }
 ]

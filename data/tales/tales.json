@@ -42,5 +42,25 @@
       { "area": "school", "art": "school", "note": "塀の傷は、配達の道に続く。\n次は、学校の給食室だ。" },
       { "area": "shopping", "art": "shopping", "note": "堀さんは、店へ向かった。\n商店街の、豆腐屋だ。" }
     ]
+  },
+  {
+    "id": "toko",
+    "title": "十三行目",
+    "rewardRoster": {
+      "name": "取材の名簿",
+      "description": "仲間2人の居場所と、いまの様子が分かる。",
+      "count": 2,
+      "lines": {
+        "yes": "一人でいる。人をさがしている",
+        "no": "支度をしていた。行く所がある",
+        "sick": "同じことを、くり返している"
+      }
+    },
+    "rewardText": "次の周から、だれで遊んでも、周の始めから手帳に出る。書いてあることは、必ず当たる。",
+    "steps": [
+      { "area": "station", "art": "station", "note": "あの夕方から、戻っていない。\n駅前の、灰見日報の編集局だ。" },
+      { "area": "residential", "art": "residential", "note": "伝言の束は、三十一枚。\nいちばん上は、北町の家だ。" },
+      { "area": "river", "art": "river", "note": "最後の一枚は、実家だった。\n川向こうで、二人が待っている。" }
+    ]
   }
 ]

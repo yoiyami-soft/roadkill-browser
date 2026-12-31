@@ -20,7 +20,7 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 - 特性・狂痕を足す時は、16×16の絵も `src/ui/art/traitIcons.ts` に足す（名前は `id` と同じ。足りないとテストが見つける）。
 - `fragments/`：真相の断片。見つかる場所は、イベントの `fragment` 欄か効果 `{"type":"fragment"}`（病院の依頼の結末など）。`extra: true` は雨の真相（GDD C134）で、結末「記録者」の条件には数えず、別の枠で先に出る。
 
-- `tales/tales.json` と `events/tales.json`：主人公ごとの専用の話（GDD C135）。`tales.json` は題・ごほうび（道具の `rewardItem` か、車の `rewardVehicle` のどちらか1つ。その道具・車の側にも `unlock: "（主人公のid）"`）・場面ごとの場所と手帳の文（19字×2行）。場面は、イベントの `tale: { who, step }`（1〜3）で、見終わる結果に効果 `{"type":"tale","step":n}` を書く。判定には `alone: true`、上乗せは `check.bonus`（値とわけ。条件 `if` を書くと、合う時だけ付く）。話の結果で渡す道具は、持ち物がいっぱいでも必ず持つ。話のあとは、仲間の一言は出ない。読む用は `docs/tales.md`（`scripts/tale-doc.py` で作る）。
+- `tales/tales.json` と `events/tales.json`：主人公ごとの専用の話（GDD C135）。`tales.json` は題・ごほうび（道具の `rewardItem`・車の `rewardVehicle`・取材の名簿 `rewardRoster` のどれか1つ。その道具・車の側にも `unlock: "（主人公のid）"`）・場面ごとの場所と手帳の文（19字×2行）。場面は、イベントの `tale: { who, step }`（1〜3）で、見終わる結果に効果 `{"type":"tale","step":n}` を書く。判定には `alone: true`、上乗せは `check.bonus`（値とわけ。条件 `if` を書くと、合う時だけ付く）。話の結果で渡す道具は、持ち物がいっぱいでも必ず持つ。話のあとは、仲間の一言は出ない。読む用は `docs/tales.md`（`scripts/tale-doc.py` で作る）。
 - `escape/escape.json` の `vehicles`：脱出の車（GDD C140）。始めに使う車には `unlock` を書かない（1台だけ）。`escapeBonus` は脱出の途中の判定への上乗せ、`chosen` は入れ替えた時の文、`garage` は部品がそろう前のガレージの文、`art` はその車の時だけ差しかえる絵（いつもの絵のid → その車の絵のid）。
 - 銃（`category: "gun"`）は `gun` に、`action`（どの行動で撃つか。`shoot` 拳銃・`blast` 猟銃）・`damage`・`accuracy`・`noise`・`guard`（動いている主に通る上限）・`ammo`（弾の道具）・`loaded`（探索で見つけた時に入っている弾）を書く。弾（`ammo`）は、その銃を持っている時だけ見つかる。八木質店に並ぶ弾は `shop.json` の `ammo`（道具と枠の数の並び。足す時は後ろに足す）。撃てなくなる状態には `noShoot`。
 - `quests/`：1ファイル1クエスト（部品1種につき1本、P2は5本）。結末はイベントの効果 `{"type":"quest","action":"complete","ending":"normal|special|cost"}` で指定する（A=special、B=normal、C=cost）。

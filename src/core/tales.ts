@@ -3,7 +3,7 @@
  * 話は3場面。その主人公の時だけ、決まった場所を探索すると、順番に出る（敵より先）。
  * 最後の場面まで見ると、ごほうびの道具が解放される。次の周からは、だれで遊んでも街で見つかる。
  */
-import type { Content, EventDef, RunState, TaleDef, TaleStep, VehicleDef } from './types';
+import type { Content, EventDef, RosterDef, RunState, TaleDef, TaleStep, VehicleDef } from './types';
 
 /** 話の場面の数 */
 export const TALE_STEPS = 3;
@@ -37,8 +37,15 @@ export function newReward(s: RunState, c: Content): TaleDef | null {
 export function rewardOf(t: TaleDef, c: Content): { name: string; description: string; where: string } | null {
   const car = c.vehicles.find((v) => v.id === t.rewardVehicle);
   if (car) return { name: car.name, description: car.description, where: '拠点のガレージで選べる' };
+  if (t.rewardRoster) return { name: t.rewardRoster.name, description: t.rewardRoster.description, where: '手帳に出る' };
   const item = c.items.find((x) => x.id === t.rewardItem);
   return item ? { name: item.name, description: item.description, where: '次の周から、街で見つかる' } : null;
+}
+
+/** 取材の名簿（GDD C142）。まだ使えなければ null。話を最後まで見たその周から使える */
+export function rosterOf(s: RunState, c: Content): RosterDef | null {
+  const t = c.tales.find((x) => x.rewardRoster);
+  return t?.rewardRoster && (s.carry.tales?.includes(t.id) || (s.player.characterId === t.id && taleDone(s))) ? t.rewardRoster : null;
 }
 
 /** 直す車として選べるか。話を最後まで見たその周から選べる（道具のごほうびは次の周から） */

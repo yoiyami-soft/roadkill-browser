@@ -137,7 +137,9 @@ export function validate(root) {
     const w = `tale ${t.id}`;
     if (!characters.some((x) => x.id === t.id)) errors.push(`${w}: 主人公がいない`);
     const rewards = [...items.filter((x) => x.id === t.rewardItem), ...escape.vehicles.filter((x) => x.id === t.rewardVehicle)];
-    if (rewards.length !== 1 || rewards[0].unlock !== t.id) errors.push(`${w}: ごほうびは、道具（rewardItem）か車（rewardVehicle）のどちらか1つ。その側に unlock: "${t.id}" が要る`);
+    const ro = t.rewardRoster;
+    if (ro && (!ro.name || !ro.description || !(ro.count >= 1 && ro.count <= 3) || ['yes', 'no', 'sick'].some((k) => !ro.lines?.[k] || ro.lines[k].length > 19))) errors.push(`${w}: 名簿（rewardRoster）には、名前・説明・人数（1〜3）と、様子ごとの19文字までの文が要る`);
+    if (ro ? rewards.length !== 0 : rewards.length !== 1 || rewards[0].unlock !== t.id) errors.push(`${w}: ごほうびは、道具（rewardItem）・車（rewardVehicle）・名簿（rewardRoster）のどれか1つ。道具と車は、その側に unlock: "${t.id}" が要る`);
     if (!t.title || !t.rewardText) errors.push(`${w}: 題とごほうびの説明が要る`);
     if (t.steps?.length !== 3) errors.push(`${w}: 場面は3つ`);
     for (const [i, x] of (t.steps ?? []).entries()) {

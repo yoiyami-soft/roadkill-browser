@@ -96,7 +96,7 @@ import { hasTraitIcon, traitIconSvg } from './art/traitIcons';
 import { openDice } from './dice';
 import { fxClasses, jumpLevel, jumpSeen, markJump } from './pages';
 import { markPrologue, prologueRead } from './prologue';
-import { areaMarks, areaName, areaTag, carRow, foundTitle, type NotebookRow, notebookRows, pathCommand, PLAN_NAME, planCount, taleRow, type PlanRow, planRows } from './plan';
+import { areaMarks, areaName, areaTag, carRow, foundTitle, type NotebookRow, notebookRows, pathCommand, PLAN_NAME, planCount, rosterRows, taleRow, type PlanRow, planRows } from './plan';
 import { holdOthers, releaseAll } from './overlay';
 import { settings } from './settings';
 import { IGNORED_KEYS } from './boot';
@@ -1428,12 +1428,15 @@ export function mountGame(
       });
     return li;
   };
+  /** 取材の名簿の行（GDD C142）。もう会った人は、線を引いて消す */
+  const rosterList = (): HTMLElement[] => rosterRows(state, c).map((r) => notebookRow(r, esc(r.name), `${r.done ? '☑ ' : ''}${esc(r.area)}`, r.done ? '<span>もう会った</span>' : noteHtml(r), r.done));
   const noteHtml = (r: NotebookRow): string => r.lines.map((x) => `<span>${esc(x)}</span>`).join('');
 
   /** 手帳：画面いっぱいの1ページに、まだ見つけていない活路を、場所の絵といっしょに並べる（GDD C122） */
   const renderNotebook = (n: Notice): void => {
-    const { list } = notebookPage(n.title, clockLabel(state.clock), n.text);
-    list.append(...notebookRows(state, c).map((r) => notebookRow(r, esc(r.area), esc(r.part), noteHtml(r))));
+    const { page, list } = notebookPage(n.title, clockLabel(state.clock), n.text);
+    list.append(...notebookRows(state, c).map((r) => notebookRow(r, esc(r.area), esc(r.part), noteHtml(r))), ...rosterList());
+    watchMore(page);
     renderCmds([{ label: '手帳をしまう ▶', primary: true, run: () => act({ type: 'ackNotice' }) }]);
   };
 
@@ -2685,6 +2688,7 @@ export function mountGame(
     }
     const tale = taleRow(s, c);
     if (tale) list.appendChild(notebookRow(tale, esc(tale.area), '気がかり', noteHtml(tale)));
+    list.append(...rosterList());
     const car = carRow(s, c);
     list.insertAdjacentHTML('beforeend', `<li class="nb-car${car.done ? ' done' : ''}"><div class="nb-place"><b>${car.done ? '☑' : '☐'} ${esc(car.text)}</b></div></li>`);
     watchMore(page);

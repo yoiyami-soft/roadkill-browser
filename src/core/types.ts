@@ -307,13 +307,23 @@ export interface TaleStep {
   note: string;
 }
 
+/** 取材の名簿（GDD C142）：周の始めから手帳に出る、仲間の居場所と様子。lines は様子ごとの文 */
+export interface RosterDef {
+  name: string;
+  description: string;
+  /** 出す人数 */
+  count: number;
+  lines: Record<Mood, string>;
+}
+
 export interface TaleDef {
   /** 主人公のid */
   id: string;
   title: string;
-  /** 最後まで見ると解放される道具か車（どちらか1つ）と、記録の画面に出す説明 */
+  /** 最後まで見ると解放される道具・車・名簿（どれか1つ）と、記録の画面に出す説明 */
   rewardItem?: string;
   rewardVehicle?: string;
+  rewardRoster?: RosterDef;
   rewardText: string;
   steps: TaleStep[];
 }

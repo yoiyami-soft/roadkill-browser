@@ -34,10 +34,10 @@ def result(o, word):
 
 L = ['# 主人公ごとの専用の話：全部の文章（読む用）', '',
      '- `scripts/tale-doc.py` で作る。文章を直す時は `data/events/tales.json` を直す。**ネタバレがあります。**',
-     '- その主人公の時だけ、決まった場所を探索すると、順番に出る（敵より先）。最後まで見ると、ごほうびの道具は次の周から見つかり、軽トラックはすぐに選べる（GDD C135・C140）。',
+     '- その主人公の時だけ、決まった場所を探索すると、順番に出る（敵より先）。最後まで見ると、ごほうびの道具は次の周から見つかり、軽トラックと取材の名簿はすぐに使える（GDD C135・C140・C142）。',
      '- ［　］はページをめくるボタン、▶は選択肢。手帳の文は「脱出計画」に出る。']
 for t in load('tales/tales.json'):
-    it = items[t['rewardItem']] if 'rewardItem' in t else cars[t['rewardVehicle']]
+    it = t.get('rewardRoster') or (items[t['rewardItem']] if 'rewardItem' in t else cars[t['rewardVehicle']])
     L += ['', '---', '', f"# {people[t['id']]}「{t['title']}」", '', f"ごほうび：**{it['name']}**。{it['description']}{t['rewardText']}"]
     for ev in sorted((e for e in events if e['tale']['who'] == t['id']), key=lambda e: e['tale']['step']):
         L += ['', f"## 場面{ev['tale']['step']}「{ev['title']}」（{areas[ev['area']]}）", '', '手帳の文：', '', quote(t['steps'][ev['tale']['step'] - 1]['note'])]

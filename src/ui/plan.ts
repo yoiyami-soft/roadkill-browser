@@ -5,7 +5,8 @@
 import { byId } from '../core/content';
 import { availableQuestStages, partsCount, vehicleDef, type QuestStageRef } from '../core/engine';
 import { openLeads, questFound } from '../core/leads';
-import { nextTale } from '../core/tales';
+import { moodOf, rosterIds } from '../core/moods';
+import { nextTale, rosterOf } from '../core/tales';
 import type { Content, QuestState, RunState } from '../core/types';
 
 export const PLAN_NAME = '脱出計画';
@@ -61,6 +62,25 @@ export function planRows(s: RunState, c: Content): PlanRow[] {
 export function taleRow(s: RunState, c: Content): NotebookRow | null {
   const t = nextTale(s, c);
   return t && { area: areaName(c, t.area), part: '', lines: t.note.replace(/[『』]/g, '').split('\n'), art: t.art };
+}
+
+export interface RosterRow extends NotebookRow {
+  name: string;
+  /** もう会った（線を引いて消す） */
+  done: boolean;
+}
+
+/** 取材の名簿（GDD C142）：仲間の名前・いる場所・いまの様子。名簿がなければ空 */
+export function rosterRows(s: RunState, c: Content): RosterRow[] {
+  const roster = rosterOf(s, c);
+  if (!roster) return [];
+  return rosterIds(s, c).flatMap((id): RosterRow[] => {
+    const scenes = c.events.filter((e) => e.companion === id);
+    const ev = scenes.find((e) => !e.mood);
+    if (!ev) return [];
+    const done = s.companions.some((x) => x.id === id) || scenes.some((e) => !!s.eventCounts[e.id]);
+    return [{ name: byId(c.companions, id).fullName, area: areaName(c, ev.area), part: '', lines: [roster.lines[moodOf(s, c, id)]], art: ev.sceneId, done }];
+  });
 }
 
 /** 最後の行：車を直す */
