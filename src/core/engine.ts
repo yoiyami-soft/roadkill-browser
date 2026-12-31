@@ -4,6 +4,7 @@
  * 同じシード・同じコマンド列なら、必ず同じ結果になる。
  */
 import { doubtOpen, nextDoubt } from './doubt';
+import { dueScar, scarHidden } from './scars';
 import { nextOdd, ODD_CHANCE } from './odd';
 import { marchStep, nextMarch } from './march';
 import { byId } from './content';
@@ -76,6 +77,7 @@ import {
   learnRecipe,
   tally,
   calamityEffects,
+  changeMax,
   collapseCount,
 } from './rules';
 import { cure, enterClinic, leaveClinic } from './clinic';
@@ -679,6 +681,16 @@ function maybeStreet(ctx: Ctx): boolean {
   return true;
 }
 
+/** 絶望値が50と75を初めて超えたあと、拠点に戻った時の、狂痕の場面（GDD C132） */
+function maybeScar(ctx: Ctx): boolean {
+  const { s, c } = ctx;
+  const ev = dueScar(s, c);
+  if (!ev) return false;
+  startEvent(ctx, ev);
+  if (s.event) s.event.hidden = scarHidden(s, c, ev);
+  return true;
+}
+
 /** 「正常か感染者か分からない人」の続き（GDD C107）。ほかに何も起きなかった移動のあとで、必ず会う */
 function maybeDoubt(ctx: Ctx): boolean {
   const ev = nextDoubt(ctx.s, ctx.c);
@@ -702,6 +714,8 @@ function travel(ctx: Ctx, to: string): void {
   if (loc.kind === 'area' && (maybeStreet(ctx) || maybeDoubt(ctx))) return;
   s.mateCue = 'arrive';
   returnToLocation(s, c);
+  // 狂痕の場面は、ほかの何より先に起きる（その時は、襲撃も「行進」も起きない。GDD C132）
+  if (loc.kind === 'base' && maybeScar(ctx)) return;
   if (loc.kind === 'base' && !maybeRaid(ctx, 'back') && !maybeMarch(ctx) && s.phase === 'hub') maybeDoubt(ctx);
 }
 
@@ -1168,8 +1182,19 @@ export function applyEffect(ctx: Ctx, eff: Effect): void {
       changeHp(ctx, eff.value);
       return;
     case 'mind':
-      changeMind(ctx, eff.value);
+      changeMind(ctx, eff.min === undefined ? eff.value : Math.max(eff.value, Math.min(0, eff.min - ctx.s.player.mind)));
       return;
+    case 'scar': {
+      const def = byId(ctx.c.scars.list, eff.id);
+      ctx.s.player.scars = [...(ctx.s.player.scars ?? []), def.id];
+      ctx.changes.push(`狂痕「${def.name}」`, `よい効果：${def.good}`, `悪い効果：${def.bad}`);
+      const outer = ctx.changes;
+      // 最大値の増減は、上の効果の文に書いてある
+      ctx.changes = [];
+      for (const e of def.effects) if (e.type === 'maxUp') changeMax(ctx, e.hp, e.mind);
+      ctx.changes = outer;
+      return;
+    }
     case 'time':
       addTime(ctx, eff.minutes);
       return;
@@ -1655,9 +1680,12 @@ function rest(ctx: Ctx): void {
   // 1回目と2回目で、夢の文が変わる
   const night = dream?.rests ?? 0;
   const bonus = traitSum(s, c, 'restBonus');
-  changeHp(ctx, REST_HP + bonus);
+  // ［眠らない目］［よく聞こえる耳］：戻る量が半分（悪夢と重なれば、さらに半分）
+  const halves = traitsOf(s, c, 'restHalf').map((x) => x.what);
+  const half = (what: 'hp' | 'mind', n: number): number => (halves.includes(what) ? Math.floor(n / 2) : n);
+  changeHp(ctx, half('hp', REST_HP + bonus));
   if (dream) ctx.changes.push(`「${byId(c.conditions, dream.id).name}」で、精神力の回復が半分`);
-  changeMind(ctx, (dream ? Math.floor(REST_MIND / 2) : REST_MIND) + bonus);
+  changeMind(ctx, half('mind', (dream ? Math.floor(REST_MIND / 2) : REST_MIND) + bonus));
   // 千鶴の炊き出し
   const soup = activeSkill(s, c, 'soupKitchen');
   if (soup) changeMind(ctx, soup.skill.mind);
@@ -1927,15 +1955,7 @@ function takePerk(ctx: Ctx, id: string): void {
   s.player.pendingPerks.shift();
   ctx.changes.push(`特性「${def.name}」`);
   for (const e of def.effects) {
-    if (e.type !== 'maxUp') continue;
-    if (e.hp > 0) {
-      s.player.hpMax += e.hp;
-      changeHp(ctx, e.hp);
-    }
-    if (e.mind > 0) {
-      s.player.mindMax += e.mind;
-      changeMind(ctx, e.mind);
-    }
+    if (e.type === 'maxUp') changeMax(ctx, e.hp, e.mind);
   }
   setResult(ctx, def.learn);
   s.log[s.log.length - 1] = `特性「${def.name}」を身につけた`;

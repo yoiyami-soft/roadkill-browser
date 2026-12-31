@@ -254,6 +254,8 @@ export function apMax(s: RunState, c: Content): number {
   ap += mealValue(s, c, 'ap');
   // 身構えた：最初のターンだけ（上限とは別に足す）
   if (s.combat?.edge === 'braced' && s.combat.round === 1) ap += BRACED_AP;
+  // ［数える癖］
+  if (s.combat?.round === 1) ap += traitSum(s, c, 'firstTurnAp');
   return ap;
 }
 
@@ -638,17 +640,17 @@ const STRONG_RATE = 1.8;
 const scaled = (base: number, strong: boolean): number => (strong ? Math.floor(base * STRONG_RATE) : base);
 
 /** 特性によるダメージの上乗せ：決まった武器（［まな板の手つき］）、止まっている敵（［すきを突く］） */
-function traitDamage(s: RunState, c: Content, target?: EnemyState): number {
+function traitDamage(s: RunState, c: Content, strong: boolean, target?: EnemyState): number {
   const w = s.equipment.weapon?.itemId;
   const own = traitsOf(s, c, 'weaponDamage').reduce((n, x) => n + (w && x.weaponIds.includes(w) ? x.value : 0), 0);
-  return own + (target?.intent === 'stunned' ? traitSum(s, c, 'stunDamage') : 0);
+  return own + (strong ? traitSum(s, c, 'strongDamage') : 0) + (target?.intent === 'stunned' ? traitSum(s, c, 'stunDamage') : 0);
 }
 
 /** 武器のダメージの幅（最小、最大）。画面には「4〜11」のように出す。target があれば、その敵に当てた時の幅 */
 export function weaponRange(s: RunState, c: Content, strong: boolean, target?: EnemyState): [number, number] {
   const [lo, hi] = diceRange(weaponOf(s, c).damage);
   const plus = strengthBonus(s, c);
-  const meal = mealValue(s, c, 'power') + traitDamage(s, c, target);
+  const meal = mealValue(s, c, 'power') + traitDamage(s, c, strong, target);
   return [scaled(lo + plus, strong) + meal, scaled(hi + plus, strong) + meal];
 }
 
@@ -738,7 +740,7 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
       addNoise(ctx, cs, weapon.noise + (strong ? 1 : 0));
       const roll = hitRoll(ctx, mod);
       if (roll !== 'miss') {
-        const raw = scaled(rollDice(ctx, weapon.damage) + strengthBonus(s, c), strong) + mealValue(s, c, 'power') + traitDamage(s, c, target);
+        const raw = scaled(rollDice(ctx, weapon.damage) + strengthBonus(s, c), strong) + mealValue(s, c, 'power') + traitDamage(s, c, strong, target);
         const dmg = Math.max(1, (roll === 'crit' ? Math.floor(raw * BALANCE.crit) : raw) - (byId(c.enemies, target.enemyId).human?.armor ?? 0));
         const before = target.hp;
         const { dealt, cut } = hurtEnemy(ctx, target, dmg, BALANCE.bossGuard[weapon.weight] + (strong ? BALANCE.bossGuardStrong : 0));
@@ -1086,9 +1088,11 @@ export function useItemEffect(ctx: Ctx, itemId: string): void {
   if (!use) return;
   if (item.dish) tally(s, 'dishes');
   // 治療品は特性・仲間の上乗せ、料理は千鶴がいると2倍
+  // ［味のしない舌］：料理の回復が半分（効き目の続く時間は変わらない）
+  const dull = item.dish && hasTrait(s, c, 'dishHalf') ? 0.5 : 1;
   const mult = item.dish ? dishMultiplier(s, c) : item.category === 'food' ? 1 : 1 + healBonusPercent(s, c) / 100;
-  if (use.hp) changeHp(ctx, Math.floor(use.hp * mult));
-  if (use.mind) changeMind(ctx, item.dish ? use.mind * mult : use.mind);
+  if (use.hp) changeHp(ctx, Math.floor(use.hp * mult * dull));
+  if (use.mind) changeMind(ctx, item.dish ? Math.floor(use.mind * mult * dull) : use.mind);
   if (use.meal) {
     const minutes = (mult > 1 ? MEAL_MINUTES_LONG : MEAL_MINUTES) + (hasTrait(s, c, 'mealLonger')?.minutes ?? 0);
     s.player.meal = { itemId, until: s.clock + minutes };

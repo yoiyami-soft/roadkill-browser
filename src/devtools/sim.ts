@@ -374,6 +374,9 @@ const SIM_PERKS = [
   'lt_toko_legwork', 'lt_miho_guts', 'lt_nerve', 'lt_listener', 'lt_careful_use', 'lt_sharp_eyes', 'lt_quick_feet', 'lt_deflect', 'lt_breakfall',
 ];
 
+/** 狂痕の好みの順（どれも脱出率の差は小さい。測った結果は docs/kyokon-plan.md の5章） */
+const SIM_SCARS = ['sc_road', 'sc_tongue', 'sc_hand', 'sc_count', 'sc_red', 'sc_voice', 'sc_ear', 'sc_eye'];
+
 function perkChoice(s: RunState, c: Content): Command {
   const offer = perkOffer(s, c);
   const order = s.parts.length >= c.parts.length ? ['lt_takuya_engine', 'lt_scouting', 'lt_road_sense', ...SIM_PERKS] : SIM_PERKS;
@@ -404,6 +407,8 @@ export function pickCommand(s: RunState, c: Content, cmds: Command[], rng: Rng, 
     const q = qs ? c.quests.find((x) => x.id === qs.questId) : undefined;
     // 活路が見つかったら、体力があればそのまま向かう
     if (ev?.kind === 'call' && choices.length) return choices.find((x) => x.choiceId === (s.player.hp >= 14 ? 'go' : 'remember'));
+    // 狂痕：役に立ちそうな順に、出たほうを受け入れる（GDD C132）
+    if (ev?.kind === 'scar' && choices.length) return SIM_SCARS.map((id) => choices.find((x) => x.choiceId === id)).find((x) => x) ?? choices.find((x) => x.choiceId === 'refuse');
     // 拠点の襲撃：成功率がいちばん高い、戦わない道を選ぶ。半分もなければ戦う
     if (ev?.raid && choices.length) {
       const chance = (id: string): number => {

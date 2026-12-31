@@ -129,6 +129,19 @@ export type TraitEffect =
   /** 脱出の途中の判定に補正・戦いは必ず先制 */
   | { type: 'escapeBonus'; value: number }
   | { type: 'escapeFirst' }
+  // ---- 狂痕（GDD C132）
+  /** 休んでも、体力か精神力が半分しか戻らない */
+  | { type: 'restHalf'; what: 'hp' | 'mind' }
+  /** 戦闘の最初のターンだけ、AP */
+  | { type: 'firstTurnAp'; value: number }
+  /** 移動した先で襲われない（活路へ向かう途中もふくむ） */
+  | { type: 'moveSafe' }
+  /** 仲間の恐怖が、多く上がる（%） */
+  | { type: 'fearMore'; percent: number }
+  /** 強攻撃のダメージ */
+  | { type: 'strongDamage'; value: number }
+  /** 料理の体力・精神力の回復が半分 */
+  | { type: 'dishHalf' }
   /** 能力値の判定に補正 */
   | { type: 'checkBonus'; stat: Stat; value: number };
 
@@ -142,6 +155,37 @@ export interface PerkDef {
   effects: TraitEffect[];
   /** 身につけた時の文 */
   learn: string;
+}
+
+/** 狂痕（GDD C132）：絶望値が50と75を初めて超えたあと、拠点に戻った時に1つ選べる。その周のあいだ消えない */
+export interface ScarDef {
+  id: string;
+  name: string;
+  /** よい効果と悪い効果。選ぶ前に、両方見せる */
+  good: string;
+  bad: string;
+  /** 選ぶ前に読む、兆しの文 */
+  sign: string;
+  /** 選択肢の文字と、選んだあとの文 */
+  label: string;
+  text: string;
+  effects: TraitEffect[];
+}
+
+/** 狂痕の場面：入口の文と、受け入れなかった時の文（絶望値50用と75用） */
+export interface ScarSceneDef {
+  at: number;
+  title: string;
+  pages: PageDef[];
+  refuse: string;
+}
+
+export interface ScarData {
+  /** 選ぶ時の文（50と75で同じ） */
+  choose: string;
+  refuse: { label: string; sub: string; mind: number };
+  scenes: ScarSceneDef[];
+  list: ScarDef[];
 }
 
 export interface StartingItem {
@@ -574,7 +618,10 @@ export interface EnemyDef {
 export type Effect =
   | { type: 'despair'; value: number }
   | { type: 'hp'; value: number }
-  | { type: 'mind'; value: number }
+  /** min：これだけでは、この値より下がらない（狂痕を受け入れない時） */
+  | { type: 'mind'; value: number; min?: number }
+  /** 狂痕が付く（GDD C132） */
+  | { type: 'scar'; id: string }
   | { type: 'time'; minutes: number }
   | { type: 'noise'; value: number }
   | { type: 'item'; itemId: string; qty: number }
@@ -695,6 +742,8 @@ export interface ChoiceDef {
   failure?: OutcomeDef;
   /** 「〇〇にまかせる」：この判定が得意な仲間の、成功・失敗の文（GDD C101）。なければ、その仲間のいつもの文 */
   mates?: Record<string, { success: string; failure: string }>;
+  /** 選ぶ前に見せる効果（狂痕） */
+  sub?: string[];
   /** 仲間にはまかせられない（もうつかまれている、自分にしか分からない、など） */
   alone?: boolean;
 }
@@ -766,9 +815,9 @@ export interface EventDef {
   /**
    * 'random' = 探索で抽選、'quest' = クエストの場面、'escape' = 脱出ルートの最後の危機、
    * 'shade' = 遭遇の前置き「影」（探索中と移動中の遭遇の代わりに出る）、
-   * 'call' = 活路が見つかる「発生の場面」（ふだんの探索の代わりに出る）、'raid' = 拠点の襲撃。area '*' はどこでも
+   * 'call' = 活路が見つかる「発生の場面」（ふだんの探索の代わりに出る）、'raid' = 拠点の襲撃、'scar' = 狂痕（data/traits/scars.json から src/core/scars.ts が作る）。area '*' はどこでも
    */
-  kind: 'random' | 'quest' | 'escape' | 'shade' | 'call' | 'raid';
+  kind: 'random' | 'quest' | 'escape' | 'shade' | 'call' | 'raid' | 'scar';
   /** 拠点の襲撃（kind: 'raid'）の、相手と形 */
   raid?: RaidEventDef;
   weight: number;
@@ -1334,6 +1383,7 @@ export interface Content {
   voices: Record<string, CompanionVoice>;
   fragments: FragmentDef[];
   perks: PerkDef[];
+  scars: ScarData;
   shop: ShopDef;
   clinic: ClinicDef;
   news: NewsDef[];
@@ -1619,6 +1669,8 @@ export interface PlayerState {
   pendingPerks: PendingPerk[];
   /** 身につけた特性のid */
   perks: string[];
+  /** 付いた狂痕のid（付いた順）。まだなら、ない（前の版のセーブにもない） */
+  scars?: string[];
   /** 感染度（GDD 6.3）。感染していなければ null */
   infection: number | null;
   /** 感染が進む時間のたまり（分）。60分ごとに+5 */
