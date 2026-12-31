@@ -83,4 +83,5 @@
 | 人間の出来事の挿絵20枚 `assets/scenes/scene_ev_hum_（check・trap・cat・loot・office・gate・tag）_○○.png` | 人間の出来事7本（GDD C113） | ディレクター提供（2026-12-29） | 本作 | AI生成（ディレクターが作成）。512×288。赤は使っていない |
 | 雨の日の出来事の挿絵10枚 `assets/scenes/scene_ev_rain_（pipe・umb・flood）_○○.png` | 雨の日の出来事3本（GDD C113） | ディレクター提供（2026-12-29） | 本作 | AI生成（ディレクターが作成）。512×288。赤は感染者の目だけ |
 | 災厄の挿絵8枚 `assets/scenes/scene_ev_cal_○○.png` と、雨の真相の挿絵6枚 `assets/scenes/scene_ev_（tf_○○・ed_truth_○○）.png` | 災厄8つの始まりの話（GDD C117）、雨の真相（GDD C134） | ディレクター提供（2026-12-30） | 本作 | AI生成（ディレクターが作成）。512×288、手は入れていない。赤は、感染者の目と「靴の中の血」だけ |
+| 葵の話「五人目」の挿絵6枚 `assets/scenes/scene_ev_tale_aoi_○○.png` と、発煙筒の絵 `assets/items/item_t_flare.png` | 主人公ごとの専用の話（GDD C135・C136） | ディレクター提供（2026-12-31） | 本作 | AI生成（ディレクターが作成）。512×288と64×64。`line` は、まぎれた赤い点2つ（8点）を黒に直した |
 | 「床屋の椅子」の挿絵11枚 `assets/scenes/scene_ev_doubt_barber_○○.png` | 正常か感染者か分からない人の2本目（GDD C107） | ディレクター提供（2026-12-28） | 本作 | AI生成（ディレクターが作成）。512×288、手は入れていない |
