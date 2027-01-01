@@ -20,8 +20,8 @@ export type TraitEffect =
   | { type: 'dangerSense' }
   | { type: 'predecoded'; enemyId: string }
   | { type: 'extraEvents'; tag: string }
-  /** 精神力の減少を減らす。needsCompanion：仲間が同行しているときだけ（美穂［母の強さ］） */
-  | { type: 'mindLossReduce'; value: number; needsCompanion?: boolean }
+  /** 精神力の減少を減らす（美穂［母の強さ］） */
+  | { type: 'mindLossReduce'; value: number }
   | { type: 'craftTimeHalf' }
   | { type: 'healBonus'; percent: number }
   | { type: 'noNightPenalty' }
