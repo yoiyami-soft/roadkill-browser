@@ -409,6 +409,10 @@ export function validate(root) {
     if (cond.type === 'hasMaterial') ref('material', cond.materialId, where);
     if (cond.type === 'decoded') ref('enemy', cond.enemyId, where);
     if (cond.type === 'worldChange') ref('worldChange', cond.id, where);
+    if (cond.type === 'worldChanges') {
+      if (!(cond.any?.length >= 2) || typeof cond.value !== 'boolean') errors.push(`${where}: worldChanges には、2つ以上の崩壊（any）と value が必要`);
+      for (const id of cond.any ?? []) ref('worldChange', id, where);
+    }
     if (cond.type === 'questState') {
       ref('quest', cond.questId, where);
       if (!['open', 'normal', 'special', 'cost'].includes(cond.state)) errors.push(`${where}: クエストのようす（state）は open・normal・special・cost`);
@@ -444,7 +448,7 @@ export function validate(root) {
   const stageOwner = new Map();
   for (const q of quests) for (const ev of questEventsOf.get(q.id) ?? []) stageOwner.set(ev.id, q);
   const KNOWN_EFFECTS = ['despair', 'hp', 'mind', 'time', 'noise', 'item', 'material', 'loot', 'addCondition', 'removeCondition', 'decode', 'flag', 'revealHidden', 'combat', 'quest', 'loseMaterials', 'escape', 'fragment', 'recruit', 'companionBitten', 'infect', 'trust', 'fear', 'learnRecipe', 'clue', 'searchMiss', 'loseStored', 'breakBarricade', 'followed', 'farewell', 'tale'];
-  const KNOWN_CONDS = ['despairRange', 'flag', 'hasItem', 'hasMaterial', 'decoded', 'trait', 'night', 'day', 'period', 'areaNoise', 'arrived', 'worldChange', 'calamity', 'hasVehicleUpgrade', 'companionWith', 'seatFree', 'infected', 'barricade', 'hidden', 'eventSeen', 'questState', 'character', 'truth', 'clue', 'clues', 'spot', 'searchLeft', 'lead'];
+  const KNOWN_CONDS = ['despairRange', 'flag', 'hasItem', 'hasMaterial', 'decoded', 'trait', 'night', 'day', 'period', 'areaNoise', 'arrived', 'worldChange', 'worldChanges', 'calamity', 'hasVehicleUpgrade', 'companionWith', 'seatFree', 'infected', 'barricade', 'hidden', 'eventSeen', 'questState', 'character', 'truth', 'clue', 'clues', 'spot', 'searchLeft', 'lead'];
   const PAGE_FX = ['flash', 'noise', 'shake', 'dark', 'warp', 'blood', 'jump'];
   /** 本文の枠に、スクロールせずに入るか（スマホで幅320のスマホで1行19文字・4行まで） */
   const rowsOf = (text) => text.replaceAll('{player}', '名前').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 19)), 0);
@@ -977,8 +981,10 @@ export function validate(root) {
     for (const id of [...r.blockedBy, ...r.dangerBy]) ref('worldChange', id, `route ${r.id}`);
     ref('enemy', r.dangerEnemy, `route ${r.id}`);
   }
-  // 絶望値100未満なら、最低1つの通行可能なルートを保証する（GDD 9.7）：どの崩壊が起きても通れるルートが1本以上
-  if (!(escape.routes ?? []).some((r) => r.blockedBy.length === 0)) errors.push('escape: どの崩壊でも通れる脱出ルートが1本もない');
+  // 絶望値100未満なら、最低1つの通行可能なルートを保証する（GDD 9.7）：全部の道をふさぐ崩壊の組は、同じ周に起きない（not）
+  const apart = (a, b) => [[a, b], [b, a]].some(([x, y]) => world.worldChanges.find((w) => w.id === x)?.not?.includes(y));
+  const walls = (escape.routes ?? []).reduce((sets, r) => sets.flatMap((set) => r.blockedBy.map((id) => [...set, id])), [[]]);
+  for (const set of walls) if (!set.some((a) => set.some((b) => a !== b && apart(a, b)))) errors.push(`escape: 崩壊 ${set.join('・')} で、通れる脱出ルートが1本もなくなる`);
   if (escape.raid) {
     for (const id of escape.raid.followers) ref('enemy', id, 'raid');
     for (const m of escape.raid.more) ref('enemy', m.enemyId, 'raid');
@@ -1012,6 +1018,11 @@ export function validate(root) {
   for (const w of world.worldChanges) {
     if (w.despairDelta !== undefined) errors.push(`${w.id}: 街の崩壊では絶望値を動かさない`);
     if (!/^fall_[a-z]+$/.test(w.illust ?? '')) errors.push(`${w.id}: 知らせの挿絵（illust）は fall_○○`);
+    for (const id of w.not ?? []) {
+      ref('worldChange', id, w.id);
+      if (!world.worldChanges.find((x) => x.id === id)?.not?.includes(w.id)) errors.push(`${w.id}: 同じ周に起きない崩壊（not）は、${id} にも書く`);
+      if (world.calamities.some((x) => x.effects?.worldChange === w.id)) errors.push(`${w.id}: not のある崩壊は、災厄で最初から起こさない`);
+    }
     for (const id of w.effects?.lootScarce ?? []) if (!has('material', id) && !has('item', id)) errors.push(`worldChange ${w.id}: lootScarce "${id}" が見つかりません`);
   }
 

@@ -668,6 +668,8 @@ export function evalCondition(s: RunState, c: Content, cond: Condition): boolean
       return cond.ids.some((id) => (s.arrivals ?? []).includes(id)) === cond.value;
     case 'worldChange':
       return s.worldChanges.includes(cond.id) === cond.value;
+    case 'worldChanges':
+      return cond.any.some((id) => s.worldChanges.includes(id)) === cond.value;
     case 'calamity':
       return s.calamityId === cond.id;
     case 'hasVehicleUpgrade':

@@ -736,8 +736,11 @@
     "human": true,
     "boost": {
       "condition": {
-        "type": "worldChange",
-        "id": "WC08",
+        "type": "worldChanges",
+        "any": [
+          "WC05",
+          "WC08"
+        ],
         "value": true
       },
       "factor": 2

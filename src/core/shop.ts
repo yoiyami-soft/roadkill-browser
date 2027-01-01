@@ -21,12 +21,15 @@ function roundRng(s: RunState, salt: number): Rng {
   return new Rng((s.seed ^ Math.imul(shopRound(s) + 1, 0x85ebca6b) ^ salt) >>> 0);
 }
 
+/** 街の崩壊で増えたり減ったりする、品物の数 */
+const fallStock = (s: RunState, c: Content): number => c.worldChanges.reduce((n, w) => n + (s.worldChanges.includes(w.id) ? (w.effects.shopStock ?? 0) : 0), 0);
+
 /** この回の品ぞろえ（買った枠も含む。slot は並びの番号） */
 export function shopLineup(s: RunState, c: Content): ShopGoodsRef[] {
   const rng = roundRng(s, 0x51a7);
   const pool = c.shop.stock.filter((g) => g.kind !== 'item' || itemOpen(s, c, g.id));
   const out: ShopGoodsRef[] = [];
-  const size = c.shop.stockSize + (calamityEffects(s, c).shopStock ?? 0);
+  const size = c.shop.stockSize + (calamityEffects(s, c).shopStock ?? 0) + fallStock(s, c);
   while (out.length < size && pool.length > 0) {
     const i = rng.weighted(pool.map((g, idx) => ({ value: idx, weight: g.weight })));
     if (i === undefined) break;
@@ -126,7 +129,10 @@ export function enterShop(ctx: Ctx): string {
   const first = !s.shop.visited;
   s.shop.visited = true;
   const w = shopWanted(s, c);
-  return `${first ? c.shop.texts.enter : c.shop.texts.again}${w ? `\n\n${w.line}` : ''}`;
+  // 品物の減る崩壊のあとは、店主がわけを1度だけ話す（初めての客には、あいさつが先）
+  const riot = !first && !s.flags['shop_riot'] && fallStock(s, c) < 0;
+  if (riot) s.flags['shop_riot'] = true;
+  return `${first ? c.shop.texts.enter : riot ? c.shop.texts.riot : c.shop.texts.again}${w ? `\n\n${w.line}` : ''}`;
 }
 
 export function leaveShop(ctx: Ctx): string {
