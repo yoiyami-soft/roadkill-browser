@@ -469,7 +469,7 @@
 
 `scene_ev_posters_（rub・run・map・meet・under・wall・rest）.png`、512×288。赤い目は `wall` の弟だけ。絵の内容とAIへの頼み方は `docs/posters-illustrations.md`。
 
-## 事件「戸口の印」の挿絵（6枚、まだ、2027-01-01）
+## 事件「戸口の印」の挿絵（6枚、組み込みずみ、2027-01-01）
 
 `scene_ev_marks_（gas・three・cook・back・door・pot）.png`、512×288。赤い目は `cook` の老女だけ。「正」の字は、この話だけ絵に入れる。絵の内容とAIへの頼み方は `docs/marks-illustrations.md`。
 
