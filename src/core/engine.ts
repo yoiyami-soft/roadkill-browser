@@ -42,7 +42,7 @@ import { Rng } from './rng';
 import { activeLead, assignLeads, callOf, questFound } from './leads';
 import { calamityMate, meetOpen } from './moods';
 import { pickNews } from './news';
-import { rollFinds } from './finds';
+import { deepAt, rollFinds } from './finds';
 import { checkTarget, forcedRaid, hpHalf, raidChance, raidEvents, raidFight, raidWeights, raidWhen, sleepsAtNight } from './raid';
 import { INDOOR_SCENES } from './scenes';
 import {
@@ -567,7 +567,8 @@ function startEncounter(ctx: Ctx, exploring: boolean, line: string): void {
   const enemies = group > 0 && rng.next() < group ? [id, id] : [id];
   // 部品が増えると、ほかの感染者とも連れ立って来る（GDD C128）。人間・群れ・去った仲間には、2体目を足さない
   const alone = (x: string): boolean => !byId(c.enemies, x).human && !byId(c.enemies, x).swarm;
-  const pair = growthOf(s).pair;
+  // 長くいるほど危なくなる場所では、探索の回数でも決まる（高いほう）
+  const pair = Math.max(growthOf(s).pair, exploring ? (deepAt(c, s.locationId, s.areaExplores?.[s.locationId] ?? 1)?.pair ?? 0) : 0);
   if (pair > 0 && !caller && enemies.length === 1 && alone(id) && rng.next() < pair) {
     enemies.push(rng.weighted(loc.encounterPool.filter((p) => alone(p.enemyId)).map((p) => ({ value: p.enemyId, weight: p.weight }))) ?? id);
   }

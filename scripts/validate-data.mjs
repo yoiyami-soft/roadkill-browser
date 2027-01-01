@@ -197,6 +197,11 @@ export function validate(root) {
     if (it.use?.fear !== undefined && !(it.dish && int(it.use.fear, -5, -1))) errors.push(`item ${it.id}: 仲間の恐怖（fear）は料理だけで、-5〜-1`);
     if (it.category === 'base' && !it.base) errors.push(`item ${it.id}: 拠点のしかけには base が要る`);
     if (it.armor?.shakeBonus !== undefined && !int(it.armor.shakeBonus, 1, 3)) errors.push(`item ${it.id}: 振りほどく補正（shakeBonus）は1〜3`);
+    // 珍しい武器・防具・装身具（GDD C143）
+    if (it.weapon?.fuel !== undefined && !materials.some((m) => m.id === it.weapon.fuel)) errors.push(`item ${it.id}: 燃料（fuel）"${it.weapon.fuel}" という素材がない`);
+    if (it.weapon?.guard !== undefined && !int(it.weapon.guard, 1, 20)) errors.push(`item ${it.id}: 動いている主に通る上限（guard）は1〜20`);
+    if (it.armor?.fleePenalty !== undefined && !int(it.armor.fleePenalty, 1, 5)) errors.push(`item ${it.id}: 逃走から引く数（fleePenalty）は1〜5`);
+    for (const k of ['biteReduce', 'grabResist', 'observePenalty']) if (it.accessory?.[k] !== undefined && !int(it.accessory[k], 1, 5)) errors.push(`item ${it.id}: 装身具の ${k} は1〜5`);
     if (it.use?.light !== undefined && !(int(it.use.light, 60, 720) && it.use.light % 60 === 0)) errors.push(`item ${it.id}: 明かりの時間（light）は60〜720分、60分単位`);
   }
 
@@ -325,6 +330,10 @@ export function validate(root) {
         const can = { hit: e.contactPool.some((p) => p.intent === 'bite'), grab: e.contactPool.some((p) => p.intent === 'grab'), scream: !!e.screamNoise, heavy: !e.swarm && e.bossMove !== 'double' }[e.wound.on];
         if (!can) errors.push(`enemy ${e.id}: けがのきっかけ「${e.wound.on}」が、この敵には起きない`);
       }
+      // 手を出すまで襲ってこない敵（GDD C143）は、残響があり、手を出した時の語りがいる
+      if (!!e.waits !== !!n.provoked?.length) errors.push(`enemy ${e.id}: 手を出すまで襲わない（waits）と語り（narration.provoked）は、両方いる`);
+      if (e.waits && (!e.echo || e.isBoss || !n.sign?.echo?.length)) errors.push(`enemy ${e.id}: waits は、残響（echo）の予兆がある、主ではない感染者だけ`);
+      if (e.fleeBlock !== undefined && !(Number.isInteger(e.fleeBlock) && e.fleeBlock >= 1 && e.fleeBlock <= 6)) errors.push(`enemy ${e.id}: 逃げ道をふさぐ数（fleeBlock）は1〜6`);
       for (const k of ['heavySign', 'guarded', 'known', 'move']) if (n[k] && !own.includes(k)) errors.push(`enemy ${e.id} narration: ${k} は、この敵では使われない`);
       const ans = e.echo?.answer;
       if (ans) {
@@ -379,6 +388,14 @@ export function validate(root) {
     }
     for (const p of l.encounterPool) ref('enemy', p.enemyId, `location ${l.id}`);
     ref('lootPool', l.lootPool, `location ${l.id}`);
+    // 長くいるほど危なくなる場所（GDD C143）
+    if (l.deep) {
+      const d = l.deep;
+      ref('lootPool', d.rarePool, `location ${l.id} deep`);
+      if (!(Number.isInteger(d.finds) && d.finds >= 1 && d.finds <= 4)) errors.push(`location ${l.id}: deep.finds は1〜4`);
+      if (!(d.pair?.length >= 1 && d.pair.every((p) => p >= 0 && p <= 1))) errors.push(`location ${l.id}: deep.pair は0〜1の数の並び`);
+      if (!(d.signs?.length >= 1 && d.signs.every((t) => t && t.length <= 14))) errors.push(`location ${l.id}: deep.signs は1〜14字の文の並び`);
+    }
   }
   for (const p of locFile.lootPools) for (const e of p.entries) ref(e.kind === 'item' ? 'item' : 'material', e.id, `lootPool ${p.id}`);
 

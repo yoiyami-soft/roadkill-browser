@@ -29,6 +29,7 @@ import {
   vehicleDef,
   visibleChoices,
 } from '../core/engine';
+import { deepAt } from '../core/finds';
 import { pickNews } from '../core/news';
 import { checkTarget, restDanger } from '../core/raid';
 import { chancePercent, maxHp } from '../core/rules';
@@ -193,8 +194,10 @@ export function areaTiles(s: RunState, c: Content): Tile[] {
         primary: here.length > 0,
         run: { panel: 'quest' },
       };
+  // 長くいるほど危なくなる場所では、次の探索の様子を先に出す
+  const sign = deepAt(c, s.locationId, (s.areaExplores?.[s.locationId] ?? 0) + 1)?.sign;
   return [
-    { icon: 'search', label: '探索', sub: [cost(EXPLORE_MINUTES, exploreDespair(s, c))], primary: here.length === 0, run: { cmd: { type: 'explore' } } },
+    { icon: 'search', label: '探索', sub: [cost(EXPLORE_MINUTES, exploreDespair(s, c)), ...(sign ? [sign] : [])], primary: here.length === 0, run: { cmd: { type: 'explore' } } },
     path,
     ...(canEnterShop(s, c) ? [{ icon: 'shop', label: c.shop.shopName, sub: ['物々交換', `貸し${s.shop.credit}`], run: { cmd: { type: 'shop', action: 'enter' } } } satisfies Tile] : []),
     ...(canEnterClinic(s, c) ? [{ icon: 'clinic', label: c.clinic.name, sub: ['状態異常を治す', s.player.conditions.length ? `いま${s.player.conditions.length}つ` : 'いまはなし'], run: { cmd: { type: 'clinic', action: 'enter' } } } satisfies Tile] : []),

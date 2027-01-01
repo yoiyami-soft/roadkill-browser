@@ -3,7 +3,7 @@
  * 体力などの数値をUIが直接書き換えることはない（GDD 15.3）。
  * 見た目は「紙とインクのカード」＋差し色1色（GDD 4.1）。
  */
-import { ACTION_DEFS, actionAp, ammoLeft, apMax, canReserve, combatTurns, diceRange, eatable, EDGE_LABEL, enemyLine, intentLabel, OPENING_LABEL, talkReady, weaponRange, weaponWeightText, biteCount, bossGuarded, threats } from '../core/combat';
+import { ACTION_DEFS, actionAp, ammoLeft, apMax, canReserve, combatTurns, diceRange, eatable, EDGE_LABEL, enemyLine, intentLabel, OPENING_LABEL, talkReady, weaponRange, weaponWeightText, biteCount, bossGuarded, threats, waiting } from '../core/combat';
 import { clinicCost, cureCheck, inClinic, waitingText } from '../core/clinic';
 import { buyCheck, goodsName, isWanted, shopPrice, shopStock, shopWanted, takeInValue, tradeable } from '../core/shop';
 import { ASK_REFUSE_FEAR, askPercent, companionDef, presentCompanions } from '../core/companions';
@@ -1955,7 +1955,9 @@ export function mountGame(
     const fear = threats(state, c, e);
     // 部品が増えて、強くなった分（GDD C128）
     const grown = def.human ? 0 : growthOf(state).power;
-    return `${bossGuarded(c, e) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}${
+    const waits = waiting(c, e) ? '<div class="cbp-row"><span>手を出すまで、襲ってこない</span></div>' : '';
+    const blocks = def.fleeBlock && e.intent !== 'stunned' ? `<div class="cbp-row"><span class="bad">逃げ道をふさぐ 逃走−${def.fleeBlock}（止まっているあいだは、ふさがない）</span></div>` : '';
+    return `${waits}${blocks}${bossGuarded(c, e) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}${
       e.rage || def.screamNoise
         ? `<div class="cbp-row">${e.rage ? `<span class="bad hot">激昂 攻撃+${e.rage}</span>` : ''}${def.screamNoise ? (e.silenced ? '<span>叫べない</span>' : `<span class="bad">叫ぶ 騒音+${def.screamNoise}（狙って当てると止まる）</span>`) : ''}</div>`
         : ''

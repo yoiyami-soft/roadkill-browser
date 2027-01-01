@@ -555,6 +555,13 @@ export function growthOf(s: RunState): { heavy: number; pair: number; power: num
   return { heavy: GROWTH.heavy[n] ?? 0, pair: GROWTH.pair[n] ?? 0, power: GROWTH.power[n] ?? 0 };
 }
 
+/** 燃料で動く武器（チェーンソー）が、動かない：この戦いでまだ動かしておらず、燃料もない。素手と同じになる */
+export function weaponDry(s: RunState, c: Content): boolean {
+  const w = s.equipment.weapon;
+  const fuel = w ? byId(c.items, w.itemId).weapon?.fuel : undefined;
+  return !!fuel && !s.combat?.revved && (s.materials[fuel] ?? 0) <= 0;
+}
+
 /** いまの災厄の効果。災厄なしなら空 */
 export const calamityEffects = (s: RunState, c: Content): CalamityEffects => c.calamities.find((x) => x.id === s.calamityId)?.effects ?? {};
 
