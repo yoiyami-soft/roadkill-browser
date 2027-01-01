@@ -54,7 +54,8 @@
       "tvAfter": "しばらくして、ほかの局に回した。\n県の災害情報が流れている。灰見市の地図に、近づけない場所の印が増えていく。",
       "march": {
         "walk": "ほかの局に、駅前が映っていた。\n帽子の人が七人、横切っていった。\nしばらく見ていると、また同じ\n七人が、左から歩いてきた。",
-        "posters": "人さがしの写真が、二枚出た。\n二枚とも、同じ顔だった。\n「……失礼しました」と言って、\n一枚は、すぐに消されてしまった。"
+        "posters": "人さがしの写真が、二枚出た。\n二枚とも、同じ顔だった。\n「……失礼しました」と言って、\n一枚は、すぐに消されてしまった。",
+        "marks": "「ガスの元栓を、閉めましょう」\n同じ文字が、ずっと出ている。\nうしろに映った街で、男が一人、\n戸に、何か書いて歩いていた。"
       },
       "radioAfter": "しばらくして、ほかの局を探した。\n県の放送が、途切れ途切れに聞こえる。\n「……灰見市……外出は……絶対に……」\n街の様子は、もう分からない。",
       "hints": {
@@ -104,7 +105,13 @@
     {"slot": "march", "if": [{"type": "eventSeen", "id": "ev_posters_3", "value": true}], "text": "貼り紙の顔が、知らない子に変わった。"},
     {"slot": "march", "if": [{"type": "eventSeen", "id": "ev_posters_3b", "value": true}], "text": "どこかで、紙をこする音がしている。"},
     {"slot": "march", "if": [{"type": "eventSeen", "id": "ev_posters_2", "value": true}], "text": "貼り紙に、また字が増えている。"},
-    {"slot": "march", "if": [{"type": "eventSeen", "id": "ev_posters_1", "value": true}], "text": "どの電柱でも、同じ顔が笑っている。"}
+    {"slot": "march", "if": [{"type": "eventSeen", "id": "ev_posters_1", "value": true}], "text": "どの電柱でも、同じ顔が笑っている。"},
+    { "slot": "march", "if": [{ "type": "flag", "key": "marks_done", "value": true }], "text": "どこかの家で、湯の沸く音がする。" },
+    { "slot": "march", "if": [{ "type": "eventSeen", "id": "ev_marks_3", "value": true }], "text": "だれかが、戸を叩いて回っている。" },
+    { "slot": "march", "if": [{ "type": "eventSeen", "id": "ev_marks_3b", "value": true }], "text": "どこかで、チョークの音がしている。" },
+    { "slot": "march", "if": [{ "type": "flag", "key": "marks_helped", "value": true }], "text": "どの戸にも、字をふいた跡がある。" },
+    { "slot": "march", "if": [{ "type": "eventSeen", "id": "ev_marks_2", "value": true }], "text": "字の多い家から、戸が壊れていく。" },
+    { "slot": "march", "if": [{ "type": "eventSeen", "id": "ev_marks_1", "value": true }], "text": "どの戸にも、『正』の字がある。" }
   ],
   "perkCards": [
     {"parts": 0, "text": "三度襲われて、三度とも逃げた。\nかわし方が、体に残っている。"},

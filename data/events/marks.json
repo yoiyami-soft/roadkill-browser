@@ -1,0 +1,697 @@
+[
+  {
+    "id": "ev_marks_1",
+    "title": "正の字",
+    "area": "residential",
+    "kind": "random",
+    "incident": "marks",
+    "march": 1,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "家の戸に、白い字があった。\n『正』の字が、並んでいる。\nとなりの戸にも、その次にも。\nだれかが、何かを数えていた。"
+          },
+          {
+            "text": "三本の線で、止まった戸がある。\n表札は、『根岸』。\n戸の前に、新聞紙の包みが\nいくつも、積んであった。",
+            "next": "包みを開けてみる",
+            "illust": "marks_three",
+            "music": "stop"
+          },
+          {
+            "text": "冷えた、握り飯だった。\n下の包みほど、固くなっている。\nだれも、受け取っていないのだ。\nうしろで、重い物が止まった。",
+            "next": "振り返る",
+            "illust": "marks_three"
+          },
+          {
+            "text": "男が、鉄のボンベを引いていた。\n作業着の背に『灰見プロパン』。\n手に、白いチョークを持っている。\n目は赤くない。感染していない。",
+            "illust": "marks_gas",
+            "music": "scene"
+          },
+          {
+            "text": "男は、家の横へまわった。\nガスのメーターに、顔を寄せる。\n小さな針が、ゆっくり回っていた。\n男は戸に戻り、線を一本足した。",
+            "illust": "marks_gas"
+          },
+          {
+            "text": "「針が回ってりゃ、だれかが中で\n　飯を炊いてる。生きてるんです」\n三時間おきに、街を一回りする。\n回っている家に、握り飯を置く。",
+            "illust": "marks_gas"
+          },
+          {
+            "text": "「戸に書いときゃ、おれが倒れても\n　だれかが、続きをやれるでしょう」\n怖がらせるといけないので、\n戸は、一度も叩いていないという。",
+            "illust": "marks_gas"
+          },
+          {
+            "text": "（山小屋の、宿帳と同じだ。\n　名前が書いてあるうちは、いる。\n　途切れた人から、さがしに行く）",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "aoi"
+              }
+            ],
+            "illust": "marks_gas"
+          },
+          {
+            "text": "（帰りが遅い日は、娘が炊いてた。\n　外で、ご飯の匂いがすると、\n　ああ、いるなって、分かった）",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "miho"
+              }
+            ],
+            "illust": "marks_gas"
+          },
+          {
+            "text": "（エンジンも、音で分かる。\n　回ってれば、生きてる。……でも、\n　回ってるだけの車も、ある）",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "takuya"
+              }
+            ],
+            "illust": "marks_gas"
+          },
+          {
+            "text": "（脈をとるのと、似てる。\n　動いていれば、ほっとする。\n　でも、顔も見ないと分からない）",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "nanami"
+              }
+            ],
+            "illust": "marks_gas"
+          },
+          {
+            "text": "（新聞がたまった家を、訪ねる。\n　記者は、止まった所から調べる。\n　この人は、逆をやってるんだ）",
+            "thought": true,
+            "if": [
+              {
+                "type": "character",
+                "id": "toko"
+              }
+            ],
+            "illust": "marks_gas"
+          }
+        ],
+        "text": "「この家は」と、三本の戸を指すと\n「そこは、いいんです」と言った。\n角に、布で顔を隠した男がいる。\n戸の字を、指で数えていた。",
+        "illust": "marks_gas",
+        "choices": [
+          {
+            "id": "back",
+            "label": "メーターの裏に書こうと話す",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "角の男を、目で教えた。\n「……そうか。見えちまうのか」\n男は、チョークを持ち直した。\n次の線は、メーターの裏に引いた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "flag",
+                  "key": "marks_helped",
+                  "value": true
+                }
+              ],
+              "illust": "marks_gas"
+            },
+            "failure": {
+              "text": "「見えないと、意味がないんです」\n男は、いつもの所に線を引いた。\n角にいた男は、もういない。\nどの戸を見たのかも、分からない。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "marks_gas"
+            },
+            "mates": {
+              "kato": {
+                "success": "加藤が、角のほうへ歩いていく。\n布の男は、すぐに逃げだした。\n「あなたのしている事は、正しい。\n　だから、見えない所に書こう」",
+                "failure": "「警察の方なら、ちょうどいい。\n　この字の家を、頼みますよ」\n男は、うれしそうに線を足した。\n加藤は、何も言えなくなった。"
+              }
+            }
+          },
+          {
+            "id": "wipe",
+            "label": "いっしょに字を消す",
+            "kind": "auto",
+            "success": {
+              "text": "わけを話しながら、布でふいた。\n一軒ごとに、男の手が止まる。\n「……ここは、何本だったかな」\n生きていた印が、消えていった。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "marks_helped",
+                  "value": true
+                }
+              ],
+              "illust": "marks_gas"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "先を急ぐ",
+            "kind": "auto",
+            "success": {
+              "text": "「続きがいる時は、頼みます」\nチョークを一本、渡された。\nまだ、角の立った新品だった。\nポケットの中で、指が白くなる。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "marks_gas"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_marks_2",
+    "title": "いちばん長い家",
+    "area": "residential",
+    "kind": "random",
+    "incident": "marks",
+    "march": 2,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "戸の字は、前より増えていた。\nだが、戸の壊れた家がある。\n一軒、二軒、三軒。どこも、\n『正』の字が、多い家だった。",
+            "if": [
+              {
+                "type": "flag",
+                "key": "marks_helped",
+                "value": false
+              }
+            ],
+            "next": "次の戸を見る"
+          },
+          {
+            "text": "戸の字は、もう残っていない。\nそれなのに、戸の壊れた家がある。\n消える前に、だれかが\n字を、写していったのだ。",
+            "if": [
+              {
+                "type": "flag",
+                "key": "marks_helped",
+                "value": true
+              }
+            ],
+            "next": "次の戸を見る"
+          },
+          {
+            "text": "ガス屋の男が、立っていた。\n目の前の戸も、壊されている。\nそれなのに、男は笑っていた。\n「大丈夫。針は、回ってます」"
+          },
+          {
+            "text": "奥で、釜のふたが鳴っている。\nかた、かた、かた。\n飯の炊ける匂いがした。\n「いちばん、よく炊く家なんです」",
+            "next": "台所をのぞく",
+            "music": "stop"
+          },
+          {
+            "text": "老女が、茶わんに飯を盛っている。\n「…オカワリィ……アルカラネェ…」\n湯気の中で、まばたきもしない。\n目が赤い。感染していた。",
+            "illust": "marks_cook"
+          },
+          {
+            "text": "食卓にも、床にも、茶わんが\nすき間なく、並んでいる。\nどれも、山盛りのままだった。\n家族の帰りを、待っているのだ。",
+            "illust": "marks_cook"
+          },
+          {
+            "text": "廊下に、顔を隠す布があった。\n盗みに来た者が、落としたのだ。\n米には、手もつけていない。\n中を見て、逃げ出したのだろう。",
+            "illust": "marks_cook"
+          },
+          {
+            "text": "男は、戸口から動かなかった。\n胸の名札に、『根岸』とある。\n「針は、元気だったんですよ。\n　初めの晩から、ずっと」",
+            "illust": "marks_cook"
+          }
+        ],
+        "text": "針は、だれが炊いているのかを\n教えてはくれない。\nそして、盗みに来た者は、\n男の字を見て、ここへ来たのだ。",
+        "illust": "marks_cook",
+        "choices": [
+          {
+            "id": "paper",
+            "label": "落ちている紙を調べる",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "布の下に、紙が落ちていた。\n家の並びと、『正』の字の数。\n男は、それを長いあいだ見ていた。\n「……おれが、教えてたんですね」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "flag",
+                  "key": "marks_helped",
+                  "value": true
+                }
+              ],
+              "illust": "marks_cook"
+            },
+            "failure": {
+              "text": "紙は、踏まれて破れていた。\n読めるのは、数字が二つだけだ。\n「子どもの、落書きでしょう」\n男は、もう次の家へ歩いていく。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "marks_cook"
+            },
+            "mates": {
+              "ritsu": {
+                "success": "律が、落ちた紙をひろげた。\n「『正』の字の、写しです。\n　多い順に、番号がふってある」\n男の手から、チョークが落ちた。",
+                "failure": "律は、紙の切れはしを集めた。\n「数字が、二つ。……あとは、\n　破れていて、読めません」\n男は、次の家へ行ってしまった。"
+              }
+            }
+          },
+          {
+            "id": "chase",
+            "label": "逃げた者をさがす",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "塀のうしろで、息が聞こえた。\n若い男が、しゃがんで震えている。\n「字の多い家に、米があるって」\nガス屋の男は、黙って聞いていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "flag",
+                  "key": "marks_helped",
+                  "value": true
+                }
+              ]
+            },
+            "failure": {
+              "text": "足音は、塀の向こうで消えた。\n戻ると、男は線を足していた。\n「ここも、回ってますから」\n釜のふたが、また鳴りはじめる。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "marks_cook"
+            },
+            "mates": {
+              "gen": {
+                "success": "源さんが、生け垣をそっと分けた。\n「出ておいで。叱りゃせんよ」\n若い男が、しゃくりあげて言う。\n「……字の多い家を、選んでた」",
+                "failure": "源さんは、道にかがみこんだ。\n「足跡が、多すぎてな。\n　どれも、逃げていく跡だ」\n一つも、戻ってきていなかった。"
+              }
+            }
+          },
+          {
+            "id": "leave",
+            "label": "先を急ぐ",
+            "kind": "auto",
+            "success": {
+              "text": "角を曲がっても、匂いがした。\n炊きたての、飯の匂いだ。\n怖かったはずなのに、\n腹が鳴った。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_marks_3",
+    "title": "メーターの裏",
+    "area": "residential",
+    "kind": "random",
+    "incident": "marks",
+    "march": 3,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "marks_helped",
+        "value": true
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "拠点の戸の前に、新聞紙の\n包みが一つ、置いてあった。\nさわると、まだ温かい。\n戸には、何も書かれていない。"
+          },
+          {
+            "text": "こり、こり、と音がした。\n家の横に、だれかがいる。\nしゃがんで、壁の低い所に\n手を、のばしていた。",
+            "next": "そっと近づく",
+            "music": "stop"
+          },
+          {
+            "text": "ガス屋の男だった。\nメーターの裏に、線を足している。\n小さな『正』が、並んでいた。\n何度も、ここへ来ていたのだ。",
+            "illust": "marks_back",
+            "music": "scene"
+          },
+          {
+            "text": "「……あんたの家だったんですか」\n男は、メーターとこちらの顔を\n何度も、見くらべた。\n針しか、見ていなかったのだ。",
+            "illust": "marks_back"
+          },
+          {
+            "text": "「よかった。ここは、いつ来ても\n　ちゃんと、回ってましたよ」\n字を裏に隠してから、盗みに\n入られた家は、ないという。",
+            "illust": "marks_back"
+          },
+          {
+            "text": "「あとは、一軒だけなんです」\n男は、胸の名札をおさえた。\n『根岸』。三本で止まった戸の、\n表札と同じ名前だった。",
+            "illust": "marks_back"
+          }
+        ],
+        "text": "「回ってる家は、後回しでいい。\n　あの晩は、そう思ったんです」\n男は、ボンベの取っ手を握ったまま\n歩きだせずにいた。",
+        "illust": "marks_back",
+        "choices": [
+          {
+            "id": "follow",
+            "label": "最後の家までついていく",
+            "kind": "auto",
+            "success": {
+              "text": "二人で、ボンベを引いて歩いた。\n男の足が、だんだん遅くなる。\n三本の線だけは、残してあった。\n包みは、前より高くなっていた。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ],
+              "illust": "marks_three",
+              "next": "after"
+            }
+          },
+          {
+            "id": "take",
+            "label": "包みを受け取る",
+            "kind": "auto",
+            "success": {
+              "text": "「温かいうちに、食べてください」\n男は、一人でボンベを引いていく。\n重い音が、遠くの戸の前で止まり、\nそれきり、聞こえなくなった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 1
+                },
+                {
+                  "type": "despair",
+                  "value": -1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "after": {
+        "pages": [
+          {
+            "text": "「うちです」と、男が言った。\n「あの晩、三回見に来て、三回とも\n　針が回ってた。女房が炊いてる。\n　なら、よその家が先だ、って」",
+            "illust": "marks_three"
+          },
+          {
+            "text": "「四回目に来たら、止まってた」\nそれから男は、戸を開けられず、\n包みだけを置いて\n帰っていたのだ。",
+            "next": "戸を開ける",
+            "illust": "marks_three"
+          },
+          {
+            "text": "だれも、いなかった。\n血の跡も、荒らされた跡もない。\nいちばん大きな釜が、\nきれいに洗って、ふせてあった。",
+            "next": "壁の紙を読む",
+            "illust": "marks_pot"
+          }
+        ],
+        "text": "『ご近所に、おにぎりを\n　配ってきます。先に食べてて』\n針が止まったのは、\n炊き終わったからだったのだ。",
+        "illust": "marks_pot",
+        "choices": [
+          {
+            "id": "fourth",
+            "label": "四本目の線を引く",
+            "kind": "auto",
+            "success": {
+              "text": "やかんをかけると、針が回った。\n男は、三本の横に線を足した。\n「帰ってきたら、分かるように」\n四本目は、少し曲がっていた。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": 2
+                }
+              ],
+              "illust": "marks_pot"
+            }
+          },
+          {
+            "id": "knock",
+            "label": "となりの戸を叩く",
+            "kind": "auto",
+            "success": {
+              "text": "男は、騒ぎのあと初めて\n人の家の戸を、叩いた。\n「灰見プロパンです。あの……」\n「あら。おにぎりの、ご主人？」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_marks_3b",
+    "title": "いちばん字の多い戸",
+    "area": "residential",
+    "kind": "random",
+    "incident": "marks",
+    "march": 3,
+    "weight": 1,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "flag",
+        "key": "marks_helped",
+        "value": false
+      }
+    ],
+    "sceneId": "residential",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "通りの戸が、端まで壊れていた。\n字の多い家から、順番に。\n新聞紙の包みが、踏まれて\n道に、散らばっている。"
+          },
+          {
+            "text": "壊れていない戸が、一つある。\n白い線で、埋まっていた。\n『正』の字が、三十も四十も\n重なるように、書いてある。",
+            "next": "戸に近づく"
+          },
+          {
+            "text": "拠点の、戸だった。\n出かける時は、何もなかった。\nいま、街でいちばん字の多い家は\nここなのだ。",
+            "next": "音のするほうを見る",
+            "music": "stop"
+          },
+          {
+            "text": "こり、こり、と音がする。\n家の横から、男が出てきた。\n線を一本引いて、また戻る。\nメーターの前に、座りこむ。",
+            "illust": "marks_door"
+          },
+          {
+            "text": "ガス屋の男だった。\n目は赤くない。感染していない。\n「ここだけです。回ってるのは、\n　もう、ここだけなんです」",
+            "illust": "marks_door"
+          },
+          {
+            "text": "「火を、消さないでくださいね」\n男は、針から目を離さない。\n一回りするたびに、立ち上がる。\nチョークは、爪より短かった。",
+            "illust": "marks_door"
+          },
+          {
+            "text": "針を回していたのは、湯沸かしの\n小さな、種火だった。\n留守の家を、男はずっと\n見守っていたのだ。",
+            "illust": "marks_door"
+          }
+        ],
+        "text": "「中の人、元気ですよね」\n男は、針に向かって聞いた。\nすぐ横に、立っているのに\nこちらを、見ようとしない。",
+        "illust": "marks_door",
+        "choices": [
+          {
+            "id": "here",
+            "label": "「ここにいます」と答える",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "success": {
+              "text": "男の手が、止まった。\n針から、ゆっくり顔を上げる。\n「……あんたの、家でしたか」\n男は、長いあいだこちらを見た。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -2
+                },
+                {
+                  "type": "mind",
+                  "value": 1
+                },
+                {
+                  "type": "flag",
+                  "key": "marks_done",
+                  "value": true
+                }
+              ],
+              "illust": "marks_door",
+              "next": "after"
+            },
+            "failure": {
+              "text": "「しっ。数え間違えますから」\n男は、顔を上げなかった。\nこり、こり、と音がする。\n戸にはもう、書く所がない。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "marks_door"
+            },
+            "mates": {
+              "kato": {
+                "success": "加藤が、手で針をかくした。\n「見るのは、こっちだ。\n　この人が、ここに住んでいる」\n男は、ゆっくり顔を上げた。",
+                "failure": "加藤は、男の横に腰を下ろした。\n「交代しよう。少し、眠りなさい」\n男は、首を横にふった。\n二人で、黙って針を見ていた。"
+              }
+            }
+          },
+          {
+            "id": "wipe",
+            "label": "戸の字を消す",
+            "kind": "auto",
+            "success": {
+              "text": "布で、戸の端からふいていった。\n男は、反対の端から書いていく。\nふき終えて、振り返ると\n戸は、また白くなっていた。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "marks_door"
+            }
+          },
+          {
+            "id": "shut",
+            "label": "入って、戸を閉める",
+            "kind": "auto",
+            "success": {
+              "text": "湯沸かしの、種火の前に立つ。\n消せば、男は帰るかもしれない。\nつまみに、指をかけたまま\nどうしても、回せなかった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 3
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "after": {
+        "pages": [
+          {
+            "text": "「一軒だけ、寄っていいですか」\n三本の線で、止まった戸だった。\n表札も、男の胸の名札も、\n同じ『根岸』だった。",
+            "illust": "marks_three",
+            "music": "scene"
+          },
+          {
+            "text": "「あの晩は、針が回ってたんです。\n　だから、よその家を先にした。\n　四回目に来たら、止まってて」\n男は、戸を開けられずにいた。",
+            "illust": "marks_three"
+          },
+          {
+            "text": "この戸は、壊されていない。\n線が、三本しかないからだ。\n盗みに来た者も、ここには\nだれもいないと、思ったのだ。",
+            "next": "戸を開ける",
+            "illust": "marks_three"
+          }
+        ],
+        "text": "大きな釜が、洗ってふせてある。\n壁に、紙が貼ってあった。\n『ご近所に、おにぎりを\n　配ってきます。先に食べてて』",
+        "illust": "marks_pot",
+        "choices": [
+          {
+            "id": "boil",
+            "label": "湯を沸かす",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "water"
+              },
+              "label": "［要：水］"
+            },
+            "success": {
+              "text": "外で、針が回りだした。\n男は、それを見に行かなかった。\n湯気の向こうの、顔を見て言う。\n「……お茶で、いいですか」",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "water",
+                  "qty": -1
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ],
+              "illust": "marks_pot"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "そっと離れる",
+            "kind": "auto",
+            "success": {
+              "text": "帰りぎわに、メーターを見た。\n止まっていた針が、回っている。\n中で、だれかが湯を沸かしている。\nだれなのかは、もう知っていた。",
+              "effects": []
+            }
+          }
+        ]
+      }
+    }
+  }
+]

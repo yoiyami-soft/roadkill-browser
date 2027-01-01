@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""事件の、読む用の文書を作る：「行進」（GDD C106）docs/march.md、「さがしています」（GDD C145）docs/posters.md。
+"""事件の、読む用の文書を作る：「行進」（GDD C106）docs/march.md、「さがしています」（GDD C145）docs/posters.md、
+「戸口の印」（GDD C146）docs/marks.md。
 
 使い方：python3 scripts/march-doc.py
 """
@@ -23,6 +24,9 @@ DOCS = [
     dict(id='posters', name='さがしています', gdd='C145', plan='search-posters-plan', file='posters', after='つづき',
          when={'ev_posters_1': '1回目（弟の久志）', 'ev_posters_2': '2回目（兄の久雄）', 'ev_posters_3': '3回目：1回目か2回目に助けていた時', 'ev_posters_3b': '3回目：助けていなかった時'},
          line={'posters_done': '会わせたあと', 'ev_posters_3': '助けた3回目のあと', 'ev_posters_3b': '会わせられなかった時', 'ev_posters_2': '2回目のあと', 'ev_posters_1': '1回目のあと'}),
+    dict(id='marks', name='戸口の印', gdd='C146', plan='door-marks-plan', file='marks', after='つづき',
+         when={'ev_marks_1': '1回目', 'ev_marks_2': '2回目', 'ev_marks_3': '3回目：1回目か2回目に助けていた時', 'ev_marks_3b': '3回目：助けていなかった時'},
+         line={'marks_done': '顔を見たあと', 'ev_marks_3': '助けた3回目のあと', 'ev_marks_3b': '顔を見なかった時', 'marks_helped': '1回目か2回目で助けたあと', 'ev_marks_2': '2回目のあと', 'ev_marks_1': '1回目のあと'}),
 ]
 
 
@@ -30,7 +34,7 @@ def effect(e):
     t = e['type']
     if t == 'material': return f"{mats[e['materialId']]}{sign(e['qty'])}"
     if t == 'item': return f"{items[e['itemId']]}{sign(e['qty'])}"
-    if t == 'flag': return {'march_helped': '**助けた**', 'march_done': '**終わらせた**', 'posters_helped': '**助けた**', 'posters_done': '**会わせた**'}[e['key']]
+    if t == 'flag': return {'march_helped': '**助けた**', 'march_done': '**終わらせた**', 'posters_helped': '**助けた**', 'posters_done': '**会わせた**', 'marks_helped': '**助けた**', 'marks_done': '**顔を見た**'}[e['key']]
     if t == 'time': return f"{e['minutes']}分進む"
     return {'despair': '絶望値', 'mind': '精神力', 'noise': '気配'}[t] + sign(e['value'])
 
@@ -52,6 +56,8 @@ for d in DOCS:
             if nid != 'start': L += ['', f"## {d['after']}"]
             for p in n['pages']:
                 who = [q['id'] for q in p.get('if', []) if q['type'] == 'character']
+                flag = [q['value'] for q in p.get('if', []) if q['type'] == 'flag']
+                if flag: L += ['', '（1回目で助けた時だけ）' if flag[0] else '（1回目で助けていない時だけ）']
                 if who: L += ['', f"（{people[who[0]]}で遊んだ時だけ）"]
                 L += ['', quote(p['text'])]
                 if 'next' in p: L += ['', f"［{p['next']}］"]

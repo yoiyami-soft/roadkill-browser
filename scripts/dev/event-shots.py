@@ -41,8 +41,9 @@ def take(job):
                 over.append(f)
 
         page.goto(f"{URL}{e['id']}&node={key}")
-        # 主人公ごとの一言は、写真の主人公（葵）の分だけ出る
-        pages = [x for x in node.get('pages', []) if all(t['type'] != 'character' or t['id'] == 'aoi' for t in x.get('if', []))]
+        # 主人公ごとの一言は、写真の主人公（葵）の分だけ出る。目印（flag）は、まだ何も付いていない
+        shown = {'character': lambda t: t['id'] == 'aoi', 'flag': lambda t: not t['value']}
+        pages = [x for x in node.get('pages', []) if all(shown.get(t['type'], lambda _: True)(t) for t in x.get('if', []))]
         for i in range(len(pages) + 1):
             page.wait_for_timeout(1500)
             shoot(f"{e['id']}_{key}_{i}")

@@ -916,7 +916,7 @@ export interface EventDef {
   nightOnly?: boolean;
   /** どこでも起きる街の出来事：探索ではなく、場所を移った時に出る（area は '*'。GDD C105） */
   onTheWay?: boolean;
-  /** どの事件の場面か（walk＝行進、posters＝さがしています）。1周に出る事件は1つだけ（GDD C145） */
+  /** どの事件の場面か（walk＝行進、posters＝さがしています、marks＝戸口の印）。1周に出る事件は1つだけ（GDD C145） */
   incident?: string;
   /** 事件の何回目か（1〜3）。探索では出ず、拠点へ帰る道で、順番に会う（GDD C106） */
   march?: number;

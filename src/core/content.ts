@@ -24,6 +24,7 @@ import nightEvents from '../../data/events/night.json';
 import streetEvents from '../../data/events/street.json';
 import marchEvents from '../../data/events/march.json';
 import posterEvents from '../../data/events/posters.json';
+import markEvents from '../../data/events/marks.json';
 import doubtEvents from '../../data/events/doubt.json';
 import oddEvents from '../../data/events/odd.json';
 import humanEvents from '../../data/events/humans.json';
@@ -117,6 +118,7 @@ export const CONTENT: Content = {
     ...as<EventDef[]>(streetEvents),
     ...as<EventDef[]>(marchEvents),
     ...as<EventDef[]>(posterEvents),
+    ...as<EventDef[]>(markEvents),
     ...as<EventDef[]>(doubtEvents),
     ...as<EventDef[]>(oddEvents),
     ...as<EventDef[]>(schoolEvents),
