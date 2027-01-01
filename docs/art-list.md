@@ -105,7 +105,7 @@
 
 街の崩壊の知らせ7枚（`scene_ev_fall_○○.png`）と、駅の追加12枚（`scene_ev_station_○○.png`）。一覧と頼み方は `docs/fall-station-illustrations.md`。
 
-### 崩壊「橋の閉鎖」「市民の暴徒化」の挿絵 512×288 — 2枚（これから）
+### 崩壊「橋の閉鎖」「市民の暴徒化」の挿絵 512×288 — 2枚（組み込みずみ、2027-01-01）
 
 `scene_ev_fall_bridge.png`・`scene_ev_fall_riot.png`。頼み方は `docs/collapse-illustrations.md`。
 

@@ -92,4 +92,5 @@
 | ホームセンターの出来事と影の挿絵15枚 `assets/scenes/scene_ev_home_{cut,room,key,open,fish,hold}_*.png`・`scene_ev_shade_{ladder,cart,mirror}.png` | 段階5の出来事6本と影3つ（GDD C144） | ディレクター提供（2027-01-01） | 本作 | AI生成（ディレクターが作成）。512×288、手は入れていない |
 | 事件「さがしています」の挿絵7枚 `assets/scenes/scene_ev_posters_*.png` | 段階5の事件（GDD C145） | ディレクター提供（2027-01-01） | 本作 | AI生成（ディレクターが作成）。512×288、手は入れていない |
 | 事件「戸口の印」の挿絵6枚 `assets/scenes/scene_ev_marks_*.png` | 段階5の事件（GDD C146） | ディレクター提供（2027-01-01） | 本作 | AI生成（ディレクターが作成）。512×288、`three` だけ、戸の線と包みの柄をこちらで直した。ほかは手を入れていない |
+| 崩壊「橋の閉鎖」「市民の暴徒化」の挿絵2枚 `assets/scenes/scene_ev_fall_bridge.png`・`scene_ev_fall_riot.png` | 段階5の街の崩壊の知らせ（GDD C147） | ディレクター提供（2027-01-01） | 本作 | AI生成（ディレクターが作成）。512×288、手は入れていない |
 | 「床屋の椅子」の挿絵11枚 `assets/scenes/scene_ev_doubt_barber_○○.png` | 正常か感染者か分からない人の2本目（GDD C107） | ディレクター提供（2026-12-28） | 本作 | AI生成（ディレクターが作成）。512×288、手は入れていない |
