@@ -85,6 +85,13 @@ def event(e, out):
             out.append(f"  - {ch['label']}{' (' + ck['stat'] + str(ck['difficulty']) + ')' if ck else ''}{' ' + lock['label'] + short(lock['condition']) if lock else ''}{cond(ch, 'visibleIf')}{' {' + short(ch['cost']) + '}' if ch.get('cost') else ''}")
             for k, name in (('success', '○'), ('partial', '△'), ('costSuccess', '△'), ('failure', '×')):
                 result(name, ch.get(k), out)
+            # 仲間にまかせた時の文
+            for who, m in ch.get('mates', {}).items():
+                for k, name in (('success', '○'), ('failure', '×')):
+                    if m.get(k):
+                        out.append(f'    {who}{name}: {nl(short(m[k]))}')
+            for b in [ck['bonus']] if ck and isinstance(ck.get('bonus'), dict) else (ck or {}).get('bonus') or []:
+                out.append(f'    上乗せ: {nl(short(b))}')
 
 
 def texts(x, out, path=''):
