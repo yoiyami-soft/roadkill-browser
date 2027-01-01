@@ -132,7 +132,7 @@
     "id": "d_can",
     "name": "空き缶の囮",
     "category": "decoy",
-    "description": "投げると、敵1体の次の行動を1ラウンド引きつける。騒音の発生源が移る。",
+    "description": "投げると、敵1体の次の行動を1ターン引きつける。騒音の発生源が移る。",
     "stackLimit": 3,
     "value": 15,
     "decoy": {
@@ -143,7 +143,7 @@
     "id": "d_alarm",
     "name": "目覚まし囮",
     "category": "decoy",
-    "description": "鳴り続ける目覚まし時計。敵1体を2ラウンド引きつける。",
+    "description": "鳴り続ける目覚まし時計。敵1体を2ターン引きつける。",
     "stackLimit": 2,
     "value": 25,
     "decoy": {
@@ -191,7 +191,7 @@
     "id": "k_bundle",
     "name": "風呂敷包み",
     "category": "key",
-    "description": "きちんと結んだ、藤色の風呂敷。中で、寝間着と湯のみが鳴る。",
+    "description": "きちんと結んだ、藤色の風呂敷。中で、寝巻きと湯のみが鳴る。",
     "stackLimit": 1
   },
   {

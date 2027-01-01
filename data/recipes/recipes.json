@@ -73,7 +73,7 @@
     "minutes": 30,
     "basic": true,
     "resultItemId": "d_alarm",
-    "description": "敵1体を2ラウンド引きつける。"
+    "description": "敵1体を2ターン引きつける。"
   },
   {
     "id": "r_can_decoy",
@@ -92,7 +92,7 @@
     "minutes": 30,
     "basic": true,
     "resultItemId": "d_can",
-    "description": "敵1体を1ラウンド引きつける。使い切り。"
+    "description": "敵1体を1ターン引きつける。使い切り。"
   },
   {
     "id": "r_bandage",
