@@ -1472,6 +1472,21 @@ export interface SafehouseText {
   tend: { cloth: string; bare: string };
 }
 
+/** ヘルプの中身：箇条書きか、表（GDD C148） */
+export type HelpBlock = { list: { b?: string; text: string }[] } | { table: { head: string[]; rows: string[][] } };
+export interface HelpItem {
+  id: string;
+  title: string;
+  /** はじめの1行。一覧でも、題名の下に出す */
+  lead: string;
+  body: HelpBlock[];
+}
+export interface HelpGroup {
+  id: 'basics' | 'fight' | 'body' | 'city';
+  label: string;
+  items: HelpItem[];
+}
+
 export interface Content {
   characters: CharacterDef[];
   items: ItemDef[];
@@ -1523,6 +1538,7 @@ export interface Content {
     combatEnd: Record<Exclude<CombatEnd, 'felled'>, { title: string; text: string }>;
     /** 感染したとき・段階が進んだときの知らせ */
     infection: { infected: string; fever: string; late: string };
+    help: HelpGroup[];
   };
 }
 

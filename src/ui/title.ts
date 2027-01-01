@@ -8,6 +8,7 @@ import { FX_LABEL, type FxLevel, JUMP_LABEL, saveSettings, settings } from './se
 import { sfx } from './audio/sound';
 import { exportRun, type LoadResult, pickImportFile, saveRun } from './store';
 import { ask } from './ask';
+import { openHelp } from './help';
 import { IGNORED_KEYS } from './boot';
 import { saveCard } from './saveCard';
 import { artReady, bustReady, closeFaceUrl, HAS_TITLE_IMAGE, titleImage } from './art/images';
@@ -145,6 +146,7 @@ export function mountTitle(
         else void ask(root, { title: 'はじめから', text: '保存してある続きは、消えます。\nはじめから遊びますか？', yes: '消してはじめる', no: 'やめる' }, signal).then((yes) => (yes ? opts.onNew() : focusItem(cursor)));
       },
     },
+    { id: 'help', label: 'ヘルプ', half: true, enabled: () => true, run: () => openHelp(root, CONTENT.text.help, 'basics', signal, () => focusItem(cursor)) },
     { id: 'records', label: '記録', half: true, enabled: () => true, run: () => opts.onRecords() },
     { id: 'options', label: 'オプション', half: true, enabled: () => true, run: () => showItems(optionItems, 0) },
   ];

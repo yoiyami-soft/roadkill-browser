@@ -98,6 +98,8 @@ import { fxClasses, jumpLevel, jumpSeen, markJump } from './pages';
 import { markPrologue, prologueRead } from './prologue';
 import { areaMarks, areaName, areaTag, carRow, foundTitle, type NotebookRow, notebookRows, pathCommand, PLAN_NAME, planCount, rosterRows, taleRow, type PlanRow, planRows } from './plan';
 import { holdOthers, releaseAll } from './overlay';
+import { ask } from './ask';
+import { HELP_ICON, openHelp } from './help';
 import { settings } from './settings';
 import { IGNORED_KEYS } from './boot';
 import { clearRun, exportRun, saveRun } from './store';
@@ -276,7 +278,7 @@ export function mountGame(
   root.innerHTML = `
     <main class="screen game-screen" data-view="explore">
       <section class="card hud" aria-label="主人公の状態">
-        <div class="hud-top"><span class="brand">ROADKILL</span><span class="hud-clock"></span><span class="hud-noise"></span><button type="button" class="menu-btn" aria-label="タイトルに戻る" title="タイトルに戻る">${EXIT_ICON}</button></div>
+        <div class="hud-top"><span class="brand">ROADKILL</span><span class="hud-clock"></span><span class="hud-noise"></span><button type="button" class="menu-btn help-btn" aria-label="ヘルプ" title="ヘルプ">${HELP_ICON}</button><button type="button" class="menu-btn exit-btn" aria-label="タイトルに戻る" title="タイトルに戻る">${EXIT_ICON}</button></div>
         <div class="hud-body">
           <img class="portrait" alt="" width="96" height="96">
           <div class="hud-mates"></div>
@@ -370,9 +372,18 @@ export function mountGame(
   const footEl = q<HTMLDivElement>('.cmd-foot');
   const tabsEl = q<HTMLElement>('.tabbar');
 
-  q<HTMLButtonElement>('.menu-btn').addEventListener('click', () => {
-    if (state.phase === 'result' || window.confirm('タイトルに戻りますか？（進行は自動で保存されています）')) onExit();
+  q<HTMLButtonElement>('.exit-btn').addEventListener('click', () => {
+    if (state.phase === 'result') onExit();
+    else void ask(root, { title: 'タイトルに戻る', text: '進み具合は、保存してあります。\nタイトルに戻りますか？', yes: '戻る', no: 'やめる' }, signal).then((yes) => (yes ? onExit() : undefined));
   });
+  /** ヘルプを開く（GDD C148）。戦闘中は「戦い」を先に見せる */
+  const showHelp = (): void => {
+    const from = document.activeElement;
+    openHelp(root, c.text.help, state.phase === 'combat' ? 'fight' : 'basics', signal, () => {
+      if (from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
+    });
+  };
+  q<HTMLButtonElement>('.help-btn').addEventListener('click', showHelp);
 
   /** 上の欄のくわしい中身（顔・能力値・部品・同行）を、開く・たたむ */
   const toggleHud = (): void => {
@@ -1841,9 +1852,10 @@ export function mountGame(
       // 影の場面で付いた効果のうち、ほかの欄で分からないもの（声を聞いた・響いた音は、残響と騒音に出る）
       cs.edge === 'sprained' || (cs.edge === 'braced' && cs.round === 1) ? `<span class="chip">${EDGE_LABEL[cs.edge].name}</span>` : '',
     ].join('');
-    cbStatusEl.innerHTML = `${extra}${alertChips(true)}<div class="cb-side">${noiseHtml(cs.noise)}<button type="button" class="cb-logbtn" aria-label="戦闘ログを開く">ログ</button></div>`;
+    cbStatusEl.innerHTML = `${extra}${alertChips(true)}<div class="cb-side">${noiseHtml(cs.noise)}<button type="button" class="cb-logbtn" aria-label="戦闘ログを開く">ログ</button><button type="button" class="cb-logbtn cb-help" aria-label="ヘルプを開く">？</button></div>`;
     bindAlerts(cbStatusEl);
     cbStatusEl.querySelector('.cb-logbtn')?.addEventListener('click', openLog);
+    cbStatusEl.querySelector('.cb-help')?.addEventListener('click', showHelp);
   };
 
   /** 騒音（戦闘全体）：10マス。8以上で反転と「増援注意」 */
@@ -2507,9 +2519,8 @@ export function mountGame(
             primary: r.open && !r.danger,
             disabled: !r.open || s.phase !== 'hub',
             run: {
-              do: () => {
-                if (window.confirm(`${r.route.name}で脱出しますか？（もう拠点には戻れません）`)) act({ type: 'escape', routeId: r.route.id });
-              },
+              do: () =>
+                void ask(root, { title: `${r.route.name}で出る`, text: 'もう、拠点には戻れません。\n出発しますか？', yes: '出発する', no: 'やめる' }, signal).then((yes) => (yes ? act({ type: 'escape', routeId: r.route.id }) : focusFirst())),
             },
           }),
         ),
@@ -3550,6 +3561,12 @@ export function mountGame(
         e.preventDefault();
         closeLog();
       }
+      return;
+    }
+    // ?：ヘルプ
+    if (e.key === '?' || e.key === '？') {
+      e.preventDefault();
+      showHelp();
       return;
     }
     // 戦闘と結果の画面：Lで戦闘ログを大きく開く

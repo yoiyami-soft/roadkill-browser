@@ -501,6 +501,15 @@ export function validate(root) {
     }
   }
   if (!story.growth?.title) errors.push('growth: 見出し（title）がない');
+  // ヘルプ：4つの組。項目には、題名・はじめの1行・中身（箇条書きか表）がいる（GDD C148）
+  const help = get('text/help.json') ?? [];
+  if (help.length !== 4) errors.push('help: 組は4つ');
+  for (const x of help.flatMap((g) => g.items ?? [])) {
+    if (!x.id || !x.title || !x.lead || !x.body?.length) errors.push(`help ${x.id ?? x.title}: id・title・lead・body がいる`);
+    for (const b of x.body ?? []) {
+      if (b.list ? !b.list.length || b.list.some((r) => !r.text) : !b.table?.rows?.length || b.table.rows.some((r) => r.length !== b.table.head.length)) errors.push(`help ${x.id}: 箇条書きか表の形がおかしい`);
+    }
+  }
   // 導入：場面ごとに、読むページと時間帯。続けて読むのは9ページまで
   const pro = get('text/prologue.json') ?? {};
   const scenes = [['car', pro.car], ['short', pro.short], ...Object.entries(pro.why ?? {}).map(([k, x]) => [`why/${k}`, x])];
