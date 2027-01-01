@@ -20,6 +20,7 @@ export const carArt = (s: RunState, c: Content, id: string): string => vehicleDe
 export function roomText(s: RunState, c: Content, room: Room): string {
   const g = c.text.safehouse.rooms.garage;
   if (room === 'living') {
+    if (c.tutorial) return c.text.safehouse.rooms.living.text;
     // 休む前に、休む時の危なさと理由を見せる（GDD C96）
     const d = canRest(s, c).ok ? restDanger(s, c, REST_MINUTES) : null;
     return c.text.safehouse.rooms.living.text + (d ? `\n休む時の危なさ：${d.level}${d.reasons.length ? `（${d.reasons.join('・')}）` : ''}` : '');

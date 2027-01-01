@@ -197,6 +197,8 @@ export function addTime(ctx: Ctx, minutes: number): void {
 
   // 疲労：覚醒8時間ごとに1段階（最大3）。七海［夜勤明け］は12時間ごと
   s.player.awakeMinutes += minutes;
+  // チュートリアルの人は、五日眠っていなくても疲れない（話のとおり）
+  if (c.tutorial) return;
   const interval = hasTrait(s, c, 'fatigueInterval')?.minutes ?? 480;
   const fatigue = Math.min(3, Math.floor(s.player.awakeMinutes / interval));
   if (fatigue > s.player.fatigue) ctx.changes.push(`疲労がたまった（判定−${fatigue}）`);

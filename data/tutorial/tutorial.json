@@ -1,0 +1,582 @@
+{
+  "title": "二人分の茶わん",
+  "start": {
+    "clock": 1110,
+    "eventId": "tut_home",
+    "seed": 1989
+  },
+  "character": {
+    "id": "yasuo",
+    "name": "片桐 康夫",
+    "kana": "カタギリ ヤスオ",
+    "age": 46,
+    "job": "会社員",
+    "quote": [
+      "いってきます"
+    ],
+    "profile": "",
+    "stats": {
+      "STR": 6,
+      "AGI": 6,
+      "INT": 5,
+      "PER": 7,
+      "WIL": 6,
+      "CHA": 5
+    },
+    "available": false,
+    "traitSets": [
+      {
+        "id": "yasuo_a",
+        "name": "",
+        "description": "",
+        "effects": [],
+        "startingItems": [
+          {
+            "itemId": "w_golf_club",
+            "qty": 1,
+            "equip": true
+          }
+        ],
+        "startingMaterials": []
+      }
+    ]
+  },
+  "quest": {
+    "id": "q_tutorial",
+    "title": "井出さんのガレージ",
+    "partId": "battery",
+    "area": "residential",
+    "summary": "",
+    "note": "坂の下の、井出さんのガレージ。\n『困ったら、いつでも貸すよ』",
+    "noteArt": "residential",
+    "stages": [
+      {
+        "id": "t1",
+        "area": "residential",
+        "eventId": "tut_ide",
+        "label": "井出さんのガレージへ"
+      }
+    ],
+    "endings": [
+      {
+        "id": "normal",
+        "title": "",
+        "route": "B",
+        "text": "",
+        "effects": []
+      }
+    ]
+  },
+  "notebook": {
+    "title": "手帳",
+    "text": "バッテリー。"
+  },
+  "fled": {"title": "{me}は逃げ切った", "text": "{me}は、戸口まで下がった。\n井出さんは、棚の前から動かない。"},
+  "garageReady": "シャッターを下ろしたガレージ。\n借りてきたバッテリーを、車の前に置いた。",
+  "exit": {
+    "title": "チュートリアルをやめる",
+    "text": "チュートリアルは、保存されません。\nタイトルに戻りますか？"
+  },
+  "steps": [
+    {
+      "id": "notebook",
+      "if": [],
+      "notebook": true
+    },
+    {
+      "id": "leave",
+      "if": [],
+      "text": "会社の背広のまま、靴をはいた。\n傘立てから、ゴルフクラブを抜く。\n「いってきます」と、声をかけた。\n返事をする人は、いなかった。"
+    },
+    {
+      "id": "back",
+      "if": [
+        {
+          "type": "questState",
+          "questId": "q_tutorial",
+          "state": "normal"
+        }
+      ],
+      "text": "「ただいま」と、声をかけた。\n返事はない。分かっていたのに、\n少しのあいだ、待ってしまった。"
+    }
+  ],
+  "repairEventId": "tut_car",
+  "lessons": {
+    "travel": "地図を開いて、行き先を選ぶ。移動には時間がかかり、絶望値も少し上がる。",
+    "explore": "「探索」で、あたりを調べる。",
+    "home": "バッテリーが手に入った。地図から「拠点へ帰る」を選ぶ。",
+    "repair": "「ガレージ」で、「車を直す」を押す。"
+  },
+  "rounds": [
+    {
+      "intent": "bite",
+      "plans": [
+        [
+          "attack",
+          "attack"
+        ]
+      ],
+      "lesson": "使えるAPは10。「攻撃」は4。二つ並べて、「ターン実行」を押す。"
+    },
+    {
+      "intent": "bite",
+      "plans": [
+        [
+          "guard",
+          "attack"
+        ],
+        [
+          "attack",
+          "guard"
+        ]
+      ],
+      "lesson": "口を開けた。次は噛みつく。「構える」で、受ける傷は半分になる。残りのAPで、攻撃もできる。"
+    },
+    {
+      "intent": "echo",
+      "plans": [
+        [
+          "observe",
+          "observe"
+        ]
+      ],
+      "lesson": "立ち止まった時は、襲ってこない。「観察する」を二回並べて、応え方をさぐる。"
+    },
+    {
+      "intent": "echo",
+      "plans": [
+        [
+          "answer",
+          "aim",
+          "strong"
+        ],
+        [
+          "answer",
+          "strong"
+        ],
+        [
+          "answer",
+          "flee"
+        ]
+      ],
+      "lesson": "井出さんは、毎晩の言葉を待っている。「残響に応える」を選び、「おかえり」から順に選ぶ。",
+      "answered": "これで、しばらく襲ってこない。強攻撃で倒すか、逃げるか。どちらを選んでもいい。"
+    }
+  ],
+  "events": [
+    {
+      "id": "tut_home",
+      "title": "二人分の夕飯",
+      "area": "base",
+      "kind": "quest",
+      "weight": 0,
+      "repeatPolicy": {
+        "maxPerRun": 1
+      },
+      "conditions": [],
+      "sceneId": "safehouse",
+      "entryNode": "supper",
+      "nodes": {
+        "supper": {
+          "pages": [
+            {
+              "text": "夕飯を、二人分つくった。\n向かいの席には、誰もいない。\n妻は、五日前の夜に\n家を出たまま、戻らない。",
+              "illust": "tut_supper"
+            },
+            {
+              "text": "あの夜は、二人で野球を見た。\nサヨナラで勝って、妻も笑った。\n夜中に目を覚ますと、\nベッドのとなりが、空いていた。",
+              "illust": "tut_supper"
+            },
+            {
+              "text": "合鍵を配って、探してもらった。\n会社が終わると、毎晩歩いた。\n五日のあいだ、眠っていない。\nそれなのに、少しも眠くない。",
+              "illust": "tut_supper"
+            },
+            {
+              "text": "今日の帰り道、街がおかしくなった。\n真っ赤な目をした人たちが、\n同じ言葉を繰り返しながら\n人を見つけて、追いかけていた。",
+              "art": "residential"
+            }
+          ],
+          "text": "あの中に、妻を一人で置けない。\nだが、歩いて探すには広すぎる。\nガレージの車なら、街を回れる。",
+          "illust": "tut_supper",
+          "lesson": "やりたいことを選んで押す。まずは「ガレージ」へ。",
+          "choices": [
+            {
+              "id": "garage",
+              "label": "ガレージへ行く",
+              "kind": "auto",
+              "success": {
+                "next": "garage"
+              }
+            }
+          ]
+        },
+        "garage": {
+          "pages": [
+            {
+              "text": "鍵を回しても、音がしない。\n三年、乗っていない車だった。\nバッテリーが上がったのだろう。",
+              "art": "safehouse_03"
+            }
+          ],
+          "text": "坂の下の井出さんが、\n予備を一つ持っている。\n「困ったら、いつでも貸すよ」\n去年、そう言ってくれた。",
+          "lesson": "行き先は、手帳に書いてある。「手帳」を開く。",
+          "choices": [
+            {
+              "id": "note",
+              "label": "手帳を開く",
+              "kind": "auto",
+              "success": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tut_call",
+      "title": "坂の下の門灯",
+      "area": "residential",
+      "kind": "call",
+      "questId": "q_tutorial",
+      "weight": 0,
+      "repeatPolicy": {
+        "maxPerRun": 1
+      },
+      "conditions": [],
+      "sceneId": "residential",
+      "entryNode": "start",
+      "nodes": {
+        "start": {
+          "pages": [
+            {
+              "text": "坂の下は、静かだった。\nどの家も、明かりを消している。\n井出さんの家にだけ、\n小さな門灯が、ついていた。",
+              "illust": "tut_gate"
+            },
+            {
+              "text": "毎晩七時、井出さんが帰ると\n奥さんが、玄関まで出てくる。\n「おかえり。お風呂、わいてるよ」\n通りの誰もが、知っている声だ。",
+              "illust": "tut_gate"
+            }
+          ],
+          "text": "もう、七時を過ぎている。\n今夜は、その声が聞こえない。",
+          "illust": "tut_gate",
+          "lesson": "活路が見つかった。部品へつながる道のこと。「向かう」を押す。",
+          "choices": [
+            {
+              "id": "go",
+              "label": "向かう",
+              "kind": "auto",
+              "success": {
+                "next": "@quest"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tut_ide",
+      "title": "井出さんのガレージ",
+      "area": "residential",
+      "kind": "quest",
+      "weight": 0,
+      "repeatPolicy": {
+        "maxPerRun": 1
+      },
+      "conditions": [],
+      "sceneId": "garage",
+      "entryNode": "start",
+      "nodes": {
+        "start": {
+          "text": "ガレージの戸は、開いていた。\n中は真っ暗で、何も見えない。\n奥の棚に、予備があるはずだ。",
+          "lesson": "％が付いた選択肢は、サイコロで決まる。付いていない選択肢は、必ずそのとおりになる。",
+          "choices": [
+            {
+              "id": "grope",
+              "label": "棚を手でさぐる",
+              "kind": "check",
+              "check": {
+                "stat": "PER",
+                "difficulty": 11
+              },
+              "success": {
+                "text": "指が、四角い箱に触れた。\n持つと、ずしりと重い。\nバッテリーだ。\nそのとなりに、濡れた布があった。",
+                "button": "布をさわる",
+                "next": "grope"
+              }
+            },
+            {
+              "id": "lighter",
+              "label": "ライターをつける",
+              "kind": "auto",
+              "success": {
+                "text": "小さな火で、棚が見えた。\nいちばん下に、バッテリーがある。\nそのとなりに、革靴が二つ、\nきちんと、そろえてあった。",
+                "button": "火を上げる",
+                "effects": [
+                  {
+                    "type": "mind",
+                    "value": -1
+                  }
+                ],
+                "next": "lighter"
+              }
+            }
+          ]
+        },
+        "grope": {
+          "pages": [
+            {
+              "text": "服の、袖だった。\n中に、腕が入っている。\n火のように、熱い。\nずっと、となりに立っていたのだ。",
+              "sfx": "heartbeat"
+            },
+            {
+              "text": "「…タダイマァ……帰ッタヨォォ……」\n井出さんの声だった。\n靴を脱いで、棚に頭を下げている。\n自分の家の戸だと、思っているのだ。",
+              "illust": "tut_shelf"
+            },
+            {
+              "text": "目が、真っ赤だった。\n街で見た人たちと、同じだ。\n井出さんも、感染している。",
+              "illust": "tut_shelf"
+            }
+          ],
+          "text": "音を立てずに、箱を持ち上げた。\n底が、棚の板をこすった。\n井出さんの首だけが、\nゆっくりと、こちらを向く。",
+          "choices": [
+            {
+              "id": "back",
+              "label": "下がる",
+              "kind": "auto",
+              "success": {
+                "effects": [
+                  {
+                    "type": "combat",
+                    "enemies": [
+                      "EN01"
+                    ],
+                    "start": "first",
+                    "onWin": "won",
+                    "onFlee": "fled",
+                    "open": {
+                      "first": "{me}は、先にクラブをかまえた。\n{who}は、まだ棚に手をついている。"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "lighter": {
+          "pages": [
+            {
+              "text": "靴下の足が、床に立っていた。\n濡れた背広が、火に光る。\n男が、こちらに背を向けて、\n棚の前に、立っていた。",
+              "sfx": "heartbeat"
+            },
+            {
+              "text": "「…タダイマァ……帰ッタヨォォ……」\n井出さんの声だった。\n靴を脱いで、棚に頭を下げている。\n自分の家の戸だと、思っているのだ。",
+              "illust": "tut_shelf"
+            },
+            {
+              "text": "目が、真っ赤だった。\n街で見た人たちと、同じだ。\n井出さんも、感染している。",
+              "illust": "tut_shelf"
+            }
+          ],
+          "text": "音を立てずに、箱を持ち上げた。\n底が、棚の板をこすった。\n井出さんの首だけが、\nゆっくりと、こちらを向く。",
+          "choices": [
+            {
+              "id": "back",
+              "label": "下がる",
+              "kind": "auto",
+              "success": {
+                "effects": [
+                  {
+                    "type": "combat",
+                    "enemies": [
+                      "EN01"
+                    ],
+                    "start": "first",
+                    "onWin": "won",
+                    "onFlee": "fled",
+                    "open": {
+                      "first": "{me}は、先にクラブをかまえた。\n{who}は、まだ棚に手をついている。"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "won": {
+          "pages": [
+            {
+              "text": "井出さんは、棚の前に倒れた。\n脱いだ靴だけが、\nきちんと、そろえてある。\n家に、上がるつもりだったのだ。"
+            },
+            {
+              "text": "外が、暗くなっている。\n来た時についていた門灯が、\nいまは、消えていた。\n家の中に、誰かいる。",
+              "art": "residential"
+            }
+          ],
+          "text": "「…オ帰リィ……風呂ォ……ワイテルゥ」\n奥さんの声だった。\n一度きりでは、終わらない。\n同じ言葉が、戸のすぐ裏で続いた。",
+          "choices": [
+            {
+              "id": "look",
+              "label": "すりガラスをのぞく",
+              "kind": "auto",
+              "success": {
+                "next": "glass"
+              }
+            },
+            {
+              "id": "run",
+              "label": "坂を駆けのぼる",
+              "kind": "auto",
+              "success": {
+                "text": "うしろで、玄関の戸が開いた。\nつっかけの音が、追ってくる。\n坂の途中で、音がやんだ。\n帰る人では、なかったからだろう。",
+                "effects": [
+                  {
+                    "type": "quest",
+                    "action": "complete",
+                    "ending": "normal"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "fled": {
+          "pages": [
+            {
+              "text": "箱を抱えて、外へ出た。\n井出さんは、追ってこない。\n棚の前に正座して、\n風呂がわくのを、待っていた。"
+            },
+            {
+              "text": "外が、暗くなっている。\n来た時についていた門灯が、\nいまは、消えていた。\n家の中に、誰かいる。",
+              "art": "residential"
+            }
+          ],
+          "text": "「…オ帰リィ……風呂ォ……ワイテルゥ」\n奥さんの声だった。\n一度きりでは、終わらない。\n同じ言葉が、戸のすぐ裏で続いた。",
+          "choices": [
+            {
+              "id": "look",
+              "label": "すりガラスをのぞく",
+              "kind": "auto",
+              "success": {
+                "next": "glass"
+              }
+            },
+            {
+              "id": "run",
+              "label": "坂を駆けのぼる",
+              "kind": "auto",
+              "success": {
+                "text": "うしろで、玄関の戸が開いた。\nつっかけの音が、追ってくる。\n坂の途中で、音がやんだ。\n帰る人では、なかったからだろう。",
+                "effects": [
+                  {
+                    "type": "quest",
+                    "action": "complete",
+                    "ending": "normal"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "glass": {
+          "text": "ガラスの向こうに、影がある。\n両手を、戸につけていた。\n影の顔が、ガラスに寄ってくる。\n赤い点が、二つ見えた。",
+          "illust": "tut_glass",
+          "choices": [
+            {
+              "id": "run",
+              "label": "坂を駆けのぼる",
+              "kind": "auto",
+              "success": {
+                "text": "うしろで、玄関の戸が開いた。\nつっかけの音が、追ってくる。\n坂の途中で、音がやんだ。\n帰る人では、なかったからだろう。",
+                "effects": [
+                  {
+                    "type": "quest",
+                    "action": "complete",
+                    "ending": "normal"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "tut_car",
+      "title": "二人分の茶わん",
+      "area": "base",
+      "kind": "quest",
+      "weight": 0,
+      "repeatPolicy": {
+        "maxPerRun": 1
+      },
+      "conditions": [],
+      "sceneId": "safehouse",
+      "entryNode": "start",
+      "nodes": {
+        "start": {
+          "pages": [
+            {
+              "text": "バッテリーをつないで、鍵を回す。\n低くうなって、明かりがついた。\nかかった。",
+              "art": "safehouse_03",
+              "next": "アクセルを踏む"
+            },
+            {
+              "text": "ばちん、と何かが切れた。\n明かりが消えて、静かになる。\nもう一度回しても、\n何の音も、しなかった。",
+              "music": "stop"
+            },
+            {
+              "text": "ベルトが切れて、落ちている。\nプラグは黒く、タイヤは裂けていた。\n燃料も、空だ。つないだばかりの\nバッテリーまで、上がっていた。",
+              "lesson": "足りない部品は、五つ。本編では、これを集めて、街を出る。"
+            },
+            {
+              "text": "車では、探しに行けない。\n茶わんを二つ、流しに運ぶ。\n妻の分は、冷たくなっていた。",
+              "art": "scene"
+            },
+            {
+              "text": "車の鍵は、差したままにした。\n玄関の鍵も、開けておく。\n妻は、よく鍵をなくす。\n帰ってきて、入れないと困るからだ。"
+            },
+            {
+              "text": "傘を持って、外へ出た。\n「いってきます」と、声をかける。\nそれから、気がついた。\n同じことを、さっきも言った。",
+              "illust": "tut_umbrella",
+              "art": "residential",
+              "next": "歩きだす"
+            }
+          ],
+          "text": "その前にも、言った気がする。\n「いってきます」\n角を曲がっても、雨の中でも、\n口が、止まらなかった。",
+          "illust": "tut_umbrella",
+          "choices": [
+            {
+              "id": "morning",
+              "label": "朝が来る",
+              "kind": "auto",
+              "success": {
+                "effects": [
+                  {
+                    "type": "time",
+                    "minutes": 600
+                  }
+                ],
+                "next": "morning"
+              }
+            }
+          ]
+        },
+        "morning": {
+          "text": "玄関の鍵は、開いている。\n流しに、二人分の茶わん。\n住んでいた人は、戻らなかった。",
+          "lesson": "これで終わり。本編は、次の日から始まる。この家に来るのは、別の人。分からないことは、右上の「？」でいつでも調べられる。",
+          "choices": [
+            {
+              "id": "exit:start",
+              "label": "本編を始める",
+              "kind": "auto",
+              "success": {}
+            },
+            {
+              "id": "exit:title",
+              "label": "タイトルに戻る",
+              "kind": "auto",
+              "success": {}
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

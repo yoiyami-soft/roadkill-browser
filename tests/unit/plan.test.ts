@@ -117,7 +117,9 @@ describe('画面に出る呼び名', () => {
       const code = raw.replace(/\/\*[\s\S]*?\*\//g, '');
       for (const line of code.split('\n')) {
         // 注釈と、画面に出ない作り手向けのエラーは数えない
-        const t = line.replace(/(^|\s)\/\/.*$/, '').replaceAll('リクエスト', '');
+        let t = line.replace(/(^|\s)\/\/.*$/, '').replaceAll('リクエスト', '');
+        // チュートリアルの「本編」は、活路のことではなく「ふつうのゲーム」のこと（承認ずみの文。GDD C149）
+        if (file.endsWith('/tutorial/tutorial.json')) t = t.replace(/本編(では、これを|は、次の日から|を始める)/g, '');
         if (/throw new Error\(/.test(t)) continue;
         if (/依頼|クエスト|サブ(?!タイトル)|本編/.test(t)) left.push(`${file}: ${t.trim()}`);
       }

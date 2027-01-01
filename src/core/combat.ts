@@ -85,6 +85,7 @@ import type {
   WeaponWeight,
   WoundBy,
 } from './types';
+import { onPlan } from './tutorial';
 
 export const ACTION_DEFS: Record<CombatActionId, { label: string; ap: number; needsTarget: boolean; help: string }> = {
   attack: { label: '攻撃', ap: 4, needsTarget: true, help: '武器で攻撃する。APと騒音は武器しだい（軽い3・ふつう4・重い5）' },
@@ -311,9 +312,15 @@ function pickIntent(ctx: Ctx, e: EnemyState): EnemyState['intent'] {
 }
 
 /** 次の動きを決める。噛みつき・殴りは、ときどき前ぶれのある大きな一撃になる（群れは何度も噛むので、ならない） */
-function setIntent(ctx: Ctx, e: EnemyState): void {
+function setIntent(ctx: Ctx, e: EnemyState, round = 1): void {
   e.intent = pickIntent(ctx, e);
   delete e.heavy;
+  // チュートリアル：敵の動きも台本どおり（大きな一撃は出さない）
+  const script = ctx.c.tutorial?.rounds;
+  if (script) {
+    if (e.intent !== 'left' && e.intent !== 'stunned') e.intent = script[Math.min(round, script.length) - 1]?.intent ?? e.intent;
+    return;
+  }
   const def = byId(ctx.c.enemies, e.enemyId);
   if (e.intent !== 'bite' || def.swarm || def.bossMove === 'double') return;
   if (ctx.rng.next() < (def.bossMove === 'charge' ? BALANCE.chargeChance : def.human ? BALANCE.heavyChance : growthOf(ctx.s).heavy)) e.heavy = true;
@@ -401,7 +408,7 @@ export function combatTurns(cs: CombatState): CombatTurn[] {
 
 export function startCombat(
   ctx: Ctx,
-  opts: { enemies: string[]; start: CombatStart; exploring?: boolean; stunRounds?: number; onWin?: string | null; raid?: boolean; indoor?: boolean; edge?: CombatEdge; open?: CombatOpen; voice?: string; hint?: boolean; note?: string; join?: string },
+  opts: { enemies: string[]; start: CombatStart; exploring?: boolean; stunRounds?: number; onWin?: string | null; raid?: boolean; indoor?: boolean; edge?: CombatEdge; open?: CombatOpen; voice?: string; hint?: boolean; note?: string; join?: string; onFlee?: string },
 ): void {
   const cs: CombatState = {
     round: 1,
@@ -416,6 +423,7 @@ export function startCombat(
     aim: 0,
     roundLog: [],
     onWin: opts.onWin ?? null,
+    ...(opts.onFlee ? { onFlee: opts.onFlee } : {}),
     bossFight: false,
     ...(opts.raid ? { raid: true } : {}),
     opening: 'normal',
@@ -515,6 +523,7 @@ export function canReserve(s: RunState, c: Content, queue: CombatAction[], next:
   const used = queue.reduce((sum, a) => sum + actionAp(s, c, a.action), 0);
   if (used + actionAp(s, c, next.action) > apMax(s, c)) return { ok: false, reason: 'APが足りない' };
   const target = next.target !== undefined ? cs.enemies.find((e) => e.uid === next.target && !e.dead) : undefined;
+  if (!onPlan(s, c, [...queue, next])) return { ok: false, reason: 'いまは選べない' };
   if (def.needsTarget && !target) return { ok: false, reason: '相手がいない' };
   const restrainedBlock: CombatActionId[] = ['push', 'heal', 'eat', 'flee', 'guard'];
   if (cs.restrained && restrainedBlock.includes(next.action)) return { ok: false, reason: '掴まれていてできない' };
@@ -591,6 +600,7 @@ export function canReserve(s: RunState, c: Content, queue: CombatAction[], next:
         if (!ans) return { ok: false };
         if (next.sequence.length !== ans.length || next.sequence.some((i) => i < 0 || i >= ans.options.length))
           return { ok: false, reason: '応え方の数が合わない' };
+        if (c.tutorial && next.sequence.some((v, i) => v !== target.answer[i])) return { ok: false, reason: '順番がちがう' };
       }
       return { ok: true };
     }
@@ -1258,7 +1268,7 @@ function enemyBite(ctx: Ctx, cs: CombatState, e: EnemyState, log: string[]): voi
   log.push(asFoe(`（${meOf(s, c)}の体力−${before - s.player.hp}${s.player.mind < calm ? `、精神力−${calm - s.player.mind}` : ''}）`, e));
   if (fed && !s.player.meal) log.push(tell(ctx, 'endure', c.combatText.endure, { item: byId(c.items, fed.itemId).use?.meal?.label ?? '' }), '（倒れずに、こらえた）');
   // 噛まれると感染することがある（GDD 6.3）。防具があると半分。人間は噛まない
-  if (!def.human && def.damageType !== 'mind' && s.player.hp > 0) infectionCheck(ctx, armored ? BITE_INFECT_CHANCE / 2 : BITE_INFECT_CHANCE, log);
+  if (!c.tutorial && !def.human && def.damageType !== 'mind' && s.player.hp > 0) infectionCheck(ctx, armored ? BITE_INFECT_CHANCE / 2 : BITE_INFECT_CHANCE, log);
   if (!cs.guard) {
     wound(ctx, e, 'hit', log);
     if (e.heavy) wound(ctx, e, 'heavy', log);
@@ -1503,6 +1513,7 @@ export function executeRound(ctx: Ctx, actions: CombatAction[]): void {
     if (!check.ok) throw new Error(`予約できない行動：${a.action}（${check.reason ?? ''}）`);
     queue.push(a);
   }
+  if (!onPlan(s, c, queue, true)) throw new Error('まだ、行動がそろっていない');
   cs.offBalance = false;
   cs.guard = false;
   const log: string[] = [];
@@ -1563,7 +1574,7 @@ export function executeRound(ctx: Ctx, actions: CombatAction[]): void {
     endCombat(ctx, cs, 'win');
     return;
   }
-  for (const e of alive(cs)) setIntent(ctx, e);
+  for (const e of alive(cs)) setIntent(ctx, e, cs.round + 1);
   tellSigns(ctx, cs, log);
   cs.round++;
 }

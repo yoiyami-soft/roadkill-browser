@@ -692,7 +692,7 @@ export type Effect =
   | { type: 'decode'; enemyId: string }
   | { type: 'flag'; key: string; value: boolean }
   | { type: 'revealHidden'; key: string }
-  | { type: 'combat'; enemies: string[]; start: CombatStart; onWin?: string; stunRounds?: number; predecoded?: boolean; edge?: CombatEdge; open?: CombatOpen; voice?: string }
+  | { type: 'combat'; enemies: string[]; start: CombatStart; onWin?: string; /** 逃げ切った時に続ける場面。なければ、出来事はそこで終わる */ onFlee?: string; stunRounds?: number; predecoded?: boolean; edge?: CombatEdge; open?: CombatOpen; voice?: string }
   | { type: 'quest'; action: 'setStage'; stageId: string }
   | { type: 'quest'; action: 'subActivate' | 'subComplete' }
   /** クエストを終える。どの結末（ルート）になるかはイベント側で決める */
@@ -787,6 +787,8 @@ export interface OutcomeDef {
   text?: string;
   /** 結果の文を読むあいだの挿絵。まだ絵がなければ、場面の絵のまま */
   illust?: string;
+  /** 結果の文をめくるボタンの文字。なければ「次へ」 */
+  button?: string;
   /** 結果の文を読むあいだ、敵の顔を大写しにする（敵の絵のid）。「驚かせる演出」を切っていれば出さない */
   face?: string;
   effects?: Effect[];
@@ -841,6 +843,8 @@ export interface PageDef {
   next?: string;
   /** 主人公が心の中で思ったこと。文は（　）で囲み、画面では小さな顔と名前の札を付ける */
   thought?: boolean;
+  /** チュートリアルの説明（話とは別の枠に出す。GDD C149） */
+  lesson?: string;
 }
 
 /** 導入の場面。ask があれば、ページのあとで1つ選ぶ（続きの文が変わるだけで、状態は変えない） */
@@ -874,6 +878,8 @@ export interface EventNodeDef {
   text: string | { byHidden: string; map: Record<string, string> } | { cases: { if: Condition[]; text: string }[]; else: string };
   /** その文と選択肢を出しているあいだの挿絵（ページには出さない） */
   illust?: string;
+  /** チュートリアルの説明（話とは別の枠に出す。GDD C149） */
+  lesson?: string;
   choices: ChoiceDef[];
 }
 
@@ -1540,6 +1546,41 @@ export interface Content {
     infection: { infected: string; fever: string; late: string };
     help: HelpGroup[];
   };
+  /** チュートリアルで遊ぶ時だけ（content.ts の TUTORIAL） */
+  tutorial?: TutorialDef;
+}
+
+/** チュートリアルの戦いの、1ターンぶんの台本 */
+export interface TutorialRound {
+  /** このターンの敵の動き */
+  intent: EnemyState['intent'];
+  /** 予約できる行動の並び。どれかのとおりにそろうと、実行できる */
+  plans: CombatActionId[][];
+  lesson: string;
+  /** 「残響に応える」を予約したあとの説明 */
+  answered?: string;
+}
+
+/** チュートリアル「二人分の茶わん」（data/tutorial/tutorial.json。GDD C149） */
+export interface TutorialDef {
+  title: string;
+  start: { clock: number; eventId: string; seed: number };
+  character: CharacterDef;
+  quest: QuestDef;
+  notebook: { title: string; text: string };
+  /** 戦いから逃げた時の、結果の文（井出さんは、追ってこない） */
+  fled: { title: string; text: string };
+  /** 部品を持ち帰ったあとの、ガレージの説明 */
+  garageReady: string;
+  /** とちゅうでやめる時の確認 */
+  exit: { title: string; text: string };
+  /** 拠点の画面に戻るたびに、上から1つずつ起こること：手帳を開く、または文を出す */
+  steps: { id: string; if: Condition[]; notebook?: true; text?: string }[];
+  /** 「車を直す」で始まる、最後の出来事 */
+  repairEventId: string;
+  lessons: { travel: string; explore: string; home: string; repair: string };
+  rounds: TutorialRound[];
+  events: EventDef[];
 }
 
 // ---------------------------------------------------------------- ラン状態
@@ -1559,6 +1600,8 @@ export interface ResultView {
   fx?: Fx;
   /** 結果を読むあいだの挿絵 */
   illust?: string;
+  /** めくるボタンの文字（なければ「次へ」） */
+  button?: string;
   /** 大写しにする敵の顔 */
   face?: string;
   /** 先に読む、街のニュースのid */
@@ -1687,6 +1730,8 @@ export interface CombatState {
   /** 直前のラウンドの出来事 */
   roundLog: string[];
   onWin: string | null;
+  /** 逃げ切った時に続ける場面（なければ、出来事はそこで終わる） */
+  onFlee?: string;
   bossFight: boolean;
   /** 拠点襲撃の戦闘（撃退すると絶望値が下がる） */
   raid?: boolean;

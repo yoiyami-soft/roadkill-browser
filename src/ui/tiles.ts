@@ -150,7 +150,7 @@ export function roomTiles(s: RunState, c: Content, room: Room): Tile[] {
     {
       icon: 'wrench',
       label: '車を直す',
-      sub: s.vehicle.repaired ? ['直った'] : fix.ok ? [`${repairMinutes(s, c)}分`, `成功率${repairChance(s, c)}%`] : [parts(s, c)],
+      sub: s.vehicle.repaired ? ['直った'] : fix.ok ? [`${repairMinutes(s, c)}分`, ...(c.tutorial ? [] : [`成功率${repairChance(s, c)}%`])] : [parts(s, c)],
       primary: fix.ok,
       disabled: !fix.ok,
       run: { cmd: { type: 'repair' } },
