@@ -363,7 +363,8 @@ function letMateSpeak(ctx: Ctx, cmd: Command): void {
 export { knownFragments };
 
 function rollNextWorldChange(ctx: Ctx): string | null {
-  const pool = ctx.c.worldChanges.filter((w) => !ctx.s.worldChanges.includes(w.id) && collapseCount(ctx.s, ctx.c) + 1 >= (w.from ?? 1));
+  const has = (id: string): boolean => ctx.s.worldChanges.includes(id);
+  const pool = ctx.c.worldChanges.filter((w) => !has(w.id) && !w.not?.some(has) && collapseCount(ctx.s, ctx.c) + 1 >= (w.from ?? 1));
   return ctx.rng.weighted(pool.map((w) => ({ value: w.id, weight: 1 }))) ?? null;
 }
 

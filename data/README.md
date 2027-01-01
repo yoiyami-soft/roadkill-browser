@@ -30,6 +30,7 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 - `locations.json` の `lootPools`：`find_（場所）` は、探索1回で見つかる物の表（GDD C83）。重みの合計を100にする（`tests/unit/finds.test.ts` が確かめる）。ほかの表は、出来事の中で使う。
 - 長くいるほど危なくなる場所（GDD C143）は、場所に `deep` を書く：`finds`（1回に見つかる数）、`rarePool`（最初の探索で必ず1つ出る珍しい物の表）、`pair`（1・2・3回目から、2体で来る確率）、`join`（影の場面から始まった戦いに2体目が来た時の1行。GDD C144）、`signs`（「探索」のボタンに出す次の様子。8字まで）。
 - `text/story.json` の `explore`：探索で物を見つけた時の文。`safehouse.rest` の `bleeding`・`infected`：休めないわけ（ボタンに出る）。
+- `world_changes/`：街の崩壊。`not` は、同じ周に起きない崩壊（お互いに書く。脱出の道を全部ふさがないため。GDD C147）、`from` は何番目から起きるか、`effects.shopStock` は八木質店の品物の数に足す数。足す時は、知らせの挿絵（`illust`）、ニュースのヒント（`story.json` の `safehouse.news.hints`）、全部の場所の着いた時の場面が要る。条件 `worldChanges`（`any`・`value`）は、どれか1つでも起きているか。
 - `escape/`：脱出車両（修理の時間と判定）、脱出ルート（ふさぐ崩壊・危険にする崩壊・危険時に加わる敵）、拠点の襲撃の数字と前後の文（`raid`）、最後の危機のイベント。
 - `events/raids.json`：拠点の襲撃の場面（`kind: "raid"`、GDD C96）。`raid` に `who`（`echo` 感染者・`human` 略奪者・`owner` 持ち主・`caller` 去った仲間）、`when`（`back` 戻った時・`rest` 休んだ時。昼でも夜でも読める文にする）、`quiet`（戦いにならない回の `hidden` の値。体力が半分以下の時に使う）。戦わない選択肢には判定が要る。戦闘の `open` は始まり方3つ全部を書く。結果の効果は3つまで。去った仲間の場面では `{mate}`（名前）`{call}` `{calm}`（声）`{keep}`（遺品）が使える。
 - 襲撃の場面の条件：`barricade`（`min`・`max` 段階）、`hidden`（その場面のくじの値）、`eventSeen`（その場面をこの周で見たか）。効果：`loseStored`（物置の物を1つ失う）、`breakBarricade`（1段階こわれる）、`farewell`（去った仲間と別れ、遺品をもらう）、`followed`（略奪者につけられる）。

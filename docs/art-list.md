@@ -105,6 +105,10 @@
 
 街の崩壊の知らせ7枚（`scene_ev_fall_○○.png`）と、駅の追加12枚（`scene_ev_station_○○.png`）。一覧と頼み方は `docs/fall-station-illustrations.md`。
 
+### 崩壊「橋の閉鎖」「市民の暴徒化」の挿絵 512×288 — 2枚（これから）
+
+`scene_ev_fall_bridge.png`・`scene_ev_fall_riot.png`。頼み方は `docs/collapse-illustrations.md`。
+
 ### 依頼の挿絵 512×288 — 18枚（組み込み済み、2026-12-23）
 
 物語の要所で、ページに合わせて出す絵。まず「閉ざされたガレージ」の18枚。場面・絵の内容・AIへの頼み方は `docs/garage-illustrations.md`。

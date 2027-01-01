@@ -370,7 +370,8 @@ export interface ShopDef {
   stockSize: number;
   /** 引き取るときの割合（欲しがっている種類は満額） */
   buyRate: number;
-  texts: { enter: string; again: string; trade: string; leave: string; sell: string; sellWanted: string; buy: string };
+  /** riot は「市民の暴徒化」（品物が減る崩壊）のあと、顔なじみとして初めて入った時に1度だけ、again のかわりに出す */
+  texts: { enter: string; riot: string; again: string; trade: string; leave: string; sell: string; sellWanted: string; buy: string };
   wanted: ShopWantedDef[];
   stock: (ShopGoodsRef & { weight: number })[];
   /** 銃を持っている時だけ、品ぞろえとは別に並ぶ弾と、その枠の数 */
@@ -746,6 +747,8 @@ export type Condition =
   /** 着いた時の場面（arrivals）を、このランで読んだか。ids のどれか1つでも読んでいれば「読んだ」 */
   | { type: 'arrived'; ids: string[]; value: boolean }
   | { type: 'worldChange'; id: string; value: boolean }
+  /** any の崩壊が、1つでも起きているか（value が false なら、1つも起きていないか） */
+  | { type: 'worldChanges'; any: string[]; value: boolean }
   | { type: 'calamity'; id: string }
   | { type: 'hasVehicleUpgrade'; id: string }
   /** 仲間が同行しているか（id がなければ、だれか1人でも） */
@@ -1108,6 +1111,8 @@ export interface WorldChangeDef {
   illust: string;
   /** 何番目の崩壊から起こりうるか。なければ、最初から */
   from?: number;
+  /** 同じ周に起きない崩壊（お互いに書く）。例：脱出の道を、両方ともふさがない */
+  not?: string[];
   effects: {
     blackout?: boolean;
     lootWaterHalf?: boolean;
@@ -1121,6 +1126,8 @@ export interface WorldChangeDef {
     blockEdges?: [string, string][];
     /** 見つかりにくくなる素材・アイテム（探索で出る重みが半分） */
     lootScarce?: string[];
+    /** 八木質店の品物の数に足す */
+    shopStock?: number;
   };
 }
 
@@ -1215,6 +1222,7 @@ export interface RaidDef {
   /** 一度起きたら、この時間（分）は起きない */
   restMinutes: number;
   weights: Record<'echo' | 'human' | 'owner', number>;
+  /** 崩壊のあとの割合。いくつか起きていれば、先に書いたものを使う */
   weightMods: { worldChange: string; weights: Partial<Record<'echo' | 'human' | 'owner', number>> }[];
   /** 崩壊のあと、敵が1体増える */
   more: { who: RaidWho; worldChange: string; enemyId: string }[];

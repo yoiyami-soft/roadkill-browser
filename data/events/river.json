@@ -122,7 +122,13 @@
     "repeatPolicy": {
       "maxPerRun": 1
     },
-    "conditions": [],
+    "conditions": [
+      {
+        "type": "worldChange",
+        "id": "WC12",
+        "value": false
+      }
+    ],
     "sceneId": "river",
     "entryNode": "start",
     "nodes": {

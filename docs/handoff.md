@@ -330,12 +330,19 @@
 - 文章は `docs/door-marks-plan.md`（承認ずみ。測った数字は11章）。データは `data/events/marks.json`、読む用は `docs/marks.md`（`scripts/march-doc.py` で作る）、挿絵の指示は `docs/marks-illustrations.md`（02の線と包みは、こちらで直した）
 - テストは `tests/unit/marks.test.ts`
 
+**順番5「崩壊2つ」：橋の閉鎖（WC12）・市民の暴徒化（WC05）（GDD C147。ゲームに組み込みずみ・未公開（挿絵2枚を待っている））**
+
+- 文章と測った結果は `docs/collapse-two-plan.md`（承認ずみ）。挿絵の指示は `docs/collapse-illustrations.md`（2枚。届いたら `assets/scenes/` に置けば出る）
+- 「大規模火災」と「橋の閉鎖」は同じ周に起きない（`world_changes.json` の `not`。お互いに書く）。脱出の道が全部ふさがる組があると、検査が見つける
+- 店の品物が減るのは崩壊の `effects.shopStock`、襲う相手の割合は `escape.json` の `raid.weightMods`（先に書いた物が勝つ）、どちらかの崩壊が起きていれば、という条件は `worldChanges`（`any`）
+- テストは `tests/unit/collapse-two.test.ts`。着いた時の場面の写真は `event-shots.py arrivals:_riot,_bridge`
+- 崩壊を足す時は、着いた時の場面が全部の場所に1つずつ要る
+
 残っていること：
 
-1. 順番5「崩壊2つ」（橋の閉鎖・市民の暴徒化）の文章を `docs/collapse-two-plan.md` に書いて見せた。**承認待ち**（コードとデータは、まだ変えていない）。返事をもらったら組み込み、挿絵2枚の指示書を渡す
-2. ホームセンターの試遊の返事を待つ。次の公開も「公開する」の返事があってから
-
-順番5で崩壊を2つ足す時は、着いた時の場面が、全部の場所に2つずつ要る（検査が見つける）。
+1. 挿絵2枚を待つ。届いたら組み込んで、公開するかを聞く
+2. 公開した分（ホームセンター・「さがしています」・「戸口の印」）の試遊の返事を待つ
+3. そのあとは、段階6「仕上げ」（新しい物は足さない）
 
 # 10. 進め方の約束
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """出来事のファイル1つの、全部のページと結果を幅320pxで撮り、はみ出しとエラーを調べる。
 使い方: python3 scripts/dev/event-shots.py data/events/rain.json out/shots
+着いた時の場面: python3 scripts/dev/event-shots.py arrivals:_riot,_bridge out/shots （idの終わりの字で選ぶ）
 要る物: npm ci、pip install playwright pillow、Chrome（場所は環境変数 CHROME でも指定できる）
 運で変わる結果は1通りだけ写る。別の結果は、_shot.html?ev=…&pick=…&seed=数 の seed を変えて開く。"""
 import json
@@ -16,8 +17,13 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 src, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
-data = json.load(open(src, encoding='utf-8'))
-events = data if isinstance(data, list) else data['events']
+if src.startswith('arrivals:'):
+    ends = tuple(src.split(':')[1].split(','))
+    places = json.load(open(os.path.join(ROOT, 'data/locations/locations.json'), encoding='utf-8'))['locations']
+    events = [{'id': a['id'], 'arrive': True, 'nodes': {'page': {'pages': a['pages'], 'choices': []}}} for x in places for a in x.get('arrivals', []) if a['id'].endswith(ends)]
+else:
+    data = json.load(open(src, encoding='utf-8'))
+    events = data if isinstance(data, list) else data['events']
 PORT = '5231'
 URL = f'http://localhost:{PORT}/roadkill-browser/scripts/dev/_shot.html?ev='
 server = subprocess.Popen(['node', 'node_modules/vite/bin/vite.js', '--port', PORT, '--strictPort'], cwd=ROOT, stdout=subprocess.DEVNULL)
@@ -40,7 +46,7 @@ def take(job):
             if page.evaluate('()=>document.documentElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth+1'):
                 over.append(f)
 
-        page.goto(f"{URL}{e['id']}&node={key}")
+        page.goto(f"{URL.replace('?ev=', '?arrive=')}{e['id']}" if e.get('arrive') else f"{URL}{e['id']}&node={key}")
         # 主人公ごとの一言は、写真の主人公（葵）の分だけ出る。目印（flag）は、まだ何も付いていない
         shown = {'character': lambda t: t['id'] == 'aoi', 'flag': lambda t: not t['value']}
         pages = [x for x in node.get('pages', []) if all(shown.get(t['type'], lambda _: True)(t) for t in x.get('if', []))]

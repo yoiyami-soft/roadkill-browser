@@ -50,7 +50,7 @@
       "name": "北橋",
       "description": "北の川を渡る市道の橋。群れが集まりやすい。",
       "eventId": "ev_escape_north",
-      "blockedBy": [],
+      "blockedBy": ["WC12"],
       "dangerBy": [
         "WC10"
       ],
@@ -64,7 +64,7 @@
     "max": { "back": 30, "day": 40, "night": 50 },
     "restMinutes": 1440,
     "weights": { "echo": 50, "human": 30, "owner": 20 },
-    "weightMods": [{ "worldChange": "WC08", "weights": { "echo": 30, "human": 50, "owner": 20 } }],
+    "weightMods": [{ "worldChange": "WC05", "weights": { "echo": 25, "human": 60, "owner": 15 } }, { "worldChange": "WC08", "weights": { "echo": 30, "human": 50, "owner": 20 } }],
     "more": [{ "who": "echo", "worldChange": "WC10", "enemyId": "EN02" }],
     "forceCollapses": 3,
     "callerMinutes": 540,

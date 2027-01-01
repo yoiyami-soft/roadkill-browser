@@ -512,9 +512,12 @@ describe('車の修理と脱出（T08・GDD 9.5〜9.7）', () => {
 
   it('崩壊で道がふさがっても、脱出ルートは最低1本は必ず通れる', () => {
     const s = inHub();
-    for (const wc of c.worldChanges) s.worldChanges.push(wc.id);
-    expect(escapeRoutes(s, c).some((r) => r.open)).toBe(true);
-    expect(escapeRoutes(s, c).find((r) => r.route.id === 'south')?.open).toBe(false);
+    // 「大規模火災」と「橋の閉鎖」は、同じ周に起きない（GDD C147）
+    for (const [off, shut, open] of [['WC12', 'south', 'north'], ['WC07', 'north', 'south']] as const) {
+      s.worldChanges = c.worldChanges.map((w) => w.id).filter((id) => id !== off);
+      expect(escapeRoutes(s, c).find((r) => r.route.id === shut)?.open).toBe(false);
+      expect(escapeRoutes(s, c).find((r) => r.route.id === open)?.open).toBe(true);
+    }
   });
 
   it('脱出の効果でランが終わる（仲間なしならED03、ED01は記録のタグ）', () => {

@@ -57,7 +57,7 @@ export function forcedRaid(s: RunState, c: Content, when: RaidWhen): { cause: 'c
   return null;
 }
 
-/** 相手の出やすさ。崩壊「警察機能の崩壊」のあとは、略奪者が増える */
+/** 相手の出やすさ。崩壊「市民の暴徒化」「警察機能の崩壊」のあとは、略奪者が増える（両方なら「市民の暴徒化」の数字） */
 export function raidWeights(s: RunState, c: Content): Record<RaidWho, number> {
   const mod = c.raid.weightMods.find((x) => s.worldChanges.includes(x.worldChange));
   return { ...c.raid.weights, ...mod?.weights, caller: 0 };
