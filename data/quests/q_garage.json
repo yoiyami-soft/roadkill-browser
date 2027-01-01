@@ -3242,7 +3242,7 @@
           "choices": [
             {
               "id": "dead",
-              "label": "妻は亡くなり、ひとりで帰ってきた",
+              "label": "妻は亡くなり、一人で帰ってきた",
               "kind": "auto",
               "success": {
                 "next": {
