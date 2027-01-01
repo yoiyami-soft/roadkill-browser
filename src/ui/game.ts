@@ -3,7 +3,7 @@
  * 体力などの数値をUIが直接書き換えることはない（GDD 15.3）。
  * 見た目は「紙とインクのカード」＋差し色1色（GDD 4.1）。
  */
-import { ACTION_DEFS, actionAp, ammoLeft, apMax, canReserve, combatTurns, diceRange, eatable, EDGE_LABEL, enemyLine, intentLabel, OPENING_LABEL, talkReady, weaponRange, weaponWeightText, biteCount, bossGuarded, threats } from '../core/combat';
+import { ACTION_DEFS, actionAp, ammoLeft, apMax, canReserve, combatTurns, diceRange, eatable, EDGE_LABEL, enemyLine, intentLabel, OPENING_LABEL, talkReady, weaponRange, weaponWeightText, biteCount, bossGuarded, threats, waiting } from '../core/combat';
 import { clinicCost, cureCheck, inClinic, waitingText } from '../core/clinic';
 import { buyCheck, goodsName, isWanted, shopPrice, shopStock, shopWanted, takeInValue, tradeable } from '../core/shop';
 import { ASK_REFUSE_FEAR, askPercent, companionDef, presentCompanions } from '../core/companions';
@@ -1952,14 +1952,17 @@ export function mountGame(
   /** 敵ごとの注意（主の守り・激昂・叫び・けがのおそれ） */
   const foeNotes = (e: EnemyState): string => {
     const def = byId(c.enemies, e.enemyId);
-    const fear = threats(state, c, e);
+    // 襲ってこないあいだは、けがのおそれも出さない
+    const fear = waiting(c, e) ? '' : threats(state, c, e);
     // 部品が増えて、強くなった分（GDD C128）
     const grown = def.human ? 0 : growthOf(state).power;
-    return `${bossGuarded(c, e) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}${
+    const waits = waiting(c, e) ? '<div class="cbp-row"><span>手を出すまで、襲ってこない</span></div>' : '';
+    const blocks = def.fleeBlock && e.intent !== 'stunned' ? `<span class="bad">動ける間は逃走−${def.fleeBlock}</span> ` : '';
+    return `${waits}${bossGuarded(c, e) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}${
       e.rage || def.screamNoise
         ? `<div class="cbp-row">${e.rage ? `<span class="bad hot">激昂 攻撃+${e.rage}</span>` : ''}${def.screamNoise ? (e.silenced ? '<span>叫べない</span>' : `<span class="bad">叫ぶ 騒音+${def.screamNoise}（狙って当てると止まる）</span>`) : ''}</div>`
         : ''
-    }${grown || fear ? `<div class="cbp-row"><span>${grown ? `<span class="bad">攻撃力+${grown}</span> ` : ''}${fear ? `おそれ：${esc(fear)}` : ''}</span></div>` : ''}`;
+    }${grown || fear || blocks ? `<div class="cbp-row"><span>${blocks}${grown ? `<span class="bad">攻撃力+${grown}</span> ` : ''}${fear ? `<span class="foe-fear">おそれ：${esc(fear)}</span>` : ''}</span></div>` : ''}`;
   };
   const BOSS_CHIP = '<span class="chip boss">主</span>';
   /** 残響の見出し（押すと、手順の表が開く） */

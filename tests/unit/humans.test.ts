@@ -169,7 +169,8 @@ describe('人間の敵（P4後半③）', () => {
     const base = eventWeight(s, c, ev, false);
     s.worldChanges.push('WC08');
     expect(eventWeight(s, c, ev, false)).toBe(base * 2);
-    expect(c.events.filter((e) => e.boost).length).toBe(6);
+    // 人間の出来事6本と、ホームセンターの「たてこもり」
+    expect(c.events.filter((e) => e.boost).length).toBe(7);
   });
 
   it('最後の給油：翔太を救えば、男たちと並んで群れ（体力21）と戦う', () => {

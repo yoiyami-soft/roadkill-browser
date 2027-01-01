@@ -266,13 +266,18 @@ export interface ItemDef {
   noTrade?: boolean;
   /** 武器・防具の耐久 */
   durability?: number;
-  /** strongApCut：強攻撃のAPがこの分だけ少ない（特注の大型レンチなど） */
-  weapon?: { weight: WeaponWeight; damage: Dice; accuracy: number; pushBonus: number; noise: number; strongApCut?: number };
+  /**
+   * strongApCut：強攻撃のAPがこの分だけ少ない（特注の大型レンチなど）。
+   * fuel：1回の戦いで、この素材を1つ使う。なければ素手と同じ（チェーンソー）。sweep：当たると、もう1体にも同じ一撃が当たる。
+   * guard：動いている主に通るダメージの上限（重さで決まる数の代わり。強攻撃でも同じ。つるはし）
+   */
+  weapon?: { weight: WeaponWeight; damage: Dice; accuracy: number; pushBonus: number; noise: number; strongApCut?: number; fuel?: string; sweep?: boolean; guard?: number };
   /** 装備しているあいだの能力値の上乗せ（上限10を超えてよい） */
   statBonus?: Partial<Record<Stat, number>>;
-  /** shakeBonus：「拘束を解く」の判定に足す（防咬手袋） */
-  armor?: { biteReduce: number; shakeBonus?: number };
-  accessory?: { negatesNight?: boolean };
+  /** shakeBonus：「拘束を解く」の判定に足す（防咬手袋）。fleePenalty：逃走の判定から引く（防護ベスト） */
+  armor?: { biteReduce: number; shakeBonus?: number; fleePenalty?: number };
+  /** biteReduce：受けるダメージを減らす、grabResist：掴みをかわす判定に足す、observePenalty：観察の判定から引く（溶接用の面） */
+  accessory?: { negatesNight?: boolean; biteReduce?: number; grabResist?: number; observePenalty?: number };
   decoy?: { rounds: number };
   /** 戦闘で投げる（火炎瓶）：敵全員にダメージ。屋内では使えない */
   throw?: { damage: number; noise: number };
@@ -549,9 +554,11 @@ export interface Narration {
   nightmare?: string[];
   /** けがをさせる敵だけ：けがをした時 */
   wound?: string[];
+  /** 手を出すまで襲ってこない敵（waits）だけ：手を出した時 */
+  provoked?: string[];
 }
 
-export type WeaponStyle = 'fist' | 'light' | 'blunt' | 'heavy' | 'blade' | 'axe' | 'nail' | 'spear';
+export type WeaponStyle = 'fist' | 'light' | 'blunt' | 'heavy' | 'blade' | 'axe' | 'nail' | 'spear' | 'saw';
 
 /** こちらの行動の語り（data/text/combat.json）。{me} 自分、{who} 相手、{weapon} 武器、{item} 使った物、{enemy} 敵の名前 */
 export interface CombatText {
@@ -627,6 +634,10 @@ export interface EnemyDef {
   isBoss?: boolean;
   /** 逃走判定への補正（持ち場から離れない敵など） */
   fleeBonus?: number;
+  /** 動けるあいだ、逃走の判定からこの分を引く（出口をふさぐ敵） */
+  fleeBlock?: number;
+  /** こちらが手を出すまで襲ってこない（声を出すだけ）。手を出した時の語りは narration.provoked */
+  waits?: boolean;
   /** 群体：噛みつきの回数の上限。体力が減るほど回数が減る（GDD 8.3） */
   swarm?: number;
   /** 探索中に出会ったとき、同じ種類がもう1体いっしょに現れる確率（生徒など、GDD 8.4） */
@@ -726,6 +737,8 @@ export type Condition =
   | { type: 'decoded'; enemyId: string }
   | { type: 'trait'; tag: string }
   | { type: 'night'; value: boolean }
+  /** 何日目からか（1日目＝1） */
+  | { type: 'day'; min: number }
   /** 時間帯（朝・昼・夕・夜） */
   | { type: 'period'; is: ('朝' | '昼' | '夕' | '夜')[] }
   /** いまいる場所の気配（騒音の残り、0〜10）が min 以上か。高いほど遭遇しやすい */
@@ -1053,6 +1066,22 @@ export interface LocationDef {
   arrivals?: ArrivalDef[];
   encounterPool: { enemyId: string; weight: number }[];
   lootPool: string;
+  /** 長くいるほど危なくなる場所（郊外のホームセンター） */
+  deep?: DeepDef;
+}
+
+/** 長くいるほど危なくなる場所の決まり。pair と signs は、その場所での探索の回数の順（足りない分は最後の物） */
+export interface DeepDef {
+  /** 1回に見つかる数（危険度で決まる数の代わり） */
+  finds: number;
+  /** 最初の探索で、必ず1つ見つかる珍しい物の表（lootPools の id） */
+  rarePool: string;
+  /** 感染者に会った時、2体で来る確率 */
+  pair: number[];
+  /** 「探索」のボタンに出す、次の探索の様子 */
+  signs: string[];
+  /** 影の場面から始まった戦いに、2体目が来た時の1行 */
+  join: string;
 }
 
 /** 探索で見つかった物 */
@@ -1534,6 +1563,8 @@ export interface ActiveEvent {
   next: string | null;
   /** 解決済みの選択（同じイベント実行で効果を重複させない） */
   resolvedChoices: string[];
+  /** 影の場面：長くいるほど危ない場所の探索で、戦いになった時に2体目が来る確率（GDD C144。なければ0） */
+  pair?: number;
 }
 
 export interface EnemyState {
@@ -1559,6 +1590,8 @@ export interface EnemyState {
   known: number;
   decoded: boolean;
   dead: boolean;
+  /** 手を出されて、襲ってくるようになった（waits の敵だけ） */
+  provoked?: boolean;
   /** 狙った攻撃で喉を打たれ、叫べなくなった */
   silenced?: boolean;
 }
@@ -1611,6 +1644,8 @@ export interface CombatState {
   /** ［聞き耳］最初の観察をもう使った・［言い直し］をもう使った */
   observed?: true;
   restated?: true;
+  /** 燃料で動く武器を、この戦いでもう動かした（燃料は1回の戦いに1つ） */
+  revved?: true;
   /** 屋内の戦闘（火炎瓶を投げられない） */
   indoor?: boolean;
   enemies: EnemyState[];

@@ -34,7 +34,10 @@ interface Meter {
 const signed = (n: number): string => (n === 0 ? '0' : `${n > 0 ? '+' : '−'}${Math.abs(n)}`);
 
 /** 装備で決まる数字。いつも同じ順番・同じ数だけ返す */
-function meters(s: RunState, c: Content): Meter[] {
+function meters(run: RunState, c: Content): Meter[] {
+  // 燃料で動く武器は、動かした時の数字でくらべる（燃料がなければ素手と同じ、は、詳しい欄の「燃料」で知らせる）
+  const fuel = run.equipment.weapon ? byId(c.items, run.equipment.weapon.itemId).weapon?.fuel : undefined;
+  const s = fuel ? { ...run, materials: { ...run.materials, [fuel]: Math.max(1, run.materials[fuel] ?? 0) } } : run;
   const def = (slot: EquipSlot) => (s.equipment[slot] ? byId(c.items, s.equipment[slot].itemId) : undefined);
   const w = weaponOf(s, c);
   const [lo, hi] = weaponRange(s, c, false);
@@ -42,7 +45,11 @@ function meters(s: RunState, c: Content): Meter[] {
   const strong = actionAp(s, c, 'strong');
   const hit = w.accuracy + traitAccuracy(s, c);
   const push = w.pushBonus * 2;
-  const bite = def('armor')?.armor?.biteReduce ?? 0;
+  const worn = def('accessory')?.accessory;
+  const bite = (def('armor')?.armor?.biteReduce ?? 0) + (worn?.biteReduce ?? 0);
+  const flee = -(def('armor')?.armor?.fleePenalty ?? 0);
+  const grab = worn?.grabResist ?? 0;
+  const look = -(worn?.observePenalty ?? 0);
   const shake = def('armor')?.armor?.shakeBonus ?? 0;
   const sees = hasTrait(s, c, 'noNightPenalty') || !!def('accessory')?.accessory?.negatesNight;
   return [
@@ -51,8 +58,14 @@ function meters(s: RunState, c: Content): Meter[] {
     { label: '命中', text: signed(hit), score: hit, plain: hit === 0 },
     { label: '突き飛ばし', text: signed(push), score: push, plain: push === 0 },
     { label: '騒音', text: signed(w.noise), score: -w.noise, plain: w.noise === 0 },
+    { label: '当たる数', text: w.sweep ? '2体' : '1体', score: w.sweep ? 1 : 0, plain: !w.sweep },
+    { label: '主に通る', text: w.guard ? `${w.guard}まで` : 'ふつう', score: w.guard ? 1 : 0, plain: !w.guard },
+    { label: '燃料', text: w.fuel ? '1戦に1つ' : 'いらない', score: w.fuel ? -1 : 0, plain: !w.fuel },
     { label: '受ける傷', text: signed(-bite), score: bite, main: 'armor' },
     { label: '振りほどく', text: signed(shake), score: shake, plain: shake === 0 },
+    { label: '掴みをかわす', text: signed(grab), score: grab, plain: grab === 0 },
+    { label: '逃走', text: signed(flee), score: flee, plain: flee === 0 },
+    { label: '観察', text: signed(look), score: look, plain: look === 0 },
     { label: '夜の不利', text: sees ? 'なし' : 'あり', score: sees ? 1 : 0, plain: !sees },
     ...STATS.map((st) => {
       const n = SLOTS.reduce((sum, slot) => sum + (def(slot)?.statBonus?.[st] ?? 0), 0);
@@ -74,7 +87,7 @@ export function gearOf(s: RunState, c: Content, slot: EquipSlot): GearRow[] {
   if (!e) return [];
   const none = { weapon: null, armor: null, accessory: null };
   const rows = meters({ ...s, equipment: { ...none, [slot]: e } }, c)
-    .filter((m) => m.main === slot || (!m.main && !m.plain))
+    .filter((m) => m.main === slot || (!m.plain && (!m.main || (m.label === '受ける傷' && m.score > 0))))
     .map((m) => ({ label: m.label, value: m.text }));
   return e.durability === undefined ? rows : [...rows, { label: '耐久', value: `${e.durability}` }];
 }

@@ -17,7 +17,7 @@ def load(p):
 quote = lambda t: '\n'.join(f'> {l}  ' for l in t.replace('{player}', '〔名〕').split('\n'))
 sign = lambda v: f'＋{v}' if v > 0 else f'−{-v}'
 STAT = {'STR': '筋力', 'AGI': '敏捷', 'INT': '知力', 'PER': '感覚', 'WIL': '意志', 'CHA': '魅力'}
-HIDDEN = {'shelves': '戦いのあと', 'silent': '失敗したあと', 'peek_survivor': '①妻がふさがれていた時（のぞいた）', 'open_survivor': '①妻がふさがれていた時（板をはがした）', 'peek_homecomer': '②感染した父親だった時（のぞいた）', 'open_homecomer': '②感染した父親だった時（いきなり板をはがした）', 'observed': '観察したあと', 'alive': '生きている患者だった時', 'echo': '感染した看護婦だった時（のぞいた）', 'echo_open': '感染した看護婦だった時（いきなり開けた）', 'tape': '伝言の続き', 'clear': '抜けたあと'}
+HIDDEN = {'shelves': '戦いのあと', 'silent': '失敗したあと', 'peek_survivor': '①妻がふさがれていた時（のぞいた）', 'open_survivor': '①妻がふさがれていた時（板をはがした）', 'peek_homecomer': '②感染した父親だった時（のぞいた）', 'open_homecomer': '②感染した父親だった時（いきなり板をはがした）', 'observed': '観察したあと', 'alive': '生きている患者だった時', 'echo': '感染した看護婦だった時（のぞいた）', 'echo_open': '感染した看護婦だった時（いきなり開けた）', 'tape': '伝言の続き', 'clear': '抜けたあと', 'beds': '伝票を読んだあと', 'truth': '本当のことを言ったあと', 'spare': '帳面に書き足したあと', 'sale': '戸を開けたあと', 'visit': '挨拶のあと', 'trade': '食べ物を渡したあと', 'brother': 'すき間をのぞいたあと'}
 names = {x['id']: x['name'] for f in ('companions/companions.json', 'materials/materials.json', 'items/items.json', 'enemies/enemies.json') for x in load(f)}
 conds = {x['id']: x['name'] for x in load('conditions/conditions.json')}
 frags = {x['id']: x['title'] for x in load('fragments/fragments.json')}
@@ -65,6 +65,7 @@ GROUPS = [('脱出の最後の場面', pick('escape/escape.json', ('ev_escape_no
           ('幹線道路の出来事', pick('events/highway.json')),
           ('工業地帯の出来事', pick('events/industrial.json')),
           ('河川・郊外の出来事', pick('events/river.json')),
+          ('ホームセンターの出来事', pick('events/home.json')),
           ('人間の出来事', pick('events/humans.json')),
           ('雨の日の出来事', pick('events/rain.json'))]
 L = ['# 作り直した出来事：全部の文章（読む用）', '',

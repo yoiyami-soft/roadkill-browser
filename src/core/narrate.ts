@@ -5,6 +5,7 @@
  * ゲームの乱数は使わない：どの文が出ても、命中や行動の結果は変わらない。
  */
 import { byId } from './content';
+import { weaponDry } from './rules';
 import type { CombatState, Content, EnemyDef, EnemyState, RunState } from './types';
 
 /** 語りに要るものだけ（Ctx をそのまま渡せる） */
@@ -97,7 +98,8 @@ export function band(e: EnemyState, def: EnemyDef): 'fresh' | 'hurt' | 'weak' {
 /** 攻撃の文。武器の種類で変わる（素手は fist） */
 export function attackLine(t: Teller, who: string, kind: 'hit' | 'strong' | 'miss'): string {
   const text = t.c.combatText;
-  const id = t.s.equipment.weapon?.itemId;
+  // 燃料のない武器は、素手と同じ
+  const id = weaponDry(t.s, t.c) ? undefined : t.s.equipment.weapon?.itemId;
   const style = (id && text.styles[id]) || 'fist';
   const weapon = id ? byId(t.c.items, id).name : '拳';
   if (kind !== 'miss') return tell(t, `${kind}.${style}`, text[kind][style], { who, weapon });

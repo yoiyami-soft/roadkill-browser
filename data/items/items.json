@@ -942,5 +942,74 @@
     "base": {
       "firstStrike": true
     }
+  },
+  {
+    "id": "w_chainsaw",
+    "name": "チェーンソー",
+    "category": "weapon",
+    "description": "燃料で動くのこぎり。敵が2体いれば、両方に当たる。1回の戦いで燃料を1つ使い、なければ素手と同じ。とても大きな音がする。",
+    "stackLimit": 1,
+    "value": 70,
+    "durability": 15,
+    "weapon": {
+      "weight": "heavy",
+      "damage": {
+        "n": 4,
+        "s": 6,
+        "plus": 3
+      },
+      "accuracy": 2,
+      "pushBonus": 0,
+      "noise": 4,
+      "fuel": "fuel",
+      "sweep": true
+    }
+  },
+  {
+    "id": "w_pickaxe",
+    "name": "つるはし",
+    "category": "weapon",
+    "description": "かたい土を割る道具。重くて、続けては振れない。先がとがっていて、動いている主にも8まで通る。",
+    "stackLimit": 1,
+    "value": 60,
+    "durability": 15,
+    "weapon": {
+      "weight": "heavy",
+      "damage": {
+        "n": 2,
+        "s": 8,
+        "plus": 4
+      },
+      "accuracy": 0,
+      "pushBonus": 0,
+      "noise": 2,
+      "guard": 8
+    }
+  },
+  {
+    "id": "x_weld_mask",
+    "name": "溶接用の面",
+    "category": "accessory",
+    "description": "小さな黒い窓のついた、鉄の面。受ける傷が1減り、掴みをかわしやすい（+3）。前がよく見えず、観察しにくい（−1）。",
+    "stackLimit": 1,
+    "value": 55,
+    "accessory": {
+      "biteReduce": 1,
+      "grabResist": 3,
+      "observePenalty": 1
+    }
+  },
+  {
+    "id": "a_vest",
+    "name": "防護ベスト",
+    "category": "armor",
+    "description": "板を入れた、作業用の厚い胴着。噛みつきのダメージが3減る。重くて、逃げにくい（−2）。",
+    "stackLimit": 1,
+    "value": 60,
+    "durability": 6,
+    "armor": {
+      "biteReduce": 3,
+      "fleePenalty": 2
+    }
   }
 ]

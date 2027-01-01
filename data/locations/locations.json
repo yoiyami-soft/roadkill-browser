@@ -2671,7 +2671,8 @@
         "shopping",
         "hospital",
         "station",
-        "industrial"
+        "industrial",
+        "home"
       ],
       "sceneId": "highway",
       "description": "国道へ続く片側二車線の道路。乗り捨てられた車が、雨に打たれたまま並んでいる。",
@@ -6826,6 +6827,787 @@
         "y": 3,
         "icon": "出"
       }
+    },
+    {
+      "id": "home",
+      "name": "ホームセンター（郊外）",
+      "kind": "area",
+      "risk": 5,
+      "edges": [
+        "highway"
+      ],
+      "sceneId": "homecenter",
+      "description": "幹線道路の先にある、大きな日曜大工の店。棚が高く、入口から奥は見えない。",
+      "lines": [
+        {
+          "slot": "place",
+          "if": [
+            {
+              "type": "night",
+              "value": true
+            },
+            {
+              "type": "worldChange",
+              "id": "WC01",
+              "value": true
+            }
+          ],
+          "text": "棚の上で、何かが寝返りをうった。\n砂の袋が一つ、床に落ちる。",
+          "mix": true
+        },
+        {
+          "slot": "place",
+          "if": [
+            {
+              "type": "night",
+              "value": true
+            },
+            {
+              "type": "worldChange",
+              "id": "WC01",
+              "value": true
+            }
+          ],
+          "text": "暗い通路を、台車が横切った。\n押す人の姿は、見えなかった。",
+          "mix": true
+        },
+        {
+          "slot": "place",
+          "if": [
+            {
+              "type": "night",
+              "value": true
+            },
+            {
+              "type": "worldChange",
+              "id": "WC01",
+              "value": true
+            }
+          ],
+          "text": "並んだ軍手の、端にふれた。\nそれだけが、温かかった。",
+          "mix": true
+        },
+        {
+          "slot": "place",
+          "if": [
+            {
+              "type": "night",
+              "value": true
+            },
+            {
+              "type": "worldChange",
+              "id": "WC01",
+              "value": false
+            }
+          ],
+          "text": "天井の明かりが、消えていく。\n奥から一列ずつ、近づいてくる。",
+          "mix": true
+        },
+        {
+          "slot": "place",
+          "if": [
+            {
+              "type": "night",
+              "value": true
+            },
+            {
+              "type": "worldChange",
+              "id": "WC01",
+              "value": false
+            }
+          ],
+          "text": "見本のベッドで、誰かが寝ている。\n値札が、寝息で揺れていた。",
+          "mix": true
+        },
+        {
+          "slot": "place",
+          "if": [
+            {
+              "type": "period",
+              "is": [
+                "朝"
+              ]
+            }
+          ],
+          "text": "感染した店員が、床をはいている。\n同じごみを、何度も集めていた。",
+          "mix": true
+        },
+        {
+          "slot": "place",
+          "if": [
+            {
+              "type": "period",
+              "is": [
+                "朝",
+                "昼"
+              ]
+            }
+          ],
+          "text": "巻き尺が、床にのびている。\n先は、棚の向こうへ消えていた。",
+          "mix": true
+        },
+        {
+          "slot": "place",
+          "if": [
+            {
+              "type": "period",
+              "is": [
+                "昼"
+              ]
+            }
+          ],
+          "text": "園芸の棚で、種の袋が破れている。\n床のすき間に、芽が出ていた。",
+          "mix": true
+        },
+        {
+          "slot": "place",
+          "if": [
+            {
+              "type": "period",
+              "is": [
+                "昼",
+                "夕"
+              ]
+            }
+          ],
+          "text": "子どもの椅子が、積んである。\nいちばん上だけ、ぬれていた。",
+          "mix": true
+        },
+        {
+          "slot": "place",
+          "if": [
+            {
+              "type": "period",
+              "is": [
+                "夕"
+              ]
+            }
+          ],
+          "text": "赤い目の女の人が、値札を見ている。\n首をかしげて、棚に戻した。",
+          "mix": true
+        },
+        {
+          "slot": "place",
+          "if": [
+            {
+              "type": "period",
+              "is": [
+                "夕"
+              ]
+            }
+          ],
+          "text": "ペンキの缶が、倒れている。\n白い足あとが、奥へ続いていた。",
+          "mix": true
+        },
+        {
+          "slot": "danger",
+          "if": [
+            {
+              "type": "areaNoise",
+              "min": 4
+            }
+          ],
+          "text": "棚の向こうを、誰かが並んで歩く。"
+        },
+        {
+          "slot": "danger",
+          "if": [
+            {
+              "type": "worldChange",
+              "id": "WC11",
+              "value": true
+            }
+          ],
+          "text": "発電機の油まで、抜かれていた。"
+        },
+        {
+          "slot": "mind",
+          "if": [
+            {
+              "type": "despairRange",
+              "min": 85,
+              "max": 100
+            }
+          ],
+          "text": "値札に、自分の名前が書いてある。"
+        },
+        {
+          "slot": "mind",
+          "if": [
+            {
+              "type": "despairRange",
+              "min": 60,
+              "max": 84
+            }
+          ],
+          "text": "出口までの通路が、長くなった。"
+        },
+        {
+          "slot": "change",
+          "if": [
+            {
+              "type": "arrived",
+              "ids": [
+                "home_herd"
+              ],
+              "value": true
+            }
+          ],
+          "text": "台車の跡が、道へ続いている。",
+          "mix": true
+        },
+        {
+          "slot": "change",
+          "if": [
+            {
+              "type": "arrived",
+              "ids": [
+                "home_dark"
+              ],
+              "value": true
+            }
+          ],
+          "text": "木の札が一枚、床に落ちている。",
+          "mix": true
+        },
+        {
+          "slot": "change",
+          "if": [
+            {
+              "type": "arrived",
+              "ids": [
+                "home_fire"
+              ],
+              "value": true
+            }
+          ],
+          "text": "道の消火器が、五本に減っていた。",
+          "mix": true
+        },
+        {
+          "slot": "change",
+          "if": [
+            {
+              "type": "arrived",
+              "ids": [
+                "home_water"
+              ],
+              "value": true
+            }
+          ],
+          "text": "バケツの番は、まだ座っている。",
+          "mix": true
+        },
+        {
+          "slot": "change",
+          "if": [
+            {
+              "type": "arrived",
+              "ids": [
+                "home_news"
+              ],
+              "value": true
+            }
+          ],
+          "text": "掲示板の紙が、二枚増えていた。",
+          "mix": true
+        },
+        {
+          "slot": "change",
+          "if": [
+            {
+              "type": "arrived",
+              "ids": [
+                "home_police"
+              ],
+              "value": true
+            }
+          ],
+          "text": "柱の男は、居眠りをしている。",
+          "mix": true
+        },
+        {
+          "slot": "umbrella",
+          "if": [
+            {
+              "type": "arrived",
+              "ids": [
+                "home_umb3"
+              ],
+              "value": true
+            }
+          ],
+          "text": "入口の床が、傘の形にぬれている。"
+        },
+        {
+          "slot": "umbrella",
+          "if": [
+            {
+              "type": "arrived",
+              "ids": [
+                "home_umb2"
+              ],
+              "value": true
+            }
+          ],
+          "text": "傘の柄が、みんな出口を向いている。"
+        },
+        {
+          "slot": "umbrella",
+          "if": [
+            {
+              "type": "arrived",
+              "ids": [
+                "home_first"
+              ],
+              "value": true
+            }
+          ],
+          "text": "傘立てから、しずくが落ちている。"
+        },
+        {
+          "slot": "rain",
+          "text": "広い屋根を、雨がたたいている。"
+        }
+      ],
+      "arrivals": [
+        {
+          "id": "home_first",
+          "pages": [
+            {
+              "text": "幹線道路の先に、広い駐車場。\n倉庫のような店が、一軒だけある。\n『日曜大工と園芸　なんでも』\n看板の字が、雨に打たれていた。"
+            },
+            {
+              "text": "花売り場の、パンジーの苗が\n小さな花をつけている。\n雨だけで、育ったらしい。\n朝の水やりは、もうないのに。",
+              "if": [
+                {
+                  "type": "period",
+                  "is": [
+                    "朝"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "駐車場に、車が何十台もある。\n荷台の板に、ひもが半分だけ\nかけてあった。\n残りは、かけずに逃げたのだ。",
+              "if": [
+                {
+                  "type": "period",
+                  "is": [
+                    "昼"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "いつもなら、店じまいの頃だ。\n入口のシャッターは、\n腰の高さで止まっている。\n誰かが、途中でやめたらしい。",
+              "if": [
+                {
+                  "type": "period",
+                  "is": [
+                    "夕"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "高い天井の明かりが、\nガラスの奥に、点々と続く。\n棚の間に、人の姿はない。\nそれなのに、床がきしんだ。",
+              "if": [
+                {
+                  "type": "period",
+                  "is": [
+                    "夜"
+                  ]
+                },
+                {
+                  "type": "worldChange",
+                  "id": "WC01",
+                  "value": false
+                }
+              ]
+            },
+            {
+              "text": "入口から先は、真っ暗だった。\n手前の棚の角が、二つだけ\nぼんやりと見えている。\nその先は、広さも分からない。",
+              "if": [
+                {
+                  "type": "period",
+                  "is": [
+                    "夜"
+                  ]
+                },
+                {
+                  "type": "worldChange",
+                  "id": "WC01",
+                  "value": true
+                }
+              ]
+            },
+            {
+              "text": "入口の横に、傘立てがあった。\n傘が、ぎっしりと差してある。\n黒い傘。花柄の傘。\n子ども用の、黄色い傘。",
+              "music": "stop",
+              "next": "傘にさわる",
+              "illust": "home_umbrella"
+            },
+            {
+              "text": "屋根の下なのに、ぬれていた。\nしずくが、まだ落ちている。\n少し前に、差したばかりなのだ。",
+              "illust": "home_umbrella"
+            },
+            {
+              "text": "店の中に、いるのだ。\n傘の数だけ、人が来て、\n誰も、まだ帰っていない。",
+              "illust": "home_umbrella"
+            },
+            {
+              "text": "（山小屋でも、靴の数を見る。\n　朝になっても減らない時は、\n　誰かが、下りられないんだ）",
+              "if": [
+                {
+                  "type": "character",
+                  "id": "aoi"
+                }
+              ],
+              "illust": "home_umbrella",
+              "thought": true
+            },
+            {
+              "text": "（黄色い傘、うちの子のと\n　同じ長さだ。\n　……一人で来たんじゃないよね）",
+              "if": [
+                {
+                  "type": "character",
+                  "id": "miho"
+                }
+              ],
+              "illust": "home_umbrella",
+              "thought": true
+            },
+            {
+              "text": "（柄に、油のついた傘がある。\n　仕事の途中で寄ったんだ。\n　部品が一つ、足りなくて）",
+              "if": [
+                {
+                  "type": "character",
+                  "id": "takuya"
+                }
+              ],
+              "illust": "home_umbrella",
+              "thought": true
+            },
+            {
+              "text": "（病院の傘立ても、そうでした。\n　持ち主が帰らない傘は、\n　誰も、捨てられなくて）",
+              "if": [
+                {
+                  "type": "character",
+                  "id": "nanami"
+                }
+              ],
+              "illust": "home_umbrella",
+              "thought": true
+            },
+            {
+              "text": "（柄に、名前を書いた傘がある。\n　何人ぶんの名前だろう。\n　話せる人が、いるといいけど）",
+              "if": [
+                {
+                  "type": "character",
+                  "id": "toko"
+                }
+              ],
+              "illust": "home_umbrella",
+              "thought": true
+            },
+            {
+              "text": "暗い通路の奥で、\nかごを床に置く音がした。\n一つ。少しおいて、また一つ。",
+              "next": "傘をかぞえる",
+              "illust": "home_umbrella"
+            }
+          ],
+          "text": "傘は、二十六本あった。\n子どもの傘が、そのうち四本。\n傘立ての、いちばん端に\n一本ぶんの穴が、空いていた。",
+          "illust": "home_umbrella"
+        },
+        {
+          "id": "home_herd",
+          "if": [
+            {
+              "type": "worldChange",
+              "id": "WC10",
+              "value": true
+            }
+          ],
+          "pages": [
+            {
+              "text": "がらがら、がらがら。\n駐車場を、台車の音が横切る。\n一台ではない。\n何十台も、続いていた。",
+              "next": "車の陰から見る"
+            },
+            {
+              "text": "感染者が、一人に一台ずつ\n空の台車を押している。\n前の人の背中だけを見て、\n商店街のほうへ、歩いていく。"
+            },
+            {
+              "text": "一台だけ、荷物があった。\n毛布の下で、何かが動く。\n小さな手が、台車のふちを握った。",
+              "next": "目をこらす"
+            }
+          ],
+          "text": "毛布から、子どもの目がのぞいた。\n澄んだ目で、指を口に当てる。\n押している父親の目は、赤い。\n台車だけは、揺らさずに運んでいた。",
+          "illust": "home_cart"
+        },
+        {
+          "id": "home_dark",
+          "if": [
+            {
+              "type": "worldChange",
+              "id": "WC01",
+              "value": true
+            }
+          ],
+          "pages": [
+            {
+              "text": "入口の床に、ひもが一本\nまっすぐに張ってあった。\n暗い店の奥へ、続いている。",
+              "next": "ひもをたどる",
+              "illust": "home_string"
+            },
+            {
+              "text": "ひもに、木の札が下がっていた。\n丸い札に『水』。三角に『電池』。\nさわれば、形で分かる。\n暗くても、歩けるようにしたのだ。",
+              "illust": "home_string"
+            },
+            {
+              "text": "四角い札に、指がふれた。\n顔を近づけると『出口』とある。\nだが、ひもはその先も、\nもっと奥へ続いていた。",
+              "next": "札をはなす",
+              "illust": "home_string"
+            }
+          ],
+          "text": "張っていたひもが、たるんだ。\n奥の端を、誰かが外したのだ。\nするすると、引かれていく。\n木の札が、床を鳴らして遠ざかる。",
+          "illust": "home_string"
+        },
+        {
+          "id": "home_fire",
+          "if": [
+            {
+              "type": "worldChange",
+              "id": "WC07",
+              "value": true
+            }
+          ],
+          "pages": [
+            {
+              "text": "入口の前に、消火器が\nずらりと並べてあった。\nどれも、値札がついたままだ。"
+            },
+            {
+              "text": "赤い目の店員が、二人で\n奥から、一本ずつ運んでくる。\n丘の煙を、指さしていた。\n「…オ持チィ……クダサイィ……」",
+              "next": "道を見る"
+            },
+            {
+              "text": "道の端まで、三十本はあった。\n誰でも取れるように、\n持つ所を、外へ向けてある。\n代金の箱は、どこにもない。"
+            }
+          ],
+          "text": "最後の一本を、置き終わると\n二人は、煙のほうへ向き直った。\n深く、長く、頭を下げている。\n丘のどこかに、家があるのだろう。"
+        },
+        {
+          "id": "home_water",
+          "if": [
+            {
+              "type": "worldChange",
+              "id": "WC02",
+              "value": true
+            }
+          ],
+          "pages": [
+            {
+              "text": "雨どいの見本の下に、\nバケツが、いくつも並んでいた。\nどれも、雨水がたまっている。",
+              "next": "札を読む"
+            },
+            {
+              "text": "『ご自由に　お一人一杯まで』\nその横に、男が座っていた。\n目は澄んでいる。\nひしゃくを、ひざに置いていた。"
+            },
+            {
+              "text": "「今日は、二十人来ました。\n　みんな、一杯だけで帰ります」\n男の唇は、ひび割れている。\n自分は、飲んでいないのだ。",
+              "next": "わけを聞く"
+            }
+          ],
+          "text": "「うちは、四人家族なんで。\n　四杯は、取れんでしょう」\n男のうしろに、空の水筒が四つ、\n小さい順に並べてあった。"
+        },
+        {
+          "id": "home_news",
+          "if": [
+            {
+              "type": "worldChange",
+              "id": "WC04",
+              "value": true
+            }
+          ],
+          "pages": [
+            {
+              "text": "入口の掲示板の前に、\n若い女の人がいた。\n目は澄んでいる。チラシの裏に\n字を書いて、貼りつけていた。",
+              "next": "紙を読む"
+            },
+            {
+              "text": "『学校のほうで、歌が聞こえた』\n『北町の犬、飼い主と会えた』\n『駅の時計、止まる』\nどれも、昨日までの街のことだ。"
+            },
+            {
+              "text": "ニュースが、消えてしまったので\n見たことを、自分で書いている。\nいちばん下は、書きかけだった。\n『この店の人は、みんな親切』",
+              "next": "続きを待つ"
+            }
+          ],
+          "text": "うしろの、暗い通路から\n「…イラッシャァイ……」と声がした。\n女の人の、ペンが止まる。\nそれから『でした』と書き足した。"
+        },
+        {
+          "id": "home_police",
+          "if": [
+            {
+              "type": "worldChange",
+              "id": "WC08",
+              "value": true
+            }
+          ],
+          "pages": [
+            {
+              "text": "入口の柱に、男が一人\nひもで、つながれていた。\n胸に『どろぼう』と札がある。\n目は、澄んでいる。",
+              "next": "声をかける"
+            },
+            {
+              "text": "「いや、ほどかないでくれ」\n男は、小さな声で言った。\n「ここにいれば、飯が出るんだ。\n　外は、もう警察もいないだろ」"
+            },
+            {
+              "text": "朝と夕方に、にぎり飯が二つ。\n運んでくるのは、店の主人だ。\n「おれ、何も盗っちゃいないんだ。\n　黙っててくれよ」",
+              "next": "ひもを見る"
+            }
+          ],
+          "text": "ひもは、ちょう結びだった。\n引けば、すぐにほどける。\n男は、ゆるんだ所を直して\n札の向きを、まっすぐにした。"
+        },
+        {
+          "id": "home_fuel",
+          "if": [
+            {
+              "type": "worldChange",
+              "id": "WC11",
+              "value": true
+            }
+          ],
+          "pages": [
+            {
+              "text": "灯油売り場の前に、\n長い列ができていた。\n近づくと、人は一人もいない。\n並んでいるのは、空の缶だった。",
+              "next": "缶を見る"
+            },
+            {
+              "text": "缶には、紙が貼ってある。\n『田村』『西野』『すぐ戻ります』\n場所だけ取って、帰ったのだ。\nどの缶にも、雨水がたまっていた。"
+            },
+            {
+              "text": "いちばん前の缶だけ、\nふたが閉めてあった。\n振ると、紙のすれる音がした。",
+              "next": "ふたを開ける"
+            }
+          ],
+          "text": "『もう、入荷はありません。\n　ほかを、さがしてください』\n誰も、ここまで見に来ないのだ。\n列は、うしろへ十七個続いていた。"
+        },
+        {
+          "id": "home_despair",
+          "if": [
+            {
+              "type": "despairRange",
+              "min": 75,
+              "max": 100
+            }
+          ],
+          "pages": [
+            {
+              "text": "店の明かりが、全部ついた。\n「いらっしゃいませ」と声がする。\n棚は、品物でいっぱいだった。",
+              "next": "かごを取る"
+            },
+            {
+              "text": "釘と、板と、新しい鍵。\nこれだけあれば、家を直せる。\nかごが、ちょうどよく重い。"
+            },
+            {
+              "text": "レジの人が、笑っていた。\n「ご家族は、何人ですか」\n一人ずつ、思い出していく。",
+              "next": "指でかぞえる"
+            }
+          ],
+          "text": "暗い通路に、一人で立っていた。\nかごの中は、庭石でいっぱいだ。\n指は、まだ折ったままでいる。\n誰の分を、数えていたのだろう。"
+        },
+        {
+          "id": "home_umb2",
+          "if": [
+            {
+              "type": "arrived",
+              "ids": [
+                "home_first"
+              ],
+              "value": true
+            }
+          ],
+          "pages": [
+            {
+              "text": "傘が、増えている。\n傘立てに入りきらない分は、\n壁ぎわに、きちんと\n立てかけてあった。",
+              "next": "傘をかぞえる"
+            },
+            {
+              "text": "四十一本。前より、十五本も多い。\nもう、乾いた傘もあった。\n乾くまで、店の中にいる人の傘だ。"
+            },
+            {
+              "text": "きゅっ、と布の鳴る音がした。\n店の前かけをした女の人が、\nしゃがんで、傘をふいている。",
+              "next": "顔を見る"
+            }
+          ],
+          "text": "赤い目だった。\n「…オ帰リマデェ……オ預カリィ…」\nふき終わるたびに、傘の柄を\n出口のほうへ、向けて置いた。",
+          "illust": "home_keeper"
+        },
+        {
+          "id": "home_umb3",
+          "if": [
+            {
+              "type": "arrived",
+              "ids": [
+                "home_umb2"
+              ],
+              "value": true
+            }
+          ],
+          "pages": [
+            {
+              "text": "傘立てが、空になっていた。\n壁ぎわの分も、一本もない。\nみんな、帰ったのだろうか。",
+              "next": "中をのぞく"
+            },
+            {
+              "text": "入口の、すぐ内側だった。\n傘をさした人が、ずらりと\n立って並んでいる。\n赤い目が、外の雨を見ていた。",
+              "illust": "home_wait"
+            },
+            {
+              "text": "帰る支度は、できているのだ。\nそれでも、誰も出てこない。\n雨がやむのを、待っている。",
+              "next": "うしろへ下がる",
+              "illust": "home_wait"
+            }
+          ],
+          "text": "小さな黄色い傘が、一本だけ\n雨の中へ、ふみ出した。\nうしろの手が、そっと引き戻す。\n「…ヤンデェ……カラネェ……」",
+          "illust": "home_wait"
+        }
+      ],
+      "encounterPool": [
+        {
+          "enemyId": "EN18",
+          "weight": 4
+        },
+        {
+          "enemyId": "EN19",
+          "weight": 4
+        },
+        {
+          "enemyId": "EN03",
+          "weight": 2
+        }
+      ],
+      "lootPool": "find_home",
+      "map": {
+        "x": 2,
+        "y": 0,
+        "icon": "店"
+      },
+      "deep": {
+        "finds": 3,
+        "rarePool": "rare_home",
+        "pair": [
+          0,
+          0.5,
+          1
+        ],
+        "signs": [
+          "珍しい物が1つ",
+          "2体のことも",
+          "必ず2体で来る"
+        ],
+        "join": "棚の向こうから、もう一人走ってくる。"
+      }
     }
   ],
   "lootPools": [
@@ -8115,6 +8897,138 @@
           "id": "t_shell",
           "weight": 10,
           "qty": 1
+        }
+      ]
+    },
+    {
+      "id": "find_home",
+      "rolls": 1,
+      "entries": [
+        {
+          "kind": "material",
+          "id": "nails",
+          "qty": 1,
+          "weight": 13
+        },
+        {
+          "kind": "material",
+          "id": "metal",
+          "qty": 1,
+          "weight": 13
+        },
+        {
+          "kind": "material",
+          "id": "wood",
+          "qty": 1,
+          "weight": 13
+        },
+        {
+          "kind": "material",
+          "id": "tape",
+          "qty": 1,
+          "weight": 9
+        },
+        {
+          "kind": "material",
+          "id": "fuel",
+          "qty": 1,
+          "weight": 9
+        },
+        {
+          "kind": "material",
+          "id": "battery",
+          "qty": 1,
+          "weight": 7
+        },
+        {
+          "kind": "material",
+          "id": "rubber",
+          "qty": 1,
+          "weight": 7
+        },
+        {
+          "kind": "item",
+          "id": "t_toolbox",
+          "qty": 1,
+          "weight": 5
+        },
+        {
+          "kind": "item",
+          "id": "t_repair_kit",
+          "qty": 1,
+          "weight": 5
+        },
+        {
+          "kind": "item",
+          "id": "w_machete",
+          "qty": 1,
+          "weight": 3
+        },
+        {
+          "kind": "item",
+          "id": "w_fire_axe",
+          "qty": 1,
+          "weight": 3
+        },
+        {
+          "kind": "item",
+          "id": "x_grip",
+          "qty": 1,
+          "weight": 3
+        },
+        {
+          "kind": "item",
+          "id": "w_pickaxe",
+          "qty": 1,
+          "weight": 3
+        },
+        {
+          "kind": "item",
+          "id": "a_vest",
+          "qty": 1,
+          "weight": 3
+        },
+        {
+          "kind": "item",
+          "id": "w_chainsaw",
+          "qty": 1,
+          "weight": 2
+        },
+        {
+          "kind": "item",
+          "id": "x_weld_mask",
+          "qty": 1,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "rare_home",
+      "rolls": 1,
+      "entries": [
+        {
+          "kind": "item",
+          "id": "w_chainsaw",
+          "qty": 1,
+          "weight": 1
+        },
+        {
+          "kind": "item",
+          "id": "w_pickaxe",
+          "qty": 1,
+          "weight": 1
+        },
+        {
+          "kind": "item",
+          "id": "x_weld_mask",
+          "qty": 1,
+          "weight": 1
+        },
+        {
+          "kind": "item",
+          "id": "a_vest",
+          "qty": 1,
+          "weight": 1
         }
       ]
     }

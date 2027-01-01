@@ -5202,5 +5202,611 @@
         ]
       }
     }
+  },
+  {
+    "id": "ev_shade_ladder",
+    "title": "はしごの上",
+    "area": "home",
+    "kind": "shade",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "hiddenStateRoll": {
+      "key": "who",
+      "table": [
+        {
+          "value": "echo",
+          "weight": 65
+        },
+        {
+          "value": "person",
+          "weight": 35
+        }
+      ]
+    },
+    "sceneId": "homecenter",
+    "illust": "shade_ladder",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "高い棚の前に、はしごがある。\nいちばん上に、人が立っていた。\n両手を、天井へのばしている。",
+            "next": "目をこらす"
+          }
+        ],
+        "text": {
+          "byHidden": "who",
+          "map": {
+            "echo": "はしごが揺れても、手を止めない。\n片足は、段から外れたままだった。",
+            "person": "はしごが揺れるたび、手が止まる。\n棚のふちを、しっかりつかんでいた。"
+          }
+        },
+        "choices": [
+          {
+            "id": "hold",
+            "label": "はしごを押さえる",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "echo": {
+                    "text": "両手で、はしごを押さえてやった。\n「…助カルゥ……次ノォ……板ァァ……」\n赤い目が、逆さにのぞきこんでくる。\n手伝いの人が、来たと思ったのだ。",
+                    "effects": [
+                      {
+                        "type": "combat",
+                        "enemies": [
+                          "EN19"
+                        ],
+                        "start": "normal",
+                        "voice": "…助カルゥ……次ノォ……板ァァ……",
+                        "open": {
+                          "normal": "{who}が、はしごを一段ずつ下りてくる。\n{who}の手が、{me}の手を探している。"
+                        }
+                      }
+                    ]
+                  },
+                  "person": {
+                    "text": "「助かる。そのまま、頼むよ」\n男は、雨もりの穴をふさいでいた。\n下の毛布で、子どもが二人寝ている。\n「これで、顔がぬれないだろ」",
+                    "effects": [
+                      {
+                        "type": "time",
+                        "minutes": 30
+                      },
+                      {
+                        "type": "despair",
+                        "value": -3
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "look",
+            "label": "手もとを見る",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "echo": {
+                    "text": "天井の窓に、板を打ちつけている。\n釘を、もう何十本も使っていた。\n感染した日曜大工だ。\n家を守っているつもりなのだろう。",
+                    "effects": [
+                      {
+                        "type": "combat",
+                        "enemies": [
+                          "EN19"
+                        ],
+                        "start": "first",
+                        "open": {
+                          "first": "{who}は、まだ天井を見ている。\n{who}の背中が、{me}の上にある。"
+                        }
+                      }
+                    ]
+                  },
+                  "person": {
+                    "text": "天井の穴に、布を詰めていた。\n下の毛布に、子どもが二人いる。\nその顔に、しずくが落ちなくなるまで\n男は、腕を下ろさなかった。",
+                    "effects": [
+                      {
+                        "type": "mind",
+                        "value": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "failure": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "echo": {
+                    "text": "積んだ缶に、肩が当たった。\nがらがらと、通路じゅうに転がる。\n男は、はしごを使わなかった。\nどすん、と落ちて、すぐに立った。",
+                    "effects": [
+                      {
+                        "type": "combat",
+                        "enemies": [
+                          "EN19"
+                        ],
+                        "start": "normal",
+                        "edge": "loud",
+                        "open": {
+                          "normal": "{who}の足が、曲がったまま進んでくる。\n{who}は、{me}の前で金づちを上げた。"
+                        }
+                      }
+                    ]
+                  },
+                  "person": {
+                    "text": "積んだ缶に、肩が当たった。\n男は下を見て、両手を合わせた。\n音を立てるな、と頼んでいる。\n下で、子どもが泣きだしてしまった。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "leave",
+            "label": "別の通路へ回る",
+            "kind": "auto",
+            "success": {
+              "text": "棚を三つ、遠回りした。\n振り返ると、棚の上に手だけ見える。\nまだ、天井へのばしたままだった。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_shade_cart",
+    "title": "動く荷台",
+    "area": "home",
+    "kind": "shade",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "hiddenStateRoll": {
+      "key": "who",
+      "table": [
+        {
+          "value": "echo",
+          "weight": 50
+        },
+        {
+          "value": "person",
+          "weight": 25
+        },
+        {
+          "value": "looter",
+          "weight": 25
+        }
+      ]
+    },
+    "sceneId": "homecenter",
+    "illust": "shade_cart",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "箱を積んだ荷台が、一台、\n通路の先を、横切っていった。\n押している人の姿が、見えない。",
+            "next": "目をこらす"
+          }
+        ],
+        "text": {
+          "byHidden": "who",
+          "map": {
+            "echo": "棚の前で止まり、また動きだす。\n止まる長さは、いつも同じだった。",
+            "person": "急に動いて、急に止まる。\n箱のうしろで、荒い息が聞こえた。",
+            "looter": "急に動いて、急に止まる。\n箱のうしろで、荒い息が聞こえた。"
+          }
+        },
+        "choices": [
+          {
+            "id": "stop",
+            "label": "荷台を止める",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "echo": {
+                    "text": "足で止めると、箱のうしろから\n腰を曲げた店員が、顔を上げた。\n「…通リマァスゥ……ゴ注意ィ……」\n赤い目だ。箱は、どれも空だった。",
+                    "effects": [
+                      {
+                        "type": "combat",
+                        "enemies": [
+                          "EN03"
+                        ],
+                        "start": "normal",
+                        "voice": "…通リマァスゥ……ゴ注意ィ……",
+                        "open": {
+                          "normal": "{who}は、荷台ごと{me}を押してくる。\n{who}の熱い手が、箱の上からのびた。"
+                        }
+                      }
+                    ]
+                  },
+                  "person": {
+                    "text": "箱のうしろに、男が寝ていた。\n折れた足に、木を当ててある。\n腹ばいで、床を手でこいでいたのだ。\n出口まで、荷台を押してやった。",
+                    "effects": [
+                      {
+                        "type": "time",
+                        "minutes": 30
+                      },
+                      {
+                        "type": "despair",
+                        "value": -3
+                      }
+                    ]
+                  },
+                  "looter": {
+                    "text": "箱のうしろから、男が立ち上がった。\n「おっと。これは、おれの荷物だ」\n積んであるのは、人の鞄ばかりだ。\n「あんたのも、積んでいくかい」",
+                    "effects": [
+                      {
+                        "type": "combat",
+                        "enemies": [
+                          "HU01"
+                        ],
+                        "start": "normal",
+                        "open": {
+                          "normal": "{who}が、荷台を{me}のほうへ蹴った。\n{who}の手には、鉄の棒がある。"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "look",
+            "label": "積み荷を見る",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "echo": {
+                    "text": "店員が、空の箱を棚に並べている。\n一つ置いては、正面へ向きを直す。\n感染しても、品出しをしているのだ。\nこちらには、まだ気づいていない。",
+                    "effects": [
+                      {
+                        "type": "combat",
+                        "enemies": [
+                          "EN03"
+                        ],
+                        "start": "first",
+                        "open": {
+                          "first": "{who}は、箱の向きを直している。\n{who}の背中が、{me}の前で丸くなった。"
+                        }
+                      }
+                    ]
+                  },
+                  "person": {
+                    "text": "箱の下に、手が見えた。\n床をこいで、少しずつ進んでいる。\n折れた足に、木を当てた男だった。\n出口のほうへ、向かっているのだ。",
+                    "effects": [
+                      {
+                        "type": "mind",
+                        "value": 1
+                      }
+                    ]
+                  },
+                  "looter": {
+                    "text": "箱のうしろに、男がしゃがんでいる。\n積んであるのは、人の鞄だった。\n名札を、一つずつちぎっている。",
+                    "next": "looter"
+                  }
+                }
+              }
+            },
+            "failure": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "echo": {
+                    "text": "のぞきこむと、荷台が止まった。\n箱のうしろには、誰もいない。\n「…何カァ……オ探シデスカァ……」\n声は、耳のすぐうしろだった。",
+                    "effects": [
+                      {
+                        "type": "combat",
+                        "enemies": [
+                          "EN03"
+                        ],
+                        "start": "ambush",
+                        "open": {
+                          "ambush": "{who}の両手が、{me}の肩に乗った。\n{who}の熱い息が、首にかかる。",
+                          "normal": "{me}は、荷台を引いて間に入れた。\n{who}が、箱をくずして乗りこえてくる。"
+                        }
+                      }
+                    ]
+                  },
+                  "person": {
+                    "text": "床の板が、大きくきしんだ。\n荷台が急に曲がり、棚にぶつかる。\n「来ないで」と、小さな声がした。\n折れた足で、はって逃げていく。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      }
+                    ]
+                  },
+                  "looter": {
+                    "text": "床の板が、大きくきしんだ。\n「見物料は、高くつくぞ」\n箱のうしろで、男が笑っている。",
+                    "effects": [
+                      {
+                        "type": "combat",
+                        "enemies": [
+                          "HU01"
+                        ],
+                        "start": "normal",
+                        "open": {
+                          "normal": "{who}が、荷台から鉄の棒を抜いた。\n{who}は、{me}の荷物を見ている。"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "leave",
+            "label": "通りすぎるのを待つ",
+            "kind": "auto",
+            "success": {
+              "text": "棚に背をつけて、息を止めた。\n車輪の音が、棚の裏を通っていく。\n背中のすぐ裏で、一度だけ止まった。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "looter": {
+        "text": "男は、ちぎるのに夢中だった。\n離れるなら、いまのうちだ。",
+        "choices": [
+          {
+            "id": "strike",
+            "label": "背中に襲いかかる",
+            "kind": "auto",
+            "success": {
+              "text": "男が、次の名札に指をかける。\nその背中へ、走りこんだ。",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "HU01"
+                  ],
+                  "start": "first",
+                  "edge": "struck",
+                  "open": {
+                    "first": "{who}は、まだ鞄をのぞきこんでいる。\n{who}の背中が、{me}の目の前にある。"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "leave",
+            "label": "音を立てずに離れる",
+            "kind": "auto",
+            "success": {
+              "text": "棚の裏を通って、離れた。\n床に、ちぎった名札が落ちている。\n『二ねん三くみ』と、書いてあった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_shade_mirror",
+    "title": "試着用の鏡",
+    "area": "home",
+    "kind": "shade",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "hiddenStateRoll": {
+      "key": "who",
+      "table": [
+        {
+          "value": "echo",
+          "weight": 65
+        },
+        {
+          "value": "person",
+          "weight": 35
+        }
+      ]
+    },
+    "sceneId": "homecenter",
+    "illust": "shade_mirror",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "作業着の売り場に、鏡がある。\nその前に、人が立っていた。\n顔を近づけたまま、離れない。",
+            "next": "目をこらす"
+          }
+        ],
+        "text": {
+          "byHidden": "who",
+          "map": {
+            "echo": "笑う。やめる。また笑う。\nどの笑い顔も、まったく同じだった。",
+            "person": "笑う。やめて、首をかしげる。\nえりを直して、また笑ってみせた。"
+          }
+        },
+        "choices": [
+          {
+            "id": "call",
+            "label": "鏡ごしに声をかける",
+            "kind": "auto",
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "echo": {
+                    "text": "鏡の中で、赤い目と目が合った。\n「…オ待チィ……シテマシタァァ……」\n感染した男が、笑ったまま振り向く。\nやっと、客が来たのだ。",
+                    "effects": [
+                      {
+                        "type": "combat",
+                        "enemies": [
+                          "EN18"
+                        ],
+                        "start": "normal",
+                        "voice": "…オ待チィ……シテマシタァァ……",
+                        "open": {
+                          "normal": "{who}が、包丁を顔の横に上げた。\n{who}は、{me}を客だと思っている。"
+                        }
+                      }
+                    ]
+                  },
+                  "person": {
+                    "text": "「うわ。……見てました？」\n胸に、新しい名札をつけている。\n「あさってが、初仕事だったんです。\n　一度くらい、着ておきたくて」",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": -2
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "look",
+            "label": "鏡に映る手を見る",
+            "kind": "check",
+            "check": {
+              "stat": "PER",
+              "difficulty": 11
+            },
+            "success": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "echo": {
+                    "text": "鏡の下に、よく光る包丁が映った。\n感染した、実演販売員だ。\n店が開く前に、いつもこうして\n笑う練習を、していたのだろう。",
+                    "effects": [
+                      {
+                        "type": "combat",
+                        "enemies": [
+                          "EN18"
+                        ],
+                        "start": "first",
+                        "open": {
+                          "first": "{who}は、鏡の自分に笑いかけている。\n{who}の背中が、{me}の前にある。"
+                        }
+                      }
+                    ]
+                  },
+                  "person": {
+                    "text": "手に、小さな紙を持っていた。\n『おはようございます。新人です』\n読んでは、鏡に頭を下げている。\n最後の一回は、うまくできた。",
+                    "effects": [
+                      {
+                        "type": "mind",
+                        "value": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "failure": {
+              "byHidden": {
+                "key": "who",
+                "map": {
+                  "echo": {
+                    "text": "床のハンガーを、踏んで折った。\n鏡の中の目が、すっと動く。\n同じ笑い顔のまま、\nこちらの顔を、見つめていた。",
+                    "effects": [
+                      {
+                        "type": "combat",
+                        "enemies": [
+                          "EN18"
+                        ],
+                        "start": "normal",
+                        "edge": "loud",
+                        "open": {
+                          "normal": "{who}が、笑い顔のまま向き直った。\n{who}の包丁が、{me}を手招きする。"
+                        }
+                      }
+                    ]
+                  },
+                  "person": {
+                    "text": "床のハンガーを、踏んで折った。\n男は、あわてて上着を脱ぎ捨てる。\n「盗んでません。着ただけです」\n新しい名札が、床に残っていた。",
+                    "effects": [
+                      {
+                        "type": "despair",
+                        "value": 2
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "leave",
+            "label": "棚の裏を通る",
+            "kind": "auto",
+            "success": {
+              "text": "低くなって、棚の裏を通った。\n鏡のはしに、自分の姿が映る。\nその人の顔は、見ないようにした。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   }
 ]

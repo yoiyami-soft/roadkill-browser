@@ -2,7 +2,7 @@
  * 自動周回シミュレーション（GDD 20.2）。本体と同じエンジンを使う。
  * 「今できる操作」を列挙し、方針に従って選び続ける。
  */
-import { ACTION_DEFS, actionAp, apMax, bossGuarded, canReserve, talkReady, weaponRange } from '../core/combat';
+import { ACTION_DEFS, actionAp, apMax, bossGuarded, canReserve, talkReady, waiting, weaponRange } from '../core/combat';
 import { byId } from '../core/content';
 import { entrustOptions, presentCompanions } from '../core/companions';
 import { availableQuestStages, type Carry, canBaseAction, canCraft, canRepair, canRest, choiceAvailable, choiceCheckMod, escapeRoutes, newRun, otherVehicle, step, perkOffer, travelCost, visibleChoices } from '../core/engine';
@@ -27,7 +27,10 @@ export function planRound(s: RunState, c: Content, rng: Rng, style: Style = 'mix
   if (!cs) return [];
   const queue: CombatAction[] = [];
   const living = cs.enemies.filter((e) => !e.dead);
-  const target = living.find((e) => e.intent !== 'stunned') ?? living[0];
+  // 手を出すまで襲ってこない敵は、後回しにする。その敵だけになったら、そのまま離れる
+  const open = living.filter((e) => !waiting(c, e));
+  const target = open.find((e) => e.intent !== 'stunned') ?? open[0] ?? living[0];
+  if (living.length > 0 && open.length === 0 && canReserve(s, c, [], { action: 'flee' }).ok) return [{ action: 'flee' }];
   const known = (uid: number): boolean => {
     const e = cs.enemies.find((x) => x.uid === uid);
     return !!e && individualKnown(s, c, e) >= e.answer.length;

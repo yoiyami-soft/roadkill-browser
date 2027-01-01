@@ -1,0 +1,903 @@
+[
+  {
+    "id": "ev_home_cut",
+    "title": "寸法",
+    "area": "home",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [
+      {
+        "type": "day",
+        "min": 2
+      }
+    ],
+    "sceneId": "homecenter",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "奥の売り場で、のこぎりが鳴る。\n誰かが、手で板を切っていた。\n湿った店の中で、\n木の匂いだけが新しい。",
+            "next": "棚の陰から見る"
+          },
+          {
+            "text": "店の前かけをした、男だった。\n目が赤い。感染している。\n「…寸法ゥ……オ願イシマスゥ…」\n切った板を、壁に立てかける。",
+            "illust": "home_cut_wall"
+          },
+          {
+            "text": "壁いちめんに、板が並んでいた。\nどれも、人ひとりの長さがある。\n端に、札がついていた。\n『吉岡　一六二』『原田　一四八』",
+            "next": "低い板の札を読む",
+            "illust": "home_cut_wall"
+          },
+          {
+            "text": "大人の板にまじって、一枚だけ\n胸の高さまでしかない。\n『沢口　一〇九』\n子どもの、背の高さだった。",
+            "next": "一歩、下がる",
+            "illust": "home_cut_wall"
+          },
+          {
+            "text": "かかとが、木くずを踏んだ。\nのこぎりの音が、やむ。\n男は、巻き尺をのばしながら\nまっすぐ、こちらへ歩いてきた。",
+            "next": "動かずに、待つ",
+            "illust": "home_cut_wall"
+          },
+          {
+            "text": "頭の上で、金具がかちりと鳴った。\n床から頭まで、尺をあてている。\n「…ハイィ……ソノママァァ……」\n熱い手が、肩をまっすぐに直した。",
+            "illust": "home_cut_ruler"
+          }
+        ],
+        "text": "男は、新しい板に線を引いた。\nこちらの背と、同じ長さだった。\nのこぎりが、また動きだす。",
+        "illust": "home_cut_wall",
+        "choices": [
+          {
+            "id": "slip",
+            "label": "伝票を読む",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "作業台に、濡れた伝票がある。\n『避難所　寝台二十台\n　床が冷たくて、眠れない人へ』\n頼まれたのは、棺ではなかった。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ],
+              "illust": "home_cut_wall",
+              "next": "beds"
+            },
+            "failure": {
+              "text": "字がにじんで、読めなかった。\n『……寝……二十……』\nうしろで、板が一枚切り落とされた。\n札だけが、まだ白いままだ。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -2
+                }
+              ],
+              "illust": "home_cut_wall"
+            }
+          },
+          {
+            "id": "board",
+            "label": "自分の板をもらう",
+            "kind": "auto",
+            "success": {
+              "text": "背と同じ長さの板を、抱えて出た。\n「…マタァ……ドウゾォォ……」\n何に使う板なのかは、\nとうとう、聞けなかった。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "wood",
+                  "qty": 2
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "home_cut_wall"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "そっと離れる",
+            "kind": "auto",
+            "success": {
+              "text": "通路を二つ戻っても、\nのこぎりの音が聞こえていた。\n外へ出たところで、音がやむ。\n板は、もう切り終わったらしい。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "beds": {
+        "pages": [
+          {
+            "text": "背に合うように、一人ずつはかって\n札をつけていたのだ。\n取りに来る車は、来なかった。\n十九枚が、ここに立っている。",
+            "next": "声をかける",
+            "illust": "home_cut_wall"
+          },
+          {
+            "text": "「二十台、たしかに受け取ります」\n男の手から、のこぎりが離れた。\n「……重いですよ。お気をつけて」\n前かけで、ゆっくり手をふいた。",
+            "illust": "home_cut_wall"
+          }
+        ],
+        "text": "板の角は、どれも丸く削ってある。\n寝返りで、けがをしないように。\nいちばん低い板だけは、\n裏まで、つるつるに磨いてあった。",
+        "illust": "home_cut_wall",
+        "choices": [
+          {
+            "id": "take",
+            "label": "板を受け取る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "wood",
+                  "qty": 3
+                },
+                {
+                  "type": "mind",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_home_room",
+    "title": "見本の部屋",
+    "area": "home",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "homecenter",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "通路の角を曲がると、\n窓の外が、晴れていた。\n青い空に、白い雲が浮かんでいる。\nもう何日も、見ていない空だった。",
+            "next": "窓に近づく"
+          },
+          {
+            "text": "空は、大きな写真だった。\n家具を並べた、見本の居間なのだ。\nどの家具にも、値札がある。\nその食卓に、皿が二枚出ていた。",
+            "next": "居間に入る",
+            "illust": "home_room_window"
+          },
+          {
+            "text": "「靴は、そこで脱いでください」\nうしろで、女の人の声がした。\n目は、澄んでいる。\n「主人が、床をふいたばかりで」",
+            "illust": "home_room_window"
+          },
+          {
+            "text": "奥で、男の人が皿を洗っていた。\n見本の蛇口だ。水は出ない。\nそれでも一枚ずつすすいで、\nふきんで、ていねいにふいている。",
+            "illust": "home_room_tap"
+          },
+          {
+            "text": "女の人が、お茶をいれに立った。\n男の人が、急に声を落とす。\n「家内は、ここを家だと思ってる。\n　どうか、合わせてやって」",
+            "next": "うなずく",
+            "illust": "home_room_tap"
+          },
+          {
+            "text": "出てきたカップは、空だった。\n男の人が、礼を言って下げに行く。\n女の人が、そっと顔を寄せた。",
+            "next": "耳を貸す",
+            "illust": "home_room_window"
+          },
+          {
+            "text": "「あの人、ここを家だと\n　思いこんでいるの。お願い。\n　合わせてあげてくださいね」",
+            "illust": "home_room_window"
+          }
+        ],
+        "text": "二人とも、知っていたのだ。\n相手のために、乾いた皿を洗い、\n晴れた窓を、毎日ほめている。\n気づいていないのは、おたがいだけだ。",
+        "illust": "home_room_tap",
+        "choices": [
+          {
+            "id": "tea",
+            "label": "お茶をごちそうになる",
+            "kind": "auto",
+            "success": {
+              "text": "空のカップを、三人でかたむけた。\n「今日も、いい天気ですね」\nそう言うと、二人が同時に笑った。\n屋根を叩く雨の音が、遠くなる。",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "mind",
+                  "value": 2
+                },
+                {
+                  "type": "despair",
+                  "value": -3
+                }
+              ],
+              "illust": "home_room_window"
+            }
+          },
+          {
+            "id": "truth",
+            "label": "二人に、本当のことを言う",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "二人は、長いあいだ黙っていた。\n「……なんだ。きみもか」\n「あなたこそ。お皿、からからよ」\n二人は、涙が出るまで笑っていた。",
+              "illust": "home_room_tap",
+              "next": "truth"
+            },
+            "failure": {
+              "text": "男の人の手から、皿がすべった。\n「何を、言ってるんですか」\n女の人が、窓の空に目をやる。\n「……ねえ。晴れているわよね」",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -1
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "home_room_tap"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "黙って帰る",
+            "kind": "auto",
+            "success": {
+              "text": "「またいらしてね」と女の人が言う。\n「傘は、いらないでしょう」と\n男の人が、写真の空を指さした。\n店の外は、どしゃ降りだった。",
+              "effects": [],
+              "illust": "home_room_window"
+            }
+          }
+        ]
+      },
+      "truth": {
+        "text": "「じゃあ、もう洗わなくていいな」\n男の人は、値札の付いた戸棚から\n本物の缶詰を、二つ出した。\n窓の空だけは、そのままにした。",
+        "illust": "home_room_window",
+        "choices": [
+          {
+            "id": "take",
+            "label": "缶詰を受け取る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 2
+                },
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_home_key",
+    "title": "合鍵",
+    "area": "home",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "homecenter",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "しゃり、しゃり、と音がする。\n細いやすりで、金物をけずる音だ。\n合鍵の売り場に、誰かがいる。",
+            "next": "売り場をのぞく"
+          },
+          {
+            "text": "前かけの店員が、鍵を作っていた。\n目が赤い。感染している。\nできた鍵を、うしろの壁に掛けて、\nすぐに、次の一本をけずり始める。",
+            "illust": "home_key_wall"
+          },
+          {
+            "text": "壁は、鍵でうまっていた。\n何百本も、すき間なく下がっている。\n手をのばせば、届く所にもあった。",
+            "next": "一本、手に取る",
+            "illust": "home_key_wall"
+          },
+          {
+            "text": "頭が丸くて、歯が四つある。\nとなりの鍵も、歯は四つだった。\nその下も、その横も同じだ。\nどれも、一つの戸の鍵なのだ。",
+            "illust": "home_key_wall"
+          },
+          {
+            "text": "この形を、どこかで見た。\n持ち物の中で、鍵が一本鳴る。\n拠点の家の、戸の鍵だった。",
+            "next": "二本を重ねる",
+            "illust": "home_key_wall"
+          },
+          {
+            "text": "山も、谷も、ぴたりと合った。\n出てくる時に、閉めてきた戸だ。\nあの戸を開ける鍵が、\nここに、何百本も下がっている。",
+            "illust": "home_key_two"
+          },
+          {
+            "text": "台に、控えの帳面があった。\n『合鍵一本。妻がよくなくすので』\n『また一本。今度は川に落とした』\n全部、あの家の主人が書いた字だ。",
+            "next": "最後の行を読む",
+            "illust": "home_key_wall"
+          }
+        ],
+        "text": "『妻が、出たまま戻りません。\n　どこで会っても帰れるように、\n　会う人みんなに、渡してください』\n渡した数の欄に、三十二とある。",
+        "illust": "home_key_wall",
+        "choices": [
+          {
+            "id": "keys",
+            "label": "壁の鍵を、持っていく",
+            "kind": "check",
+            "check": {
+              "stat": "AGI",
+              "difficulty": 12
+            },
+            "success": {
+              "text": "音を立てずに、鍵を外していく。\n袋が、ずしりと重くなった。\n壁が空くと、店員はすぐに、\n新しい一本を、そこへ掛けた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "metal",
+                  "qty": 2
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "home_key_wall"
+            },
+            "failure": {
+              "text": "鍵が一本、床に落ちて鳴った。\nやすりの音が、やむ。\n「…オ客サマァ……オ名前ヲォ……」\n熱い手が、袖をつかんだ。",
+              "effects": [
+                {
+                  "type": "combat",
+                  "enemies": [
+                    "EN03"
+                  ],
+                  "start": "normal",
+                  "voice": "…オ客サマァ……オ名前ヲォ……",
+                  "open": {
+                    "normal": "{who}は、鍵の先を{me}に向けている。\n{who}の前かけで、鍵束が鳴った。"
+                  }
+                }
+              ],
+              "illust": "home_key_wall",
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "book",
+            "label": "帳面に、一行書き足す",
+            "kind": "check",
+            "check": {
+              "stat": "INT",
+              "difficulty": 11
+            },
+            "alone": true,
+            "success": {
+              "text": "主人の字をまねて、書き足した。\n『もう、じゅうぶんです。\n　ありがとうございました』\n店員の手が、帳面の上で止まる。",
+              "illust": "home_key_wall",
+              "next": "spare"
+            },
+            "failure": {
+              "text": "店員の目は、字の上を素通りした。\n『三十二』を消して、三十三にする。\n一本が、こちらへ差し出された。\n渡す相手に、数えられたのだ。",
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -1
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "home_key_wall"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "売り場を離れる",
+            "kind": "auto",
+            "success": {
+              "text": "棚を三つ離れても、\nやすりの音は、まだ聞こえていた。\n三十二人が、あの戸を開けられる。\nその誰にも、会ったことがない。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "spare": {
+        "text": "「……奥さん、見つかりましたか」\nうなずくと、やすりを置いた。\n壁の鍵を一本、手にのせてくれる。\n「では、これは予備に」",
+        "illust": "home_key_wall",
+        "choices": [
+          {
+            "id": "take",
+            "label": "鍵を受け取る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": 1
+                },
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_home_open",
+    "title": "開店前",
+    "area": "home",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "homecenter",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "入口へ戻ると、表が暗かった。\nガラス戸の外に、人が立っている。\n店に入った時は、いなかった。",
+            "next": "戸に近づく"
+          },
+          {
+            "text": "みんな、空のかごを提げている。\n目が赤い。全員、感染していた。\nそれなのに、戸を叩く人がいない。\n三列で、きちんと並んでいる。",
+            "illust": "home_open_line"
+          },
+          {
+            "text": "先頭の女が、紙の札を持っていた。\n『整理券　一番』。次の男が二番。\n戸のちらしには、日付があった。\n騒ぎが起きた、あの朝だった。",
+            "next": "ちらしを読む",
+            "illust": "home_open_line"
+          },
+          {
+            "text": "『朝十時開店　毛布　五十名様』\nあの朝から、ずっと並んで、\n店が開くのを、待っているのだ。",
+            "illust": "home_open_line"
+          },
+          {
+            "text": "靴の下で、値札が一枚鳴った。\n列の、いちばん前の顔が上がる。\nその次も、そのうしろも上がる。",
+            "next": "動かずにいる",
+            "illust": "home_open_line"
+          },
+          {
+            "text": "五十人が、そろって頭を下げた。\n「…オハヨォ……ゴザイマスゥゥ…」\n中にいるのは、店の人だ。\nそう、思われてしまった。",
+            "illust": "home_open_bow"
+          }
+        ],
+        "text": "先頭の女が、戸に手を当てた。\nその背中を、次の人が押している。\nガラスが、みしりと鳴った。\nもう、開けてもらえると思っている。",
+        "illust": "home_open_line",
+        "choices": [
+          {
+            "id": "open",
+            "label": "開店の挨拶をする",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 12
+            },
+            "alone": true,
+            "success": {
+              "text": "「お待たせいたしました」\n戸を開けて、深く頭を下げる。\n一番から順に、静かに入ってきた。\n誰も、走らない。押しもしない。",
+              "illust": "home_open_line",
+              "next": "sale"
+            },
+            "failure": {
+              "text": "声が、途中で裏返ってしまった。\n「…新シイィ……人ォ……？」\n列がくずれ、戸が押し開けられる。\nかごの角が、何度も体に当たった。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -3
+                },
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "home_open_line",
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "closed",
+            "label": "『本日休業』の札を出す",
+            "kind": "auto",
+            "success": {
+              "text": "札を掛けると、ため息が聞こえた。\n五十人ぶんの、長いため息だった。\n一人ずつ、おじぎをして帰っていく。\n「…マタァ……明日ァァ……」",
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "home_open_bow"
+            }
+          },
+          {
+            "id": "back",
+            "label": "裏口を探す",
+            "kind": "auto",
+            "success": {
+              "text": "裏口を見つけて、外へ出た。\n表から、怒る声は聞こえない。\nガラスのきしむ音だけが、\n少しずつ、大きくなっていた。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "sale": {
+        "text": "五十人は、毛布を一枚ずつ取り、\nレジの前に、また並び直した。\n一番の女が、こちらを見ている。\n次は、お金を払う番なのだ。",
+        "choices": [
+          {
+            "id": "till",
+            "label": "レジに立つ",
+            "kind": "auto",
+            "success": {
+              "text": "値段を読むと、深く頭を下げる。\n五十人目が、帰っていくまで、\n手のふるえを、かくし続けた。\n毛布が二枚だけ、残っていた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "cloth",
+                  "qty": 2
+                },
+                {
+                  "type": "despair",
+                  "value": -1
+                },
+                {
+                  "type": "time",
+                  "minutes": 30
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_home_fish",
+    "title": "金魚の水槽",
+    "area": "home",
+    "kind": "random",
+    "weight": 10,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "sceneId": "homecenter",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "奥の売り場に、水槽が並んでいた。\nほとんどは、もう空になっている。\n一つだけ、水が澄んでいて、\n金魚が七匹、元気に泳いでいた。"
+          },
+          {
+            "text": "誰かが、水をかえているのだ。\n棚に、えさの箱が置いてある。\nふたに、ぬれた指の跡があった。",
+            "next": "足音を聞く"
+          },
+          {
+            "text": "こつ、こつ、と足音が近づく。\n隠れる所は、棚の裏しかない。\n鉄の棒を握った男が、一人、\n水槽の前で立ち止まった。",
+            "next": "息を止める"
+          },
+          {
+            "text": "「動くなよ」\n男は、低い声で言った。\n「いいか。そこを、動くなよ」",
+            "next": "動かずにいる"
+          },
+          {
+            "text": "「課長。お一人、一つまみです」\n男は、えさを少しだけ落とした。\nいちばん太った金魚が、\nほかの六匹を、押しのけている。",
+            "illust": "home_fish_man"
+          },
+          {
+            "text": "背広に、ネクタイまでしめている。\n目は、赤くない。感染していない。\n「部長、今日もお早いですね。\n　新人は、もっと前へ出なさい」",
+            "illust": "home_fish_man"
+          }
+        ],
+        "text": "男は手帳に、丸を七つ書いた。\n『本日　全員出勤』\n会社の人の、代わりなのだろう。\n「よし」と、ネクタイを直している。",
+        "illust": "home_fish_man",
+        "choices": [
+          {
+            "id": "morning",
+            "label": "「おはようございます」",
+            "kind": "auto",
+            "success": {
+              "text": "男は、飛び上がって振り向いた。\n「お、おはようございます。\n　……見学の方、ですか」\n耳まで、まっ赤になっていた。",
+              "illust": "home_fish_man",
+              "next": "visit"
+            }
+          },
+          {
+            "id": "lunch",
+            "label": "食べ物を分けてもらう",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 10
+            },
+            "success": {
+              "text": "「お昼の分で、よろしければ」\n男は、鞄から弁当の包みを出した。\n「半分どうぞ。課長には、内緒で」\n水槽の前で、課長がはねた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": 1
+                },
+                {
+                  "type": "despair",
+                  "value": -2
+                }
+              ],
+              "illust": "home_fish_man"
+            },
+            "failure": {
+              "text": "「あっ、課長を食べる気ですか」\n男は、両手を広げて水槽をかばう。\n違うと言っても、聞いてくれない。\n課長は、ゆうゆうと泳いでいた。",
+              "effects": [],
+              "illust": "home_fish_man"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "そっと離れる",
+            "kind": "auto",
+            "success": {
+              "text": "離れる時に、棚がきしんだ。\n男は振り向かずに、頭を下げる。\n「お疲れさまでした」\n誰かが帰ったと、思ったらしい。",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": -1
+                }
+              ],
+              "illust": "home_fish_man"
+            }
+          }
+        ]
+      },
+      "visit": {
+        "text": "えさをやると、課長が手をつつく。\n「気に入られましたね」と言って、\n男は手帳に、八つめの丸を書いた。\n『見学　一名』",
+        "illust": "home_fish_book",
+        "choices": [
+          {
+            "id": "bow",
+            "label": "頭を下げて帰る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "time",
+                  "minutes": 30
+                },
+                {
+                  "type": "mind",
+                  "value": 2
+                },
+                {
+                  "type": "despair",
+                  "value": -4
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ev_home_hold",
+    "title": "たてこもり",
+    "area": "home",
+    "kind": "random",
+    "weight": 6,
+    "repeatPolicy": {
+      "maxPerRun": 1
+    },
+    "conditions": [],
+    "human": true,
+    "boost": {
+      "condition": {
+        "type": "worldChange",
+        "id": "WC08",
+        "value": true
+      },
+      "factor": 2
+    },
+    "sceneId": "homecenter",
+    "entryNode": "start",
+    "nodes": {
+      "start": {
+        "pages": [
+          {
+            "text": "通路が、倒した棚でふさがれていた。\n針金で、固くしばってある。\nそのすき間が、ふいに暗くなった。",
+            "next": "すき間を見る"
+          },
+          {
+            "text": "目が一つ、こちらを見ていた。\n赤くない。若い男だった。\n「止まれ。こっちは、二人だぞ。\n　奥で、兄貴が銃で狙ってる」",
+            "illust": "home_hold_eye"
+          },
+          {
+            "text": "「そうだ。下がれ」\n棚の奥で、低い声がした。",
+            "next": "両手を上げる",
+            "illust": "home_hold_eye"
+          },
+          {
+            "text": "「食い物を、一つ置いていけ。\n　道具と、取りかえてやる。\n　なあ、兄貴」「そうだな」\n男ののどが、小さく動いた。",
+            "next": "のどを見る",
+            "illust": "home_hold_eye"
+          },
+          {
+            "text": "低い声のたびに、のどが動く。\n奥に兄がいると、見せかけて、\n一人で、二人分しゃべっているのだ。",
+            "illust": "home_hold_eye"
+          }
+        ],
+        "text": "棚の上に、道具が並んでいた。\n『かんづめ一つと、交換』\nすき間の目が、まばたきをしない。\n精いっぱい、強がっているのだ。",
+        "illust": "home_hold_eye",
+        "choices": [
+          {
+            "id": "food",
+            "label": "食べ物を渡す",
+            "kind": "locked",
+            "lock": {
+              "condition": {
+                "type": "hasMaterial",
+                "materialId": "food"
+              },
+              "label": "［要：食材］"
+            },
+            "success": {
+              "text": "「……まいど。兄貴も喜んでる」\n男は、補修キットを押し出した。\nそれから、缶詰にかぶりつく。\n両方のほおが、ふくらんでいた。",
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "food",
+                  "qty": -1
+                },
+                {
+                  "type": "item",
+                  "itemId": "t_repair_kit",
+                  "qty": 1
+                }
+              ],
+              "illust": "home_hold_eye",
+              "next": "trade"
+            }
+          },
+          {
+            "id": "alone",
+            "label": "「本当は、一人ですか」",
+            "kind": "check",
+            "check": {
+              "stat": "CHA",
+              "difficulty": 12
+            },
+            "alone": true,
+            "success": {
+              "text": "男は、長いあいだ黙っていた。\n「……二人だよ。本当に」\nすき間から、男が体をどける。\n「ずっと、二人なんだ」",
+              "illust": "home_hold_eye",
+              "next": "brother"
+            },
+            "failure": {
+              "text": "「二人だって、言ってるだろ！」\n棚から落ちた缶が、肩に当たった。\n「…ケンカハァ……ヨセェェ……」\n男は、あわてて奥を振り返った。",
+              "effects": [
+                {
+                  "type": "hp",
+                  "value": -2
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ],
+              "illust": "home_hold_eye",
+              "fx": "shake"
+            }
+          },
+          {
+            "id": "leave",
+            "label": "来た道を戻る",
+            "kind": "auto",
+            "success": {
+              "text": "「行ったぞ、兄貴。もう平気だ」\n「そうか」と、低い声が答えた。\n少し遅れて、もう一度聞こえた。\n「…ソウカァ……」",
+              "effects": [
+                {
+                  "type": "despair",
+                  "value": 2
+                }
+              ],
+              "illust": "home_hold_eye"
+            }
+          }
+        ]
+      },
+      "trade": {
+        "text": "「…ソウダァ……ソウダナァ……」\n低い声が、棚の奥で答えた。\n男の口は、食べ物でいっぱいだ。\n声を出せるはずが、なかった。",
+        "illust": "home_hold_eye",
+        "choices": [
+          {
+            "id": "go",
+            "label": "振り返らずに離れる",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "mind",
+                  "value": -1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "brother": {
+        "pages": [
+          {
+            "text": "奥の柱に、赤い目の男がいた。\n感染して、ひもでつながれている。\n弟が、兄の声で「平気だ」と言うと、\n暴れていた足が、静かになった。",
+            "illust": "home_hold_brother"
+          }
+        ],
+        "text": "「誰にも、言わないでくれよ」\n男は、釘の箱を押し出した。\n「…スマナイィ……ネェェ……」\n奥で、本物の兄の声がした。",
+        "illust": "home_hold_brother",
+        "choices": [
+          {
+            "id": "take",
+            "label": "釘の箱を受け取る",
+            "kind": "auto",
+            "success": {
+              "effects": [
+                {
+                  "type": "material",
+                  "materialId": "nails",
+                  "qty": 2
+                },
+                {
+                  "type": "despair",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+]

@@ -161,7 +161,7 @@ describe('精神力と遭遇', () => {
 
   it('場所ごとに危険度がちがう。「燃料の枯渇」で上がる幹線道路の危険度は1だけ（C115）', () => {
     const risks = Object.fromEntries(c.locations.filter((l) => l.kind === 'area').map((l) => [l.id, l.risk]));
-    expect(risks).toEqual({ residential: 1, shopping: 2, school: 2, hospital: 3, station: 3, river: 3, highway: 4, industrial: 4 });
+    expect(risks).toEqual({ residential: 1, shopping: 2, school: 2, hospital: 3, station: 3, river: 3, highway: 4, industrial: 4, home: 5 });
     const s = newRun(c, 'aoi', 'aoi_a', 1);
     s.worldChanges = ['WC11'];
     expect(areaRisk(s, c, 'highway')).toBe(5);

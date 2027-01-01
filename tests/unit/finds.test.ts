@@ -6,7 +6,8 @@ import { startCombat } from '../../src/core/combat';
 import { Rng } from '../../src/core/rng';
 import type { RunState } from '../../src/core/types';
 
-const AREAS = c.locations.filter((l) => l.kind === 'area');
+// ホームセンター（deep）は、見つかる数の決まりがちがうので、home-center.test.ts で見る
+const AREAS = c.locations.filter((l) => l.kind === 'area' && !l.deep);
 
 function at(area: string, seed = 1): RunState {
   const s = newRun(c, 'aoi', 'aoi_a', seed);

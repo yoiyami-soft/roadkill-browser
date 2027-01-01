@@ -1,7 +1,7 @@
 // data/ 以下のJSONを検証する（GDD 16.1、テストT13・T19）。
 // - JSONとして読めること、idの重複がないこと
 // - 参照先（アイテム、素材、敵、状態、イベント、場面）が存在すること
-// - イベントの形式：選択肢2〜3個、判定なしが最低1つ、効果は2つまで、数値が基準内
+// - イベントの形式：選択肢2〜3個、判定なしが最低1つ、効果は2つまで（進む時間は数えない）、数値が基準内
 // - 場面がすべて入口からたどり着けること
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -197,6 +197,11 @@ export function validate(root) {
     if (it.use?.fear !== undefined && !(it.dish && int(it.use.fear, -5, -1))) errors.push(`item ${it.id}: 仲間の恐怖（fear）は料理だけで、-5〜-1`);
     if (it.category === 'base' && !it.base) errors.push(`item ${it.id}: 拠点のしかけには base が要る`);
     if (it.armor?.shakeBonus !== undefined && !int(it.armor.shakeBonus, 1, 3)) errors.push(`item ${it.id}: 振りほどく補正（shakeBonus）は1〜3`);
+    // 珍しい武器・防具・装身具（GDD C143）
+    if (it.weapon?.fuel !== undefined && !materials.some((m) => m.id === it.weapon.fuel)) errors.push(`item ${it.id}: 燃料（fuel）"${it.weapon.fuel}" という素材がない`);
+    if (it.weapon?.guard !== undefined && !int(it.weapon.guard, 1, 20)) errors.push(`item ${it.id}: 動いている主に通る上限（guard）は1〜20`);
+    if (it.armor?.fleePenalty !== undefined && !int(it.armor.fleePenalty, 1, 5)) errors.push(`item ${it.id}: 逃走から引く数（fleePenalty）は1〜5`);
+    for (const k of ['biteReduce', 'grabResist', 'observePenalty']) if (it.accessory?.[k] !== undefined && !int(it.accessory[k], 1, 5)) errors.push(`item ${it.id}: 装身具の ${k} は1〜5`);
     if (it.use?.light !== undefined && !(int(it.use.light, 60, 720) && it.use.light % 60 === 0)) errors.push(`item ${it.id}: 明かりの時間（light）は60〜720分、60分単位`);
   }
 
@@ -325,6 +330,10 @@ export function validate(root) {
         const can = { hit: e.contactPool.some((p) => p.intent === 'bite'), grab: e.contactPool.some((p) => p.intent === 'grab'), scream: !!e.screamNoise, heavy: !e.swarm && e.bossMove !== 'double' }[e.wound.on];
         if (!can) errors.push(`enemy ${e.id}: けがのきっかけ「${e.wound.on}」が、この敵には起きない`);
       }
+      // 手を出すまで襲ってこない敵（GDD C143）は、残響があり、手を出した時の語りがいる
+      if (!!e.waits !== !!n.provoked?.length) errors.push(`enemy ${e.id}: 手を出すまで襲わない（waits）と語り（narration.provoked）は、両方いる`);
+      if (e.waits && (!e.echo || e.isBoss || !n.sign?.echo?.length)) errors.push(`enemy ${e.id}: waits は、残響（echo）の予兆がある、主ではない感染者だけ`);
+      if (e.fleeBlock !== undefined && !(Number.isInteger(e.fleeBlock) && e.fleeBlock >= 1 && e.fleeBlock <= 6)) errors.push(`enemy ${e.id}: 逃げ道をふさぐ数（fleeBlock）は1〜6`);
       for (const k of ['heavySign', 'guarded', 'known', 'move']) if (n[k] && !own.includes(k)) errors.push(`enemy ${e.id} narration: ${k} は、この敵では使われない`);
       const ans = e.echo?.answer;
       if (ans) {
@@ -379,6 +388,16 @@ export function validate(root) {
     }
     for (const p of l.encounterPool) ref('enemy', p.enemyId, `location ${l.id}`);
     ref('lootPool', l.lootPool, `location ${l.id}`);
+    // 長くいるほど危なくなる場所（GDD C143）
+    if (l.deep) {
+      const d = l.deep;
+      ref('lootPool', d.rarePool, `location ${l.id} deep`);
+      if (!(Number.isInteger(d.finds) && d.finds >= 1 && d.finds <= 4)) errors.push(`location ${l.id}: deep.finds は1〜4`);
+      if (!(d.pair?.length >= 1 && d.pair.every((p) => p >= 0 && p <= 1))) errors.push(`location ${l.id}: deep.pair は0〜1の数の並び`);
+      if (!(d.signs?.length >= 1 && d.signs.every((t) => t && t.length <= 14))) errors.push(`location ${l.id}: deep.signs は1〜14字の文の並び`);
+      if (!d.join) errors.push(`location ${l.id}: deep.join（影の戦いに2体目が来た時の文）が要る`);
+      checkNarration(d.join, `location ${l.id} deep.join`, [], errors);
+    }
   }
   for (const p of locFile.lootPools) for (const e of p.entries) ref(e.kind === 'item' ? 'item' : 'material', e.id, `lootPool ${p.id}`);
 
@@ -395,6 +414,7 @@ export function validate(root) {
       if (!['open', 'normal', 'special', 'cost'].includes(cond.state)) errors.push(`${where}: クエストのようす（state）は open・normal・special・cost`);
     }
     if (cond.type === 'calamity') ref('calamity', cond.id, where);
+    if (cond.type === 'day' && !(Number.isInteger(cond.min) && cond.min >= 2)) errors.push(`${where}: 何日目からか（min）は2以上`);
     if (cond.type === 'period' && !(cond.is?.length && cond.is.every((x) => ['朝', '昼', '夕', '夜'].includes(x)))) errors.push(`${where}: 時間帯（is）は朝・昼・夕・夜`);
     if (cond.type === 'areaNoise' && !(cond.min >= 1 && cond.min <= 10)) errors.push(`${where}: 気配（min）は1〜10`);
     if (cond.type === 'arrived') {
@@ -424,7 +444,7 @@ export function validate(root) {
   const stageOwner = new Map();
   for (const q of quests) for (const ev of questEventsOf.get(q.id) ?? []) stageOwner.set(ev.id, q);
   const KNOWN_EFFECTS = ['despair', 'hp', 'mind', 'time', 'noise', 'item', 'material', 'loot', 'addCondition', 'removeCondition', 'decode', 'flag', 'revealHidden', 'combat', 'quest', 'loseMaterials', 'escape', 'fragment', 'recruit', 'companionBitten', 'infect', 'trust', 'fear', 'learnRecipe', 'clue', 'searchMiss', 'loseStored', 'breakBarricade', 'followed', 'farewell', 'tale'];
-  const KNOWN_CONDS = ['despairRange', 'flag', 'hasItem', 'hasMaterial', 'decoded', 'trait', 'night', 'period', 'areaNoise', 'arrived', 'worldChange', 'calamity', 'hasVehicleUpgrade', 'companionWith', 'seatFree', 'infected', 'barricade', 'hidden', 'eventSeen', 'questState', 'character', 'truth', 'clue', 'clues', 'spot', 'searchLeft', 'lead'];
+  const KNOWN_CONDS = ['despairRange', 'flag', 'hasItem', 'hasMaterial', 'decoded', 'trait', 'night', 'day', 'period', 'areaNoise', 'arrived', 'worldChange', 'calamity', 'hasVehicleUpgrade', 'companionWith', 'seatFree', 'infected', 'barricade', 'hidden', 'eventSeen', 'questState', 'character', 'truth', 'clue', 'clues', 'spot', 'searchLeft', 'lead'];
   const PAGE_FX = ['flash', 'noise', 'shake', 'dark', 'warp', 'blood', 'jump'];
   /** 本文の枠に、スクロールせずに入るか（スマホで幅320のスマホで1行19文字・4行まで） */
   const rowsOf = (text) => text.replaceAll('{player}', '名前').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 19)), 0);
@@ -679,7 +699,8 @@ export function validate(root) {
             if (!solo) for (const ch of shown) if (ch.kind === 'auto' && !(ch.success?.effects ?? []).some((e) => e.type === 'combat')) errors.push(`${w}/${ch.id}: 戦わない選択肢には、能力判定が要る`);
           }
         if (node.choices.length > 6) errors.push(`${w}: 選択肢は6個まで`);
-      } else if (!((ev.doubt || ev.odd || ev.fragment || ev.tale) && node.choices.length === 1) && (node.choices.length < 2 || node.choices.length > 3)) errors.push(`${w}: 選択肢は2〜3個（今は${node.choices.length}個）`);
+      // 選んだあとの続きの場面は、読み終えて受け取るだけなので1個でよい
+      } else if (!((ev.doubt || ev.odd || ev.fragment || ev.tale || (ev.kind === 'random' && nodeId !== ev.entryNode && node.choices[0]?.kind === 'auto')) && node.choices.length === 1) && (node.choices.length < 2 || node.choices.length > 3)) errors.push(`${w}: 選択肢は2〜3個（今は${node.choices.length}個）`);
       if (!node.choices.some((c) => c.kind === 'auto')) errors.push(`${w}: 判定なしの選択肢が最低1つ必要`);
       for (const ch of node.choices) {
         const cw = `${w}/${ch.id}`;
@@ -717,7 +738,7 @@ export function validate(root) {
         for (const [label, out] of [...spread('成功', ch.success), ...spread('失敗', ch.failure)]) {
           const effects = out.effects ?? [];
           // メモに残すだけの「手がかり（clue）」と、調べそこねた印は数えない
-          if (effects.filter((e) => e.type !== 'clue' && e.type !== 'searchMiss' && e.type !== 'tale' && !((ev.march || ev.doubt) && e.type === 'flag')).length > (isRaid ? 3 : 2)) errors.push(`${cw}(${label}): 効果は${isRaid ? 3 : 2}つまで`);
+          if (effects.filter((e) => e.type !== 'time' && e.type !== 'clue' && e.type !== 'searchMiss' && e.type !== 'tale' && !((ev.march || ev.doubt) && e.type === 'flag')).length > (isRaid ? 3 : 2)) errors.push(`${cw}(${label}): 効果は${isRaid ? 3 : 2}つまで`);
           if (out.face !== undefined && (!enemies.some((x) => x.spriteId === out.face) || !out.text)) errors.push(`${cw}(${label}): 大写しの顔（face）は敵の絵のidで、文のある結果だけ`);
           if (out.illust !== undefined && (typeof out.illust !== 'string' || !out.text || ev.illust !== undefined)) errors.push(`${cw}(${label}): 結果の挿絵（illust）は、文のある結果と、ずっと出しておく挿絵のないイベントだけ`);
           if (ev.kind === 'shade' && !out.text) errors.push(`${cw}(${label}): 影の結果には文が要る`);

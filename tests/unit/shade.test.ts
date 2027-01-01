@@ -14,7 +14,7 @@ import { foundRun } from './fixtures';
 const ALL = c.events.filter((e) => e.kind === 'shade');
 const SHADES = ALL.filter((e) => e.area === 'residential');
 /** 影のある場所と、影の数 */
-const COUNT: Record<string, number> = { residential: 6, shopping: 3, station: 3, hospital: 3, school: 3, highway: 3, industrial: 3, river: 3 };
+const COUNT: Record<string, number> = { residential: 6, shopping: 3, station: 3, hospital: 3, school: 3, highway: 3, industrial: 3, river: 3, home: 3 };
 /** 正体に混ざる、敵になる人間 */
 const FOE: Record<string, string> = { looter: 'HU01', guard: 'HU02', scared: 'HU03' };
 type Fight = Extract<Effect, { type: 'combat' }>;
@@ -82,7 +82,7 @@ const meet = (make: (seed: number) => RunState, cmd: Parameters<typeof step>[1],
 const isShade = (s: RunState): boolean => !!s.event && ALL.some((e) => e.id === s.event!.eventId);
 
 describe('影のデータ（GDD C70）', () => {
-  it('住宅街に6つ、ほかの7か所に3つずつある', () => {
+  it('住宅街に6つ、ほかの8か所に3つずつある', () => {
     const n: Record<string, number> = {};
     for (const e of ALL) n[e.area] = (n[e.area] ?? 0) + 1;
     expect(n).toEqual(COUNT);
@@ -120,7 +120,7 @@ describe('影のデータ（GDD C70）', () => {
 
   it('敵になる人間の手がかりは、襲ってこない人と同じ文', () => {
     const mixed = ALL.filter((e) => e.hiddenStateRoll!.table.some((x) => x.value in FOE));
-    expect(mixed).toHaveLength(7);
+    expect(mixed).toHaveLength(8);
     for (const e of mixed) {
       const t = e.nodes['start']!.text;
       const foe = e.hiddenStateRoll!.table.find((x) => x.value in FOE)!.value;
@@ -138,7 +138,7 @@ describe('影のデータ（GDD C70）', () => {
   });
 
   it('帯に出る名前と選択肢は、正体を言わない', () => {
-    for (const e of ALL) for (const t of [e.title, e.nodes['start']!.pages![0]!.text, ...e.nodes['start']!.choices.map((x) => x.label)]) expect(t, e.id).not.toMatch(/感染|エコー|略奪|自警団|帰宅者|配達員|店員|通勤者|警備員|叫び手|看護婦|生徒|運転手|消防士|巨体|釣り人/);
+    for (const e of ALL) for (const t of [e.title, e.nodes['start']!.pages![0]!.text, ...e.nodes['start']!.choices.map((x) => x.label)]) expect(t, e.id).not.toMatch(/感染|エコー|略奪|自警団|帰宅者|配達員|店員|通勤者|警備員|叫び手|看護婦|生徒|運転手|消防士|巨体|釣り人|販売員|大工/);
   });
 
   it('どの影にも仮の黒い影があり、画面の中におさまる', () => {
@@ -198,7 +198,8 @@ describe('影が出るところ', () => {
       expect(all.length, area).toBeGreaterThan(30);
       expect(all.some(isShade), area).toBe(false);
     }
-  });
+    // 7か所を全部回るので、検査の機械が遅い時に5秒をこえることがある
+  }, 20000);
 
   it('同じ影は1ランに1度だけ。6つとも出たあとは、これまでどおり戦闘になる', () => {
     const seen = (ids: string[]) => (n: number): RunState => ({ ...at(n), eventCounts: { ...ODD_DONE, ...Object.fromEntries(ids.map((x) => [x, 1])) } });
