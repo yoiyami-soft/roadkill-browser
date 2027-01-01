@@ -60,7 +60,9 @@ import {
   changeHp,
   changeMind,
   checkDefeat,
-  checkMod,
+  checkParts,
+  type ModPart,
+  sumParts,
   conditionMoveMinutes,
   type Ctx,
   decode,
@@ -1005,16 +1007,21 @@ export function choiceBonus(s: RunState, c: Content, ch: ChoiceDef): { value: nu
   return b && (b.if ?? []).every((x) => evalCondition(s, c, x)) ? b : null;
 }
 
-export function choiceCheckMod(s: RunState, c: Content, ch: ChoiceDef): number {
-  if (!ch.check) return 0;
-  let mod = checkMod(s, c, ch.check.stat) + (choiceBonus(s, c, ch)?.value ?? 0);
+export const choiceCheckMod = (s: RunState, c: Content, ch: ChoiceDef): number => sumParts(choiceCheckParts(s, c, ch));
+
+/** 選択肢の判定に足す値の内訳 */
+export function choiceCheckParts(s: RunState, c: Content, ch: ChoiceDef): ModPart[] {
+  if (!ch.check) return [];
+  const parts = checkParts(s, c, ch.check.stat);
+  const bonus = choiceBonus(s, c, ch);
+  if (bonus) parts.push({ label: bonus.label, value: bonus.value });
   const ev = s.event ? byId(c.events, s.event.eventId) : null;
-  if (ev?.companion && ch.check.stat === 'CHA' && hasTrait(s, c, 'trustBonus')) mod += RECRUIT_CHA_BONUS;
+  if (ev?.companion && ch.check.stat === 'CHA' && hasTrait(s, c, 'trustBonus')) parts.push({ label: '特性', value: RECRUIT_CHA_BONUS });
   // 加藤の「顔が利く」：人間が相手のイベント
-  if (ev?.human) mod += activeSkill(s, c, 'humanEventBonus')?.skill.value ?? 0;
+  if (ev?.human) parts.push({ label: '仲間', value: activeSkill(s, c, 'humanEventBonus')?.skill.value ?? 0 });
   // ［運転の勘］
-  if (ev?.kind === 'escape') mod += traitSum(s, c, 'escapeBonus') + (vehicleDef(s, c).escapeBonus ?? 0);
-  return mod;
+  if (ev?.kind === 'escape') parts.push({ label: '特性', value: traitSum(s, c, 'escapeBonus') }, { label: '車', value: vehicleDef(s, c).escapeBonus ?? 0 });
+  return parts;
 }
 
 export function choiceAvailable(s: RunState, c: Content, ch: ChoiceDef): boolean {
@@ -1684,8 +1691,16 @@ function chooseVehicle(ctx: Ctx, vehicleId: string): void {
 }
 
 /** 修理の判定に足す値：知力＋工具 */
-export function repairMod(s: RunState, c: Content): number {
-  return checkMod(s, c, 'INT') + (countItem(s, 't_toolbox') > 0 ? TOOLBOX_BONUS : 0) + traitSum(s, c, 'repairBonus') + (activeSkill(s, c, 'repairBonus')?.skill.value ?? 0);
+export const repairMod = (s: RunState, c: Content): number => sumParts(repairParts(s, c));
+
+/** 修理の判定に足す値の内訳 */
+export function repairParts(s: RunState, c: Content): ModPart[] {
+  return [
+    ...checkParts(s, c, 'INT'),
+    { label: byId(c.items, 't_toolbox').name, value: countItem(s, 't_toolbox') > 0 ? TOOLBOX_BONUS : 0 },
+    { label: '特性', value: traitSum(s, c, 'repairBonus') },
+    { label: '仲間', value: activeSkill(s, c, 'repairBonus')?.skill.value ?? 0 },
+  ];
 }
 export const TOOLBOX_BONUS = 2;
 

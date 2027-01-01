@@ -5,6 +5,7 @@ import { STATS } from '../core/types';
 import { artReady, bustReady, bustUrl, closeFaceUrl, faceUrl } from './art/images';
 import { setRain } from './audio/ambience';
 import { playMusic } from './audio/music';
+import { confirmGuard, heldConfirm } from './confirm';
 import { sfx } from './audio/sound';
 import { esc, kanaHtml, profileHtml, quoteHtml, traitText } from './profile';
 import { STAT_NAME } from './tiles';
@@ -19,6 +20,9 @@ export function mountSelect(
   setRain('off');
   let ci = 0;
   let si = 0;
+  // タイトルで続けて押した分で、そのまま始まらないように（GDD C152）
+  const guard = confirmGuard();
+  guard.arm(performance.now());
   /** 背の低い画面で、特性の代わりに生い立ちを出しているか（高い画面では、いつも両方出る） */
   let past = false;
 
@@ -52,6 +56,7 @@ export function mountSelect(
     b.dataset.key = key;
     b.innerHTML = html;
     b.addEventListener('click', () => {
+      if (guard.blocks(performance.now())) return;
       sfx.decide();
       run();
     });
@@ -150,6 +155,10 @@ export function mountSelect(
   window.addEventListener(
     'keydown',
     (e) => {
+      if (heldConfirm(e)) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape' || e.key === 'x' || e.key === 'X') opts.onBack();
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         sfx.move();
@@ -163,7 +172,7 @@ export function mountSelect(
         sfx.move();
         render();
       }
-      if ((e.key === 'z' || e.key === 'Z') && open(ci)) {
+      if ((e.key === 'z' || e.key === 'Z') && open(ci) && !guard.blocks(performance.now())) {
         const ch = chars[ci];
         const set = ch?.traitSets[si];
         if (ch && set) opts.onStart(ch.id, set.id);

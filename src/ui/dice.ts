@@ -2,7 +2,7 @@
  * サイコロのウィンドウ（イベントの選択肢と車の修理）。
  * 出目はエンジンがもう決めている。ここでは回して止めて見せるだけで、止めるタイミングで目は変わらない。
  */
-import { judgeRoll } from '../core/rules';
+import { judgeRoll, type ModPart } from '../core/rules';
 import type { CheckResult, RollView } from '../core/types';
 import { INK } from './art/ink';
 import { sfx } from './audio/sound';
@@ -32,6 +32,15 @@ export function needText(mod: number, target: number): string {
 export function sumText(roll: number, mod: number, target: number): string {
   if (roll === 1) return '1の目は、必ず失敗';
   return `${roll} ${mod < 0 ? '−' : '＋'} ${Math.abs(mod)} ＝ ${roll + mod}（目標 ${target}）`;
+}
+
+/** 足す値の内訳：「内訳：筋力6・装備+1・夜−1」。同じ名前はまとめ、0の物は出さない。合計が合わない内訳なら出さない */
+export function partsText(statName: string, parts: readonly ModPart[], mod: number): string {
+  if (!parts.length || parts.reduce((n, p) => n + p.value, 0) !== mod) return '';
+  const by = new Map<string, number>();
+  for (const p of parts) by.set(p.label, (by.get(p.label) ?? 0) + p.value);
+  const list = [...by].filter(([label, v]) => label === '' || v !== 0);
+  return `内訳：${list.map(([label, v]) => (label === '' ? `${statName}${v}` : `${label}${v < 0 ? '−' : '+'}${Math.abs(v)}`)).join('・')}`;
 }
 
 /** 回っているあいだに見せる数字の順番（決まった並び。ゲームの乱数は使わない） */
@@ -92,6 +101,8 @@ export interface DiceView {
   /** 選んだこと（「窓から確認する」など） */
   title: string;
   statName: string;
+  /** 足す値の内訳（なければ空） */
+  parts: string;
 }
 
 /** サイコロを出す。止まって「次へ」を押したら、閉じて done を呼ぶ */
@@ -104,6 +115,7 @@ export function openDice(host: HTMLElement, view: DiceView, signal: AbortSignal,
   el.innerHTML = `
     <div class="dice-head"><b></b><span></span></div>
     <p class="dice-need"></p>
+    <p class="dice-parts"></p>
     <div class="dice-stage"><div class="die"><canvas width="${SIZE}" height="${SIZE}" aria-hidden="true"></canvas><span class="die-num" aria-hidden="true"></span></div></div>
     <ol class="dice-faces" aria-hidden="true">${faces.map((r, i) => `<li class="${r}">${i + 1}</li>`).join('')}</ol>
     <p class="dice-legend" aria-hidden="true"><i class="success"></i>成功${faces.includes('partial') ? '<i class="partial"></i>かろうじて' : ''}<i class="failure"></i>失敗</p>
@@ -113,6 +125,12 @@ export function openDice(host: HTMLElement, view: DiceView, signal: AbortSignal,
   q<HTMLElement>('.dice-head b').textContent = `${view.statName}の判定`;
   q<HTMLElement>('.dice-head span').textContent = view.title;
   q<HTMLElement>('.dice-need').textContent = needText(mod, target);
+  // 「夜−1」などが、行の途中で切れないように
+  view.parts.split('・').forEach((t, i) => {
+    const x = document.createElement('span');
+    x.textContent = i ? `・${t}` : t;
+    q<HTMLElement>('.dice-parts').append(x, document.createElement('wbr'));
+  });
   const g = q<HTMLCanvasElement>('canvas').getContext('2d');
   const dieEl = q<HTMLElement>('.die');
   const numEl = q<HTMLElement>('.die-num');

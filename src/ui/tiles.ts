@@ -30,6 +30,8 @@ import {
   visibleChoices,
 } from '../core/engine';
 import { deepAt } from '../core/finds';
+import { questFound } from '../core/leads';
+import { searchesLeft } from '../core/mystery';
 import { pickNews } from '../core/news';
 import { checkTarget, restDanger } from '../core/raid';
 import { chancePercent, maxHp } from '../core/rules';
@@ -172,6 +174,17 @@ export function roomTiles(s: RunState, c: Content, room: Room): Tile[] {
   ];
 }
 
+/** 進められる活路がここに1つだけではない時の、「活路」の下の文。見つけていない・手に入れた・もともとない、を書き分ける（GDD C151） */
+function pathNotes(s: RunState, c: Content, here: number, all: number): string[] {
+  if (s.parts.length >= c.parts.length && !all) return ['部品はそろった'];
+  const local = s.quests.filter((q) => byId(c.quests, q.questId).area === s.locationId);
+  const got = local.filter((q) => q.done).map((q) => `✓ ${byId(c.parts, byId(c.quests, q.questId).partId).name}`);
+  if (here) return [...got, `ここに${here}つ`];
+  if (all) return [...got, `行き先${all}つ`];
+  if (local.some((q) => !questFound(q))) return [...got, got.length ? 'ほかは、まだ見えない' : 'まだ見えない'];
+  return got.length ? got : ['ここにはない'];
+}
+
 /** エリアの行動のタイル。移動と帰り道は、地図にまとめてある */
 export function areaTiles(s: RunState, c: Content): Tile[] {
   const stages = availableQuestStages(s, c);
@@ -190,7 +203,7 @@ export function areaTiles(s: RunState, c: Content): Tile[] {
     : {
         icon: 'flag',
         label: '活路',
-        sub: [here.length ? `ここに${here.length}つ` : stages.length ? `行き先${stages.length}つ` : s.parts.length >= c.parts.length ? '部品はそろった' : 'まだ見えない'],
+        sub: pathNotes(s, c, here.length, stages.length),
         primary: here.length > 0,
         run: { panel: 'quest' },
       };
@@ -240,6 +253,13 @@ export function choiceTiles(s: RunState, c: Content): Tile[] {
       );
     return [tile, ...mates];
   });
+}
+
+/** 調べる場所を選ぶ場面で、本文の見出しに出す残りの回数。ほかの場面では null */
+export function searchNote(s: RunState, c: Content): string | null {
+  const id = s.currentQuestId;
+  if (!id || !visibleChoices(s, c).some((ch) => (ch.visibleIf ?? []).some((x) => x.type === 'spot'))) return null;
+  return `調べられるのは、あと${searchesLeft(s, c, id)}か所`;
 }
 
 /** 身につけられる特性のタイル。1行に1つ */

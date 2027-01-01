@@ -1,14 +1,17 @@
 /** 拠点とエリアのタイル：短い名前と、選ぶ前に知りたいこと（時間・絶望値・必要な物・できないわけ） */
 import { describe, expect, it } from 'vitest';
-import { CONTENT as c } from '../../src/core/content';
-import { availableQuestStages, BARRICADE_MAX, exploreDespair, newRun, restDespair, step, travelCost } from '../../src/core/engine';
+import { byId, CONTENT as c } from '../../src/core/content';
+import { availableQuestStages, BARRICADE_MAX, exploreDespair, newRun, restDespair, startEvent, step, travelCost } from '../../src/core/engine';
+import { clueFlag, missFlag } from '../../src/core/mystery';
+import { parseSave, wrapRun } from '../../src/core/save';
 import type { RunState } from '../../src/core/types';
 import { CMD_ICONS, iconRows, iconSvg } from '../../src/ui/art/cmdIcons';
 import { TRAIT_ICONS, traitIconSvg, traitRows } from '../../src/ui/art/traitIcons';
+import { planRows } from '../../src/ui/plan';
 import { ROOMS } from '../../src/ui/rooms';
 import { legalCommands, pickCommand } from '../../src/devtools/sim';
 import { Rng } from '../../src/core/rng';
-import { areaTiles, choiceTiles, homeButton, perkTiles, roomMark, roomTiles, shopTiles, type Tile } from '../../src/ui/tiles';
+import { areaTiles, choiceTiles, homeButton, perkTiles, roomMark, roomTiles, searchNote, shopTiles, type Tile } from '../../src/ui/tiles';
 import { foundRun } from './fixtures';
 
 function base(patch: (s: RunState) => void = () => {}): RunState {
@@ -142,11 +145,95 @@ describe('エリアのタイル', () => {
     expect(areaTiles(area(none.id), c)[1]).toMatchObject({ label: '活路', run: { panel: 'quest' } });
   });
 
-  it('始めたばかりの周では、まだ活路は見えない', () => {
-    const s = structuredClone(newRun(c, 'aoi', 'aoi_a', 11));
-    s.phase = 'area';
-    s.locationId = 'residential';
-    expect(areaTiles(s, c)[1]).toMatchObject({ sub: ['まだ見えない'], run: { panel: 'quest' } });
+  /** 始めたばかりの周（どの活路も、まだ見つけていない）を、住宅街の活路の本数で選ぶ */
+  const fresh = (n: number): RunState => {
+    for (let seed = 1; seed < 500; seed++) {
+      const s = structuredClone(newRun(c, 'aoi', 'aoi_a', seed));
+      if (s.quests.filter((q) => byId(c.quests, q.questId).area === 'residential').length !== n) continue;
+      s.phase = 'area';
+      s.locationId = 'residential';
+      return s;
+    }
+    throw new Error('合う周がない');
+  };
+  /** 住宅街の活路を、上から n 本終わらせる */
+  const finish = (s: RunState, n: number): string[] =>
+    s.quests
+      .filter((q) => byId(c.quests, q.questId).area === 'residential')
+      .slice(0, n)
+      .map((q) => {
+        delete q.lead;
+        Object.assign(q, { done: true, stageId: null, endingId: 'normal' });
+        const part = byId(c.quests, q.questId).partId;
+        s.parts.push(part);
+        return `✓ ${byId(c.parts, part).name}`;
+      });
+  const notes = (s: RunState): string[] => areaTiles(s, c)[1]!.sub;
+
+  it('まだ見つけていない活路がある場所では、「まだ見えない」', () => {
+    expect(areaTiles(fresh(1), c)[1]).toMatchObject({ sub: ['まだ見えない'], run: { panel: 'quest' } });
+  });
+
+  it('活路が終わった場所では、手に入れた部品を出す（GDD C153）。計画の印と合い、読み込み直しても同じ', () => {
+    const s = fresh(1);
+    const got = finish(s, 1);
+    expect(notes(s)).toEqual(got);
+    expect(planRows(s, c).filter((x) => x.done).map((x) => `✓ ${x.part}`)).toEqual(got);
+    const back = parseSave(JSON.parse(JSON.stringify(wrapRun(s))), c);
+    expect(back.ok && notes(back.save.run)).toEqual(got);
+  });
+
+  it('同じ場所に2本ある時は、終わった物と、まだの物を書き分ける', () => {
+    const s = fresh(2);
+    expect(notes(s)).toEqual(['まだ見えない']);
+    const got = finish(s, 1);
+    expect(notes(s)).toEqual([...got, 'ほかは、まだ見えない']);
+    const both = fresh(2);
+    expect(notes({ ...both })).toEqual(['まだ見えない']);
+    const all = finish(both, 2);
+    expect(notes(both)).toEqual(all);
+    expect(all).toHaveLength(2);
+  });
+
+  it('もともと活路がない場所では「ここにはない」。部品がそろえば「部品はそろった」', () => {
+    const s = fresh(0);
+    expect(notes(s)).toEqual(['ここにはない']);
+    s.parts = c.parts.map((p) => p.id);
+    expect(notes(s)).toEqual(['部品はそろった']);
+  });
+
+  it('よその場所に進める活路があれば、手に入れた部品といっしょに、行き先の数を出す', () => {
+    const s = fresh(1);
+    const got = finish(s, 1);
+    delete s.quests.find((q) => q.lead)!.lead;
+    expect(notes(s)).toEqual([...got, '行き先1つ']);
+  });
+});
+
+describe('調べる場面の、残りの回数', () => {
+  const big = c.quests.filter((q) => q.mystery);
+  it('大きな活路の5本とも出る。調べるたびに（失敗でも）1つ減り、読み込み直しても同じ。ほかの場面では出ない', () => {
+    expect(big).toHaveLength(5);
+    for (const q of big) {
+      const ev = c.events.find((e) => q.stages.some((st) => st.eventId === e.id) && Object.values(e.nodes).some((n) => n.choices.some((x) => x.visibleIf?.some((y) => y.type === 'spot'))))!;
+      const nodeId = Object.entries(ev.nodes).find(([, n]) => n.choices.some((x) => x.visibleIf?.some((y) => y.type === 'spot')))![0];
+      const s = area(q.area);
+      if (!s.quests.some((x) => x.questId === q.id)) s.quests[0] = { ...s.quests[0]!, questId: q.id, stageId: q.stages[0]!.id };
+      s.currentQuestId = q.id;
+      startEvent({ s, c, rng: Rng.fromState(s.rng), changes: [] }, ev);
+      s.event!.nodeId = nodeId;
+      expect(searchNote(s, c)).toBe('調べられるのは、あと3か所');
+      const spots = q.mystery!.clues.filter((x) => x.spot).map((x) => x.id);
+      s.flags[clueFlag(q.id, spots[0]!)] = true;
+      expect(searchNote(s, c)).toBe('調べられるのは、あと2か所');
+      s.flags[missFlag(q.id, spots[1]!)] = true;
+      expect(searchNote(s, c)).toBe('調べられるのは、あと1か所');
+      const back = parseSave(JSON.parse(JSON.stringify(wrapRun(s))), c);
+      expect(back.ok && searchNote(back.save.run, c)).toBe('調べられるのは、あと1か所');
+      const other = Object.entries(ev.nodes).find(([id, n]) => id !== nodeId && !n.choices.some((x) => x.visibleIf?.some((y) => y.type === 'spot')))![0];
+      s.event!.nodeId = other;
+      expect(searchNote(s, c)).toBeNull();
+    }
   });
 });
 
