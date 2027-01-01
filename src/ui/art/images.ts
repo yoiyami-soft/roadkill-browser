@@ -150,16 +150,6 @@ export function titleImage(): HTMLImageElement | null {
 }
 
 const faceCache = new Map<string, string>();
-/** 絵が届くまで、黒い人影で出す人（チュートリアルの片桐 康夫。assets/busts/bust_yasuo.png が届けば、そちらが出る） */
-const SHADOW_FACES: ReadonlySet<string> = new Set(['yasuo']);
-function drawShadowFace(g: CanvasRenderingContext2D): void {
-  g.fillStyle = INK.paper;
-  g.fillRect(0, 0, 48, 48);
-  g.fillStyle = INK.ink;
-  for (let y = 0; y < 48; y++)
-    for (let x = 0; x < 48; x++)
-      if (((x - 23.5) / 10) ** 2 + ((y - 18) / 13) ** 2 < 1 || (y > 28 && ((x - 23.5) / 21) ** 2 + ((y - 50) / 18) ** 2 < 1)) g.fillRect(x, y, 1, 1);
-}
 /**
  * 顔の絵（4段階にした96×96のdata URL）。用意された絵がまだ読めていなければ、
  * コードで描いた48×48の顔を2倍にして使う。どちらもなければ空文字。
@@ -169,7 +159,7 @@ export function faceUrl(id: string): string {
   const key = `${id}:${img ? 'png' : 'code'}`;
   const hit = faceCache.get(key);
   if (hit !== undefined) return hit;
-  if (typeof document === 'undefined' || (!img && !faceMap(id) && !SHADOW_FACES.has(id))) return '';
+  if (typeof document === 'undefined' || (!img && !faceMap(id))) return '';
   const cv = document.createElement('canvas');
   cv.width = FACE_SIZE;
   cv.height = FACE_SIZE;
@@ -187,8 +177,7 @@ export function faceUrl(id: string): string {
     small.height = 48;
     const sg = small.getContext('2d', { willReadFrequently: true });
     if (!sg) return '';
-    if (SHADOW_FACES.has(id)) drawShadowFace(sg);
-    else drawPortrait(sg, id);
+    drawPortrait(sg, id);
     g.drawImage(small, 0, 0, FACE_SIZE, FACE_SIZE);
   }
   const url = cv.toDataURL();

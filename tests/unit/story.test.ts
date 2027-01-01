@@ -1,7 +1,7 @@
 /** 物語・ホラー演出（見本）：ページ、後日談、状況で変わる場所の描写、演出の設定 */
 import { describe, expect, it } from 'vitest';
 import { SCENE_STANDIN } from '../../src/ui/art/standin';
-import { CONTENT as c } from '../../src/core/content';
+import { CONTENT as c, TUTORIAL } from '../../src/core/content';
 import { applyEffect, newRun, step } from '../../src/core/engine';
 import { truthOf } from '../../src/core/mystery';
 import { Rng } from '../../src/core/rng';
@@ -46,7 +46,7 @@ describe('ページのデータ', () => {
 
   it('挿絵は、依頼ごとの一覧（docs/（名前）-illustrations.md）に書いたファイル名だけを使う。届いた絵は、どれも使っている', () => {
     // 影の絵は、ページではなくイベントに付く（一覧は docs/encounter-（場所）.md）
-    const ids = [...ALL.flatMap(({ pages }) => pages.map((p) => p.illust)), ...c.events.flatMap((e) => [e.illust, ...Object.values(e.nodes).flatMap((n) => [n.illust, ...n.choices.flatMap((x) => [x.success.illust, x.failure?.illust])])]), ...c.locations.flatMap((l) => (l.arrivals ?? []).map((a) => a.illust)), ...c.endings.flatMap((e) => [e.illust, ...Object.values(e.characterIllust ?? {}), ...(e.truth ?? []).map((p) => p.illust)]), ...c.worldChanges.map((w) => w.illust), ...c.vehicles.flatMap((v) => Object.values(v.art ?? {}).filter((id) => id.startsWith('ev_')).map((id) => id.slice(3))), ...c.news.flatMap((n) => n.pages.flatMap((p) => (p.view?.startsWith('news_') ? [p.view] : []))), 'levelup'];
+    const ids = [...ALL.flatMap(({ pages }) => pages.map((p) => p.illust)), ...c.events.flatMap((e) => [e.illust, ...Object.values(e.nodes).flatMap((n) => [n.illust, ...n.choices.flatMap((x) => [x.success.illust, x.failure?.illust])])]), ...c.locations.flatMap((l) => (l.arrivals ?? []).map((a) => a.illust)), ...c.endings.flatMap((e) => [e.illust, ...Object.values(e.characterIllust ?? {}), ...(e.truth ?? []).map((p) => p.illust)]), ...c.worldChanges.map((w) => w.illust), ...c.vehicles.flatMap((v) => Object.values(v.art ?? {}).filter((id) => id.startsWith('ev_')).map((id) => id.slice(3))), ...c.news.flatMap((n) => n.pages.flatMap((p) => (p.view?.startsWith('news_') ? [p.view] : []))), ...TUTORIAL.events.flatMap((e) => Object.values(e.nodes).flatMap((n) => [n.illust, ...(n.pages ?? []).map((p) => p.illust)])), 'levelup'];
     const used = new Set(ids.flatMap((id) => (id ? [`scene_ev_${id}.png`] : [])));
     const listed = Object.values(import.meta.glob<string>(['../../docs/*-illustrations.md', '../../docs/encounter-*.md', '../../docs/result-screen-plan.md', '../../docs/quest-trigger-plan.md', '../../docs/playtest-fixes-1.md'], { eager: true, query: '?raw', import: 'default' })).join('');
     for (const f of used) expect(listed, f).toContain(f);

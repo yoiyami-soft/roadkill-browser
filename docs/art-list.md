@@ -485,9 +485,9 @@
 
 アイテムの絵は、すべてそろっている。
 
-## これから届く絵
+## チュートリアルの絵（組み込みずみ）
 
-チュートリアルの6枚（`bust_yasuo.png` と `scene_ev_tut_○○.png` 5枚）。指示は `docs/tutorial-illustrations.md`。
+6枚（`bust_yasuo.png` と `scene_ev_tut_（supper・gate・shelf・glass・umbrella）.png`）。赤い目は `shelf` の男と `glass` の二つの点だけ。指示は `docs/tutorial-illustrations.md`。
 
 ## 合計
 
