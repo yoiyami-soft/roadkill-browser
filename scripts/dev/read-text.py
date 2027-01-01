@@ -115,6 +115,7 @@ def location(l, out):
     out.append(f"\n# 場所 {l['id']} {l['name']}（危険度{l.get('risk')}）：{l.get('description', '')}")
     for x in l.get('lines', []):
         out.append(f"{x['slot']}{' +' if x.get('mix') else ''}: {nl(x['text'])}{cond(x, 'if')}")
+    texts(l.get('deep', {}), out, '奥へ進む')
     for a in l.get('arrivals', []):
         out.append(f"\n## 着いた時 {a['id']}{cond(a, 'if', 'conditions')}")
         pages(a['pages'], out, '  ')
