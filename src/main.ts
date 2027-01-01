@@ -1,8 +1,8 @@
 // 予備の文字（M+ にない字が出たときだけ読み込まれる）
 import '@fontsource/dotgothic16/japanese-400.css';
 import './style.css';
-import { CONTENT } from './core/content';
-import { newRun } from './core/engine';
+import { CONTENT, TUTORIAL } from './core/content';
+import { newRun, newTutorial } from './core/engine';
 import { carryOf, emptyMeta, type MetaState, mergeRun } from './core/meta';
 import type { RunState } from './core/types';
 import { installAudio } from './ui/audio/output';
@@ -56,7 +56,7 @@ function showTitle(): void {
   const gated = gate;
   gate = false;
   void Promise.all([loadRun(), metaReady]).then(([loaded]) => {
-    if (!signal.aborted) mountTitle(app, { loaded, gated, onNew: showSelect, onContinue: showGame, onRecords: showRecords }, signal);
+    if (!signal.aborted) mountTitle(app, { loaded, gated, onNew: showSelect, onContinue: showGame, onRecords: showRecords, onTutorial: showTutorial, suggest: meta.runs === 0 && !loaded.run && !loaded.problem }, signal);
   });
 }
 
@@ -82,7 +82,12 @@ function showSelect(): void {
 }
 
 function showGame(s: RunState): void {
-  mountGame(app, s, showTitle, next(), recordProgress);
+  mountGame(app, s, () => showTitle(), next(), recordProgress);
+}
+
+/** チュートリアル（GDD C149）。保存も、周回の記録もしない */
+function showTutorial(): void {
+  mountGame(app, newTutorial(TUTORIAL), (start) => (start ? showSelect() : showTitle()), next(), undefined, TUTORIAL);
 }
 
 installAudio();

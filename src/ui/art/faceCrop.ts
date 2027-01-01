@@ -18,6 +18,8 @@ export const FACE_CROP: Record<string, FaceCrop> = {
   takuya: { x: 58, y: 18, size: 144 },
   nanami: { x: 57, y: 0, size: 144 },
   toko: { x: 55, y: 8, size: 144 },
+  // チュートリアルの片桐 康夫
+  yasuo: { x: 44, y: 26, size: 144 },
   // 仲間：もとの絵の頭の大きさがちがうので、枠の中でそろうように広さを変える
   sayuri: { x: 42, y: 11, size: 156 },
   gen: { x: 52, y: 14, size: 172 },

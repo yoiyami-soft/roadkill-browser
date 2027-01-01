@@ -31,6 +31,7 @@ import { openLeads } from '../core/leads';
 import { type EquipSlot, gearCompare, gearOf, type GearRow, gearSummary, isSlot, SLOTS } from './equip';
 import { mealText, swapText } from './meal';
 import {
+  dayOf,
   activeMeal,
   areaRisk,
   despairStage,
@@ -47,6 +48,7 @@ import {
   traitSum,
 } from '../core/rules';
 import {
+  Content,
   type CombatAction,
   type CombatActionId,
   type GunAction,
@@ -68,6 +70,7 @@ import { signed, stateRows, statSheet, troubleCount } from './person';
 import { type CraftCell, type CraftKind, craftBag, craftCells, craftInfo, dishCells, firstCell, nameParts } from './craft';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
 import { cityRows, echoRows, fallCount, logRows, truthRows } from './record';
+import { inPlan, onPlan, tutorialAllows, tutorialLesson } from '../core/tutorial';
 import { clockLabel } from './saveCard';
 import { SEARCH_GUARD, SEARCH_MS, searchFrame } from './search';
 import { endingTitleOf, lastPlace, type RecordRow, recordMain, recordMore, routeOf } from './result';
@@ -98,12 +101,12 @@ import { fxClasses, jumpLevel, jumpSeen, markJump } from './pages';
 import { markPrologue, prologueRead } from './prologue';
 import { areaMarks, areaName, areaTag, carRow, foundTitle, type NotebookRow, notebookRows, pathCommand, PLAN_NAME, planCount, rosterRows, taleRow, type PlanRow, planRows } from './plan';
 import { holdOthers, releaseAll } from './overlay';
+import { ask } from './ask';
+import { HELP_ICON, openHelp } from './help';
 import { settings } from './settings';
 import { IGNORED_KEYS } from './boot';
 import { clearRun, exportRun, saveRun } from './store';
 import { playCues, playSound, sfx, stopCues } from './audio/sound';
-
-const c = CONTENT;
 
 /** 変化の一覧の色分け：悪い変化は差し色 */
 function changeTone(text: string): string {
@@ -198,10 +201,13 @@ const ACTION_KIND: Record<CombatActionId, string> = {
 export function mountGame(
   root: HTMLElement,
   initial: RunState,
-  onExit: () => void,
+  /** タイトルへ戻る。start は、チュートリアルの最後で「本編を始める」を選んだ時 */
+  onExit: (start?: boolean) => void,
   signal: AbortSignal,
   /** 周回の記録にまとめる。新しく解放されたキャラのidを返す */
   onProgress: (run: RunState) => string[] = () => [],
+  /** チュートリアルでは、専用のコンテンツ（TUTORIAL）で遊ぶ。保存はしない */
+  c: Content = CONTENT,
 ): void {
   let state = initial;
   /** このランのあいだに解放されたキャラ（結果画面で知らせる） */
@@ -276,7 +282,7 @@ export function mountGame(
   root.innerHTML = `
     <main class="screen game-screen" data-view="explore">
       <section class="card hud" aria-label="主人公の状態">
-        <div class="hud-top"><span class="brand">ROADKILL</span><span class="hud-clock"></span><span class="hud-noise"></span><button type="button" class="menu-btn" aria-label="タイトルに戻る" title="タイトルに戻る">${EXIT_ICON}</button></div>
+        <div class="hud-top"><span class="brand">ROADKILL</span><span class="hud-clock"></span><span class="hud-noise"></span><button type="button" class="menu-btn help-btn" aria-label="ヘルプ" title="ヘルプ">${HELP_ICON}</button><button type="button" class="menu-btn exit-btn" aria-label="タイトルに戻る" title="タイトルに戻る">${EXIT_ICON}</button></div>
         <div class="hud-body">
           <img class="portrait" alt="" width="96" height="96">
           <div class="hud-mates"></div>
@@ -305,6 +311,7 @@ export function mountGame(
         </div>
         <button type="button" class="text-next" hidden></button>
       </section>
+      <p class="lesson" role="note" aria-live="polite" hidden></p>
       <div class="room-tabs" role="group" aria-label="部屋を移る"></div>
       <section class="cmd-window">
         <div class="cmd-info"></div>
@@ -362,6 +369,7 @@ export function mountGame(
   const textWin = q<HTMLElement>('.text-window');
   const headEl = q<HTMLElement>('.msg-head');
   const thinkerEl = q<HTMLElement>('.thinker');
+  const lessonEl = q<HTMLElement>('.lesson');
   const msgEl = q<HTMLParagraphElement>('.message');
   const changesEl = q<HTMLUListElement>('.changes');
   const cmdWin = q<HTMLElement>('.cmd-window');
@@ -370,9 +378,18 @@ export function mountGame(
   const footEl = q<HTMLDivElement>('.cmd-foot');
   const tabsEl = q<HTMLElement>('.tabbar');
 
-  q<HTMLButtonElement>('.menu-btn').addEventListener('click', () => {
-    if (state.phase === 'result' || window.confirm('タイトルに戻りますか？（進行は自動で保存されています）')) onExit();
+  q<HTMLButtonElement>('.exit-btn').addEventListener('click', () => {
+    if (state.phase === 'result') onExit();
+    else void ask(root, { ...(c.tutorial?.exit ?? { title: 'タイトルに戻る', text: '進み具合は、保存してあります。\nタイトルに戻りますか？' }), yes: '戻る', no: 'やめる' }, signal).then((yes) => (yes ? onExit() : undefined));
   });
+  /** ヘルプを開く（GDD C148）。戦闘中は「戦い」を先に見せる */
+  const showHelp = (): void => {
+    const from = document.activeElement;
+    openHelp(root, c.text.help, state.phase === 'combat' ? 'fight' : 'basics', signal, () => {
+      if (from instanceof HTMLElement && from.isConnected) from.focus({ preventScroll: true });
+    });
+  };
+  q<HTMLButtonElement>('.help-btn').addEventListener('click', showHelp);
 
   /** 上の欄のくわしい中身（顔・能力値・部品・同行）を、開く・たたむ */
   const toggleHud = (): void => {
@@ -595,6 +612,7 @@ export function mountGame(
   /** 保存に失敗したら、次の操作を止めて、再試行か書き出しを出す */
   let saveFailed = false;
   const persist = (snapshot: RunState = state): void => {
+    if (c.tutorial) return;
     if (snapshot.phase === 'result') {
       void clearRun();
       return;
@@ -622,6 +640,11 @@ export function mountGame(
   let rolled: RunState | null = null;
   const act = (cmd: Command): void => {
     if (saveFailed || rolled) return;
+    // チュートリアルの最後：本編を始めるか、タイトルへ
+    if (c.tutorial && cmd.type === 'choose' && cmd.choiceId.startsWith('exit:')) {
+      onExit(cmd.choiceId === 'exit:start');
+      return;
+    }
     const from = buttonKey(document.activeElement instanceof HTMLButtonElement ? document.activeElement : undefined);
     let next: RunState;
     try {
@@ -825,13 +848,15 @@ export function mountGame(
   const canShrink = (): boolean => screenEl.dataset.view === 'explore' && state.phase !== 'prologue' && state.phase !== 'result' && !saveFailed;
   /** 恐怖がこの値から、上の欄の顔を暗くする */
   const MATE_AFRAID = 60;
+  /** 日にちと時刻。チュートリアルは、本編の前の日 */
+  const nowLabel = (): string => clockLabel(state.clock, dayOf(state.clock) - (c.tutorial ? 1 : 0));
   const renderHud = (): void => {
     const s = state;
     const p = s.player;
     // 上の欄の名前：遊んでいる間は操作キャラ（読みは横に小さく）。導入と結末は、題名のまま
     const me = byId(c.characters, p.characterId);
     brandEl.innerHTML = s.phase === 'prologue' || s.phase === 'result' ? 'ROADKILL' : `<span class="hud-name">${esc(me.name)}</span><small class="hud-kana">${esc(me.kana)}</small>`;
-    clockEl.textContent = clockLabel(s.clock);
+    clockEl.textContent = nowLabel();
     const face = closeFaceUrl(p.characterId);
     if (portrait.getAttribute('src') !== face) portrait.src = face;
     barsEl.innerHTML = vitalBars();
@@ -1104,6 +1129,8 @@ export function mountGame(
     }
   };
 
+  /** チュートリアルで、いまは選べないタイル */
+  const shut = (t: Tile): boolean => !!c.tutorial && ('cmd' in t.run ? !tutorialAllows(state, c, t.run.cmd) : 'panel' in t.run);
   /** 選ぶものを、アイコン付きのタイルで並べる。cols を決めなければ、数に合わせて2列か3列 */
   const renderTiles = (tiles: Tile[], cols?: 2 | 3): void => {
     cmdsEl.innerHTML = '';
@@ -1115,8 +1142,8 @@ export function mountGame(
     tiles.forEach((t, i) => {
       const b = cmdButton({
         label: t.label,
-        ...(t.disabled ? { disabled: true } : {}),
-        ...(t.primary ? { primary: true } : {}),
+        ...(t.disabled || shut(t) ? { disabled: true } : {}),
+        ...(t.primary && !shut(t) ? { primary: true } : {}),
         ...(t.wide || t === odd ? { wide: true } : {}),
         run: () => ('cmd' in t.run ? act(t.run.cmd) : 'panel' in t.run ? openPanel(t.run.panel) : t.run.do()),
       });
@@ -1164,6 +1191,8 @@ export function mountGame(
   /** 絵を並べて選ぶ、作る画面か */
   const crafting = (): boolean => panel === 'craft' || panel === 'kitchen' || panel === 'modify';
   const openPanel = (p: Panel): void => {
+    // チュートリアルで開けるのは、地図だけ
+    if (c.tutorial && p && p !== 'map') return;
     const was = panel;
     if (p && ROOM_PANELS.includes(p)) actFrom = buttonKey(document.activeElement instanceof HTMLButtonElement ? document.activeElement : undefined);
     panel = panel === p ? null : p;
@@ -1434,7 +1463,7 @@ export function mountGame(
 
   /** 手帳：画面いっぱいの1ページに、まだ見つけていない活路を、場所の絵といっしょに並べる（GDD C122） */
   const renderNotebook = (n: Notice): void => {
-    const { page, list } = notebookPage(n.title, clockLabel(state.clock), n.text);
+    const { page, list } = notebookPage(n.title, nowLabel(), n.text);
     list.append(...notebookRows(state, c).map((r) => notebookRow(r, esc(r.area), esc(r.part), noteHtml(r))), ...rosterList());
     watchMore(page);
     renderCmds([{ label: '手帳をしまう ▶', primary: true, run: () => act({ type: 'ackNotice' }) }]);
@@ -1460,13 +1489,13 @@ export function mountGame(
 
   const renderHub = (): void => {
     const s = state;
-    const text = roomText(s, c, room) + (room === 'living' ? `\nラジオ：${broadcastText(s, c)}` : '');
+    const text = roomText(s, c, room) + (room === 'living' && !c.tutorial ? `\nラジオ：${broadcastText(s, c)}` : '');
     // 部屋の名前は絵の上の帯に出ている
     showResultOr('', text, resultKey(s.lastResult) === seenResult ? null : s.lastResult);
     if (room === 'garage') renderGarageInfo();
     renderTiles(roomTiles(s, c, room));
     // 出かけるボタンはないので、はじめて外へ出るまでは、地図の場所を教える
-    if (room === 'living' && s.stats.explores === 0) footEl.innerHTML = '<p class="go-out">外へ出るときは、下の「地図」から。</p>';
+    if (room === 'living' && s.stats.explores === 0 && !c.tutorial) footEl.innerHTML = '<p class="go-out">外へ出るときは、下の「地図」から。</p>';
     for (const r of ROOMS) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -1561,7 +1590,7 @@ export function mountGame(
     questMarkEl.hidden = false;
     questMarkEl.textContent = here ? '◆ここに活路' : '◆活路を追う';
     questMarkEl.classList.toggle('here', here);
-    questMarkEl.disabled = !canManage();
+    questMarkEl.disabled = !canManage() || !!c.tutorial;
     const chasing = `活路を追っている${title ? `：${title}` : ''}`;
     questMarkEl.title = chasing;
     questMarkEl.setAttribute('aria-label', `${chasing}${here ? '（ここで先へ進める）' : ''}。${PLAN_NAME}を開く`);
@@ -1784,7 +1813,7 @@ export function mountGame(
     if (!ae) return;
     if (ae.result) {
       typeText('', ae.result.text, ae.result.changes);
-      renderCmds([{ label: '次へ ▶', primary: true, run: () => (readOn() ? undefined : act({ type: 'continue' })) }]);
+      renderCmds([{ label: `${ae.result.button ?? '次へ'} ▶`, primary: true, run: () => (readOn() ? undefined : act({ type: 'continue' })) }]);
       return;
     }
     if (renderPage()) return;
@@ -1841,9 +1870,10 @@ export function mountGame(
       // 影の場面で付いた効果のうち、ほかの欄で分からないもの（声を聞いた・響いた音は、残響と騒音に出る）
       cs.edge === 'sprained' || (cs.edge === 'braced' && cs.round === 1) ? `<span class="chip">${EDGE_LABEL[cs.edge].name}</span>` : '',
     ].join('');
-    cbStatusEl.innerHTML = `${extra}${alertChips(true)}<div class="cb-side">${noiseHtml(cs.noise)}<button type="button" class="cb-logbtn" aria-label="戦闘ログを開く">ログ</button></div>`;
+    cbStatusEl.innerHTML = `${extra}${alertChips(true)}<div class="cb-side">${noiseHtml(cs.noise)}<button type="button" class="cb-logbtn" aria-label="戦闘ログを開く">ログ</button><button type="button" class="cb-logbtn cb-help" aria-label="ヘルプを開く">？</button></div>`;
     bindAlerts(cbStatusEl);
     cbStatusEl.querySelector('.cb-logbtn')?.addEventListener('click', openLog);
+    cbStatusEl.querySelector('.cb-help')?.addEventListener('click', showHelp);
   };
 
   /** 騒音（戦闘全体）：10マス。8以上で反転と「増援注意」 */
@@ -2164,7 +2194,7 @@ export function mountGame(
   };
 
   /** 押せない理由（ボタンの2行目に入る長さにする） */
-  const whyNot = (reason: string | undefined): string => (reason === 'APが足りない' ? 'AP不足' : reason === '掴まれていてできない' ? '掴まれている' : (reason ?? ''));
+  const whyNot = (reason: string | undefined): string => (reason === 'APが足りない' ? 'AP不足' : reason === '掴まれていてできない' ? '掴まれている' : c.tutorial ? '' : (reason ?? ''));
 
   const renderCombat = (): void => {
     const cs = state.combat;
@@ -2241,6 +2271,7 @@ export function mountGame(
       const def = ACTION_DEFS[id];
       const a: CombatAction = def.needsTarget && target !== null ? { action: id, target } : { action: id };
       const check = canReserve(state, c, queue, a);
+      if (c.tutorial && !inPlan(state, c, id)) continue;
       if (id === 'shake' && !cs.restrained) continue;
       // 人間には「話しかける」、エコーズには「観察・応える」だけを出す
       if (id === 'talk' && !anyHuman) continue;
@@ -2304,7 +2335,8 @@ export function mountGame(
         run: () => {
           if (id === 'answer' && target !== null) {
             const en = state.combat?.enemies.find((x) => x.uid === target);
-            answering = en ? en.answer.slice(0, individualKnown(state, c, en)) : [];
+            // チュートリアルでは、分かった言葉も自分で選ばせる（選び方を覚えるため）
+            answering = en && !c.tutorial ? en.answer.slice(0, individualKnown(state, c, en)) : [];
             render();
             return;
           }
@@ -2315,6 +2347,7 @@ export function mountGame(
       // 敵や状態に応じて大事な行動は、たたまずに出す（掴まれたら振りほどく、人間には話しかける、
       // 残響を読める・応えられるとき、体力が半分以下の応急処置、群れへの火炎瓶、追いつめられた時の発煙筒）
       const important =
+        !!c.tutorial ||
         id === 'shake' ||
         (check.ok && (id === 'talk' || id === 'observe' || id === 'answer' || (id === 'heal' && lowHp) || (id === 'throw' && living.length > 1) || (id === 'flare' && (lowHp || cs.restrained))));
       if (gun) guns.push(cmd);
@@ -2333,7 +2366,7 @@ export function mountGame(
     const cmds: Cmd[] = combatMore
       ? [...more.map((m) => ({ ...m, run: () => ((combatMore = false), m.run()) })), { label: 'もどる', sub: '攻撃・守りへ', key: 'more', toggle: true, run: flip(false) }]
       : [...main, ...(more.length ? [{ label: 'その他 ▼', sub: state.companions.some((x) => x.status === 'with') ? '道具・仲間など' : '道具など', key: 'more', toggle: false, run: flip(true) }] : [])];
-    renderCmds(cmds, 'grid3');
+    renderCmds(readyFirst(cmds), 'grid3');
     cmdsEl.style.setProperty('--rows', String(Math.ceil((main.length + (more.length ? 1 : 0)) / 3)));
     renderFoot([
       {
@@ -2348,7 +2381,7 @@ export function mountGame(
         label: 'ターン実行 ▶',
         sub: queue.length ? `予約${queue.length}件・${used}AP` : '行動を予約する',
         primary: true,
-        disabled: queue.length === 0,
+        disabled: queue.length === 0 || !onPlan(state, c, queue, true),
         run: () => {
           const actions = queue;
           queue = [];
@@ -2360,6 +2393,8 @@ export function mountGame(
   };
 
   /** 残響に応える：応え方を順番に選ぶ（お祓い型） */
+  /** チュートリアルでは、いま押すボタンを先頭に（小さい画面でも、説明のすぐ下に見えるように） */
+  const readyFirst = (cmds: Cmd[]): Cmd[] => (c.tutorial ? cmds.slice().sort((a, b) => Number(!!a.disabled) - Number(!!b.disabled)) : cmds);
   const renderAnswer = (): void => {
     const cs = state.combat;
     const en = cs?.enemies.find((x) => x.uid === target && !x.dead);
@@ -2392,6 +2427,7 @@ export function mountGame(
         cmds.push({
           label: opt,
           sub: `${seq.length + 1}手目`,
+          disabled: !!c.tutorial && i !== en.answer[seq.length],
           run: () => {
             answering = [...seq, i];
             render();
@@ -2399,7 +2435,7 @@ export function mountGame(
           },
         }),
       );
-    renderCmds(cmds);
+    renderCmds(readyFirst(cmds));
     // 決める・戻すは、ふだんの「ターン実行」と同じ場所に出す（見た目は「この順で応える」が右。style.css）
     renderFoot([
       {
@@ -2413,7 +2449,7 @@ export function mountGame(
           render();
         },
       },
-      { label: '1手戻す', disabled: seq.length <= known, run: () => ((answering = seq.slice(0, -1)), render()) },
+      { label: '1手戻す', disabled: seq.length <= (c.tutorial ? 0 : known), run: () => ((answering = seq.slice(0, -1)), render()) },
       { label: 'やめる', run: () => ((answering = null), render()) },
     ]);
   };
@@ -2507,9 +2543,8 @@ export function mountGame(
             primary: r.open && !r.danger,
             disabled: !r.open || s.phase !== 'hub',
             run: {
-              do: () => {
-                if (window.confirm(`${r.route.name}で脱出しますか？（もう拠点には戻れません）`)) act({ type: 'escape', routeId: r.route.id });
-              },
+              do: () =>
+                void ask(root, { title: `${r.route.name}で出る`, text: 'もう、拠点には戻れません。\n出発しますか？', yes: '出発する', no: 'やめる' }, signal).then((yes) => (yes ? act({ type: 'escape', routeId: r.route.id }) : focusFirst())),
             },
           }),
         ),
@@ -2536,6 +2571,8 @@ export function mountGame(
     g.putImageData(im, 0, 0);
     return cv;
   };
+  /** チュートリアルでは、話の順に合う操作だけ */
+  const allowed = (cmd: Command): boolean => !c.tutorial || tutorialAllows(state, c, cmd);
   const renderMap = (): void => {
     const s = state;
     const locs = c.locations;
@@ -2549,12 +2586,12 @@ export function mountGame(
     const sel = mapSel ? byId(c.locations, mapSel) : null;
     const cost = sel && sel.id !== s.locationId ? travelCost(s, c, sel.id) : null;
     const here = byId(c.locations, s.locationId);
-    mapHeadEl.innerHTML = `<div class="mh-top"><span class="mh-title">CITY MAP</span><span>${clockLabel(s.clock)}</span></div>
+    mapHeadEl.innerHTML = `<div class="mh-top"><span class="mh-title">CITY MAP</span><span>${nowLabel()}</span></div>
       <div class="mh-here"><span>現在地：<b>${esc(areaName(c, here.id))}</b></span></div>`;
     // 拠点へは、どこを選んでいても、ここから1回で帰れる
     const back = homeButton(s, c);
     if (back) {
-      const b = cmdButton({ label: '拠点へ帰る', sub: back.sub, disabled: !back.ok, run: () => act({ type: 'travel', to: 'base' }) });
+      const b = cmdButton({ label: '拠点へ帰る', sub: back.sub, disabled: !back.ok || !allowed({ type: 'travel', to: 'base' }), run: () => act({ type: 'travel', to: 'base' }) });
       b.classList.add('mh-home');
       b.dataset.key = 'home';
       b.insertAdjacentHTML('afterbegin', iconSvg('home'));
@@ -2637,7 +2674,7 @@ export function mountGame(
           label: first ? '移動だけする' : `${sel.name.replace(/（.*）/, '')}へ移動する ▶`,
           wide: !first,
           primary: !first,
-          disabled: !cost || !canManage(),
+          disabled: !cost || !canManage() || !allowed({ type: 'travel', to: sel.id }),
           run: () => act({ type: 'travel', to: sel.id }),
         });
     }
@@ -2647,7 +2684,7 @@ export function mountGame(
     // 脱出計画：押すと、手帳のページに切り替わる（GDD C127）
     const plan = cmdButton({ label: `${PLAN_NAME} ▶`, sub: planCount(s, c), key: 'plan', run: () => openPanel('quest') });
     plan.classList.add('map-plan');
-    footEl.appendChild(plan);
+    if (!c.tutorial) footEl.appendChild(plan);
   };
 
   // ---------------------------------------------------------------- 脱出計画（どこからでも向かえる。手帳と同じ1ページ。GDD C127）
@@ -3325,6 +3362,7 @@ export function mountGame(
       const active = at === t.id || (t.id === null && (at === null || ROOM_PANELS.includes(at)));
       b.className = `tab${active ? ' active' : ''}`;
       b.innerHTML = `${iconSvg(t.icon)}<span>${t.label}</span>`;
+      b.disabled = !!c.tutorial && t.id !== null && t.id !== 'map';
       b.addEventListener('click', () => {
         if (t.id !== null && panel !== t.id) sfx.menuOpen();
         else sfx.move();
@@ -3352,6 +3390,20 @@ export function mountGame(
     // 結末の文は探索と同じ画面で読み、読み終わると記録の表に変わる
     if (state.phase === 'result' && endAt >= endingRead().length) return 'result';
     return 'explore';
+  };
+
+  /** チュートリアルの説明の枠。話の文とは分けて出す */
+  const renderLesson = (): void => {
+    const ae = state.phase === 'event' && !state.event?.result ? state.event : null;
+    const node = ae ? byId(c.events, ae.eventId).nodes[ae.nodeId] : undefined;
+    const text = ae ? ((pageAt < (node?.pages?.length ?? 0) ? node?.pages?.[pageAt]?.lesson : node?.lesson) ?? null) : tutorialLesson(state, c, queue);
+    lessonEl.hidden = !text;
+    // 高さが変わらないように、ある場所を借りる：絵の下の端、地図では「脱出計画」の代わり。戦闘ではコマンドのすぐ上
+    const view = screenEl.dataset.view;
+    if (view === 'map') footEl.replaceChildren(lessonEl);
+    else if (view === 'combat') screenEl.insertBefore(lessonEl, cmdWin);
+    else frameEl.appendChild(lessonEl);
+    if (text !== null && lessonEl.textContent !== text) lessonEl.textContent = text;
   };
 
   /** 描き直しても、ページの位置と選んでいたボタンの位置を保つ（GDD v0.7 4.1） */
@@ -3503,6 +3555,7 @@ export function mountGame(
       infoEl.prepend(t);
     }
     renderTabs();
+    renderLesson();
     drawFrame();
     // 大写しのあいだは、もとの場所の音のまま
     const place = state.phase === 'prologue' ? 'residential' : page?.art && !page.art.startsWith('enemy:') ? page.art : sceneId();
@@ -3550,6 +3603,12 @@ export function mountGame(
         e.preventDefault();
         closeLog();
       }
+      return;
+    }
+    // ?：ヘルプ
+    if (e.key === '?' || e.key === '？') {
+      e.preventDefault();
+      showHelp();
       return;
     }
     // 戦闘と結果の画面：Lで戦闘ログを大きく開く

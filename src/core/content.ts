@@ -41,6 +41,7 @@ import stationEvents from '../../data/events/station.json';
 import items from '../../data/items/items.json';
 import locations from '../../data/locations/locations.json';
 import prologue from '../../data/text/prologue.json';
+import help from '../../data/text/help.json';
 import materials from '../../data/materials/materials.json';
 import qBus from '../../data/quests/q_bus.json';
 import qDelivery from '../../data/quests/q_delivery.json';
@@ -58,6 +59,7 @@ import newsData from '../../data/news/news.json';
 import shopData from '../../data/shop/shop.json';
 import combatText from '../../data/text/combat.json';
 import story from '../../data/text/story.json';
+import tutorialData from '../../data/tutorial/tutorial.json';
 import world from '../../data/world_changes/world_changes.json';
 import { scarEvents } from './scars';
 import type {
@@ -86,6 +88,7 @@ import type {
   NewsDef,
   ShopDef,
   TaleDef,
+  TutorialDef,
   VehicleDef,
   WorldChangeDef,
 } from './types';
@@ -156,8 +159,49 @@ export const CONTENT: Content = {
   clinic: as<ClinicDef>(clinicData),
   news: as<NewsDef[]>(newsData),
   combatText: as<Content['combatText']>(combatText),
-  text: as<Content['text']>({ ...story, prologue }),
+  text: as<Content['text']>({ ...story, prologue, help }),
 };
+
+/**
+ * チュートリアル専用のコンテンツ（GDD C149）：部品1つ・活路1本だけの、小さなゲーム。
+ * 道具・敵・場所・文章は本編と同じ物を使い、くじで起きること（災厄・崩壊・ニュース・事件など）は全部外す
+ */
+export const TUTORIAL: Content = ((): Content => {
+  const t = as<TutorialDef>(tutorialData);
+  const rooms = CONTENT.text.safehouse.rooms;
+  return {
+    ...CONTENT,
+    tutorial: t,
+    characters: [t.character],
+    quests: [t.quest],
+    parts: CONTENT.parts.filter((p) => p.id === t.quest.partId),
+    events: t.events,
+    worldChanges: [],
+    calamities: [],
+    tales: [],
+    news: [],
+    // 応え方は「おかえり」→「お風呂、わいてるよ」。前ぶれの文も1つに決めて、説明と食いちがわないようにする
+    enemies: CONTENT.enemies.map((e) => {
+      if (e.id !== 'EN01' || !e.echo) return e;
+      const { sign } = e.narration;
+      return {
+        ...e,
+        drop: [],
+        wound: undefined,
+        nightmare: undefined,
+        echo: { ...e.echo, answer: { ...e.echo.answer, fixed: [0, 2] } },
+        narration: { ...e.narration, sign: { ...sign, bite: sign.bite?.slice(0, 1), echo: sign.echo?.slice(0, 1) } },
+      };
+    }),
+    locations: CONTENT.locations.map((l) => ({ ...l, arrivals: undefined, lines: undefined })),
+    text: {
+      ...CONTENT.text,
+      notebook: t.notebook,
+      combatEnd: { ...CONTENT.text.combatEnd, fled: t.fled },
+      safehouse: { ...CONTENT.text.safehouse, rooms: { ...rooms, garage: { ...rooms.garage, ready: t.garageReady } } },
+    },
+  };
+})();
 
 /** id から定義を引く。見つからなければ例外（データの不備はすぐ分かるように） */
 export function byId<T extends { id: string }>(list: readonly T[], id: string): T {

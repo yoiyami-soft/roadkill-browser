@@ -78,6 +78,17 @@ calamities/ vehicles/ dialogue/ broadcasts/ schemas/
 - クエストの `noteArt`：手帳の文の横に出す、場所の絵（`assets/scenes/scene_○○.png` の○○）。地区の絵ではなく、文に出てくる場所を選ぶ。ほかの活路と同じ絵は使わない。
 - `text/story.json` の `perkCards`：特性を選ぶ前の1枚の文。`parts` は手に入れた部品の数（0は、災厄「逃げ遅れた日」の始まり）。`growth`：感染者が強くなる知らせ（部品1〜4つ目。`effect` は変わること。数字は `src/core/rules.ts` の `GROWTH`）。どちらも19文字×4行まで。
 
+## チュートリアル（`tutorial/tutorial.json`。GDD C149）
+
+本編には混ざらない、専用の1つの話。`events` の書き方は、ふつうの出来事と同じで、次の物を足せる。
+
+- `lesson`：説明の文（ページと場面に書く）。話とは別の黒い枠で出る。70文字まで
+- 戦いの台本 `rounds`：1ターンずつ、敵の動き（`intent`）、予約してよい行動の並び（`plans`。どれか1つのとおりなら実行できる）、説明（`lesson`、応えたあとは `answered`）
+- `steps`：拠点に戻るたびに、上から1つずつ起こること。`lessons`：移動・探索・帰り道・修理の画面の説明
+- 選択肢の id が `exit:start`・`exit:title` なら、チュートリアルを終える
+
+ふつうの出来事でも使える物：結果の `button`（文をめくるボタンの文字。なければ「次へ」）、戦闘の効果の `onFlee`（逃げ切った時に続ける場面。なければ、そこで終わる）。
+
 ## 街のニュース
 
 `news/news.json`（GDD C104）。「ニュースを見る」で、街の様子の前に読む話。読む用の文書 `docs/news-text.md` は、`python3 scripts/news-doc.py` で作り直す。

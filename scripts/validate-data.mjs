@@ -501,6 +501,43 @@ export function validate(root) {
     }
   }
   if (!story.growth?.title) errors.push('growth: 見出し（title）がない');
+  // ヘルプ：4つの組。項目には、題名・はじめの1行・中身（箇条書きか表）がいる（GDD C148）
+  const help = get('text/help.json') ?? [];
+  if (help.length !== 4) errors.push('help: 組は4つ');
+  for (const x of help.flatMap((g) => g.items ?? [])) {
+    if (!x.id || !x.title || !x.lead || !x.body?.length) errors.push(`help ${x.id ?? x.title}: id・title・lead・body がいる`);
+    for (const b of x.body ?? []) {
+      if (b.list ? !b.list.length || b.list.some((r) => !r.text) : !b.table?.rows?.length || b.table.rows.some((r) => r.length !== b.table.head.length)) errors.push(`help ${x.id}: 箇条書きか表の形がおかしい`);
+    }
+  }
+  // チュートリアル：場面のつながり、ページと説明の長さ、能力値の合計（GDD C149）
+  const tut = get('tutorial/tutorial.json');
+  if (!tut) errors.push('tutorial/tutorial.json がない');
+  else {
+    const sum = Object.values(tut.character.stats).reduce((a, b) => a + b, 0);
+    if (sum !== 35) errors.push(`tutorial: 能力値の合計は35（いまは${sum}）`);
+    const lesson = (text, w) => text !== undefined && (!text || text.length > 70) && errors.push(`${w}: 説明（lesson）は70文字まで`);
+    for (const [k, v] of Object.entries(tut.lessons)) lesson(v, `tutorial/${k}`);
+    tut.rounds.forEach((r, i) => [r.lesson, r.answered].forEach((x) => lesson(x, `tutorial ${i + 1}ターン目`)));
+    for (const x of tut.steps) if (x.text) checkRows(x.text, `tutorial/${x.id}`);
+    for (const id of [tut.start.eventId, tut.repairEventId]) if (!tut.events.some((e) => e.id === id)) errors.push(`tutorial: 知らない出来事 "${id}"`);
+    for (const ev of tut.events) {
+      const nodes = Object.keys(ev.nodes);
+      const go = (id, w) => typeof id === 'string' && !id.startsWith('@') && !nodes.includes(id) && errors.push(`${w}: 知らない場面 "${id}"`);
+      for (const [id, node] of Object.entries(ev.nodes)) {
+        const w = `tutorial/${ev.id}/${id}`;
+        checkPages(node.pages?.map(({ lesson: text, ...p }) => (lesson(text, w), p)), w);
+        checkRows(node.text, w);
+        lesson(node.lesson, w);
+        if (!(node.choices?.length >= 1)) errors.push(`${w}: 選択肢がない`);
+        for (const ch of node.choices ?? []) {
+          if (!ch.label || ch.label.length > 15) errors.push(`${w}: 選択肢は15文字まで（${ch.label}）`);
+          go(ch.success.next, w);
+          for (const e of ch.success.effects ?? []) [e.onWin, e.onFlee].forEach((x) => go(x, w));
+        }
+      }
+    }
+  }
   // 導入：場面ごとに、読むページと時間帯。続けて読むのは9ページまで
   const pro = get('text/prologue.json') ?? {};
   const scenes = [['car', pro.car], ['short', pro.short], ...Object.entries(pro.why ?? {}).map(([k, x]) => [`why/${k}`, x])];

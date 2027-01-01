@@ -110,6 +110,7 @@ import type {
   Stat,
   VehicleDef,
 } from './types';
+import { tutorialAllows, tutorialRng } from './tutorial';
 
 export const START_CLOCK = 15 * 60; // 1日目 15:00
 export const START_DESPAIR = 10;
@@ -308,7 +309,7 @@ export function fixedQuests(c: Content): string[] {
 
 export function step(state: RunState, cmd: Command, c: Content): RunState {
   const s = structuredClone(state);
-  const rng = Rng.fromState(s.rng);
+  const rng = c.tutorial ? tutorialRng(s.rng) : Rng.fromState(s.rng);
   const ctx: Ctx = { s, c, rng, changes: [] };
   const before = s.clock;
   delete s.lastRoll;
@@ -342,7 +343,31 @@ function afterStep(ctx: Ctx, before: number, cmd: Command): void {
     showFollowed(ctx);
     letMateSpeak(ctx, cmd);
   }
+  tutorialStep(ctx);
   if (s.notices.length > 0 && (s.phase === 'hub' || s.phase === 'area')) s.phase = 'notice';
+}
+
+/** チュートリアル：拠点の画面に戻るたびに、次の1つを起こす（GDD C149） */
+function tutorialStep(ctx: Ctx): void {
+  const { s, c } = ctx;
+  if (!c.tutorial || s.phase !== 'hub') return;
+  const x = c.tutorial.steps.find((st) => !s.flags[`step:${st.id}`]);
+  if (!x?.if.every((cond) => evalCondition(s, c, cond))) return;
+  s.flags[`step:${x.id}`] = true;
+  if (x.notebook) s.notices.push({ ...c.text.notebook, changes: [], view: 'notebook' });
+  else s.lastResult = { text: x.text ?? '', changes: [] };
+}
+
+/** チュートリアルを、最初の場面から始める（保存も、周回の記録もしない） */
+export function newTutorial(c: Content): RunState {
+  const t = c.tutorial;
+  if (!t) throw new Error('チュートリアルのコンテンツではない');
+  const s = newRun(c, t.character.id, t.character.traitSets[0]?.id ?? '', t.start.seed);
+  s.clock = t.start.clock;
+  const ctx: Ctx = { s, c, rng: Rng.fromState(s.rng), changes: [] };
+  startEvent(ctx, byId(c.events, t.start.eventId));
+  s.rng = ctx.rng.toState();
+  return s;
 }
 
 /** 探索の画面に戻ったら、仲間が一言だけ話す（GDD C101）。着いた時の場面が残っていれば、そのあとで */
@@ -376,6 +401,7 @@ const CLINIC_OK: Command['type'][] = ['clinic', 'clinicCure', ...INSIDE_OK];
 function dispatch(ctx: Ctx, cmd: Command): void {
   const { s } = ctx;
   if (s.phase === 'result') throw new Error('ランは終了している');
+  if (ctx.c.tutorial && !tutorialAllows(s, ctx.c, cmd)) throw new Error('いまは選べない');
   if (s.shop.inside && !SHOP_OK.includes(cmd.type)) s.shop.inside = false;
   if (s.clinic?.inside && !CLINIC_OK.includes(cmd.type)) s.clinic.inside = false;
   switch (cmd.type) {
@@ -654,7 +680,7 @@ function moveTo(ctx: Ctx, to: string, hold = false): boolean {
   s.locationId = to;
   if (checkDefeat(ctx)) return false;
   if (dest.kind === 'area') {
-    if (rng.next() < encounterChance(s, c, to, 'move')) {
+    if (!c.tutorial && rng.next() < encounterChance(s, c, to, 'move')) {
       if (!hold) startEncounter(ctx, false, metLine(c, to));
       return true;
     }
@@ -716,6 +742,10 @@ function travel(ctx: Ctx, to: string): void {
   const { s, c } = ctx;
   const met = moveTo(ctx, to);
   if (s.phase === 'result') return;
+  if (c.tutorial) {
+    returnToLocation(s, c);
+    return;
+  }
   const loc = byId(c.locations, to);
   if (loc.arrivals) {
     // 着いた時の場面。遭遇したときは、それが片づいてから読む
@@ -824,7 +854,7 @@ function explore(ctx: Ctx): void {
   const area = s.locationId;
   const nth = (s.areaExplores?.[area] ?? 0) + 1;
   s.areaExplores = { ...s.areaExplores, [area]: nth };
-  const finds = rollFinds(s, c, area, nth);
+  const finds = c.tutorial ? [] : rollFinds(s, c, area, nth);
   const keepFinds = (): void => {
     if (finds.length) s.pendingFinds = { area, finds };
   };
@@ -1088,11 +1118,11 @@ function choose(ctx: Ctx, choiceId: string, mateId?: string): void {
     ae.nodeId = next;
     return;
   }
-  ae.result = { text, changes: ctx.changes.slice(), ...(outcome.fx ? { fx: outcome.fx } : {}), ...(outcome.illust ? { illust: outcome.illust } : {}), ...(outcome.face ? { face: outcome.face } : {}) };
+  ae.result = { text, changes: ctx.changes.slice(), ...(outcome.fx ? { fx: outcome.fx } : {}), ...(outcome.illust ? { illust: outcome.illust } : {}), ...(outcome.button ? { button: outcome.button } : {}), ...(outcome.face ? { face: outcome.face } : {}) };
   ae.next = next;
   if (told) s.log.push(told.split('\n')[0] ?? '');
   // 読むものが何もない結果は、空白の欄を出さずに先へ進む（「家を出る」「このまま向かう」など）
-  if (!text && !ae.result.changes.length && !s.combat) continueEvent(ctx);
+  if (!text && !ae.result.changes.length && !s.combat?.over) continueEvent(ctx);
 }
 
 function continueEvent(ctx: Ctx): void {
@@ -1187,8 +1217,9 @@ function finishCombat(ctx: Ctx): void {
   if (!cs.raid && cs.over === 'fled' && cs.enemies.some((e) => !e.dead && !e.gone && ctx.c.raid.followers.includes(e.enemyId))) setFollowed(ctx);
   if (resumeQuest(ctx)) return;
   if (s.event) {
-    if (cs.over === 'win' && cs.onWin) {
-      s.event.nodeId = cs.onWin;
+    const then = cs.over === 'win' ? cs.onWin : cs.onFlee;
+    if (then) {
+      s.event.nodeId = then;
       s.event.result = null;
       s.phase = 'event';
       return;
@@ -1300,6 +1331,7 @@ export function applyEffect(ctx: Ctx, eff: Effect): void {
         ...(ev && INDOOR_SCENES.has(ev.sceneId) ? { indoor: true } : {}),
         ...(eff.stunRounds !== undefined ? { stunRounds: eff.stunRounds } : {}),
         onWin: eff.onWin ?? null,
+        ...(eff.onFlee ? { onFlee: eff.onFlee } : {}),
         ...(bossHint(s) ? { hint: true } : {}),
         ...(eff.edge ? { edge: eff.edge } : {}),
         ...(eff.open ? { open: eff.open } : {}),
@@ -1571,6 +1603,12 @@ function completeQuest(ctx: Ctx, qs: QuestState, endingId: QuestEndingId): void 
   qs.endingId = endingId;
   const ending = q.endings.find((e) => e.id === endingId);
   if (!s.parts.includes(q.partId)) s.parts.push(q.partId);
+  // チュートリアル：部品だけ。特性・街の崩壊・結末の知らせは出さない
+  if (c.tutorial) {
+    ctx.changes.push(`部品「${byId(c.parts, q.partId).name}」を手に入れた`);
+    s.currentQuestId = null;
+    return;
+  }
   s.player.pendingPerks.push({ parts: s.parts.length, route: endingId });
   const partName = byId(c.parts, q.partId).name;
 
@@ -1661,6 +1699,12 @@ function repair(ctx: Ctx): void {
   const { s, c } = ctx;
   const check = canRepair(s, c);
   if (!check.ok) throw new Error(check.reason);
+  if (c.tutorial) {
+    addTime(ctx, repairMinutes(s, c));
+    s.lastResult = null;
+    startEvent(ctx, byId(c.events, c.tutorial.repairEventId));
+    return;
+  }
   const v = vehicleDef(s, c);
   const t = c.text.escape.repair;
   s.lastResult = null;

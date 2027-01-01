@@ -8,6 +8,8 @@ import { FX_LABEL, type FxLevel, JUMP_LABEL, saveSettings, settings } from './se
 import { sfx } from './audio/sound';
 import { exportRun, type LoadResult, pickImportFile, saveRun } from './store';
 import { ask } from './ask';
+import { openHelp } from './help';
+import { markTutorialAsked, tutorialAsked } from './hints';
 import { IGNORED_KEYS } from './boot';
 import { saveCard } from './saveCard';
 import { artReady, bustReady, closeFaceUrl, HAS_TITLE_IMAGE, titleImage } from './art/images';
@@ -35,7 +37,7 @@ function levelText(level: number): string {
 /** タイトル画面。背景はCanvas、文字とメニューはDOM（可読性とキーボード操作のため）。 */
 export function mountTitle(
   root: HTMLElement,
-  opts: { loaded: LoadResult; /** メニューの前に「PRESS ANY BUTTON」を出す（GDD C123） */ gated: boolean; onNew: () => void; onContinue: (s: RunState) => void; onRecords: () => void },
+  opts: { loaded: LoadResult; /** メニューの前に「PRESS ANY BUTTON」を出す（GDD C123） */ gated: boolean; onNew: () => void; onContinue: (s: RunState) => void; onRecords: () => void; onTutorial: () => void; /** 一度も遊んでいない人か（チュートリアルを1回だけすすめる） */ suggest: boolean },
   signal: AbortSignal,
 ): void {
   const saved = opts.loaded.run;
@@ -135,16 +137,30 @@ export function mountTitle(
     render();
     focusItem(cursor);
   };
+  /** 一度も遊んでいない人には、始める前に1回だけ、チュートリアルをすすめる（GDD C149） */
+  const startNew = async (): Promise<void> => {
+    if (!opts.suggest || tutorialAsked()) {
+      opts.onNew();
+      return;
+    }
+    markTutorialAsked();
+    const yes = await ask(root, { title: 'はじめから', text: '先にチュートリアルを遊びますか？\n10分くらいで、遊び方が分かります。', yes: '先に遊ぶ', no: 'すぐ始める' }, signal);
+    if (signal.aborted) return;
+    if (yes) opts.onTutorial();
+    else opts.onNew();
+  };
   const mainItems: MenuItem[] = [
     {
       id: 'new',
       label: 'はじめから',
       enabled: () => true,
       run: () => {
-        if (!saved) opts.onNew();
+        if (!saved) void startNew();
         else void ask(root, { title: 'はじめから', text: '保存してある続きは、消えます。\nはじめから遊びますか？', yes: '消してはじめる', no: 'やめる' }, signal).then((yes) => (yes ? opts.onNew() : focusItem(cursor)));
       },
     },
+    { id: 'tutorial', label: 'チュートリアル', half: true, enabled: () => true, run: () => (markTutorialAsked(), opts.onTutorial()) },
+    { id: 'help', label: 'ヘルプ', half: true, enabled: () => true, run: () => openHelp(root, CONTENT.text.help, 'basics', signal, () => focusItem(cursor)) },
     { id: 'records', label: '記録', half: true, enabled: () => true, run: () => opts.onRecords() },
     { id: 'options', label: 'オプション', half: true, enabled: () => true, run: () => showItems(optionItems, 0) },
   ];

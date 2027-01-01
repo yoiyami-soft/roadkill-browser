@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CONTENT as c } from '../../src/core/content';
+import { CONTENT as c, TUTORIAL } from '../../src/core/content';
 import { ENEMY_STANDIN, SCENE_STANDIN } from '../../src/ui/art/standin';
 import { OWN_POWER } from '../../src/ui/art/sceneArt';
 import { ACT_ART } from '../../src/ui/rooms';
@@ -34,10 +34,10 @@ describe('用意された絵（assets/）', () => {
     }
   });
 
-  it('胸から上の絵は256×288で、操作キャラ・仲間・店主・医師の全員分がある', () => {
+  it('胸から上の絵は256×288で、操作キャラ・チュートリアルの主人公・仲間・店主・医師の全員分がある', () => {
     const files = Object.keys(BUSTS).map(fileName).sort();
     for (const [p, url] of Object.entries(BUSTS)) expect(pngSize(url), p).toEqual([256, 288]);
-    expect(files).toEqual([...c.characters, ...c.companions, c.shop, c.clinic].map((x) => `bust_${x.id}.png`).sort());
+    expect(files).toEqual([...c.characters, ...TUTORIAL.characters, ...c.companions, c.shop, c.clinic].map((x) => `bust_${x.id}.png`).sort());
   });
 
   it('敵の絵は、データにある絵のidで1枚ずつ、縦横の比が2:3（倒れた絵 enemy_down_ は16:9）', () => {

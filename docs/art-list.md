@@ -485,6 +485,10 @@
 
 アイテムの絵は、すべてそろっている。
 
+## チュートリアルの絵（組み込みずみ）
+
+6枚（`bust_yasuo.png` と `scene_ev_tut_（supper・gate・shelf・glass・umbrella）.png`）。赤い目は `shelf` の男と `glass` の二つの点だけ。指示は `docs/tutorial-illustrations.md`。
+
 ## 合計
 
 | 種類 | 大きさ | 新規 | 差し替え | 計 |
