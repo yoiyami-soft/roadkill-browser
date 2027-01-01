@@ -89,4 +89,5 @@
 | 拓也の話「急がないから」の挿絵6枚 `assets/scenes/scene_ev_tale_takuya_*.png` と、軽トラックの絵2枚 `assets/scenes/scene_{safehouse_truck,ev_ed_dawn_truck}.png` | 主人公ごとの専用の話と、軽トラック（GDD C140） | ディレクター提供（2026-12-31） | 本作 | AI生成（ディレクターが作成）。512×288。`scene_ev_esc_road_open_truck.png` は、`scene_ev_esc_road_open.png` の下の端の車を外して作った物 |
 | 透子の話「十三行目」の挿絵7枚 `assets/scenes/scene_ev_tale_toko_*.png` | 主人公ごとの専用の話（GDD C142） | ディレクター提供（2026-12-31） | 本作 | AI生成（ディレクターが作成）。512×288。`listen` は、目の外にずれていた母の左目の赤を、目の中に動かした |
 | ホームセンターの絵15枚 `assets/scenes/scene_{homecenter,homecenter_night,ev_home_*}.png`、`assets/enemies/enemy_{,down_}{seller,carpenter}.png`、`assets/items/item_{w_chainsaw,w_pickaxe,x_weld_mask,a_vest}.png` | 段階5のホームセンター（GDD C143） | ディレクター提供（2027-01-01） | 本作 | AI生成（ディレクターが作成）。`ev_home_wait` だけ、目の赤い点の位置を直した |
+| ホームセンターの出来事と影の挿絵15枚 `assets/scenes/scene_ev_home_{cut,room,key,open,fish,hold}_*.png`・`scene_ev_shade_{ladder,cart,mirror}.png` | 段階5の出来事6本と影3つ（GDD C144） | ディレクター提供（2027-01-01） | 本作 | AI生成（ディレクターが作成）。512×288、手は入れていない |
 | 「床屋の椅子」の挿絵11枚 `assets/scenes/scene_ev_doubt_barber_○○.png` | 正常か感染者か分からない人の2本目（GDD C107） | ディレクター提供（2026-12-28） | 本作 | AI生成（ディレクターが作成）。512×288、手は入れていない |
