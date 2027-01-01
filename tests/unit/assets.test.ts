@@ -93,7 +93,7 @@ describe('アイテムの仮の絵', () => {
     expect(materialIconMap().join('').includes('k')).toBe(true);
   });
 
-  const WAITING_SCENES = ['homecenter'];
+  const WAITING_SCENES: string[] = [];
   it('場面の絵は512×288で、データで使う場面・店・拠点・プロローグ・重ね絵がそろっている', () => {
     const files = new Map(Object.entries(SCENE_FILES).map(([p, u]) => [fileName(p), u]));
     for (const [f, url] of files) expect(pngSize(url), f).toEqual([512, 288]);
@@ -111,7 +111,7 @@ describe('アイテムの仮の絵', () => {
   });
 
   /** ディレクターの絵を待っているもの。それまでは仮の絵が出る */
-  const WAITING: string[] = ['item_w_chainsaw.png', 'item_w_pickaxe.png', 'item_x_weld_mask.png', 'item_a_vest.png'];
+  const WAITING: string[] = [];
   it('アイテムと素材の絵は64×64で、（待っているもののほかは）すべてのアイテム・素材に1枚ずつある', () => {
     const files = Object.keys(ITEM_FILES).map(fileName).sort();
     for (const [p, url] of Object.entries(ITEM_FILES)) expect(pngSize(url), p).toEqual([64, 64]);

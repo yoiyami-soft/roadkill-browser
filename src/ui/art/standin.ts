@@ -1,6 +1,6 @@
 /**
  * あとから足した場面と敵の、代わりの絵（GDD C78）。左が新しい絵のid、右が代わりに使う絵のid。
- * いまは、ホームセンターの分（homecenter・seller・carpenter）だけが、専用の絵を待っている。ほかは、絵が読めるまでの、コードで描いた絵を選ぶときに使う。
+ * いまは、どれも専用の絵がそろっている。絵が読めるまでの、コードで描いた絵を選ぶときに使う。
  * これから絵のない場面や敵を足すときも、ここに書いておけば、assets/ に同じ名前のファイルを置いた時に1枚ずつ切りかわる。
  *   場面：assets/scenes/scene_（id）.png（夜は _night。夜の絵がない場面は、昼の絵を暗くして使う）
  *   敵　：assets/enemies/enemy_（id）.png と、倒れた絵 enemy_down_（id）.png（別々に届いてよい）
@@ -35,7 +35,7 @@ export const ENEMY_STANDIN: Readonly<Record<string, string>> = {
   mio: 'student',
   kato: 'guard',
   ritsu: 'commuter',
-  // 郊外のホームセンター（実演販売員・日曜大工）
+  // ホームセンターの感染者（実演販売員・日曜大工）。専用の絵は2027-01-01に届いた
   seller: 'clerk',
   carpenter: 'homecomer',
 };
