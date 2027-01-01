@@ -106,6 +106,7 @@ import { areaMarks, areaName, areaTag, carRow, foundTitle, type NotebookRow, not
 import { holdOthers, releaseAll } from './overlay';
 import { ask } from './ask';
 import { HELP_ICON, openHelp } from './help';
+import { addRead, openReadBack, type ReadEntry } from './readBack';
 import { settings } from './settings';
 import { IGNORED_KEYS } from './boot';
 import { clearRun, exportRun, saveRun } from './store';
@@ -303,6 +304,7 @@ export function mountGame(
       <section class="card scene-card">
         <div class="scene-head"><span class="scene-label"></span><button type="button" class="quest-mark" hidden></button><span class="scene-right"></span></div>
         <div class="scene-frame"><canvas class="scene" aria-hidden="true"></canvas><canvas class="blood" aria-hidden="true" hidden></canvas><img class="act-mate" alt="" hidden></div>
+        <button type="button" class="read-btn">▲ 読み返す</button>
       </section>
       <section class="cb-enemies" aria-label="敵"></section>
       <section class="cb-status" aria-label="騒音と状態"></section>
@@ -409,6 +411,19 @@ export function mountGame(
     });
   };
   q<HTMLButtonElement>('.help-btn').addEventListener('click', showHelp);
+  /** 読んだ文の控え（GDD C156）。この画面を閉じるまでのあいだだけ覚えておく */
+  let reads: readonly ReadEntry[] = [];
+  const readBtn = q<HTMLButtonElement>('.read-btn');
+  const showReads = (): void => {
+    const from = document.activeElement;
+    skipTyping();
+    openReadBack(root, reads, changeTone, signal, () => {
+      // 続けて決定しても、もう一度開かないように、読んでいた画面のボタンへ戻す
+      if (from instanceof HTMLElement && from !== readBtn && from.isConnected) from.focus({ preventScroll: true });
+      else focusFirst();
+    });
+  };
+  readBtn.addEventListener('click', showReads);
 
   /** 上の欄のくわしい中身（顔・能力値・部品・同行）を、開く・たたむ */
   const toggleHud = (): void => {
@@ -493,13 +508,14 @@ export function mountGame(
   textWin.addEventListener('scroll', markOverflow);
   window.addEventListener('resize', markOverflow, { signal });
   void document.fonts?.ready.then(markOverflow);
+  const personName = (id: string): string => (c.companions.find((x) => x.id === id) ?? byId(c.characters, id)).name;
   /** who＝文の上に、小さな顔と名前の札を出す人（主人公が心の中で思ったことと、仲間の一言） */
   const typeText = (head: string, text: string, changes: string[], who: string | null = null): void => {
     headEl.textContent = head;
     headEl.hidden = !head;
     if (who) {
       (thinkerEl.firstElementChild as HTMLImageElement).src = closeFaceUrl(who);
-      (thinkerEl.lastElementChild as HTMLElement).textContent = (c.companions.find((x) => x.id === who) ?? byId(c.characters, who)).name;
+      (thinkerEl.lastElementChild as HTMLElement).textContent = personName(who);
     }
     thinkerEl.hidden = !who;
     changesEl.innerHTML = '';
@@ -538,6 +554,15 @@ export function mountGame(
       }
       markOverflow();
     }, 28);
+  };
+  /** 話の文を出して、読み返せるように控える。拠点やエリアのいつもの文・一覧の画面の説明は、typeText のまま（控えない） */
+  const tellText = (head: string, text: string, changes: string[], who: string | null = null): void => {
+    reads = addRead(reads, { place: labelEl.textContent ?? '', head, text, changes, who: who ? personName(who) : '', pick: false });
+    typeText(head, text, changes, who);
+  };
+  /** 選んだことも、話の流れが分かるように控える */
+  const notePick = (label: string): void => {
+    reads = addRead(reads, { place: labelEl.textContent ?? '', head: '', text: label, changes: [], who: '', pick: true });
   };
   /** 心の声のページなら、主人公 */
   const thinker = (p: PageDef): string | null => (p.thought ? state.player.characterId : null);
@@ -769,6 +794,11 @@ export function mountGame(
   /** 操作のあとの状態に進めて、音と画面を出す */
   const commit = (cmd: Command, next: RunState, from: string | null): void => {
     const before = state;
+    if (cmd.type === 'choose') {
+      const label = visibleChoices(before, c).find((x) => x.id === cmd.choiceId)?.label;
+      const mate = cmd.mateId ? `（${personName(cmd.mateId)}にまかせる）` : '';
+      if (label) notePick(label + mate);
+    }
     state = next;
     for (const id of onProgress(state)) if (!unlockedNow.includes(id)) unlockedNow.push(id);
     if (state.player.hp < before.player.hp) {
@@ -1218,7 +1248,7 @@ export function mountGame(
   const buttonKey = (b: HTMLButtonElement | undefined): string | null => (b ? (b.dataset.key ?? b.querySelector('.cmd-label')?.textContent ?? null) : null);
 
   const showResultOr = (head: string, fallback: string, result: ResultView | null): void => {
-    if (result) typeText(head, result.text || fallback, result.changes);
+    if (result) tellText(head, result.text || fallback, result.changes);
     else typeText(head, fallback, []);
   };
   /** 名前（data-key か文字）が同じボタンを選ぶ。なければ最初のボタン */
@@ -1313,7 +1343,7 @@ export function mountGame(
     const p = cur?.pages[pageAt];
     if (scene && cur && p) {
       const last = pageAt >= cur.pages.length - 1 && (!scene.ask || pro.pick !== null);
-      typeText('', p.text, [], thinker(p));
+      tellText('', p.text, [], thinker(p));
       renderCmds([
         {
           label: `${p.next ?? '次へ'} ▶`,
@@ -1333,7 +1363,7 @@ export function mountGame(
       return;
     }
     if (!scene?.ask) return next();
-    typeText('', scene.ask.text, []);
+    tellText('', scene.ask.text, []);
     renderTiles(
       scene.ask.choices.map((x, i): Tile => ({
         icon: x.label.startsWith('「') ? 'talk' : 'step',
@@ -1342,6 +1372,7 @@ export function mountGame(
         sub: [],
         run: {
           do: () => {
+            notePick(x.label);
             pro.pick = i;
             render();
             focusFirst();
@@ -1456,7 +1487,7 @@ export function mountGame(
     const cur = currentPages();
     const p = cur?.pages[pageAt];
     if (!cur || !p) return false;
-    typeText('', jumpWait === undefined ? p.text : '', [], thinker(p));
+    tellText('', jumpWait === undefined ? p.text : '', [], thinker(p));
     renderCmds([
       {
         label: `${p.next ?? '次へ'} ▶`,
@@ -1520,7 +1551,7 @@ export function mountGame(
       renderNotebook(n);
       return;
     }
-    typeText(n.title, n.text, n.changes, n.who);
+    tellText(n.title, n.text, n.changes, n.who);
     renderCmds([{ label: '次へ ▶', read: true, primary: true, run: () => (readOn() ? undefined : act({ type: 'ackNotice' })) }]);
   };
 
@@ -1578,7 +1609,7 @@ export function mountGame(
   const renderAct = (v: ActScreen): void => {
     const story = v.news && newsAt < v.news.read ? v.news.story.pages[newsAt] : undefined;
     if (story) {
-      typeText('', story.text, []);
+      tellText('', story.text, []);
       cmdsEl.innerHTML = '';
       cmdsEl.className = 'cmds list';
       const run = (): void => {
@@ -1590,7 +1621,7 @@ export function mountGame(
       renderFoot([{ label: `${story.next ?? '次へ'} ▶`, read: true, primary: true, run }]);
       return;
     }
-    typeText('', v.result.text, v.result.changes);
+    tellText('', v.result.text, v.result.changes);
     cmdsEl.innerHTML = '';
     cmdsEl.className = 'cmds list';
     renderFoot([{ label: v.next === 'raid' ? '耳をすます ▶' : v.next === 'notice' ? '次へ ▶' : 'もどる', read: true, primary: true, run: closeAct }]);
@@ -1836,7 +1867,7 @@ export function mountGame(
   const renderPerk = (): void => {
     const card = perkShown();
     if (card) {
-      typeText('特性を身につける', card.text, []);
+      tellText('特性を身につける', card.text, []);
       renderCmds([{ label: '次へ ▶', read: true, primary: true, run: () => (readOn() ? undefined : ((perkRead = card.nth), render(), focusFirst())) }]);
       if (perkFlashed === card.nth) return;
       perkFlashed = card.nth;
@@ -1856,7 +1887,7 @@ export function mountGame(
     const ae = state.event;
     if (!ae) return;
     if (ae.result) {
-      typeText('', ae.result.text, ae.result.changes);
+      tellText('', ae.result.text, ae.result.changes);
       renderCmds([{ label: `${ae.result.button ?? '次へ'} ▶`, read: true, primary: true, run: () => (readOn() ? undefined : act({ type: 'continue' })) }]);
       return;
     }
@@ -2226,7 +2257,7 @@ export function mountGame(
       return;
     }
     const t = resultText(r, c, meOf(state, c));
-    typeText(t.title, t.text, []);
+    tellText(t.title, t.text, []);
     const row = (x: ResultRow): string =>
       `<div class="af-row"><dt>${esc(x.label)}</dt><dd class="${x.bad ? 'bad' : ''}">${esc(x.value)}${x.diff ? `<small>${esc(x.diff)}</small>` : ''}</dd></div>`;
     const box = document.createElement('div');
@@ -2521,7 +2552,7 @@ export function mountGame(
   const renderResult = (): void => {
     const p = endingRead()[endAt];
     if (p) {
-      typeText(endingTitleOf(state, c), p.text, []);
+      tellText(endingTitleOf(state, c), p.text, []);
       renderCmds([
         {
           label: `${p.next ?? '次へ'} ▶`,
@@ -3446,8 +3477,10 @@ export function mountGame(
     lessonEl.hidden = !text;
     // 高さが変わらないように、ある場所を借りる：絵の下の端、地図では「脱出計画」の代わり。戦闘ではコマンドのすぐ上
     const view = screenEl.dataset.view;
-    if (view === 'map') footEl.replaceChildren(lessonEl);
-    else if (view === 'combat') screenEl.insertBefore(lessonEl, cmdWin);
+    if (view === 'map') {
+      // ふつうの周では、「脱出計画」のボタンを残す
+      if (c.tutorial) footEl.replaceChildren(lessonEl);
+    } else if (view === 'combat') screenEl.insertBefore(lessonEl, cmdWin);
     else frameEl.appendChild(lessonEl);
     if (text !== null && lessonEl.textContent !== text) lessonEl.textContent = text;
   };
@@ -3695,6 +3728,12 @@ export function mountGame(
         render();
         return;
       }
+    }
+    // L：戦闘のほかでは、文章の読み返し（絵の下のボタンが出ている画面だけ）
+    if (/^l$/i.test(e.key) && readBtn.getClientRects().length > 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      showReads();
+      return;
     }
     // H：上の欄のくわしい中身を開く・たたむ
     if (e.key.toLowerCase() === 'h' && !moreBtn.hidden && !e.ctrlKey && !e.metaKey && !e.altKey) {

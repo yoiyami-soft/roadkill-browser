@@ -10,6 +10,7 @@ import { setRain } from './audio/ambience';
 import { playMusic } from './audio/music';
 import { sfx } from './audio/sound';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
+import { metFirst } from './record';
 
 type Tab = 'codex' | 'truth' | 'endings' | 'unlock';
 const TABS: { id: Tab; label: string }[] = [
@@ -42,10 +43,10 @@ export function mountRecords(root: HTMLElement, opts: { meta: MetaState; onBack:
 
   const codex = (): string => {
     const echoes = c.enemies.flatMap((e) => (e.echo && !c.companions.some((cp) => cp.callerEnemyId === e.id) ? [{ ...e, echo: e.echo }] : []));
-    const rows = echoes.map((e) => {
+    const met = (id: string): boolean => m.seen.includes(id) || m.decoded.includes(id);
+    const rows = metFirst(echoes, met).map((e) => {
       const decoded = m.decoded.includes(e.id);
-      const seen = m.seen.includes(e.id) || decoded;
-      if (!seen) return `<div class="info-card unknown"><div class="info-name">？？？</div><div class="dim">まだ出会っていない</div></div>`;
+      if (!met(e.id)) return `<div class="info-card unknown"><div class="info-name">？？？</div><div class="dim">まだ出会っていない</div></div>`;
       return `<div class="info-card"><div class="info-name">${esc(titleOf(e))}${e.isBoss ? '（活路をふさぐ者）' : ''}</div>${e.epithet ? `<div class="dim small">${esc(e.name)}</div>` : ''}
         <div>「${esc(e.echo.speech.meet[0] ?? '')}」</div>
         ${decoded ? `<div>${esc(e.echo.revealText)}</div><div class="dim">暮らしの記録：${esc(e.echo.lifeRecord)}</div><div class="dim">応え方の最初の手：${esc(e.echo.answer.options[e.echo.answer.fixed[0] ?? 0] ?? '')}</div>` : '<div class="dim">正体はまだ分からない（解読すると、次のランから最初の手が分かる）</div>'}</div>`;
@@ -55,7 +56,7 @@ export function mountRecords(root: HTMLElement, opts: { meta: MetaState; onBack:
       const en = c.enemies.find((e) => e.id === cp.callerEnemyId);
       return `<div class="info-card"><div class="info-name">呼ぶ者（${esc(cp.name)}）</div><div class="dim">${esc(en?.echo?.lifeRecord ?? '')}</div></div>`;
     });
-    const seenN = echoes.filter((e) => m.seen.includes(e.id) || m.decoded.includes(e.id)).length;
+    const seenN = echoes.filter((e) => met(e.id)).length;
     const decN = echoes.filter((e) => m.decoded.includes(e.id)).length;
     return `<h3>エコーズ（出会った ${seenN}・解読 ${decN} / ${echoes.length}）</h3>${rows.join('')}
       <h3>知人（出会った仲間 ${m.companions.length} / ${c.companions.length}）</h3>${friends.join('') || '<p class="dim">まだだれにも会っていない</p>'}`;

@@ -61,6 +61,9 @@ export function truthRows(s: RunState, c: Content): { found: TruthRow[]; missing
   return { found, missing: c.fragments.length - found.length };
 }
 
+/** 図鑑の並び：出会った相手を先に。どちらの中も、もとの順番のまま */
+export const metFirst = <T extends { id: string }>(list: readonly T[], met: (id: string) => boolean): T[] => [...list.filter((x) => met(x.id)), ...list.filter((x) => !met(x.id))];
+
 export interface EchoRow {
   id: string;
   spriteId: string;
