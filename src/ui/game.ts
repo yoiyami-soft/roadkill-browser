@@ -28,6 +28,7 @@ import {
   type QuestStageRef,
 } from '../core/engine';
 import { openLeads } from '../core/leads';
+import { confirmGuard, heldConfirm, needsPause, type Screen } from './confirm';
 import { type EquipSlot, gearCompare, gearOf, type GearRow, gearSummary, isSlot, SLOTS } from './equip';
 import { mealText, swapText } from './meal';
 import {
@@ -174,6 +175,8 @@ interface Cmd {
   head?: string;
   /** 描き直したあとも同じボタンを選ぶための目印。なければボタンの文字を使う */
   key?: string;
+  /** 読み進めるだけのボタン（「次へ」など）。続けて押してよい */
+  read?: boolean;
   run: () => void;
 }
 
@@ -373,6 +376,20 @@ export function mountGame(
   const msgEl = q<HTMLParagraphElement>('.message');
   const changesEl = q<HTMLUListElement>('.changes');
   const cmdWin = q<HTMLElement>('.cmd-window');
+  /** 「次へ」の連打が、次の画面の選択肢を選んでしまわないようにする（GDD C150） */
+  const guard = confirmGuard();
+  let lastScreen: Screen = 'read';
+  cmdWin.addEventListener(
+    'click',
+    (e) => {
+      if (!(e.target instanceof Element) || !e.target.closest('button.cmd')) return;
+      if (guard.blocks(performance.now())) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      } else guard.clear();
+    },
+    { capture: true },
+  );
   const infoEl = q<HTMLDivElement>('.cmd-info');
   const cmdsEl = q<HTMLDivElement>('.cmds');
   const footEl = q<HTMLDivElement>('.cmd-foot');
@@ -775,6 +792,8 @@ export function mountGame(
       panel = null;
       seenResult = resultKey(state.lastResult);
     }
+    // サイコロを振ったあと・時間が進んだあとは、同じボタンが続けて押されても、2回目とは数えない
+    if (state.phase !== 'combat' && ((state.lastRoll && settings.dice) || state.clock !== before.clock)) lastScreen = 'read';
     panelNote = null;
     if (panel === 'craft' || panel === 'kitchen' || panel === 'modify' || panel === 'storage' || panel === 'trade' || panel === 'care') {
       panelNote = state.lastResult;
@@ -1103,6 +1122,7 @@ export function mountGame(
     (b.querySelector('.cmd-label') as HTMLElement).textContent = cmd.label;
     if (cmd.sub) (b.querySelector('.cmd-sub') as HTMLElement).append(cmd.sub);
     if (cmd.key) b.dataset.key = cmd.key;
+    if (cmd.read) b.dataset.read = '1';
     if (cmd.img) {
       b.classList.add('row');
       b.insertAdjacentHTML('afterbegin', `<img class="row-img" src="${cmd.img}" alt="">`);
@@ -1173,6 +1193,20 @@ export function mountGame(
     ...roomTabsEl.querySelectorAll<HTMLButtonElement>('button.active'),
     ...roomTabsEl.querySelectorAll<HTMLButtonElement>('button:not(.active)'),
   ];
+  const screenNow = (): Screen => {
+    if (cmdButtons().some((b) => b.dataset.read)) return 'read';
+    const ae = state.event;
+    if (panel || actView || saveFailed) return 'free';
+    if (state.phase === 'event' && ae) return `pick:${ae.eventId}:${ae.nodeId}:${ae.resolvedChoices.length}`;
+    return canManage() && state.player.pendingPerks.length > 0 ? `pick:perk:${state.player.pendingPerks.length}` : 'free';
+  };
+  /** 画面を描き直したあと：選ぶ画面に変わっていたら、決定を少し待つ */
+  const guardScreen = (): void => {
+    const now = screenNow();
+    if (needsPause(lastScreen, now)) guard.arm(performance.now());
+    else if (now === 'read') guard.clear();
+    lastScreen = now;
+  };
   /** フォーカスを描き直しのあとも保つための目印（マスは data-key、コマンドは文字） */
   const buttonKey = (b: HTMLButtonElement | undefined): string | null => (b ? (b.dataset.key ?? b.querySelector('.cmd-label')?.textContent ?? null) : null);
 
@@ -1229,6 +1263,7 @@ export function mountGame(
   };
   const enterRoom = (r: Room): void => {
     room = r;
+    guard.clear();
     seenResult = resultKey(state.lastResult);
     render();
     window.scrollTo(0, 0);
@@ -1275,6 +1310,7 @@ export function mountGame(
       renderCmds([
         {
           label: `${p.next ?? '次へ'} ▶`,
+          read: true,
           primary: true,
           run: () => {
             if (readOn()) return;
@@ -1417,6 +1453,7 @@ export function mountGame(
     renderCmds([
       {
         label: `${p.next ?? '次へ'} ▶`,
+        read: true,
         primary: true,
         run: () => {
           if (jumpWait !== undefined || readOn()) return;
@@ -1466,7 +1503,7 @@ export function mountGame(
     const { page, list } = notebookPage(n.title, nowLabel(), n.text);
     list.append(...notebookRows(state, c).map((r) => notebookRow(r, esc(r.area), esc(r.part), noteHtml(r))), ...rosterList());
     watchMore(page);
-    renderCmds([{ label: '手帳をしまう ▶', primary: true, run: () => act({ type: 'ackNotice' }) }]);
+    renderCmds([{ label: '手帳をしまう ▶', read: true, primary: true, run: () => act({ type: 'ackNotice' }) }]);
   };
 
   const renderNotice = (): void => {
@@ -1477,7 +1514,7 @@ export function mountGame(
       return;
     }
     typeText(n.title, n.text, n.changes, n.who);
-    renderCmds([{ label: '次へ ▶', primary: true, run: () => (readOn() ? undefined : act({ type: 'ackNotice' })) }]);
+    renderCmds([{ label: '次へ ▶', read: true, primary: true, run: () => (readOn() ? undefined : act({ type: 'ackNotice' })) }]);
   };
 
   /** 仲間と話すコマンド（部屋のボタンと、2人いるときの相手選びで共通） */
@@ -1543,13 +1580,13 @@ export function mountGame(
         render();
         focusFirst();
       };
-      renderFoot([{ label: `${story.next ?? '次へ'} ▶`, primary: true, run }]);
+      renderFoot([{ label: `${story.next ?? '次へ'} ▶`, read: true, primary: true, run }]);
       return;
     }
     typeText('', v.result.text, v.result.changes);
     cmdsEl.innerHTML = '';
     cmdsEl.className = 'cmds list';
-    renderFoot([{ label: v.next === 'raid' ? '耳をすます ▶' : v.next === 'notice' ? '次へ ▶' : 'もどる', primary: true, run: closeAct }]);
+    renderFoot([{ label: v.next === 'raid' ? '耳をすます ▶' : v.next === 'notice' ? '次へ ▶' : 'もどる', read: true, primary: true, run: closeAct }]);
   };
 
   /** 仲間が2人いるとき：話す相手を選ぶ */
@@ -1793,7 +1830,7 @@ export function mountGame(
     const card = perkShown();
     if (card) {
       typeText('特性を身につける', card.text, []);
-      renderCmds([{ label: '次へ ▶', primary: true, run: () => (readOn() ? undefined : ((perkRead = card.nth), render(), focusFirst())) }]);
+      renderCmds([{ label: '次へ ▶', read: true, primary: true, run: () => (readOn() ? undefined : ((perkRead = card.nth), render(), focusFirst())) }]);
       if (perkFlashed === card.nth) return;
       perkFlashed = card.nth;
       // 一度だけ白く光る。演出を弱める・止める設定では光らせない
@@ -1813,7 +1850,7 @@ export function mountGame(
     if (!ae) return;
     if (ae.result) {
       typeText('', ae.result.text, ae.result.changes);
-      renderCmds([{ label: `${ae.result.button ?? '次へ'} ▶`, primary: true, run: () => (readOn() ? undefined : act({ type: 'continue' })) }]);
+      renderCmds([{ label: `${ae.result.button ?? '次へ'} ▶`, read: true, primary: true, run: () => (readOn() ? undefined : act({ type: 'continue' })) }]);
       return;
     }
     if (renderPage()) return;
@@ -2123,6 +2160,7 @@ export function mountGame(
     tellEl.hidden = true;
     releaseAll(screenEl);
     focusFirst();
+    if (lastScreen !== 'read') guard.arm(performance.now());
   };
   /** 遭遇したときの名乗り：二つ名と、戦闘の文で使う短い名前（同じ敵は1つにまとめて数を出す） */
   const meetHtml = (cs: CombatState): string =>
@@ -2171,7 +2209,7 @@ export function mountGame(
   const renderAfter = (): void => {
     const cs = state.combat;
     if (!cs) return;
-    const next: Cmd = { label: '次へ ▶', primary: true, run: () => (readOn() ? undefined : act({ type: 'continue' })) };
+    const next: Cmd = { label: '次へ ▶', read: true, primary: true, run: () => (readOn() ? undefined : act({ type: 'continue' })) };
     const r = cs.result;
     if (!r) {
       // 結果の記録がない（前の版で戦闘が終わったところのセーブ）
@@ -2480,6 +2518,7 @@ export function mountGame(
       renderCmds([
         {
           label: `${p.next ?? '次へ'} ▶`,
+          read: true,
           primary: true,
           run: () => {
             if (skipTyping()) return;
@@ -3438,6 +3477,7 @@ export function mountGame(
       const same = after.find((b) => buttonKey(b) === activeLabel && !b.disabled) ?? after[Math.min(activeIdx, after.length - 1)];
       (same && !same.disabled ? same : after.find((b) => !b.disabled))?.focus({ preventScroll: true });
     }
+    guardScreen();
     // ボタンまで並べ終わってから、本文の欄の高さで「続き」を数えなおす
     markOverflow();
     showSearch();
@@ -3574,14 +3614,26 @@ export function mountGame(
   // ---------------------------------------------------------------- キーボード
   const isGrid = (): boolean => cmdsEl.classList.contains('grid') || cmdsEl.classList.contains('grid3');
   const onKey = (e: KeyboardEvent): void => {
+    // 押しっぱなしでは、決定も文章送りもしない
+    if (heldConfirm(e)) {
+      e.preventDefault();
+      return;
+    }
     // サイコロのウィンドウが開いているあいだのキーは、dice.ts が受け取る
     if (rolled) return;
     const buttons = cmdButtons().filter((b) => !b.disabled && b.getClientRects().length > 0);
     const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    /** 文が出ている途中なら、出し切るだけにする。選ぶ画面に変わったばかりなら、続けて押された分も決定にしない */
+    const finishText = (): boolean => {
+      if (!skipTyping()) return false;
+      if (guard.fresh()) guard.arm(performance.now());
+      return true;
+    };
     const move = (d: number): void => {
       e.preventDefault();
       const next = buttons[(idx + d + buttons.length) % buttons.length] ?? buttons[0];
       next?.focus();
+      guard.clear();
       sfx.move();
     };
     // 語りの欄：決定キーはボタンが受け取る
@@ -3701,6 +3753,7 @@ export function mountGame(
         }
       }
       if (best) {
+        guard.clear();
         best.focus({ preventScroll: true });
         best.scrollIntoView({ block: 'nearest' });
         sfx.move();
@@ -3736,7 +3789,7 @@ export function mountGame(
       case 'Z':
         e.preventDefault();
         skipVoice();
-        if (skipTyping()) break;
+        if (finishText()) break;
         (idx >= 0 ? buttons[idx] : buttons[0])?.click();
         break;
       case 'x':
@@ -3765,8 +3818,8 @@ export function mountGame(
         skipVoice();
         if (!(document.activeElement instanceof HTMLButtonElement)) {
           e.preventDefault();
-          if (!skipTyping()) buttons[0]?.click();
-        }
+          if (!finishText()) buttons[0]?.click();
+        } else if (idx >= 0 && guard.fresh() && finishText()) e.preventDefault();
         break;
     }
   };
