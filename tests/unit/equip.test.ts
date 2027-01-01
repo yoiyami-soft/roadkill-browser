@@ -8,7 +8,7 @@ import { gearCompare, gearOf, gearSummary, isSlot, SLOTS } from '../../src/ui/eq
 
 const item = (itemId: string, durability?: number): InvEntry => ({ itemId, qty: 1, ...(durability === undefined ? {} : { durability }) });
 function run(eq: Partial<RunState['equipment']> = {}): RunState {
-  const s = structuredClone(newRun(c, 'aoi', 'aoi_a', 5));
+  const s = structuredClone(newRun(c, 'aoi', 'aoi_b', 5));
   s.phase = 'hub';
   s.notices = [];
   s.equipment = { weapon: null, armor: null, accessory: null, ...eq };

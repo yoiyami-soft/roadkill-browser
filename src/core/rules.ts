@@ -293,7 +293,7 @@ export function changeMind(ctx: Ctx, delta: number): void {
   if (d < 0) {
     const reduce = hasTrait(s, c, 'mindLossReduce');
     let guard = companionMindGuard(s, c);
-    if (reduce && (!reduce.needsCompanion || hasCompanion(s))) guard += reduce.value;
+    if (reduce) guard += reduce.value;
     guard += mealValue(s, c, 'mindGuard');
     if (guard > 0) d = Math.min(0, d + guard);
   }
