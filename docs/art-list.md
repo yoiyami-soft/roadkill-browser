@@ -465,6 +465,14 @@
 
 出来事6本に2枚ずつ（`scene_ev_home_（cut_wall・cut_ruler・room_window・room_tap・key_wall・key_two・open_line・open_bow・fish_man・fish_book・hold_eye・hold_brother）.png`）と、影3つ（`scene_ev_shade_（ladder・cart・mirror）.png`）。絵の内容とAIへの頼み方は `docs/home-events-illustrations.md`。
 
+## 事件「さがしています」の挿絵（7枚、組み込み済み、2027-01-01）
+
+`scene_ev_posters_（rub・run・map・meet・under・wall・rest）.png`、512×288。赤い目は `wall` の弟だけ。絵の内容とAIへの頼み方は `docs/posters-illustrations.md`。
+
+## 事件「戸口の印」の挿絵（6枚、組み込みずみ、2027-01-01）
+
+`scene_ev_marks_（gas・three・cook・back・door・pot）.png`、512×288。赤い目は `cook` の老女だけ。「正」の字は、この話だけ絵に入れる。絵の内容とAIへの頼み方は `docs/marks-illustrations.md`。
+
 ## 災厄の挿絵（8枚、組み込み済み、2026-12-30）と、雨の真相の挿絵（6枚、組み込み済み、2026-12-31）
 
 災厄8つの始まりの話の挿絵（`scene_ev_cal_（dark・bath・police・crowd・highway・wound・two・signal）.png`、512×288）。赤は、感染者の目と「靴の中の血」だけ。雨の真相の6枚（`scene_ev_tf_（bottles・oldman・dolls・pilot）.png`、`scene_ev_ed_truth_（stars・cloud）.png`）は、断片「沢の水」「飛行の記録」と、結末「記録者」の続きに使う。絵の内容とAIへの頼み方は `docs/calamity-rain-illustrations.md`。

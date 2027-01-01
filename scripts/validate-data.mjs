@@ -448,6 +448,7 @@ export function validate(root) {
   const PAGE_FX = ['flash', 'noise', 'shake', 'dark', 'warp', 'blood', 'jump'];
   /** 本文の枠に、スクロールせずに入るか（スマホで幅320のスマホで1行19文字・4行まで） */
   const rowsOf = (text) => text.replaceAll('{player}', '名前').split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 19)), 0);
+  const INCIDENTS = [...new Set(events.flatMap((e) => (e.incident ? [e.incident] : [])))];
   const checkRows = (text, where) => {
     if (rowsOf(text) > 4) errors.push(`${where}: 長すぎる（19文字×4行まで。今は${rowsOf(text)}行）：${text.slice(0, 20)}`);
   };
@@ -477,7 +478,12 @@ export function validate(root) {
   };
   // 特性を選ぶ前の1枚（部品0〜5個目）と、感染者が強くなる知らせ（1〜4個目）。19文字×4行まで
   const story = get('text/story.json') ?? {};
-  // 「行進」に会ったあと、場所の描写に足す文は、1行だけ
+  // 事件ごとに、1〜3回目の場面と、ニュースの前ぶれがそろっているか（GDD C145）
+  for (const id of INCIDENTS) {
+    for (const n of [1, 2, 3]) if (!events.some((e) => e.incident === id && e.march === n)) errors.push(`事件 ${id}: ${n}回目の場面がない`);
+    checkRows(story.safehouse?.news?.march?.[id] ?? '', `safehouse.news.march.${id}`);
+  }
+  // 事件に会ったあと、場所の描写に足す文は、1行だけ
   for (const l of get('text/story.json')?.march ?? []) {
     if (!l.text || l.text.length > 19) errors.push(`march: 描写に足す文は19文字まで（${l.text}）`);
     for (const x of l.if ?? []) checkCondition(x, 'march');
@@ -550,11 +556,12 @@ export function validate(root) {
       const texts = Object.values(ev.nodes ?? {}).flatMap((n) => [...(n.pages ?? []).map((p) => p.text), n.text, ...n.choices.flatMap((ch) => [ch.success?.text, ch.failure?.text, ...Object.values(ch.mates ?? {}).flatMap((m) => [m.success, m.failure])])]);
       for (const t of texts.filter((x) => typeof x === 'string')) if (t.split('\n').length > 4 || t.split('\n').some((l) => l.length > 19)) errors.push(`${where}: 19文字×4行まで：${t.split('\n')[0]}`);
     }
-    // 事件「行進」：拠点へ帰る道で、1回目から順番に会う（GDD C106）
+    // 事件：拠点へ帰る道で、1回目から順番に会う（GDD C106・C145）
+    if ((ev.march === undefined) !== (ev.incident === undefined)) errors.push(`${where}: 事件の場面には、incident（事件の名前）と march（何回目か）の両方を書く`);
     if (ev.march !== undefined) {
-      if (![1, 2, 3].includes(ev.march) || ev.kind !== 'random' || ev.onTheWay) errors.push(`${where}: 行進（march: 1〜3）は、ランダムイベントだけ`);
-      if (ev.repeatPolicy?.maxPerRun !== 1) errors.push(`${where}: 行進の場面は1周に1度だけ（maxPerRun: 1）`);
-      const texts = Object.values(ev.nodes ?? {}).flatMap((n) => [...(n.pages ?? []).map((p) => p.text), n.text, ...n.choices.flatMap((ch) => [ch.success?.text, ch.failure?.text])]);
+      if (![1, 2, 3].includes(ev.march) || ev.kind !== 'random' || ev.onTheWay) errors.push(`${where}: 事件（march: 1〜3）は、ランダムイベントだけ`);
+      if (ev.repeatPolicy?.maxPerRun !== 1) errors.push(`${where}: 事件の場面は1周に1度だけ（maxPerRun: 1）`);
+      const texts = Object.values(ev.nodes ?? {}).flatMap((n) => [...(n.pages ?? []).map((p) => p.text), n.text, ...n.choices.flatMap((ch) => [ch.success?.text, ch.failure?.text, ...Object.values(ch.mates ?? {}).flatMap((m) => [m.success, m.failure])])]);
       for (const t of texts.filter((x) => typeof x === 'string')) checkRows(t, where);
     }
     // 正常か感染者か分からない人（GDD C107）：はじまり（1）は場所を決めて、状態を抽選する。続き（2）はどこでも、目印で選ぶ
@@ -724,7 +731,7 @@ export function validate(root) {
           if (ch.kind !== 'check' || voices[id]?.stat !== ch.check?.stat) errors.push(`${mw}: まかせられるのは、その仲間の得意な能力の判定だけ`);
           if (ev.kind !== 'random' || ev.companion !== undefined) errors.push(`${mw}: まかせられるのは、ふだんの出来事だけ（活路・影・仲間の加入ではまかせない）`);
           const after = ev.odd ? ev.nodes[ch.success?.next]?.choices : undefined;
-          if (ch.alone || (ch.success?.next !== undefined && !(after?.length === 1 && after[0].kind === 'auto')) || ch.success?.byHidden || (ch.success?.effects ?? []).some((e) => e.type === 'combat')) errors.push(`${mw}: 続きのある選択肢は、まかせられない`);
+          if (ch.alone || (ch.success?.next !== undefined && !ev.incident && !(after?.length === 1 && after[0].kind === 'auto')) || ch.success?.byHidden || (ch.success?.effects ?? []).some((e) => e.type === 'combat')) errors.push(`${mw}: 続きのある選択肢は、まかせられない`);
           for (const k of ['success', 'failure']) if (typeof t?.[k] !== 'string' || !t[k]) errors.push(`${mw}: 文（${k}）がない`);
             else checkRows(t[k], mw);
         }
@@ -1100,7 +1107,10 @@ export function validate(root) {
         checkRows(t, `voices ${cp.id} ${part}.${k}`);
       }
     }
-    if (vo?.march !== undefined) checkRows(vo.march, `voices ${cp.id} march`);
+    for (const [k, t] of Object.entries(vo?.march ?? {})) {
+      if (!INCIDENTS.includes(k)) errors.push(`voices ${cp.id}: 知らない事件 ${k}`);
+      checkRows(t, `voices ${cp.id} march.${k}`);
+    }
     if (!Number.isInteger(cp.age) || cp.age < 1) errors.push(`companion ${cp.id}: 年齢（age）は1以上の整数`);
     if (cp.teachRecipe !== undefined) ref('recipe', cp.teachRecipe, `companion ${cp.id}`);
     const w = `companion ${cp.id}`;

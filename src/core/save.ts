@@ -2,6 +2,7 @@
  * セーブデータの入れ物と検証（GDD 16.3）。DOMや保存先には触らない純粋な関数だけを置く。
  * 実際の保存（IndexedDB）は src/ui/store.ts。
  */
+import { incidents } from './march';
 import { MEAL_MINUTES } from './rules';
 import type { Content, Phase, RunState } from './types';
 import { CONTENT_VERSION, GAME_VERSION, RNG_VERSION, SAVE_SCHEMA_VERSION } from './version';
@@ -211,6 +212,7 @@ function checkRun(r: Record<string, unknown>, c: Content): string | null {
   if (!isObj(rng) || rng['algorithm'] !== 'mulberry32' || !isNum(rng['state'])) return 'rng';
   if (!has(c.locations, r['locationId'])) return 'locationId';
   if (r['calamityId'] !== null && !has(c.calamities, r['calamityId'])) return 'calamityId';
+  if (r['incident'] !== undefined && !incidents(c).some((x) => x === r['incident'])) return 'incident';
   if (!has(c.vehicles, r['vehicleId'])) return 'vehicleId';
   const p = r['player'];
   if (!isObj(p) || !isNum(p['hp']) || !isNum(p['mind'])) return 'player';

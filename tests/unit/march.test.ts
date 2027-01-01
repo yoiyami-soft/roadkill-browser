@@ -9,11 +9,12 @@ import type { RunState } from '../../src/core/types';
 
 const c = CONTENT;
 const ctxOf = (s: RunState): Ctx => ({ s, c, rng: Rng.fromState(s.rng), changes: [] });
-const list = c.events.filter((e) => e.march);
+const list = c.events.filter((e) => e.incident === 'walk');
 
 /** 住宅街にいて、これから拠点へ帰る状態 */
 function walker(seed: number, clock = MARCH_FROM): RunState {
   const s = newRun(c, 'aoi', 'aoi_b', seed);
+  s.incident = 'walk';
   s.phase = 'area';
   s.locationId = 'residential';
   s.notices = [];
