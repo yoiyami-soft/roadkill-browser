@@ -39,7 +39,8 @@ try:
         for e in events:
             for key, node in e['nodes'].items():
                 page.goto(f"{URL}{e['id']}&node={key}")
-                pages = node.get('pages', [])
+                # 主人公ごとの一言は、写真の主人公（葵）の分だけ出る
+                pages = [x for x in node.get('pages', []) if all(t['type'] != 'character' or t['id'] == 'aoi' for t in x.get('if', []))]
                 for i in range(len(pages) + 1):
                     page.wait_for_timeout(1500)
                     shoot(f"{e['id']}_{key}_{i}")

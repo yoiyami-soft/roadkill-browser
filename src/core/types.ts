@@ -916,7 +916,9 @@ export interface EventDef {
   nightOnly?: boolean;
   /** どこでも起きる街の出来事：探索ではなく、場所を移った時に出る（area は '*'。GDD C105） */
   onTheWay?: boolean;
-  /** 事件「行進」の何回目か（1〜3）。探索では出ず、拠点へ帰る道で、順番に会う（GDD C106） */
+  /** どの事件の場面か（walk＝行進、posters＝さがしています）。1周に出る事件は1つだけ（GDD C145） */
+  incident?: string;
+  /** 事件の何回目か（1〜3）。探索では出ず、拠点へ帰る道で、順番に会う（GDD C106） */
   march?: number;
   /** 正常か感染者か分からない人：1＝はじまり（探索で、ほかの出来事より先に出る）、2＝続き（2時間後から、移動のあとで出る）（GDD C107） */
   doubt?: 1 | 2;
@@ -1422,8 +1424,8 @@ export interface CompanionVoice {
   /** 着いた時の一言（エリアのid → 文） */
   arrive: Record<string, string>;
   after: Record<MateCue, string>;
-  /** 「行進」に、いっしょに初めて会ったあとの一言。ない仲間もいる（GDD C106） */
-  march?: string;
+  /** 事件に、いっしょに初めて会ったあとの一言（事件の名前 → 文）。ない仲間もいる（GDD C106） */
+  march?: Record<string, string>;
 }
 
 export interface FragmentDef {
@@ -1454,7 +1456,7 @@ export interface SafehouseText {
   cook: { fear: string };
   bath: { done: string; noWater: string };
   /** tvAfter・radioAfter は、ニュースの話を読んだあとに続ける文 */
-  news: { tv: string; tvAfter: string; march: string; radioAfter: string; silent: string; hints: Record<string, string>; noHint: string };
+  news: { tv: string; tvAfter: string; march: Record<string, string>; radioAfter: string; silent: string; hints: Record<string, string>; noHint: string };
   barricade: { done: string; max: string; levels: string[] };
   /** nightmare：悪夢の時に休んだ文（1回目・2回目）。bleeding・infected：休めない時に、ボタンに出すわけ */
   rest: { done: string; nightmare: string[]; raided: string; barricaded: string; bleeding: string; infected: string };
@@ -1502,7 +1504,7 @@ export interface Content {
     onTheWay: { title: string; meet: string; resume: string };
     /** 拠点で最初に見せる手帳の、書き出しの文 */
     notebook: { title: string; text: string };
-    /** 「行進」に会ったあと、場所の描写に3回に1回ほど足す文（GDD C106） */
+    /** 事件に会ったあと、場所の描写に3回に1回ほど足す文（GDD C106） */
     march: AreaLine[];
     /** 特性を選ぶ前の1枚。parts は、手に入れた部品の数（0は、災厄「逃げ遅れた日」の始まり） */
     perkCards: { parts: number; text: string }[];
@@ -1924,7 +1926,9 @@ export interface RunState {
   companions: CompanionState[];
   /** 探索の画面に戻ったら言う、仲間の一言のきっかけ */
   mateCue?: MateCue | 'arrive';
-  /** 「行進」に最後に会った時刻と、その時いっしょにいた仲間（GDD C106）。まだなら、ない */
+  /** この周に出る事件（GDD C145）。前の版のセーブにはない（＝行進） */
+  incident?: string;
+  /** 事件に最後に会った時刻と、その時いっしょにいた仲間（GDD C106）。まだなら、ない */
   march?: { at: number; with: string[] };
   /** 正常か感染者か分からない人に会った時刻（GDD C107） */
   doubt?: { at: number };

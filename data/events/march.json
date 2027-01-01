@@ -4,6 +4,7 @@
     "title": "歩こう会",
     "area": "residential",
     "kind": "random",
+    "incident": "walk",
     "march": 1,
     "weight": 1,
     "repeatPolicy": {
@@ -174,6 +175,7 @@
     "title": "名前の布",
     "area": "residential",
     "kind": "random",
+    "incident": "walk",
     "march": 2,
     "weight": 1,
     "repeatPolicy": {
@@ -317,6 +319,7 @@
     "title": "終わりの合図",
     "area": "residential",
     "kind": "random",
+    "incident": "walk",
     "march": 3,
     "weight": 1,
     "repeatPolicy": {
@@ -473,6 +476,7 @@
     "title": "終わりの合図",
     "area": "residential",
     "kind": "random",
+    "incident": "walk",
     "march": 3,
     "weight": 1,
     "repeatPolicy": {

@@ -2,6 +2,7 @@
  * 周回の記録（メタ進行、GDD 14.2）。ランをまたいで残るのは、図鑑・記録・真相の断片・解放だけ。
  * 基礎能力の永続的な強化はしない。DOMや保存先には触らない純粋な関数だけを置く（保存は src/ui/store.ts）。
  */
+import { incidentOf, incidents } from './march';
 import { taleDone, taleOf } from './tales';
 import type { CharacterDef, Content, RunState } from './types';
 
@@ -32,6 +33,8 @@ export interface MetaState {
   clears: number;
   /** いちばん新しい周の災厄（次の周には出さない）。まだなければ null */
   calamity: string | null;
+  /** いちばん新しい周の事件（次の周には出さない。GDD C145）。まだなければ null */
+  incident: string | null;
   /** 回数を数えたラン（同じランを二重に数えない） */
   recordedRuns: string[];
 }
@@ -53,6 +56,7 @@ export function emptyMeta(): MetaState {
     runs: 0,
     clears: 0,
     calamity: null,
+    incident: null,
     recordedRuns: [],
   };
 }
@@ -76,8 +80,8 @@ export function unlockProgress(meta: MetaState, ch: CharacterDef): { have: numbe
 }
 
 /** 新しいランに引き継ぐもの */
-export function carryOf(meta: MetaState): RunState['carry'] & { calamity: string | null } {
-  return { fragments: meta.fragments.slice(), decoded: meta.decoded.slice(), tales: meta.tales.slice(), companions: meta.companions.slice(), calamity: meta.calamity };
+export function carryOf(meta: MetaState): RunState['carry'] & { calamity: string | null; incident: string | null } {
+  return { fragments: meta.fragments.slice(), decoded: meta.decoded.slice(), tales: meta.tales.slice(), companions: meta.companions.slice(), calamity: meta.calamity, incident: meta.incident };
 }
 
 /**
@@ -87,6 +91,7 @@ export function carryOf(meta: MetaState): RunState['carry'] & { calamity: string
 export function mergeRun(meta: MetaState, run: RunState, c: Content): { meta: MetaState; newlyUnlocked: string[] } {
   const m: MetaState = structuredClone(meta);
   if (run.calamityId) m.calamity = run.calamityId;
+  m.incident = incidentOf(run);
   m.decoded = union(m.decoded, run.decoded);
   m.seen = union(m.seen, run.seenEnemies);
   m.fragments = union(m.fragments, run.fragments);
@@ -146,6 +151,7 @@ export function parseMeta(data: unknown, c: Content): MetaState {
     runs: count(data['runs']),
     clears: count(data['clears']),
     calamity: c.calamities.some((x) => x.id === data['calamity']) ? (data['calamity'] as string) : null,
+    incident: incidents(c).includes(data['incident'] as string) ? (data['incident'] as string) : null,
     recordedRuns: strs(data['recordedRuns']).slice(-50),
   };
 }

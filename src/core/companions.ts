@@ -278,11 +278,11 @@ export function mateSpeak(ctx: Ctx, cues: readonly (MateCue | 'arrive')[]): bool
   return false;
 }
 
-/** 「行進」にいっしょに会った仲間の一言（GDD C106）。1周に1度だけ */
-export function marchSpeak(ctx: Ctx, withIds: readonly string[]): boolean {
+/** 事件にいっしょに会った仲間の一言（GDD C106）。1周に1度だけ */
+export function marchSpeak(ctx: Ctx, withIds: readonly string[], incident: string): boolean {
   const { s, c } = ctx;
   for (const st of s.companions) {
-    const text = c.voices[st.id]?.march;
+    const text = c.voices[st.id]?.march?.[incident];
     if (!text || !withIds.includes(st.id) || st.status !== 'with' || st.fear >= FEAR_WARN || st.said?.includes('march')) continue;
     st.said = [...(st.said ?? []), 'march'];
     s.notices.push({ title: '', text, changes: [], who: st.id });

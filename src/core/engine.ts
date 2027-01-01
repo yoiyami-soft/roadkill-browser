@@ -7,7 +7,7 @@ import { doubtOpen, nextDoubt } from './doubt';
 import { newReward, rewardOf, TALE_STEPS, taleOf, taleOpen, vehicleOpen } from './tales';
 import { dueScar, scarHidden } from './scars';
 import { nextOdd, ODD_CHANCE } from './odd';
-import { marchStep, nextMarch } from './march';
+import { incidentOf, marchStep, nextMarch, pickIncident } from './march';
 import { byId } from './content';
 import { executeRound, startCombat, useItemEffect, useUpItem } from './combat';
 import {
@@ -120,6 +120,8 @@ export const START_DESPAIR = 10;
 export type Carry = RunState['carry'] & {
   /** 前の周の災厄（続けて同じ物は出さない） */
   calamity?: string | null;
+  /** 前の周の事件（続けて同じ物は出さない） */
+  incident?: string | null;
 };
 
 /** 災厄を1つ選ぶ。前の周と同じ物は出さない。最初から仲間のいるキャラには「ふたりの家」を出さない。乱数は、いつも1回だけ使う */
@@ -164,6 +166,7 @@ export function newRun(c: Content, characterId: string, traitSetId: string, seed
     phase: 'prologue',
     clock: START_CLOCK,
     calamityId,
+    incident: pickIncident(c, seed, carry?.incident),
     vehicleId,
     locationId: 'base',
     despair: START_DESPAIR,
@@ -350,8 +353,8 @@ function letMateSpeak(ctx: Ctx, cmd: Command): void {
   const cue = s.mateCue;
   delete s.mateCue;
   if (s.phase === 'hub' || s.notices.length > 0) return;
-  // 「行進」に初めて会ったあとは、見おぼえのある仲間が先に話す
-  if (s.march && marchStep(s, ctx.c) === 1 && marchSpeak(ctx, s.march.with)) return;
+  // 事件に初めて会ったあとは、見おぼえのある仲間が先に話す
+  if (s.march && marchStep(s, ctx.c) === 1 && marchSpeak(ctx, s.march.with, incidentOf(s))) return;
   const cues: (MateCue | 'arrive')[] = cue ? [cue] : [];
   if (['travel', 'arrive', 'explore', 'continue'].includes(cmd.type) && isNight(s.clock)) cues.push(...(s.flags['blackout'] ? (['blackout'] as const) : []), 'night');
   mateSpeak(ctx, cues);
@@ -670,7 +673,7 @@ export function streetEvents(s: RunState, c: Content): EventDef[] {
   return all.filter((e) => (s.eventCounts[e.id] ?? 0) < e.repeatPolicy.maxPerRun && e.conditions.every((x) => evalCondition(s, c, x)));
 }
 
-/** 拠点へ帰る道で、襲撃がなければ、事件「行進」の次の場面に会う（GDD C106） */
+/** 拠点へ帰る道で、襲撃がなければ、この周の事件の次の場面に会う（GDD C106・C145） */
 function maybeMarch(ctx: Ctx): boolean {
   const { s, c } = ctx;
   const ev = nextMarch(s, c);
@@ -1004,11 +1007,13 @@ function entrust(ctx: Ctx, ch: ChoiceDef, mateId: string): { ok: boolean; prefix
   x.st.entrusted = true;
   const ok = rng.int(1, 100) <= x.percent;
   // 専用の文は、そこで話が終わる。読み進めるだけの続き（選択肢が1つ）があれば、その分の物も受けとる
-  const next = ch.mates?.[mateId] ? ch.success.next : undefined;
+  // 事件の場面だけは、まかせた時も、自分で成功した時と同じ続きを読む（GDD C145）
+  const ends = !!ch.mates?.[mateId] && !byId(c.events, s.event?.eventId ?? '').incident;
+  const next = ends ? ch.success.next : undefined;
   const tail = typeof next === 'string' ? (byId(c.events, s.event?.eventId ?? '').nodes[next]?.choices[0]?.success.effects ?? []) : [];
   if (ok) changeTrust(ctx, x.st, ENTRUST_TRUST);
   changeFear(ctx, x.st, ENTRUST_FEAR[ok ? 'success' : 'failure']);
-  return { ok, prefix: `［${x.def.name}にまかせた：${ok ? '成功' : '失敗'}］\n`, outcome: ok ? { effects: [...(ch.success.effects ?? []), ...tail], text: x.text.success, ...(ch.success.illust ? { illust: ch.success.illust } : {}), ...(ch.success.next !== undefined && !ch.mates?.[mateId] ? { next: ch.success.next } : {}) } : { text: x.text.failure } };
+  return { ok, prefix: `［${x.def.name}にまかせた：${ok ? '成功' : '失敗'}］\n`, outcome: ok ? { effects: [...(ch.success.effects ?? []), ...tail], text: x.text.success, ...(ch.success.illust ? { illust: ch.success.illust } : {}), ...(ch.success.next !== undefined && !ends ? { next: ch.success.next } : {}) } : { text: x.text.failure } };
 }
 
 function choose(ctx: Ctx, choiceId: string, mateId?: string): void {
@@ -2107,10 +2112,10 @@ function baseAction(ctx: Ctx, id: BaseActionId): void {
         .filter((l) => l.kind === 'area')
         .map((l) => `・${l.name}：危険度${areaRisk(s, c, l.id)}、気配${s.areaNoise[l.id] ?? 0}`);
       const hint = s.nextWorldChange ? (t.news.hints[s.nextWorldChange] ?? t.news.noHint) : t.news.noHint;
-      // 「行進」に会う前に1度だけ、駅前を回る列が映る（GDD C106）
+      // 事件に会う前に1度だけ、その前ぶれが映る（GDD C106・C145）
       const march = marchStep(s, c) === 0 && !s.flags['march_news'];
       if (march) s.flags['march_news'] = true;
-      text = `${march ? t.news.march : story ? t.news.tvAfter : t.news.tv}\n${lines.join('\n')}\n\n${hint}`;
+      text = `${march ? t.news.march[incidentOf(s)] : story ? t.news.tvAfter : t.news.tv}\n${lines.join('\n')}\n\n${hint}`;
       break;
     }
     case 'barricade':
