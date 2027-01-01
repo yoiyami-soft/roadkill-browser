@@ -378,7 +378,7 @@ export function mountGame(
   const msgEl = q<HTMLParagraphElement>('.message');
   const changesEl = q<HTMLUListElement>('.changes');
   const cmdWin = q<HTMLElement>('.cmd-window');
-  /** 「次へ」の連打が、次の画面の選択肢を選んでしまわないようにする（GDD C150） */
+  /** 「次へ」の連打が、次の画面の選択肢を選んでしまわないようにする（GDD C152） */
   const guard = confirmGuard();
   let lastScreen: Screen = 'read';
   cmdWin.addEventListener(

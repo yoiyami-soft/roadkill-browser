@@ -174,7 +174,7 @@ describe('エリアのタイル', () => {
     expect(areaTiles(fresh(1), c)[1]).toMatchObject({ sub: ['まだ見えない'], run: { panel: 'quest' } });
   });
 
-  it('活路が終わった場所では、手に入れた部品を出す（GDD C151）。計画の印と合い、読み込み直しても同じ', () => {
+  it('活路が終わった場所では、手に入れた部品を出す（GDD C153）。計画の印と合い、読み込み直しても同じ', () => {
     const s = fresh(1);
     const got = finish(s, 1);
     expect(notes(s)).toEqual(got);

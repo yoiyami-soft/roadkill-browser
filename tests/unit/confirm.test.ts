@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIRM_QUIET, confirmGuard, heldConfirm, needsPause } from '../../src/ui/confirm';
 
-describe('決定の押しすぎを止める（GDD C150）', () => {
+describe('決定の押しすぎを止める（GDD C152）', () => {
   it('選ぶ画面に変わった直後の決定は止め、間があいたら1回で通す', () => {
     const g = confirmGuard();
     expect(g.blocks(0)).toBe(false);
