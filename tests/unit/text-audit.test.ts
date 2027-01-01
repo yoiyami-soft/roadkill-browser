@@ -33,3 +33,14 @@ describe('状態や、それまでの行動と食い違う文を出さない', (
     expect(JSON.stringify(c.events.find((e) => e.id === 'ev_hosp_waiting')!.nodes)).not.toContain('ニュース');
   });
 });
+
+describe('表記をそろえる（docs/read-through.md）', () => {
+  const files = import.meta.glob<string>('../../data/**/*.json', { query: '?raw', import: 'default', eager: true });
+  // 子どもの台詞・子どもの字・貼り紙の字は、ひらがなのまま
+  const KEEP = /だれか、いるの？|だれかが答えると|だれにも　いわないで|だれか　いますか/g;
+  const NG = /(?<![なよ])だれ(?![るたてりらろ])|[一二三四五六七八九十][つ軒人枚歩度回本列]め|まっ赤|真ん中|寝間着|ラウンド/g;
+  it('だれ→誰、○つめ→○つ目、まっ赤→真っ赤、真ん中→まん中、寝間着→寝巻き、ラウンド→ターン', () => {
+    expect(Object.keys(files).length).toBeGreaterThan(50);
+    for (const [f, text] of Object.entries(files)) expect(text.replace(KEEP, '').match(NG) ?? [], f).toEqual([]);
+  });
+});
