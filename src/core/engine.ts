@@ -545,6 +545,14 @@ function pickShade(ctx: Ctx): EventDef | null {
   return left.length ? rng.weighted(left.map((e) => ({ value: e, weight: e.weight }))) ?? null : null;
 }
 
+/** 2体目といっしょに来ることがある種類か（人間と群れは来ない） */
+const loner = (c: Content, id: string): boolean => !byId(c.enemies, id).human && !byId(c.enemies, id).swarm;
+/** いっしょに来る2体目（いまの場所にいる感染者から選ぶ） */
+const partner = ({ s, c, rng }: Ctx): string | undefined =>
+  rng.weighted(byId(c.locations, s.locationId).encounterPool.filter((p) => loner(c, p.enemyId)).map((p) => ({ value: p.enemyId, weight: p.weight })));
+/** いまの場所が「長くいるほど危ない場所」なら、いまの探索での決まり */
+const deepHere = (s: RunState, c: Content): ReturnType<typeof deepAt> => deepAt(c, s.locationId, s.areaExplores?.[s.locationId] ?? 1);
+
 /** 探索中と移動中の遭遇。line は、いきなり戦闘になるときの知らせの文 */
 function startEncounter(ctx: Ctx, exploring: boolean, line: string): void {
   const { s, c, rng } = ctx;
@@ -557,6 +565,9 @@ function startEncounter(ctx: Ctx, exploring: boolean, line: string): void {
   if (shade) {
     setResult(ctx, '');
     startEvent(ctx, shade);
+    // 影から始まる戦いでも、長くいるほど2体目が来やすい（ボタンの「必ず2体で来る」と同じ。GDD C144）
+    const more = exploring ? (deepHere(s, c)?.pair ?? 0) : 0;
+    if (more > 0 && s.event) s.event.pair = more;
     return;
   }
   setResult(ctx, line);
@@ -566,12 +577,9 @@ function startEncounter(ctx: Ctx, exploring: boolean, line: string): void {
   const group = byId(c.enemies, id).groupChance ?? 0;
   const enemies = group > 0 && rng.next() < group ? [id, id] : [id];
   // 部品が増えると、ほかの感染者とも連れ立って来る（GDD C128）。人間・群れ・去った仲間には、2体目を足さない
-  const alone = (x: string): boolean => !byId(c.enemies, x).human && !byId(c.enemies, x).swarm;
   // 長くいるほど危なくなる場所では、探索の回数でも決まる（高いほう）
-  const pair = Math.max(growthOf(s).pair, exploring ? (deepAt(c, s.locationId, s.areaExplores?.[s.locationId] ?? 1)?.pair ?? 0) : 0);
-  if (pair > 0 && !caller && enemies.length === 1 && alone(id) && rng.next() < pair) {
-    enemies.push(rng.weighted(loc.encounterPool.filter((p) => alone(p.enemyId)).map((p) => ({ value: p.enemyId, weight: p.weight }))) ?? id);
-  }
+  const pair = Math.max(growthOf(s).pair, exploring ? (deepHere(s, c)?.pair ?? 0) : 0);
+  if (pair > 0 && !caller && enemies.length === 1 && loner(c, id) && rng.next() < pair) enemies.push(partner(ctx) ?? id);
   // 先制・不意打ちは開始時に抽選する（探索中は、移動中より先手を取りやすい）
   startCombat(ctx, { enemies, start: 'random', exploring, ...(caller?.text ? { note: caller.text } : {}) });
   s.phase = 'combat';
@@ -1270,9 +1278,17 @@ export function applyEffect(ctx: Ctx, eff: Effect): void {
         if (ev.raid.who === 'owner') s.flags['raidOwnerFought'] = true;
         for (const st of presentCompanions(s)) changeFear(ctx, st, c.raid.fear, false);
       }
+      // 長くいるほど危ない場所の影：2体目が来ることがある
+      let join = '';
+      const first = enemies[0];
+      if (s.event?.pair && ev?.kind === 'shade' && first !== undefined && loner(c, first) && ctx.rng.next() < s.event.pair) {
+        enemies = [...enemies, partner(ctx) ?? first];
+        join = deepHere(s, c)?.join ?? '';
+      }
       startCombat(ctx, {
         enemies,
         start,
+        ...(join ? { join } : {}),
         ...(ev?.raid ? { raid: true } : {}),
         // 屋内の場面では火炎瓶を投げられない
         ...(ev && INDOOR_SCENES.has(ev.sceneId) ? { indoor: true } : {}),

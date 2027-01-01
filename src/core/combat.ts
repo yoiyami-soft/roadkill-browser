@@ -401,7 +401,7 @@ export function combatTurns(cs: CombatState): CombatTurn[] {
 
 export function startCombat(
   ctx: Ctx,
-  opts: { enemies: string[]; start: CombatStart; exploring?: boolean; stunRounds?: number; onWin?: string | null; raid?: boolean; indoor?: boolean; edge?: CombatEdge; open?: CombatOpen; voice?: string; hint?: boolean; note?: string },
+  opts: { enemies: string[]; start: CombatStart; exploring?: boolean; stunRounds?: number; onWin?: string | null; raid?: boolean; indoor?: boolean; edge?: CombatEdge; open?: CombatOpen; voice?: string; hint?: boolean; note?: string; join?: string },
 ): void {
   const cs: CombatState = {
     round: 1,
@@ -444,7 +444,10 @@ export function startCombat(
     const def = byId(ctx.c.enemies, id);
     const e = cs.enemies[i] as EnemyState;
     const who = enemyName(ctx, e);
-    if (opts.enemies.indexOf(id) < i) {
+    if (i > 0 && opts.join) {
+      // 影の続きで、2体目が加わった（その敵のいつもの登場文は、話がつながらないので出さない）
+      log.push(asFoe(opts.join));
+    } else if (opts.enemies.indexOf(id) < i) {
       log.push(asFoe(tell(ctx, 'another', ctx.c.combatText.another, { enemy: who })));
     } else {
       // 影の場面のあとは、その続きの文にする（いつもの登場文は、はじめて姿を見る文なので話が食い違う）

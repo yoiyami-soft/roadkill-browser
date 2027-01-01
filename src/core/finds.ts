@@ -21,11 +21,11 @@ export function findCount(s: RunState, c: Content, area: string): number {
 }
 
 /** 長くいるほど危なくなる場所の、nth 回目（1から）の探索の様子。ふつうの場所なら null */
-export function deepAt(c: Content, area: string, nth: number): { pair: number; sign: string } | null {
+export function deepAt(c: Content, area: string, nth: number): { pair: number; sign: string; join: string } | null {
   const d: DeepDef | undefined = byId(c.locations, area).deep;
   if (!d) return null;
   const at = <T>(list: T[]): T | undefined => list[Math.min(Math.max(1, nth), list.length) - 1];
-  return { pair: at(d.pair) ?? 0, sign: at(d.signs) ?? '' };
+  return { pair: at(d.pair) ?? 0, sign: at(d.signs) ?? '', join: d.join };
 }
 
 /** ［足で書く］：その場所での最初の探索で増える数 */

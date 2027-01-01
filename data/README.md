@@ -28,7 +28,7 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 - 料理は `items/` に `dish: true` と `use`（回復は `hp`・`mind`、仲間の恐怖は `fear`、しばらく効く物は `meal`：短い名前 `label`、効果 `effect` は `endure` こらえる・`ap`・`mindGuard` 精神力の減り・`power` ダメージ、`value`、匂い `smell`）で、作り方は `recipes/` に `kitchen: true` と `cookText`（作った時の文）で書く。食材と水は素材（`food`・`water`）。
 - 進む時間（イベントの `time`、レシピと修理の `minutes`）は **30か60だけ**。小さな動作では時間を進めない（GDD C81）。`validate:data` が確かめる。
 - `locations.json` の `lootPools`：`find_（場所）` は、探索1回で見つかる物の表（GDD C83）。重みの合計を100にする（`tests/unit/finds.test.ts` が確かめる）。ほかの表は、出来事の中で使う。
-- 長くいるほど危なくなる場所（GDD C143）は、場所に `deep` を書く：`finds`（1回に見つかる数）、`rarePool`（最初の探索で必ず1つ出る珍しい物の表）、`pair`（1・2・3回目から、2体で来る確率）、`signs`（「探索」のボタンに出す次の様子。8字まで）。
+- 長くいるほど危なくなる場所（GDD C143）は、場所に `deep` を書く：`finds`（1回に見つかる数）、`rarePool`（最初の探索で必ず1つ出る珍しい物の表）、`pair`（1・2・3回目から、2体で来る確率）、`join`（影の場面から始まった戦いに2体目が来た時の1行。GDD C144）、`signs`（「探索」のボタンに出す次の様子。8字まで）。
 - `text/story.json` の `explore`：探索で物を見つけた時の文。`safehouse.rest` の `bleeding`・`infected`：休めないわけ（ボタンに出る）。
 - `escape/`：脱出車両（修理の時間と判定）、脱出ルート（ふさぐ崩壊・危険にする崩壊・危険時に加わる敵）、拠点の襲撃の数字と前後の文（`raid`）、最後の危機のイベント。
 - `events/raids.json`：拠点の襲撃の場面（`kind: "raid"`、GDD C96）。`raid` に `who`（`echo` 感染者・`human` 略奪者・`owner` 持ち主・`caller` 去った仲間）、`when`（`back` 戻った時・`rest` 休んだ時。昼でも夜でも読める文にする）、`quiet`（戦いにならない回の `hidden` の値。体力が半分以下の時に使う）。戦わない選択肢には判定が要る。戦闘の `open` は始まり方3つ全部を書く。結果の効果は3つまで。去った仲間の場面では `{mate}`（名前）`{call}` `{calm}`（声）`{keep}`（遺品）が使える。
@@ -67,7 +67,7 @@ calamities/ vehicles/ dialogue/ broadcasts/ schemas/
 - `next`：めくるボタンの文字（10文字まで。「振り返る」「すき間をのぞく」など、主人公の動作）。書かなければ「次へ」。見たくない物の直前のページに使う。
 - **場所の描写**：`locations.json` の `lines`。枠（`slot`）ごとに、条件（`if`）に合う最初の1つを使い、並んだ順に3つまでつなげる。`lines` がなければ `description` を出す。`mix: true` を付けると、同じ枠の条件に合う `mix` の文から1つを選ぶ（時間がたつと変わる）。
 - **着いた時の場面**：`locations.json` の `arrivals`。上から見て、条件（`if`）に合う、まだ読んでいない最初の1つを、着いた時に1度だけ出す。`pages` はイベントと同じ形、`text` は読み終わったあと、行動を選ぶ画面に出る文。`illust` を書くと、その文を出しているあいだだけ、挿絵を出す。イベントのページと同じ長さの決まりがある。
-- 描写と場面で使う条件：`period`（`is: ["朝", "夕"]`）、`areaNoise`（今いる場所の気配が `min` 以上）、`arrived`（`ids` の場面のどれかを、このランで読んだか）。
+- 描写と場面で使う条件：`period`（`is: ["朝", "夕"]`）、`day`（`min` 日目から。2以上）、`areaNoise`（今いる場所の気配が `min` 以上）、`arrived`（`ids` の場面のどれかを、このランで読んだか）。
 
 ## 画面での呼び名と、手帳の文
 

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { actionAp, startCombat, waiting, weaponOf, weaponRange } from '../../src/core/combat';
 import { byId, CONTENT } from '../../src/core/content';
-import { findPath, newRun, step } from '../../src/core/engine';
+import { findPath, newRun, startEvent, step } from '../../src/core/engine';
 import { deepAt, findCount, rollFinds } from '../../src/core/finds';
 import { Rng } from '../../src/core/rng';
-import type { CombatAction, Content, EnemyDef, IntentKind, ItemDef, LocationDef, RunState } from '../../src/core/types';
+import { evalCondition } from '../../src/core/rules';
+import type { CombatAction, Content, EnemyDef, EventDef, IntentKind, ItemDef, LocationDef, RunState } from '../../src/core/types';
 import { gearCompare, gearOf } from '../../src/ui/equip';
 import { areaTiles } from '../../src/ui/tiles';
 
@@ -25,7 +26,7 @@ const DEPTH: LocationDef = {
   arrivals: [],
   encounterPool: [{ enemyId: 'EN03', weight: 1 }],
   lootPool: 'find_highway',
-  deep: { finds: 3, rarePool: 't_rare', pair: [0, 0.5, 1], signs: ['一', '二', '三'] },
+  deep: { finds: 3, rarePool: 't_rare', pair: [0, 0.5, 1], signs: ['一', '二', '三'], join: '棚の向こうから、もう一人走ってくる。' },
 };
 const c: Content = {
   ...base,
@@ -253,5 +254,96 @@ describe('珍しい物', () => {
     expect(gearCompare(s, c, { itemId: 't_saw', qty: 1 }).find((r) => r.label === 'ダメージ')?.value).toBe('7〜27');
     s.equipment.accessory = { itemId: 't_mask', qty: 1 };
     expect(gearOf(s, c, 'accessory').map((r) => r.label)).toContain('受ける傷');
+  });
+});
+
+describe('ホームセンターの出来事6本と影3つ（GDD C144）', () => {
+  const EVENTS = base.events.filter((e) => e.area === 'home' && e.kind === 'random');
+  const shade = (id: string): EventDef => base.events.find((e) => e.id === `ev_shade_${id}`)!;
+  const inside = (done: number, seed = 1): RunState => {
+    const s = newRun(base, 'aoi', 'aoi_b', seed);
+    Object.assign(s, { phase: 'area', locationId: 'home', notices: [], calamityId: null, companions: [], tale: 3, arriving: null, clock: 600 });
+    for (const q of s.quests) delete q.lead;
+    s.areaExplores = { home: done };
+    return s;
+  };
+
+  it('6本とも、1周に1度だけ。「寸法」だけ2日目から出る', () => {
+    expect(EVENTS.map((e) => e.title)).toEqual(['寸法', '見本の部屋', '合鍵', '開店前', '金魚の水槽', 'たてこもり']);
+    expect(EVENTS.every((e) => e.repeatPolicy.maxPerRun === 1)).toBe(true);
+    expect(EVENTS.filter((e) => e.conditions.length).map((e) => e.title)).toEqual(['寸法']);
+    const cut = EVENTS[0]!.conditions[0]!;
+    const s = inside(0);
+    for (const [clock, want] of [[1439, false], [1440, true], [5000, true]] as const) expect(evalCondition({ ...s, clock }, base, cut), String(clock)).toBe(want);
+  });
+
+  it('選んで戦いになるのは「合鍵」の失敗だけ。どの出来事も、判定なしで離れられる', () => {
+    const fights = EVENTS.flatMap((e) => Object.values(e.nodes).flatMap((n) => n.choices.flatMap((x) => [x.success, x.failure].flatMap((o) => ((o?.effects ?? []).some((f) => f.type === 'combat') ? [e.title] : [])))));
+    expect(fights).toEqual(['合鍵']);
+    for (const e of EVENTS) expect(e.nodes['start']!.choices.at(-1)!.kind, e.title).toBe('auto');
+  });
+
+  it('「たてこもり」は、食材を1つ渡すと補修キットがもらえる。食材がなければ選べない', () => {
+    const ev = EVENTS.find((e) => e.title === 'たてこもり')!;
+    const s = inside(0);
+    startEvent({ s, c: base, rng: new Rng(1), changes: [] }, ev);
+    s.phase = 'event';
+    const kits = (x: RunState): number => x.inventory.filter((i) => i.itemId === 't_repair_kit').reduce((n, i) => n + i.qty, 0);
+    s.materials['food'] = 0;
+    expect(() => step(s, { type: 'choose', choiceId: 'food' }, base)).toThrow();
+    s.materials['food'] = 2;
+    let t = step(s, { type: 'choose', choiceId: 'food' }, base);
+    expect([t.materials['food'], kits(t) - kits(s)]).toEqual([1, 1]);
+    t = step(t, { type: 'continue' }, base);
+    expect(t.event!.nodeId).toBe('trade');
+    t = step(t, { type: 'choose', choiceId: 'go' }, base);
+    expect(t.player.mind).toBe(s.player.mind - 1);
+  });
+
+  /** 影の場面から戦いを始めて、敵の数と記録を見る */
+  const fromShade = (id: string, who: string, choice: string, pair: number | undefined, seed: number): RunState => {
+    const s = inside(3, seed);
+    startEvent({ s, c: base, rng: new Rng(seed), changes: [] }, shade(id));
+    Object.assign(s, { phase: 'event' });
+    s.event!.hidden = { who };
+    if (pair !== undefined) s.event!.pair = pair;
+    return step(s, { type: 'choose', choiceId: choice }, base);
+  };
+
+  it('影から始まる戦いも、長くいるほど2体で来る。2体目の知らせは1行だけ', () => {
+    const more = byId(base.locations, 'home').deep!.join;
+    for (const [id, choice] of [['ladder', 'hold'], ['cart', 'stop'], ['mirror', 'call']] as const)
+      for (const seed of SEEDS.slice(0, 20)) {
+        const two = fromShade(id, 'echo', choice, 1, seed).combat!;
+        expect(two.enemies).toHaveLength(2);
+        expect(two.enemies.every((e) => !byId(base.enemies, e.enemyId).human)).toBe(true);
+        expect(two.roundLog.filter((l) => l.includes(more))).toHaveLength(1);
+        const one = fromShade(id, 'echo', choice, undefined, seed).combat!;
+        expect(one.enemies).toHaveLength(1);
+        expect(one.roundLog.some((l) => l.includes(more))).toBe(false);
+      }
+  });
+
+  it('略奪者には2体目が来ない。襲ってこない人とは、3回目の探索でも戦わない', () => {
+    for (const seed of SEEDS.slice(0, 20)) {
+      expect(fromShade('cart', 'looter', 'stop', 1, seed).combat!.enemies.map((e) => e.enemyId)).toEqual(['HU01']);
+      for (const [id, choice] of [['ladder', 'hold'], ['cart', 'stop'], ['mirror', 'call']] as const) expect(fromShade(id, 'person', choice, 1, seed).combat).toBeNull();
+    }
+  });
+
+  it('影に付く「2体で来る確率」は、探索の回数で決まる。ほかの場所の影には付かない', () => {
+    const met = (make: (seed: number) => RunState): (number | undefined)[] => {
+      const got: (number | undefined)[] = [];
+      for (let seed = 1; seed <= 300; seed++) {
+        const s = step(make(seed), { type: 'explore' }, base);
+        if (s.event && byId(base.events, s.event.eventId).kind === 'shade') got.push(s.event.pair);
+      }
+      expect(got.length).toBeGreaterThan(10);
+      return [...new Set(got)];
+    };
+    expect(met((n) => inside(0, n))).toEqual([undefined]);
+    expect(met((n) => inside(1, n))).toEqual([0.5]);
+    expect(met((n) => inside(2, n))).toEqual([1]);
+    expect(met((n) => Object.assign(inside(2, n), { locationId: 'highway', areaExplores: { highway: 2 } }))).toEqual([undefined]);
   });
 });

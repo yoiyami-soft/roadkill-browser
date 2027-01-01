@@ -737,6 +737,8 @@ export type Condition =
   | { type: 'decoded'; enemyId: string }
   | { type: 'trait'; tag: string }
   | { type: 'night'; value: boolean }
+  /** 何日目からか（1日目＝1） */
+  | { type: 'day'; min: number }
   /** 時間帯（朝・昼・夕・夜） */
   | { type: 'period'; is: ('朝' | '昼' | '夕' | '夜')[] }
   /** いまいる場所の気配（騒音の残り、0〜10）が min 以上か。高いほど遭遇しやすい */
@@ -1078,6 +1080,8 @@ export interface DeepDef {
   pair: number[];
   /** 「探索」のボタンに出す、次の探索の様子 */
   signs: string[];
+  /** 影の場面から始まった戦いに、2体目が来た時の1行 */
+  join: string;
 }
 
 /** 探索で見つかった物 */
@@ -1559,6 +1563,8 @@ export interface ActiveEvent {
   next: string | null;
   /** 解決済みの選択（同じイベント実行で効果を重複させない） */
   resolvedChoices: string[];
+  /** 影の場面：長くいるほど危ない場所の探索で、戦いになった時に2体目が来る確率（GDD C144。なければ0） */
+  pair?: number;
 }
 
 export interface EnemyState {
