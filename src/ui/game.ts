@@ -26,6 +26,8 @@ import {
   vehicleDef,
   visibleChoices,
   type QuestStageRef,
+  choiceCheckParts,
+  repairParts,
 } from '../core/engine';
 import { openLeads } from '../core/leads';
 import { confirmGuard, heldConfirm, needsPause, type Screen } from './confirm';
@@ -92,12 +94,12 @@ import { easyFinds, findCount, firstFind, nextFinds } from '../core/finds';
 import { applyMusic } from './audio/music';
 import { type ActScreen, actScreen, carArt, newsArtId, newsScreen, type Room, ROOM_ART, ROOMS, roomText } from './rooms';
 import { scarsOf } from '../core/scars';
-import { areaTiles, choiceTiles, clinicTiles, homeButton, perkTiles, ROOM_TABS, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
+import { areaTiles, choiceTiles, clinicTiles, homeButton, perkTiles, ROOM_TABS, searchNote, roomMark, roomTiles, shopTiles, STAT_NAME, type Tile } from './tiles';
 import { hudHintDone, markHudHint } from './hints';
 import { cityMap, MAP_H, MAP_W, PLACE_ICON, type Point, type Road } from './art/cityMap';
 import { type CmdIcon, iconSvg } from './art/cmdIcons';
 import { hasTraitIcon, traitIconSvg } from './art/traitIcons';
-import { openDice } from './dice';
+import { openDice, partsText } from './dice';
 import { fxClasses, jumpLevel, jumpSeen, markJump } from './pages';
 import { markPrologue, prologueRead } from './prologue';
 import { areaMarks, areaName, areaTag, carRow, foundTitle, type NotebookRow, notebookRows, pathCommand, PLAN_NAME, planCount, rosterRows, taleRow, type PlanRow, planRows } from './plan';
@@ -687,8 +689,13 @@ export function mountGame(
     const over = next.phase === 'result';
     if (!over) persist(next);
     const ae = state.event;
-    const title = cmd.type === 'choose' && ae ? (visibleChoices(state, c).find((x) => x.id === cmd.choiceId)?.label ?? '') : `${vehicleDef(state, c).name}を直す`;
-    openDice(screenEl, { roll: next.lastRoll, title, statName: STAT_NAME[next.lastRoll.stat] }, signal, () => {
+    const ch = cmd.type === 'choose' && ae ? visibleChoices(state, c).find((x) => x.id === cmd.choiceId) : undefined;
+    const title = cmd.type === 'choose' ? (ch?.label ?? '') : `${vehicleDef(state, c).name}を直す`;
+    const statName = STAT_NAME[next.lastRoll.stat];
+    const mod = next.lastRoll.mod;
+    // 修理は、時間が進んでから振る。夜になるなどで合計が変わった時は、進んだあとの内訳を出す
+    const parts = ch ? partsText(statName, choiceCheckParts(state, c, ch), mod) : partsText(statName, repairParts(state, c), mod) || partsText(statName, repairParts(next, c), mod);
+    openDice(screenEl, { roll: next.lastRoll, title, statName, parts }, signal, () => {
       rolled = null;
       if (over) persist(next);
       commit(cmd, next, from);
@@ -1854,7 +1861,7 @@ export function mountGame(
       return;
     }
     if (renderPage()) return;
-    typeText('', nodeText(state, c), []);
+    typeText(searchNote(state, c) ?? '', nodeText(state, c), []);
     const notes = eventClues();
     renderTiles(
       [...choiceTiles(state, c), ...(notes.length ? [{ icon: 'book', label: `手がかりを見る（${notes.length}）`, sub: [], wide: true, run: { panel: 'clues' } } satisfies Tile] : [])],

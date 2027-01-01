@@ -40,11 +40,15 @@ export function currentSpeech(s: RunState, c: Content, e: EnemyState): { kind: S
   return { kind, text: speechLine(s, c, e, kind) };
 }
 
-/** 敵の番につぶやく台詞。index は敵の番の抽選で決まった番号。敵の欄に出ている台詞とは変える */
+/**
+ * 敵の番につぶやく台詞。index は敵の番の抽選で決まった番号。敵の欄に出る台詞とは変える。
+ * 語りの欄が出る時、敵の欄はもう次のターンの台詞になっているので、次のターンの台詞とくらべる
+ */
 export function mutterLine(s: RunState, c: Content, e: EnemyState, index: number): string {
   const lines = byId(c.enemies, e.enemyId).echo?.speech.murmur ?? [];
   const at = lines[index % Math.max(1, lines.length)] ?? '……';
   const line = echoText(s, c, at);
-  if (lines.length < 2 || line !== currentSpeech(s, c, e).text) return line;
+  const next = pickLine(lines, s.seed, e.uid, (s.combat?.round ?? 1) + 1);
+  if (lines.length < 2 || at !== next) return line;
   return echoText(s, c, lines[(index + 1) % lines.length] ?? at);
 }

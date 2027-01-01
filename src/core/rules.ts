@@ -604,18 +604,33 @@ export function effectiveStat(s: RunState, c: Content, stat: Stat): number {
 export const SHAKEN_AT = [10, 5] as const;
 export const shaken = (s: RunState, c: Content): number => (hasTrait(s, c, 'unshaken') ? 0 : SHAKEN_AT.filter((x) => s.player.mind <= x).length);
 
-/** 判定に足す値：能力値＋状態・疲労・夜・動揺の補正 */
-export function checkMod(s: RunState, c: Content, stat: Stat): number {
-  let mod = effectiveStat(s, c, stat);
-  mod += conditionCheckMod(s, c, stat);
-  mod -= s.player.fatigue;
-  mod -= nightPenalty(s, c);
-  mod -= shaken(s, c);
-  mod += infectionCheckMod(s);
-  for (const b of traitsOf(s, c, 'checkBonus')) if (b.stat === stat) mod += b.value;
-  mod += companionCheckBonus(s, c, stat);
-  return mod;
+/** 判定に足す値の、1つ1つ。最初の1つ（label が空）は、もとの能力値 */
+export interface ModPart {
+  label: string;
+  value: number;
 }
+export const sumParts = (parts: readonly ModPart[]): number => parts.reduce((n, p) => n + p.value, 0);
+
+/** 判定に足す値の内訳：能力値、装備・特性・仲間の上乗せ、状態・疲労・夜・動揺・感染の補正 */
+export function checkParts(s: RunState, c: Content, stat: Stat): ModPart[] {
+  const base = s.player.stats[stat] ?? 5;
+  const sum = (type: 'statUp' | 'checkBonus'): number => traitsOf(s, c, type).reduce((n, x) => n + (x.stat === stat ? x.value : 0), 0);
+  const up = sum('statUp');
+  return [
+    { label: '', value: base },
+    { label: '装備', value: effectiveStat(s, c, stat) - base - up },
+    { label: '特性', value: up + sum('checkBonus') },
+    { label: '仲間', value: companionCheckBonus(s, c, stat) },
+    { label: '状態', value: conditionCheckMod(s, c, stat) },
+    { label: '疲労', value: -s.player.fatigue },
+    { label: '夜', value: -nightPenalty(s, c) },
+    { label: '動揺', value: -shaken(s, c) },
+    { label: '感染', value: infectionCheckMod(s) },
+  ];
+}
+
+/** 判定に足す値 */
+export const checkMod = (s: RunState, c: Content, stat: Stat): number => sumParts(checkParts(s, c, stat));
 
 /** 出目＋補正 ≧ 目標値で成功、目標値−2以上で代償付き成功。出目1は必ず失敗 */
 export function judgeRoll(roll: number, mod: number, target: number): CheckResult {

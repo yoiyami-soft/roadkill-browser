@@ -1,7 +1,8 @@
 /** 拠点とエリアのタイル：短い名前と、選ぶ前に知りたいこと（時間・絶望値・必要な物・できないわけ） */
 import { describe, expect, it } from 'vitest';
 import { byId, CONTENT as c } from '../../src/core/content';
-import { availableQuestStages, BARRICADE_MAX, exploreDespair, newRun, restDespair, step, travelCost } from '../../src/core/engine';
+import { availableQuestStages, BARRICADE_MAX, exploreDespair, newRun, restDespair, startEvent, step, travelCost } from '../../src/core/engine';
+import { clueFlag, missFlag } from '../../src/core/mystery';
 import { parseSave, wrapRun } from '../../src/core/save';
 import type { RunState } from '../../src/core/types';
 import { CMD_ICONS, iconRows, iconSvg } from '../../src/ui/art/cmdIcons';
@@ -10,7 +11,7 @@ import { planRows } from '../../src/ui/plan';
 import { ROOMS } from '../../src/ui/rooms';
 import { legalCommands, pickCommand } from '../../src/devtools/sim';
 import { Rng } from '../../src/core/rng';
-import { areaTiles, choiceTiles, homeButton, perkTiles, roomMark, roomTiles, shopTiles, type Tile } from '../../src/ui/tiles';
+import { areaTiles, choiceTiles, homeButton, perkTiles, roomMark, roomTiles, searchNote, shopTiles, type Tile } from '../../src/ui/tiles';
 import { foundRun } from './fixtures';
 
 function base(patch: (s: RunState) => void = () => {}): RunState {
@@ -206,6 +207,33 @@ describe('エリアのタイル', () => {
     const got = finish(s, 1);
     delete s.quests.find((q) => q.lead)!.lead;
     expect(notes(s)).toEqual([...got, '行き先1つ']);
+  });
+});
+
+describe('調べる場面の、残りの回数', () => {
+  const big = c.quests.filter((q) => q.mystery);
+  it('大きな活路の5本とも出る。調べるたびに（失敗でも）1つ減り、読み込み直しても同じ。ほかの場面では出ない', () => {
+    expect(big).toHaveLength(5);
+    for (const q of big) {
+      const ev = c.events.find((e) => q.stages.some((st) => st.eventId === e.id) && Object.values(e.nodes).some((n) => n.choices.some((x) => x.visibleIf?.some((y) => y.type === 'spot'))))!;
+      const nodeId = Object.entries(ev.nodes).find(([, n]) => n.choices.some((x) => x.visibleIf?.some((y) => y.type === 'spot')))![0];
+      const s = area(q.area);
+      if (!s.quests.some((x) => x.questId === q.id)) s.quests[0] = { ...s.quests[0]!, questId: q.id, stageId: q.stages[0]!.id };
+      s.currentQuestId = q.id;
+      startEvent({ s, c, rng: Rng.fromState(s.rng), changes: [] }, ev);
+      s.event!.nodeId = nodeId;
+      expect(searchNote(s, c)).toBe('調べられるのは、あと3か所');
+      const spots = q.mystery!.clues.filter((x) => x.spot).map((x) => x.id);
+      s.flags[clueFlag(q.id, spots[0]!)] = true;
+      expect(searchNote(s, c)).toBe('調べられるのは、あと2か所');
+      s.flags[missFlag(q.id, spots[1]!)] = true;
+      expect(searchNote(s, c)).toBe('調べられるのは、あと1か所');
+      const back = parseSave(JSON.parse(JSON.stringify(wrapRun(s))), c);
+      expect(back.ok && searchNote(back.save.run, c)).toBe('調べられるのは、あと1か所');
+      const other = Object.entries(ev.nodes).find(([id, n]) => id !== nodeId && !n.choices.some((x) => x.visibleIf?.some((y) => y.type === 'spot')))![0];
+      s.event!.nodeId = other;
+      expect(searchNote(s, c)).toBeNull();
+    }
   });
 });
 

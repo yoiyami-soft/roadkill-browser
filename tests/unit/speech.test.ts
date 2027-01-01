@@ -53,7 +53,11 @@ describe('エコーズの台詞', () => {
       cs.round = r;
       const now = currentSpeech(s, CONTENT, e).text;
       expect(now).not.toBe(prev);
-      for (let i = 0; i < 3; i++) expect(mutterLine(s, CONTENT, e, i)).not.toBe(now);
+      // 語りの欄が出る時、敵の欄は次のターンの台詞になっている。同じ言葉は並ばない
+      cs.round = r + 1;
+      const next = currentSpeech(s, CONTENT, e).text;
+      cs.round = r;
+      for (let i = 0; i < 3; i++) expect(mutterLine(s, CONTENT, e, i)).not.toBe(next);
       prev = now;
     }
   });

@@ -4512,6 +4512,17 @@ b + .pv-tag {
   font-weight: 700;
   -webkit-text-stroke-width: 0;
 }
+.dice .dice-parts {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.dice .dice-parts span {
+  white-space: nowrap;
+}
+.dice .dice-parts:empty {
+  display: none;
+}
 .dice-stage {
   height: 164px;
   display: grid;

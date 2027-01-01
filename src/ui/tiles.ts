@@ -31,6 +31,7 @@ import {
 } from '../core/engine';
 import { deepAt } from '../core/finds';
 import { questFound } from '../core/leads';
+import { searchesLeft } from '../core/mystery';
 import { pickNews } from '../core/news';
 import { checkTarget, restDanger } from '../core/raid';
 import { chancePercent, maxHp } from '../core/rules';
@@ -252,6 +253,13 @@ export function choiceTiles(s: RunState, c: Content): Tile[] {
       );
     return [tile, ...mates];
   });
+}
+
+/** 調べる場所を選ぶ場面で、本文の見出しに出す残りの回数。ほかの場面では null */
+export function searchNote(s: RunState, c: Content): string | null {
+  const id = s.currentQuestId;
+  if (!id || !visibleChoices(s, c).some((ch) => (ch.visibleIf ?? []).some((x) => x.type === 'spot'))) return null;
+  return `調べられるのは、あと${searchesLeft(s, c, id)}か所`;
 }
 
 /** 身につけられる特性のタイル。1行に1つ */

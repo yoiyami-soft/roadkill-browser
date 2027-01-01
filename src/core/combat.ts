@@ -91,7 +91,7 @@ export const ACTION_DEFS: Record<CombatActionId, { label: string; ap: number; ne
   attack: { label: '攻撃', ap: 4, needsTarget: true, help: '武器で攻撃する。APと騒音は武器しだい（軽い3・ふつう4・重い5）' },
   strong: { label: '強攻撃', ap: 6, needsTarget: true, help: 'ダメージ1.8倍。APは攻撃+2。外すと体勢を崩す（次のAP−2）。構える・突き飛ばすとは組めない' },
   push: { label: '突き飛ばす', ap: 6, needsTarget: true, help: '成功すると敵の次の攻撃が空振りする。ダメージ3' },
-  guard: { label: '構える', ap: 6, needsTarget: false, help: 'このターンに受けるダメージを半分にする（掴まれにくくもなる）' },
+  guard: { label: '構える', ap: 6, needsTarget: false, help: 'このターンに受ける、体力のダメージを半分にする。精神力は守れない（掴まれにくくもなる）' },
   decoy: { label: '囮を投げる', ap: 2, needsTarget: true, help: '敵の次の行動を囮に向け、騒音を移す' },
   aim: { label: '狙う', ap: 2, needsTarget: false, help: '次の攻撃の命中+2' },
   heal: { label: '応急処置', ap: 5, needsTarget: false, help: '治療品を使う' },
@@ -875,7 +875,7 @@ function playerAction(ctx: Ctx, cs: CombatState, a: CombatAction, log: string[])
     }
     case 'guard':
       cs.guard = true;
-      log.push(tell(ctx, 'guard', t.guard), '（このターンのダメージ半分）');
+      log.push(tell(ctx, 'guard', t.guard), '（このターンは、体力のダメージが半分）');
       return;
     case 'aim':
       cs.aim = Math.min(4, cs.aim + 2);
@@ -1294,7 +1294,9 @@ function enemyAct(ctx: Ctx, cs: CombatState, e: EnemyState, log: string[]): void
       return;
     case 'echo': {
       const lines = h?.lines ?? def.echo?.speech.murmur ?? [];
-      const i = rng.int(0, lines.length - 1);
+      const roll = rng.int(0, lines.length - 1);
+      // 人間は、敵の欄にいつも1つめの台詞が出ている。同じ言葉が並ばないように、ログでは次の台詞にする
+      const i = h && roll === 0 && lines.length > 1 ? 1 : roll;
       log.push(asFoe(`${who}「${h ? (lines[i] ?? '……') : mutterLine(s, c, e, i)}」`, e));
       if (def.damageType !== 'hp') {
         const before = s.player.mind;
