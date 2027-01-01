@@ -465,7 +465,7 @@
 
 出来事6本に2枚ずつ（`scene_ev_home_（cut_wall・cut_ruler・room_window・room_tap・key_wall・key_two・open_line・open_bow・fish_man・fish_book・hold_eye・hold_brother）.png`）と、影3つ（`scene_ev_shade_（ladder・cart・mirror）.png`）。絵の内容とAIへの頼み方は `docs/home-events-illustrations.md`。
 
-## 事件「さがしています」の挿絵（7枚、まだ、2027-01-01）
+## 事件「さがしています」の挿絵（7枚、組み込み済み、2027-01-01）
 
 `scene_ev_posters_（rub・run・map・meet・under・wall・rest）.png`、512×288。赤い目は `wall` の弟だけ。絵の内容とAIへの頼み方は `docs/posters-illustrations.md`。
 
