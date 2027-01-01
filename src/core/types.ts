@@ -558,7 +558,7 @@ export interface Narration {
   provoked?: string[];
 }
 
-export type WeaponStyle = 'fist' | 'light' | 'blunt' | 'heavy' | 'blade' | 'axe' | 'nail' | 'spear';
+export type WeaponStyle = 'fist' | 'light' | 'blunt' | 'heavy' | 'blade' | 'axe' | 'nail' | 'spear' | 'saw';
 
 /** こちらの行動の語り（data/text/combat.json）。{me} 自分、{who} 相手、{weapon} 武器、{item} 使った物、{enemy} 敵の名前 */
 export interface CombatText {

@@ -59,7 +59,7 @@ describe('工業地帯・河川（P4後半②）', () => {
       expect(findPath(c, 'base', id)).not.toBeNull();
       expect(c.events.filter((e) => e.kind === 'random' && e.area === id).length).toBeGreaterThanOrEqual(6);
     }
-    expect(c.locations.filter((l) => l.kind === 'area')).toHaveLength(8);
+    expect(c.locations.filter((l) => l.kind === 'area')).toHaveLength(9);
   });
 
   it('クエストは10本で、部品ごとに2本ずつ。どれも選ばれる', () => {

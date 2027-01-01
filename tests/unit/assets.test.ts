@@ -93,12 +93,15 @@ describe('アイテムの仮の絵', () => {
     expect(materialIconMap().join('').includes('k')).toBe(true);
   });
 
+  const WAITING_SCENES = ['homecenter'];
   it('場面の絵は512×288で、データで使う場面・店・拠点・プロローグ・重ね絵がそろっている', () => {
     const files = new Map(Object.entries(SCENE_FILES).map(([p, u]) => [fileName(p), u]));
     for (const [f, url] of files) expect(pngSize(url), f).toEqual([512, 288]);
     const used = new Set<string>([...c.locations.map((l) => l.sceneId), ...c.events.map((e) => e.sceneId), 'pawnshop', 'city_panorama']);
     used.delete('*');
     used.delete('safehouse');
+    // 専用の絵を待っている場面（それまでは代わりの絵が出る）
+    for (const id of WAITING_SCENES) used.delete(id);
     for (const id of [...used, 'safehouse_01', 'safehouse_02', 'safehouse_03', ...ACT_ART]) expect(files.has(`scene_${id}.png`), id).toBe(true);
     // ほかの場面と拠点には昼と夜の2枚がある。夜の絵には、昼の絵もある
     for (const id of [...used, 'safehouse_01', 'safehouse_02', 'safehouse_03']) expect(files.has(`scene_${id}_night.png`), `${id}_night`).toBe(true);
@@ -108,7 +111,7 @@ describe('アイテムの仮の絵', () => {
   });
 
   /** ディレクターの絵を待っているもの。それまでは仮の絵が出る */
-  const WAITING: string[] = [];
+  const WAITING: string[] = ['item_w_chainsaw.png', 'item_w_pickaxe.png', 'item_x_weld_mask.png', 'item_a_vest.png'];
   it('アイテムと素材の絵は64×64で、（待っているもののほかは）すべてのアイテム・素材に1枚ずつある', () => {
     const files = Object.keys(ITEM_FILES).map(fileName).sort();
     for (const [p, url] of Object.entries(ITEM_FILES)) expect(pngSize(url), p).toEqual([64, 64]);

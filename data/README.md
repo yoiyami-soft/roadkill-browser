@@ -28,6 +28,7 @@ locations/ materials/ quests/ recipes/ text/ traits/ world_changes/
 - 料理は `items/` に `dish: true` と `use`（回復は `hp`・`mind`、仲間の恐怖は `fear`、しばらく効く物は `meal`：短い名前 `label`、効果 `effect` は `endure` こらえる・`ap`・`mindGuard` 精神力の減り・`power` ダメージ、`value`、匂い `smell`）で、作り方は `recipes/` に `kitchen: true` と `cookText`（作った時の文）で書く。食材と水は素材（`food`・`water`）。
 - 進む時間（イベントの `time`、レシピと修理の `minutes`）は **30か60だけ**。小さな動作では時間を進めない（GDD C81）。`validate:data` が確かめる。
 - `locations.json` の `lootPools`：`find_（場所）` は、探索1回で見つかる物の表（GDD C83）。重みの合計を100にする（`tests/unit/finds.test.ts` が確かめる）。ほかの表は、出来事の中で使う。
+- 長くいるほど危なくなる場所（GDD C143）は、場所に `deep` を書く：`finds`（1回に見つかる数）、`rarePool`（最初の探索で必ず1つ出る珍しい物の表）、`pair`（1・2・3回目から、2体で来る確率）、`signs`（「探索」のボタンに出す次の様子。8字まで）。
 - `text/story.json` の `explore`：探索で物を見つけた時の文。`safehouse.rest` の `bleeding`・`infected`：休めないわけ（ボタンに出る）。
 - `escape/`：脱出車両（修理の時間と判定）、脱出ルート（ふさぐ崩壊・危険にする崩壊・危険時に加わる敵）、拠点の襲撃の数字と前後の文（`raid`）、最後の危機のイベント。
 - `events/raids.json`：拠点の襲撃の場面（`kind: "raid"`、GDD C96）。`raid` に `who`（`echo` 感染者・`human` 略奪者・`owner` 持ち主・`caller` 去った仲間）、`when`（`back` 戻った時・`rest` 休んだ時。昼でも夜でも読める文にする）、`quiet`（戦いにならない回の `hidden` の値。体力が半分以下の時に使う）。戦わない選択肢には判定が要る。戦闘の `open` は始まり方3つ全部を書く。結果の効果は3つまで。去った仲間の場面では `{mate}`（名前）`{call}` `{calm}`（声）`{keep}`（遺品）が使える。
@@ -127,4 +128,6 @@ calamities/ vehicles/ dialogue/ broadcasts/ schemas/
 - 主（`isBoss`）の `narration` に足す文：`known`（手がかりで応え方が分かっている時、戦いの始まり）、`heavySign`（大きな一撃の前ぶれ）、`guarded`（攻撃が深く入らない時）、`move`（主の動き `bossMove` が mending・double・growing・noisy のとき）。残響のある主は前の3つが、人間の主は `heavySign` だけが必ず要る。1行26字まで。足りない文は `validate:data` が見つける。
 - 精神力を削る敵（`damageType` が `both`・`mind`）には、`nightmare`（声で悪夢になる確率。0〜1）と、`narration.nightmare`（その声が頭から離れなくなる文。26字×3行まで）が必ず要る。ほかの敵には付けない。
 - 戦いでけがをさせる敵には、`wound`（`conditionId` 状態、`on` きっかけ＝`hit` 攻撃・`heavy` 大きな一撃・`grab` 掴み・`scream` 叫び、`chance` 確率）と、`narration.wound`（けがをした時の文。26字×3行まで）を付ける。片方だけの時や、その敵には起きないきっかけの時は、`validate:data` が見つける。
+- 敵の `waits: true` は「手を出すまで、襲ってこない」（手を出した時の文 `narration.provoked` が要る）。`fleeBlock` は、その敵が動けるあいだ、逃走の判定から引く数（GDD C143）。
+- 武器に足せるもの：`fuel`（1回の戦いで1つ使う素材。ない時は素手と同じ）、`sweep`（敵が2体いれば両方に当たる）、`guard`（動いている主に通る上限）。防具は `fleePenalty`、装身具は `biteReduce`・`grabResist`・`observePenalty`。
 - 状態を足すときは、診療所の治療の文（`clinic/clinic.json` の `cures`）も書く。診療所の文は、1行19文字まで。`waiting`（入った時の待合室）と `after`（治したあと）は、治した数の順に並べ、同じ数にする（どちらも `validate:data` が確かめる）。

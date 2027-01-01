@@ -457,6 +457,10 @@
 
 透子の話の7枚（`scene_ev_tale_toko_（desk・slips・call・circle・read・wall・listen）.png`、2026-12-31）も組み込みずみ。指示書は `docs/tale-toko-illustrations.md`。
 
+## ホームセンター（郊外）の絵（15枚、**まだない**、2027-01-01）
+
+場面2（昼・夜）、着いた時の挿絵5（`scene_ev_home_○○.png`）、感染者2種（`enemy_seller.png`・`enemy_carpenter.png`と、倒れた絵）、物4つ（`item_w_chainsaw.png`・`item_w_pickaxe.png`・`item_x_weld_mask.png`・`item_a_vest.png`）。絵の内容とAIへの頼み方は `docs/home-illustrations.md`。届くまでは代わりの絵が出る。
+
 ## 災厄の挿絵（8枚、組み込み済み、2026-12-30）と、雨の真相の挿絵（6枚、組み込み済み、2026-12-31）
 
 災厄8つの始まりの話の挿絵（`scene_ev_cal_（dark・bath・police・crowd・highway・wound・two・signal）.png`、512×288）。赤は、感染者の目と「靴の中の血」だけ。雨の真相の6枚（`scene_ev_tf_（bottles・oldman・dolls・pilot）.png`、`scene_ev_ed_truth_（stars・cloud）.png`）は、断片「沢の水」「飛行の記録」と、結末「記録者」の続きに使う。絵の内容とAIへの頼み方は `docs/calamity-rain-illustrations.md`。

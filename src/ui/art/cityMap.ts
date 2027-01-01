@@ -27,6 +27,7 @@ export const PLACE_ICON: Partial<Record<string, CmdIcon>> = {
   school: 'school',
   station: 'train',
   river: 'wave',
+  home: 'cart',
 };
 
 /** 点から線分までの近さ */

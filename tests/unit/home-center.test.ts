@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { actionAp, startCombat, waiting, weaponOf, weaponRange } from '../../src/core/combat';
 import { byId, CONTENT } from '../../src/core/content';
-import { newRun, step } from '../../src/core/engine';
+import { findPath, newRun, step } from '../../src/core/engine';
 import { deepAt, findCount, rollFinds } from '../../src/core/finds';
 import { Rng } from '../../src/core/rng';
 import type { CombatAction, Content, EnemyDef, IntentKind, ItemDef, LocationDef, RunState } from '../../src/core/types';
 import { gearCompare, gearOf } from '../../src/ui/equip';
 import { areaTiles } from '../../src/ui/tiles';
 
-// 段階5の順番1「郊外（ホームセンター）」の仕組み（GDD C143）。文章の承認を待つあいだは、仮のデータで確かめる
+// 段階5の順番1「ホームセンター（郊外）」の仕組み（GDD C143）。仕組みは仮のデータで、場所・敵・物は本物のデータで確かめる
 const base = CONTENT;
 const gear = (id: string, category: ItemDef['category'], x: Partial<ItemDef>): ItemDef => ({ id, name: id, category, description: '', stackLimit: 1, ...x });
 const foe = (id: string, x: Partial<EnemyDef>): EnemyDef => {
@@ -62,6 +62,29 @@ const intend = (s: RunState, intent: IntentKind): RunState => {
   return s;
 };
 const SEEDS = Array.from({ length: 80 }, (_, i) => i + 1);
+
+describe('ホームセンター（郊外）のデータ', () => {
+  const home = byId(base.locations, 'home');
+  it('幹線道路だけにつながる、危険度5の場所。部品の活路はない', () => {
+    expect([home.risk, home.edges]).toEqual([5, ['highway']]);
+    expect(byId(base.locations, 'highway').edges).toContain('home');
+    expect(findPath(base, 'base', 'home')).toEqual(['base', 'shopping', 'highway', 'home']);
+    expect(base.quests.flatMap((q) => q.stages).some((st) => st.area === 'home')).toBe(false);
+  });
+  it('ふつうの物の表は合計100。最初に必ず見つかる珍しい物は4つで、どれも同じ割合', () => {
+    const pool = (id: string) => base.lootPools.find((p) => p.id === id)!.entries;
+    expect(pool('find_home').reduce((n, e) => n + e.weight, 0)).toBe(100);
+    expect(pool(home.deep!.rarePool).map((e) => [e.id, e.weight])).toEqual([['w_chainsaw', 1], ['w_pickaxe', 1], ['x_weld_mask', 1], ['a_vest', 1]]);
+  });
+  it('珍しい物は、ほかの場所の探索では見つからない', () => {
+    for (const l of base.locations.filter((x) => x.kind === 'area' && x.id !== 'home'))
+      for (const e of base.lootPools.find((p) => p.id === l.lootPool)!.entries) expect(['w_chainsaw', 'w_pickaxe', 'x_weld_mask', 'a_vest'], l.id).not.toContain(e.id);
+  });
+  it('実演販売員は手を出すまで襲わず、日曜大工は逃げ道をふさぐ。どちらも、ここにだけいる', () => {
+    expect([byId(base.enemies, 'EN18').waits, byId(base.enemies, 'EN19').fleeBlock]).toEqual([true, 4]);
+    for (const l of base.locations.filter((x) => x.id !== 'home')) expect(l.encounterPool.some((p) => p.enemyId === 'EN18' || p.enemyId === 'EN19'), l.id).toBe(false);
+  });
+});
 
 describe('長くいるほど危なくなる場所', () => {
   const at = (seed: number): RunState => {

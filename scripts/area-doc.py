@@ -25,7 +25,7 @@ def cond(cs):
     return '、'.join(o)
 # 挿絵の題は、頼み方の文書の見出しとファイル名から拾う
 TITLE = {}
-for f in ('area-illustrations', 'area-shopping-illustrations'):
+for f in ('area-illustrations', 'area-shopping-illustrations', 'home-illustrations'):
     head = ''
     for r in open(f'docs/{f}.md', encoding='utf-8'):
         if m := re.match(r'### (?:\S+ )?\d\d (.+)', r): head = m[1].strip()

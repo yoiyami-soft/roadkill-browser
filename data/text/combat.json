@@ -12,7 +12,9 @@
     "w_fire_axe": "axe",
     "w_nail_bat": "nail",
     "w_pipe_spear": "spear",
-    "w_home_knife": "blade"
+    "w_home_knife": "blade",
+    "w_chainsaw": "saw",
+    "w_pickaxe": "heavy"
   },
   "hit": {
     "fist": [
@@ -62,6 +64,12 @@
       "{me}は{who}を近づけず、槍で胸を突いた。",
       "{me}の槍の先が、{who}の肩に刺さった。",
       "{me}は長い柄を押しこみ、{who}の腹を突いた。"
+    ],
+    "saw": [
+      "{me}の{weapon}が、{who}の肩に当たった。",
+      "{me}は回る刃を、{who}へ横に払った。",
+      "{me}の{weapon}がはねて、{who}の腕を切った。",
+      "{me}は{weapon}の重さごと、{who}へ押しこんだ。"
     ]
   },
   "strong": {
@@ -96,6 +104,10 @@
     "spear": [
       "{me}は助走をつけて、{who}に槍を突き出した。",
       "{me}の槍が、{who}の腹に深く刺さった。"
+    ],
+    "saw": [
+      "{me}は{weapon}を、全身で{who}に押しこんだ。",
+      "{me}の{weapon}が、うなりを上げて{who}に当たった。"
     ]
   },
   "miss": {

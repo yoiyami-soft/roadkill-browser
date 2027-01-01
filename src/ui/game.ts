@@ -1952,16 +1952,17 @@ export function mountGame(
   /** 敵ごとの注意（主の守り・激昂・叫び・けがのおそれ） */
   const foeNotes = (e: EnemyState): string => {
     const def = byId(c.enemies, e.enemyId);
-    const fear = threats(state, c, e);
+    // 襲ってこないあいだは、けがのおそれも出さない
+    const fear = waiting(c, e) ? '' : threats(state, c, e);
     // 部品が増えて、強くなった分（GDD C128）
     const grown = def.human ? 0 : growthOf(state).power;
     const waits = waiting(c, e) ? '<div class="cbp-row"><span>手を出すまで、襲ってこない</span></div>' : '';
-    const blocks = def.fleeBlock && e.intent !== 'stunned' ? `<div class="cbp-row"><span class="bad">逃げ道をふさぐ 逃走−${def.fleeBlock}（止まっているあいだは、ふさがない）</span></div>` : '';
-    return `${waits}${blocks}${bossGuarded(c, e) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}${
+    const blocks = def.fleeBlock && e.intent !== 'stunned' ? `<span class="bad">動ける間は逃走−${def.fleeBlock}</span> ` : '';
+    return `${waits}${bossGuarded(c, e) ? '<div class="cbp-row"><span>動いているあいだは、深く入らない</span></div>' : ''}${
       e.rage || def.screamNoise
         ? `<div class="cbp-row">${e.rage ? `<span class="bad hot">激昂 攻撃+${e.rage}</span>` : ''}${def.screamNoise ? (e.silenced ? '<span>叫べない</span>' : `<span class="bad">叫ぶ 騒音+${def.screamNoise}（狙って当てると止まる）</span>`) : ''}</div>`
         : ''
-    }${grown || fear ? `<div class="cbp-row"><span>${grown ? `<span class="bad">攻撃力+${grown}</span> ` : ''}${fear ? `おそれ：${esc(fear)}` : ''}</span></div>` : ''}`;
+    }${grown || fear || blocks ? `<div class="cbp-row"><span>${blocks}${grown ? `<span class="bad">攻撃力+${grown}</span> ` : ''}${fear ? `<span class="foe-fear">おそれ：${esc(fear)}</span>` : ''}</span></div>` : ''}`;
   };
   const BOSS_CHIP = '<span class="chip boss">主</span>';
   /** 残響の見出し（押すと、手順の表が開く） */

@@ -1727,6 +1727,9 @@ button.chip.meal:focus-visible {
   flex-wrap: wrap;
   gap: 0 8px;
 }
+.foe-fear {
+  display: inline-block;
+}
 .cbp-line {
   color: var(--dim);
 }

@@ -90,7 +90,8 @@ describe('影のデータ（GDD C70）', () => {
   });
 
   it('遭遇のある場所には、どこにも影がある', () => {
-    expect(c.locations.filter((l) => l.kind === 'area').map((l) => l.id).sort()).toEqual(Object.keys(COUNT).sort());
+    // ホームセンターの影は、段階5の順番2で作る
+    expect(c.locations.filter((l) => l.kind === 'area' && !l.deep).map((l) => l.id).sort()).toEqual(Object.keys(COUNT).sort());
   });
 
   it('正体の割合は、感染者65・人35。敵になる人間が混ざる影だけ、50・25・25', () => {

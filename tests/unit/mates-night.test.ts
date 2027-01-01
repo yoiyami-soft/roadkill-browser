@@ -43,8 +43,8 @@ describe('仲間に必ず会える（GDD C101）', () => {
     }
     expect(met).toBeGreaterThan(5);
   });
-  it('どの場所にも、仲間の出来事が1つある', () => {
-    for (const l of c.locations.filter((x) => x.kind === 'area')) expect(c.events.filter((e) => e.companion && !e.mood && e.area === l.id).length, l.id).toBe(1);
+  it('（ホームセンターのほかは）どの場所にも、仲間の出来事が1つある', () => {
+    for (const l of c.locations.filter((x) => x.kind === 'area' && !x.deep)) expect(c.events.filter((e) => e.companion && !e.mood && e.area === l.id).length, l.id).toBe(1);
   });
 });
 
@@ -181,7 +181,7 @@ describe('仲間の一言（GDD C101）', () => {
 describe('夜だけの出来事（GDD C102）', () => {
   const list = c.events.filter((e) => e.nightOnly);
   it('8か所に1本ずつ', () => {
-    expect(list.map((e) => e.area).sort()).toEqual(c.locations.filter((l) => l.kind === 'area').map((l) => l.id).sort());
+    expect(list.map((e) => e.area).sort()).toEqual(c.locations.filter((l) => l.kind === 'area' && !l.deep).map((l) => l.id).sort());
   });
   it('夜の探索では先に出て、昼には出ない。1周に2回まで', () => {
     let hits = 0;
