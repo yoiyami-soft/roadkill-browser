@@ -10,7 +10,7 @@ import { setRain } from './audio/ambience';
 import { playMusic } from './audio/music';
 import { sfx } from './audio/sound';
 import { kanaHtml, profileHtml, quoteHtml } from './profile';
-import { metFirst } from './record';
+import { codexEnemies, metFirst } from './record';
 
 type Tab = 'codex' | 'truth' | 'endings' | 'unlock';
 const TABS: { id: Tab; label: string }[] = [
@@ -42,8 +42,8 @@ export function mountRecords(root: HTMLElement, opts: { meta: MetaState; onBack:
   if (!tabsEl || !bodyEl || !actionsEl) throw new Error('記録画面の要素がありません');
 
   const codex = (): string => {
-    const echoes = c.enemies.flatMap((e) => (e.echo && !c.companions.some((cp) => cp.callerEnemyId === e.id) ? [{ ...e, echo: e.echo }] : []));
     const met = (id: string): boolean => m.seen.includes(id) || m.decoded.includes(id);
+    const echoes = codexEnemies(c, met);
     const rows = metFirst(echoes, met).map((e) => {
       const decoded = m.decoded.includes(e.id);
       if (!met(e.id)) return `<div class="info-card unknown"><div class="info-name">？？？</div><div class="dim">まだ出会っていない</div></div>`;

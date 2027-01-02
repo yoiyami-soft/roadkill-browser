@@ -625,6 +625,8 @@ export interface EnemyDef {
   name: string;
   /** 二つ名。遭遇・敵の欄・結果・図鑑に大きく出す（戦闘の文は narration.who の短い名前）。呼ぶ者と人間にはない */
   epithet?: string;
+  /** もう出てこない敵（前の版のセーブのために残す）。図鑑では、会ったことのある人にだけ見せる */
+  retired?: boolean;
   /** human：人間の敵（残響がない。話しかけて退かせる。噛まないので感染しない） */
   lineage: 'daily' | 'job' | 'mutant' | 'swarm' | 'special' | 'human';
   hp: number;

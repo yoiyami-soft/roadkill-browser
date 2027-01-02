@@ -3652,10 +3652,12 @@ export function mountGame(
   };
 
   const focusFirst = (): void => {
-    cmdButtons()
-      .find((b) => !b.disabled)
-      ?.focus({ preventScroll: true });
+    const b = cmdButtons().find((x) => !x.disabled);
+    if (b) b.focus({ preventScroll: true });
+    else focusTab();
   };
+  /** 押せるボタンが1つもない画面（チュートリアルで、あとは地図へ行くだけの時）では、下のメニューの、次に押す所を選んでおく */
+  const focusTab = (): void => tabsEl.querySelector<HTMLButtonElement>('button:not(:disabled):not(.active)')?.focus({ preventScroll: true });
 
   // ---------------------------------------------------------------- キーボード
   const isGrid = (): boolean => cmdsEl.classList.contains('grid') || cmdsEl.classList.contains('grid3');
@@ -3786,7 +3788,7 @@ export function mountGame(
       const onTab = cur instanceof HTMLButtonElement && tabs.includes(cur);
       if (!onTab && (!(cur instanceof HTMLButtonElement) || !buttons.includes(cur))) {
         if (buttons[0]) buttons[0].focus();
-        else if (d2[1]) scrollOn(d2[1]);
+        else if (!d2[1] || !scrollOn(d2[1])) focusTab();
         return;
       }
       const center = (el: Element): [number, number] => {

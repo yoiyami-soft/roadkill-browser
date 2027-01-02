@@ -2187,6 +2187,7 @@
   },
   {
     "id": "BOSS_SWARM",
+    "retired": true,
     "name": "給油待ちの群れ",
     "epithet": "渇望の群衆",
     "lineage": "special",

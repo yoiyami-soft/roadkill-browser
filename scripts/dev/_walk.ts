@@ -6,7 +6,8 @@ import { CONTENT as c, TUTORIAL } from '../../src/core/content';
 import { newRun, newTutorial, startEvent, step } from '../../src/core/engine';
 import { Rng } from '../../src/core/rng';
 import { type SaveFile, wrapRun } from '../../src/core/save';
-import type { RunState } from '../../src/core/types';
+import { tutorialRound } from '../../src/core/tutorial';
+import type { Command, RunState } from '../../src/core/types';
 import { legalCommands, pickCommand } from '../../src/devtools/sim';
 import { mountGame } from '../../src/ui/game';
 import { settings } from '../../src/ui/settings';
@@ -427,7 +428,10 @@ export function tutorial(): void {
   for (let k = 0; k < 200 && s.phase !== 'result'; k++) {
     show(s, true);
     readThrough(`チュートリアル ${k}手 ${s.phase}`, 10);
-    const cmds = legalCommands(s, TUTORIAL, rng, 'questSub');
+    // 台本の手は、自動の遊び方（questSub）が選ばないこともあるので、できること全部（random）も試す
+    const e = s.phase === 'combat' && !s.combat?.over ? s.combat?.enemies.find((x) => !x.dead) : undefined;
+    const fight = (e ? tutorialRound(s, TUTORIAL)?.plans ?? [] : []).map((p): Command => ({ type: 'combatExecute', actions: p.map((action) => ({ action, ...(action === 'guard' || action === 'aim' || action === 'flee' ? {} : { target: e!.uid }), ...(action === 'answer' ? { sequence: e!.answer } : {}) })) }));
+    const cmds = [...fight, ...legalCommands(s, TUTORIAL, rng, 'questSub'), ...legalCommands(s, TUTORIAL, rng, 'random')];
     let moved = false;
     for (const cmd of [pickCommand(s, TUTORIAL, cmds, rng, 'questSub'), ...cmds]) {
       if (!cmd) continue;
