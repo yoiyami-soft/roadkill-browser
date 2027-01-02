@@ -111,7 +111,7 @@
     "minutes": 30,
     "basic": true,
     "resultItemId": "m_bandage",
-    "description": "体力+4。出血を止める。"
+    "description": "体力+4。失血と脚の裂傷を治す。"
   },
   {
     "id": "r_bumper",

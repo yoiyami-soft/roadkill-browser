@@ -195,7 +195,7 @@ export function parseSave(raw: unknown, c: Content): ParseResult {
   if (data['schemaVersion'] !== SAVE_SCHEMA_VERSION) return { ok: false, reason: `セーブの形の版が違います（${String(data['schemaVersion'])}）` };
   if (data['contentVersion'] !== CONTENT_VERSION) return { ok: false, reason: 'ゲームの版が違うため読み込めません' };
   if (data['rngVersion'] !== RNG_VERSION) return { ok: false, reason: '乱数の版が違うため読み込めません' };
-  if (!isObj(data['run'])) return { ok: false, reason: 'ランのデータがありません' };
+  if (!isObj(data['run'])) return { ok: false, reason: '周のデータがありません' };
   const run = rainIsWeather(refreshMeals(resetRebuiltQuests(data['run'], c), c));
   const problem = checkRun(run, c);
   if (problem) return { ok: false, reason: `データが壊れています（${problem}）` };

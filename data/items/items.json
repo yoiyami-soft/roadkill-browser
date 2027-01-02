@@ -154,7 +154,7 @@
     "id": "m_bandage",
     "name": "簡易包帯",
     "category": "medical",
-    "description": "体力+4。出血と脚の傷を止める。",
+    "description": "体力+4。失血と脚の裂傷を治す。",
     "stackLimit": 3,
     "value": 30,
     "use": {
@@ -240,7 +240,7 @@
     "id": "m_medkit",
     "name": "医療キット",
     "category": "medical",
-    "description": "体力+6。出血・裂傷・やけど・骨のけがを治す。",
+    "description": "体力+6。失血・裂傷・やけど・骨のけがを治す。",
     "stackLimit": 2,
     "value": 60,
     "use": {

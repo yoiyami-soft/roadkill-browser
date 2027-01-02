@@ -176,7 +176,7 @@ export function pickImportFile(): Promise<{ run: RunState } | { error: string } 
           }
           const r = parseSave(data, CONTENT);
           if (!r.ok) resolve({ error: r.reason });
-          else if (r.save.run.phase === 'result') resolve({ error: 'もう終わったランです' });
+          else if (r.save.run.phase === 'result') resolve({ error: 'もう終わった周の保存です' });
           else resolve({ run: r.save.run });
         })
         .catch(() => resolve({ error: 'ファイルを読めません' }));
