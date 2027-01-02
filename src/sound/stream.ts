@@ -8,6 +8,14 @@ import { type ChannelMeter, type CompiledSeq, Driver, type DriverParams, type Se
 import { GbApu } from './gb/apu';
 import { GbDriver } from './gb/driver';
 
+/** 出口の安全装置：0.9 までは何もしない。それより大きい山だけを丸めて、1.0 をこえない（曲と大きな効果音の山が重なっても割れない） */
+const KNEE = 0.9;
+export function soften(x: number): number {
+  const a = Math.abs(x);
+  if (a <= KNEE) return x;
+  return Math.sign(x) * (KNEE + (1 - KNEE) * Math.tanh((a - KNEE) / (1 - KNEE)));
+}
+
 export class Stream {
   readonly driver: Driver;
   readonly gb: GbDriver;
@@ -70,6 +78,7 @@ export class Stream {
       const k = Math.min(count - i, stop - this.pos);
       this.driver.apu.render(out, i, k);
       if (this.driver.params.chip === 'gb') this.gb.apu.add(out, i, k);
+      for (let j = i; j < i + k; j++) out[j] = soften(out[j] ?? 0);
       i += k;
       this.pos += k;
       if (this.pos === half || this.pos === this.len) this.driver.apu.halfFrame();

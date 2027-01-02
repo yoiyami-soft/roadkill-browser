@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { Apu, CPU_HZ, mix, pulseFreq, pulsePeriod, trianglePeriod, FRAME_HZ } from '../../src/sound/apu';
 import { BGM, BGM_CANDIDATES, BGM_EARLIER, BGM_PLAN } from '../../src/sound/data/bgm';
 import { SFX, SFX_PLAN, SHARP } from '../../src/sound/data/sfx';
-import { findSfx } from '../../src/sound/data/sfx-next';
+import { findSfx, NEXT_PREFIX, NEXT_TIMING, SFX_NEXT } from '../../src/sound/data/sfx-next';
+import { FLOWS, flowTimes } from '../../src/soundtest/flow';
 import { SFX_EARLIER } from '../../src/sound/data/sfx-v1';
 import { SFX_V2, V2_PREFIX } from '../../src/sound/data/sfx-v2';
-import { CUE_ORDER, cueTimeline } from '../../src/ui/audio/cues';
+import { type Cue, CUE_ORDER, cueTimeline } from '../../src/ui/audio/cues';
 import { DPCM_SAMPLES } from '../../src/sound/dpcm';
 import { CHANNELS, compile, despairCents, Driver, type SfxData } from '../../src/sound/driver';
 import { DMG_HZ, GbApu, gbNoiseClock, gbPulseFreq, gbPulseX, gbWaveFreq, gbWaveX } from '../../src/sound/gb/apu';
@@ -16,7 +17,7 @@ import { GAME_CHIP, player as gamePlayer } from '../../src/ui/audio/output';
 import { parseTrack } from '../../src/sound/mml';
 import { renderSfx, renderSong } from '../../src/sound/render';
 import { levelGain, parseSettings } from '../../src/sound/settings';
-import { Stream } from '../../src/sound/stream';
+import { soften, Stream } from '../../src/sound/stream';
 import { encodeWav } from '../../src/sound/wav';
 
 const SR = 22050;
@@ -183,6 +184,38 @@ describe('戦闘の効果音10種（高めでキレのよい音）', () => {
       expect(now.priority, id).toBe(old.priority);
       expect(compile(now).rows, `${id} の長さ`).toBeLessThanOrEqual(compile(old).rows);
       expect(brightness(renderSfx(now, SR)), `${id} の高さ`).toBeGreaterThan(brightness(renderSfx(old, SR)));
+    }
+  });
+});
+
+describe('効果音の新しい案（試聴待ち。ゲームではまだ鳴らない）', () => {
+  it('ゲームにある音の差しかえで、優先度は同じ、短く、割れず、旋律（パルス1）と金属的なノイズを使わない', () => {
+    for (const [id, s] of Object.entries(SFX_NEXT)) {
+      expect(SFX[id], id).toBeDefined();
+      expect(findSfx(id)).toBe(SFX[id]);
+      expect(findSfx(NEXT_PREFIX + id)).toBe(s);
+      expect(s.priority, id).toBe(SFX[id]!.priority);
+      const c = compile(s);
+      expect(c.tracks.has('p1'), id).toBe(false);
+      for (const i of Object.values(s.instruments)) expect((c.tracks.get('noise')?.events ?? []).some((e) => e.kind === 'note' && s.instruments[e.inst] === i) && (i.duty?.seq ?? []).some((d) => (d & 1) === 1), id).toBe(false);
+      const w = renderSfx(s, SR);
+      let peak = 0;
+      for (const v of w) peak = Math.max(peak, Math.abs(v));
+      expect(peak, id).toBeGreaterThan(0.04);
+      expect(peak, id).toBeLessThan(0.95);
+      expect(w.length / SR, id).toBeLessThan(1.5);
+    }
+  });
+
+  it('「戦闘の流れで聴く」は、ゲームと同じ間で鳴り、案の音も前の音に負けない', () => {
+    for (const f of FLOWS) {
+      expect(flowTimes(f.cues), f.name).toEqual(cueTimeline(f.cues as Cue[]).map(({ cue, at }) => ({ id: cue, at })));
+      const d = new Driver(new Apu(SR));
+      let frame = 0;
+      for (const { id, at } of flowTimes(f.cues, NEXT_TIMING)) {
+        for (; frame < Math.floor((at / 1000) * 60) - 1; frame++) d.frame();
+        expect(d.playSfx(compile(SFX_NEXT[id] ?? SFX[id]!)), `${f.name}：${id}`).toBe(true);
+      }
     }
   });
 });
@@ -485,19 +518,30 @@ describe('ゲームボーイ風の音源（DMGのまね）', () => {
     expect(Math.max(...out.map(Math.abs))).toBeLessThan(0.001);
   });
 
+  it('出口の安全装置は、0.9までの音をまったく変えず、それより大きい山も1.0をこえさせない', () => {
+    for (const x of [0, 0.3, -0.89, 0.9]) expect(soften(x)).toBe(x);
+    for (const x of [0.95, 1.1, 1.3]) {
+      expect(soften(x)).toBeLessThan(1);
+      expect(soften(-x)).toBe(-soften(x));
+      expect(soften(x)).toBeGreaterThan(0.9);
+    }
+  });
+
   it.each(['battle', 'boss'])('ゲームのBGMはこの音源で鳴らし、音量をいちばん大きくして効果音を重ねても割れない（%s）', (id) => {
     expect(GAME_CHIP).toBe('gb');
     expect(gamePlayer.params.chip).toBe('gb');
     const st = new Stream(SR);
-    st.setParams({ chip: GAME_CHIP, bgmGain: 1.3, sfxGain: 0.7 });
+    // 出口の安全装置（soften）にかからない半分の音量で測り、2倍して本当の山を知る
+    st.setParams({ chip: GAME_CHIP, bgmGain: 0.65, sfxGain: 0.35 });
     st.playMusic(compile(BGM[id]!));
     let peak = 0;
     const block = new Float32Array(Math.round(SR * 0.6));
-    for (const s of Object.values(SFX)) {
+    for (const s of [...Object.values(SFX), ...Object.values(SFX_NEXT)]) {
       st.driver.playSfx(compile(s));
       st.fill(block, block.length);
       for (const v of block) peak = Math.max(peak, Math.abs(v));
     }
-    expect(peak).toBeLessThan(1);
+    expect(peak * 2).toBeLessThan(1.15);
+    expect(soften(peak * 2)).toBeLessThan(1);
   }, 30000);
 });

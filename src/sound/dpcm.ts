@@ -359,7 +359,60 @@ function shock(): DmcSample {
   return encodeDpcm((t) => b(t) * 0.55 + v(t) * 0.6 * Math.exp(-t / 0.2) + n(t, 200 + 2000 * Math.exp(-t / 0.06)) * 0.55 * Math.exp(-t / 0.12), 0.8, 14);
 }
 
+// ─────────────────────────────────────────────
+// 手ごたえのある打撃の素材（2027-01-02）。スマホのスピーカーでも芯が聞こえるように、200〜800Hzのあたりを厚くする
+// ─────────────────────────────────────────────
+
+/** 短く詰まった一発：はじける頭と、すぐ沈む太い胴 */
+function thwack(): DmcSample {
+  const n = dull(197);
+  const b = boom(420, 110, 0.05, 0.055);
+  const body = resonator(360, 0.014);
+  return encodeDpcm((t) => {
+    const x = n(t, 700 + 5000 * Math.exp(-t / 0.008));
+    return b(t) * 0.5 + x * 0.6 * Math.exp(-t / 0.018) + body(x * Math.exp(-t / 0.006), t) * 0.07;
+  }, 0.2, 15);
+}
+
+/** 肉を切り裂く：こまかく引っかかりながら走る、ざらついた音 */
+function gash(): DmcSample {
+  const n = dull(199);
+  const b = boom(300, 90, 0.06, 0.05);
+  return encodeDpcm((t) => {
+    const teeth = 0.45 + 0.55 * (Math.sin(TAU * (70 - 90 * t) * t) > -0.2 ? 1 : 0);
+    return b(t) * 0.4 + n(t, 500 + 4200 * Math.exp(-t / 0.05)) * 0.8 * teeth * Math.exp(-t / 0.085);
+  }, 0.28, 15);
+}
+
+/** 大きな一撃：砕ける頭、床まで沈む胴、遅れて来る2発目のつぶれ */
+function smash(): DmcSample {
+  const n = dull(211);
+  const b = boom(380, 58, 0.13, 0.15);
+  const again = boom(240, 70, 0.08, 0.09);
+  return encodeDpcm((t) => {
+    const u = t - 0.07;
+    const head = b(t) * 0.42 + n(t, 350 + 5200 * Math.exp(-t / 0.02)) * 0.52 * Math.exp(-t / 0.05);
+    return u < 0 ? head : head + again(u) * 0.35 + n(t, 900) * 0.4 * Math.exp(-u / 0.05);
+  }, 0.5, 15);
+}
+
+/** いちばん重い一撃（クリティカルととどめ）：smash より太く、長く沈む */
+function quake(): DmcSample {
+  const n = dull(223);
+  const b = boom(460, 52, 0.16, 0.2);
+  const again = boom(260, 60, 0.1, 0.12);
+  return encodeDpcm((t) => {
+    const u = t - 0.085;
+    const head = b(t) * 0.9 + n(t, 700 + 7000 * Math.exp(-t / 0.03)) * 1.1 * Math.exp(-t / 0.07);
+    return u < 0 ? head : head + again(u) * 0.55 + n(t, 1000) * 0.6 * Math.exp(-u / 0.06);
+  }, 0.55, 15);
+}
+
 export const DPCM_SAMPLES: Record<string, DmcSample> = {
+  quake: quake(),
+  thwack: thwack(),
+  gash: gash(),
+  smash: smash(),
   kick: kick(),
   punch: punch(),
   thud: thud(),

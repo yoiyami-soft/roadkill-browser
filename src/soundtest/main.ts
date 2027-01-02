@@ -7,7 +7,7 @@ import './font';
 import './style.css';
 import { BGM, BGM_CANDIDATES, BGM_EARLIER, BGM_PLAN } from '../sound/data/bgm';
 import { SFX, SFX_PLAN } from '../sound/data/sfx';
-import { NEXT_PREFIX, SFX_NEXT } from '../sound/data/sfx-next';
+import { NEXT_PREFIX, NEXT_TIMING, SFX_NEXT } from '../sound/data/sfx-next';
 import { EARLIER_PREFIX, SFX_EARLIER } from '../sound/data/sfx-v1';
 import { SFX_V2, V2_PREFIX } from '../sound/data/sfx-v2';
 import { CHANNELS, type ChannelId, type Chip, type SfxData } from '../sound/driver';
@@ -15,6 +15,7 @@ import { LEVEL_MAX, SoundPlayer } from '../sound/player';
 import { renderSfx, renderSong, withLoopPreview } from '../sound/render';
 import { encodeWav } from '../sound/wav';
 import type { MeterMsg } from '../sound/worklet';
+import { FLOWS, flowTimes } from './flow';
 
 const root = document.getElementById('app');
 if (!root) throw new Error('#app が見つかりません');
@@ -123,6 +124,10 @@ root.innerHTML = `
           <button class="btn" id="set-earlier" aria-pressed="false">最初の音</button>
         </div>
         <p class="note">組を切りかえると、最後に押した音をその組で鳴らす（聴き比べ用）。</p>
+        <div class="sfxgroup"><h3>戦闘の流れで聴く</h3>
+          <p class="note" style="margin-bottom:8px">1回の攻撃で鳴る音を、ゲームと同じ順番で続けて鳴らす。「BGM」で通常戦闘の曲を流したまま押すと、ゲームに近い聞こえ方になる。</p>
+          <div class="sfxgrid">${FLOWS.map((f, i) => `<button class="btn" data-flow="${i}">${esc(f.name)}</button>`).join('')}</div>
+        </div>
         ${SFX_PLAN.map(
           (g) => `<div class="sfxgroup"><h3>${esc(g.group)}</h3><div class="sfxgrid">
             ${g.items
@@ -341,7 +346,33 @@ const sfxData = (id: string): SfxData | undefined => setFor(id).list[id];
 /** 選んだ組の効果音を鳴らすときのid */
 const sfxKey = (id: string): string => setFor(id).prefix + id;
 
+let flowTimers: number[] = [];
+function stopFlow(): void {
+  for (const t of flowTimers) window.clearTimeout(t);
+  flowTimers = [];
+}
+
+/** 続けて鳴らす。間は、新しい案の組なら案の間、ほかはゲームの今の間 */
+function playFlow(i: number): void {
+  const f = FLOWS[i];
+  if (!f) return;
+  stopFlow();
+  lastSfx = null;
+  $('sfx-now').textContent = `【${SETS[sfxSet].name}】流れ：${f.name}`;
+  $('sfx-note').textContent = f.cues.map((id) => sfxData(id)?.title ?? id).join(' → ');
+  $<HTMLButtonElement>('wav-sfx').disabled = true;
+  const line = flowTimes(f.cues, sfxSet === 'next' ? NEXT_TIMING : {}).map(({ id, at }) => ({ key: sfxKey(id), at }));
+  void ensureStarted().then(() => {
+    for (const { key, at } of line) {
+      if (at === 0) player.playSfx(key);
+      else flowTimers.push(window.setTimeout(() => player.playSfx(key), at));
+    }
+  });
+}
+document.querySelectorAll<HTMLButtonElement>('[data-flow]').forEach((b) => b.addEventListener('click', () => playFlow(Number(b.dataset['flow']))));
+
 function playSfx(id: string): void {
+  stopFlow();
   lastSfx = id;
   const data = sfxData(id);
   const set = setFor(id).name;
