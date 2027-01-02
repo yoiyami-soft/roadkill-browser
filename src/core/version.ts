@@ -1,5 +1,4 @@
-export const GAME_VERSION = '0.4.2';
-export const PHASE = 'P4';
+export const GAME_VERSION = '1.0.0';
 /** データ（data/）の版。ランの途中データと合わない版を見分ける */
 export const CONTENT_VERSION = 7;
 /** セーブの入れ物の形の版 */
