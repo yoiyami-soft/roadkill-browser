@@ -307,7 +307,7 @@
 
 | ファイル名 | アイテム | 種類 |
 |---|---|---|
-| item_w_sturdy_tool.png | ロックハンマー（**描き直し待ち**。いまの絵はレンチ。`docs/rock-hammer-illustration.md`） | 武器 |
+| item_w_sturdy_tool.png | ロックハンマー（2027-01-02に差し替え。`docs/rock-hammer-illustration.md`） | 武器 |
 | item_w_shovel.png | スコップ | 武器 |
 | item_w_iron_pipe.png | 鉄パイプ | 武器 |
 | item_w_nail_bat.png | 釘バット | 武器 |
