@@ -1226,6 +1226,8 @@ export function mountGame(
   const cmdButtons = (): HTMLButtonElement[] => [
     ...cmdWin.querySelectorAll<HTMLButtonElement>('.cmd-info button.slot, .cmd-info button.pv-btn, .cmd-info button.cmd, .cmds button.cmd, .cmd-foot button.cmd'),
     ...mapHeadEl.querySelectorAll<HTMLButtonElement>('button.cmd'),
+    // 地図の場所（矢印で選べるように。行き先のボタンより後ろに置いて、開いた時に選ぶ所は変えない）
+    ...infoEl.querySelectorAll<HTMLButtonElement>('button.cm-node'),
     // いまの部屋を先に（押せるタイルがない部屋では、ここに合わせる）
     ...roomTabsEl.querySelectorAll<HTMLButtonElement>('button.active'),
     ...roomTabsEl.querySelectorAll<HTMLButtonElement>('button:not(.active)'),
@@ -2702,6 +2704,7 @@ export function mountGame(
       const isHere = l.id === s.locationId;
       const icon = PLACE_ICON[l.id];
       b.className = `cm-node${l.kind === 'locked' ? ' locked' : l.kind === 'base' ? ' base' : ''}${isHere ? ' here' : ''}${l.id === mapSel ? ' sel' : ''}${l.map.y === 0 ? ' top' : ''}${path.includes(l.id) && !isHere && l.id !== mapSel ? ' via' : ''}`;
+      b.dataset.key = `place:${l.id}`;
       b.style.left = `${x}%`;
       b.style.top = `${y}%`;
       b.setAttribute('aria-pressed', l.id === mapSel ? 'true' : 'false');
@@ -2732,7 +2735,7 @@ export function mountGame(
       }
       if (cost) {
         const via = cost.path.slice(1, -1).map((id) => areaName(c, id));
-        rows.push(['移動時間', `${cost.minutes}分・絶望+${cost.despair}${via.length ? `<span class="dim">（${esc(via.join('→'))} 経由）</span>` : ''}`]);
+        rows.push(['移動時間', `${cost.minutes}分・絶望+${cost.despair}${via.length ? `<span class="dim sel-via">（${esc(via.join('→'))} 経由）</span>` : ''}`]);
       }
       if (sel.kind === 'area') {
         const n = findCount(s, c, sel.id) + firstFind(s, c, (s.areaExplores?.[sel.id] ?? 0) + 1);
@@ -2813,11 +2816,14 @@ export function mountGame(
   };
 
   // ---------------------------------------------------------------- 人物（能力・状態・過去・仲間の4ページ。GDD C120）
-  /** 矢印キーで、中を送る欄（なければ画面）を動かす */
-  const scrollOn = (dy: number): void => {
+  /** 矢印キーで、中を送る欄（なければ画面）を動かす。もう送る所がなければ false */
+  const scrollOn = (dy: number): boolean => {
     const el = cmdWin.querySelector<HTMLElement>('.eq-scroll');
-    if (el && el.scrollHeight > el.clientHeight) el.scrollBy(0, dy * 80);
-    else window.scrollBy(0, dy * 160);
+    const box = el && el.scrollHeight > el.clientHeight ? el : document.documentElement;
+    const rest = dy > 0 ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop;
+    if (rest <= 2) return false;
+    box.scrollBy(0, dy * (box === el ? 80 : 160));
+    return true;
   };
   /** 文が欄に入りきらない時は、続きの印（▼）を出す */
   const watchMore = (root: HTMLElement): void => {
@@ -3772,10 +3778,13 @@ export function mountGame(
     // タイル・装備・人物の画面：矢印で、見た目の上下左右にあるマスやボタンへ動く
     const dir: Record<string, [number, number]> = { ArrowUp: [0, -1], w: [0, -1], W: [0, -1], ArrowDown: [0, 1], s: [0, 1], S: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
     const d2 = dir[e.key];
-    if (d2 && (tiled() || crafting() || cmdsEl.classList.contains('tiles') || screenEl.dataset.view === 'equip' || screenEl.dataset.view === 'person' || screenEl.dataset.view === 'record' || screenEl.dataset.view === 'notebook')) {
+    if (d2 && (tiled() || crafting() || screenEl.dataset.view === 'map' || cmdsEl.classList.contains('tiles') || screenEl.dataset.view === 'equip' || screenEl.dataset.view === 'person' || screenEl.dataset.view === 'record' || screenEl.dataset.view === 'notebook')) {
       e.preventDefault();
       const cur = document.activeElement;
-      if (!(cur instanceof HTMLButtonElement) || !buttons.includes(cur)) {
+      // 下のメニュー：いちばん下のボタンから↓で移り、←→で選び、↑でもどる
+      const tabs = Array.from(tabsEl.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')).filter((b) => b.getClientRects().length > 0);
+      const onTab = cur instanceof HTMLButtonElement && tabs.includes(cur);
+      if (!onTab && (!(cur instanceof HTMLButtonElement) || !buttons.includes(cur))) {
         if (buttons[0]) buttons[0].focus();
         else if (d2[1]) scrollOn(d2[1]);
         return;
@@ -3787,7 +3796,7 @@ export function mountGame(
       const [cx, cy] = center(cur);
       let best: HTMLButtonElement | null = null;
       let bestScore = Infinity;
-      for (const b of buttons) {
+      for (const b of onTab && d2[0] ? tabs : buttons) {
         if (b === cur) continue;
         const [bx, by] = center(b);
         const along = d2[0] ? (bx - cx) * d2[0] : (by - cy) * d2[1];
@@ -3803,7 +3812,11 @@ export function mountGame(
         best.focus({ preventScroll: true });
         best.scrollIntoView({ block: 'nearest' });
         sfx.move();
-      } else if (d2[1]) scrollOn(d2[1]); // その先にボタンがなければ、画面を送る
+      } else if (d2[1] && !onTab && !scrollOn(d2[1]) && d2[1] > 0 && tabs.length) {
+        // その先にボタンがなければ画面を送り、送る所もなければ、下のメニューへ
+        (tabs.find((b) => b.classList.contains('active')) ?? tabs[0])?.focus({ preventScroll: true });
+        sfx.move();
+      }
       return;
     }
     // 数字キーで番号付きの選択肢を選ぶ
@@ -3836,7 +3849,8 @@ export function mountGame(
         e.preventDefault();
         skipVoice();
         if (finishText()) break;
-        (idx >= 0 ? buttons[idx] : buttons[0])?.click();
+        // 下のメニューや「◆活路を追う」などを選んでいる時は、そのボタンを押す
+        (document.activeElement instanceof HTMLButtonElement && screenEl.contains(document.activeElement) ? document.activeElement : buttons[0])?.click();
         break;
       case 'x':
       case 'X':
