@@ -6,6 +6,7 @@ import type { SfxData } from '../driver';
 import { hold, ramp, stretch } from './macros';
 import { fx, SFX } from './sfx';
 import { EXPLORE_NEXT, EXPLORE_TIMING } from './sfx-next-explore';
+import { UI_NEXT, UI_TIMING } from './sfx-next-ui';
 import { earlierSfx } from './sfx-v1';
 import { SFX_V2, V2_PREFIX } from './sfx-v2';
 
@@ -106,13 +107,13 @@ const LIST: readonly SfxData[] = [
 
 /** 案を鳴らすときの、次の音までの間（ミリ秒）。ここにない音は、ゲームの今の間（cues.ts）のまま。ゲームに入れるときに写す */
 export const NEXT_TIMING: Readonly<Record<string, number>> = {
-  punch: 130, blade: 170, blunt: 190, pistol: 390, shotgun: 750, ...EXPLORE_TIMING, hit: 330, critical: 650, miss: 270, kill: 580, damage: 410, dodge: 250, lastFall: 1150, molotov: 560,
+  punch: 130, blade: 170, blunt: 190, pistol: 390, shotgun: 750, ...EXPLORE_TIMING, ...UI_TIMING, hit: 330, critical: 650, miss: 270, kill: 580, damage: 410, dodge: 250, lastFall: 1150, molotov: 560,
 };
 
 /** 戦闘の案 */
 export const COMBAT_NEXT: Record<string, SfxData> = Object.fromEntries(LIST.map((s) => [s.id, s]));
-/** 新しい案のすべて（戦闘と、探索・出来事） */
-export const SFX_NEXT: Record<string, SfxData> = { ...COMBAT_NEXT, ...EXPLORE_NEXT };
+/** 新しい案のすべて（戦闘と、探索・出来事と、画面の操作） */
+export const SFX_NEXT: Record<string, SfxData> = { ...COMBAT_NEXT, ...EXPLORE_NEXT, ...UI_NEXT };
 
 export const NEXT_PREFIX = 'new_';
 

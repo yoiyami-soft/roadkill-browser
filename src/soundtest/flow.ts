@@ -22,15 +22,17 @@ export const FLOWS: readonly Flow[] = [
   fight('失敗 → 反撃を受ける', 'miss', 'damage'),
   fight('命中 → 敵撃破', 'blade', 'hit', 'kill'),
   fight('クリティカル → とどめ', 'blunt', 'critical', 'lastFall'),
+  fight('攻撃が当たる → 敵が去る', 'blade', 'hit', 'battleEnd'),
   walk('歩く → 物を見つける', 'step', 'found'),
   walk('物を見つける → 絶望が増す', 'found', 'despairUp'),
   walk('噛まれる → 感染が進む', 'damage', 'infection'),
   walk('仲間が加わる → 街へ出る', 'recruit', 'door'),
-  walk('物を見つける → 活路をひらく', 'found', 'questDone'),
+  walk('部品を手に入れる → 活路をひらく', 'itemGet', 'questDone'),
+  walk('拠点へ帰る → 物を使う', 'door', 'itemUse'),
 ];
 
 /** ゲームの今の、次の音までの間（ミリ秒） */
-const GAME_TIMING: Readonly<Record<string, number>> = { punch: 170, blade: 230, blunt: 260, pistol: 420, shotgun: 780, hit: 240, critical: 470, miss: 370, kill: 480, damage: 370, lastFall: 1170, step: 230, door: 1040, found: 540, infection: 970, despairUp: 1070, questDone: 1170, recruit: 1140 };
+const GAME_TIMING: Readonly<Record<string, number>> = { punch: 170, blade: 230, blunt: 260, pistol: 420, shotgun: 780, hit: 240, critical: 470, miss: 370, kill: 480, damage: 370, lastFall: 1170, step: 230, door: 1040, found: 540, infection: 970, despairUp: 1070, questDone: 1170, recruit: 1140, itemGet: 740 };
 
 /** それぞれの音を、いつ鳴らすか（ミリ秒）。timing にない音は、ゲームの今の間 */
 export function flowTimes(cues: readonly string[], timing: Readonly<Record<string, number>> = {}): { id: string; at: number }[] {

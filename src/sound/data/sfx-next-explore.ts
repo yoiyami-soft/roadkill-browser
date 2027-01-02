@@ -26,13 +26,15 @@ const low = (frames: number, arp: number[] = [0]) => ({ vol: hold(...stretch([15
 
 const LIST: readonly SfxData[] = [
   // ── 物の音 ──
-  fx('door', 'ドア開閉', 3, '「ガチャ」と取っ手が回り、「キィ…」と蝶番がきしんで、「バタン」と閉まる', {
-    hinge: { vol: hold(3, 5, 6, 4, 6, 7, 5, 7, 6, 8, 6, 7, 5, 6, 4, 5, 3, 4, 3, 2, 2, 1, 1, 0), duty: hold(0), arp: hold(0, 1, 1, 2, 2, 3, 4, 4, 5, 6, 6, 7, 7, 8, 7, 7, 6, 5, 5, 4, 3, 2, 1) },
-    latch: { vol: hold(10, 5, 1, 0, 0, 8, 4, 1, 0), duty: hold(1), arp: hold(0, -1, -2, -2, -2, -1, -2) },
-    shut: { vol: hold(15, 11, 7, 4, 5, 3, 2, 1, 0), arp: hold(3, 1, -1, -2, 0, -2) },
-    panel: { vol: hold(12, 9, 6, 3, 1, 0), duty: hold(2), arp: hold(0, -4, -8, -11, -14) },
-    body: low(9, ramp(0, -16, 9)),
-  }, { p2: 'r:11 @hinge g5:24 r:3 @panel g3:20', tri: 'r:38 @body d3:20', noise: '@latch n13:11 r:27 @shut n6:20', dpcm: 'r:11 $creak:27 $slam:20' }),
+  fx('door', 'ドア開閉', 3, '「ガチャッ」と取っ手が回って留め金が外れ、戸がわずかにきしんで開く。閉まる音は入れない', {
+    grip: { vol: hold(11, 6, 3, 1, 0), duty: hold(1), arp: hold(-1, 0, -1) },
+    latch: { vol: hold(15, 11, 6, 8, 4, 2, 1, 0), duty: hold(1, 1, 0), arp: hold(1, 0, -2, -1, -3) },
+    swing: { vol: hold(1, 2, 4, 5, 5, 4, 3, 2, 1, 0), arp: hold(0, 0, 1, 1, 0, -1, -2) },
+    knob: { vol: hold(8, 5, 2, 0), duty: hold(1), arp: hold(0, 3, 4) },
+    clack: { vol: hold(13, 9, 5, 3, 1, 0), duty: hold(2), arp: hold(0, -5, -9, -12) },
+    hinge: { vol: hold(2, 3, 3, 4, 3, 4, 3, 2, 2, 1, 1, 0), duty: hold(0), arp: hold(0, 1, 1, 2, 3, 3, 4, 5, 5, 6, 6) },
+    body: low(5, ramp(0, -12, 5)),
+  }, { p2: '@knob e4:7 @clack a4:9 @hinge e5:16', tri: 'r:7 @body a3:25', noise: '@grip n11:7 @latch n13:9 @swing n5:16', dpcm: 'r:7 $iron:25' }),
   fx('locked', '施錠されたドア', 3, '「ガチャ、ガチャッ」と取っ手を回すが、中で何かに当たって止まる', {
     metal: { vol: hold(12, 7, 3, 1, 0), duty: hold(1), arp: hold(0, -1, -2) },
     stop: { vol: hold(13, 8, 4, 2, 0), arp: hold(2, 0, -2) },
@@ -158,4 +160,4 @@ const LIST: readonly SfxData[] = [
 export const EXPLORE_NEXT: Record<string, SfxData> = Object.fromEntries(LIST.map((s) => [s.id, s]));
 
 /** ゲームの今の間（cues.ts）から変えるもの（ミリ秒） */
-export const EXPLORE_TIMING: Readonly<Record<string, number>> = { step: 470 };
+export const EXPLORE_TIMING: Readonly<Record<string, number>> = { step: 470, door: 600 };
