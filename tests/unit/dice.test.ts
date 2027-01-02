@@ -88,9 +88,11 @@ describe('振ったサイコロの記録（画面で見せるため）', () => {
 });
 
 describe('足す値の内訳', () => {
-  it('葵の筋力は「筋力6・装備+1」で、合計7（プレイテストの指摘）', () => {
+  it('葵が軍手を着けると、筋力は「筋力6・装備+1」で、合計7（プレイテストの指摘）', () => {
     const s = run(3);
     s.player.conditions = [];
+    expect(partsText('筋力', checkParts(s, c, 'STR'), 6)).toBe('内訳：筋力6');
+    s.equipment.accessory = { itemId: 'x_grip', qty: 1 };
     expect(checkMod(s, c, 'STR')).toBe(7);
     expect(partsText('筋力', checkParts(s, c, 'STR'), 7)).toBe('内訳：筋力6・装備+1');
   });

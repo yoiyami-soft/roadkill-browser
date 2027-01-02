@@ -16,7 +16,8 @@ export type Fx = 'flash' | 'noise' | 'shake' | 'dark' | 'warp' | 'sfx';
 /** 特性の効果。エンジンが知っている種類だけを使う。 */
 export type TraitEffect =
   | { type: 'apBonus'; value: number }
-  | { type: 'showNoiseNumber' }
+  /** 体力が半分以下の時、判定に補正（葵［サバイバーの勘］。GDD C159） */
+  | { type: 'lowHpBonus'; value: number }
   | { type: 'dangerSense' }
   | { type: 'predecoded'; enemyId: string }
   | { type: 'extraEvents'; tag: string }

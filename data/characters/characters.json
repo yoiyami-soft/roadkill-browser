@@ -25,7 +25,7 @@
       {
         "id": "aoi_a",
         "name": "山で鍛えた体",
-        "description": "戦闘のAPが1増える。夜でも、判定が下がらない。\n初期品：頑丈な工具、水2",
+        "description": "戦闘のAPが1増える。夜でも、判定が下がらない。\n初期品：ロックハンマー、水2",
         "effects": [
           {
             "type": "apBonus",
@@ -52,10 +52,11 @@
       {
         "id": "aoi_b",
         "name": "サバイバーの勘",
-        "description": "エリアの気配が数値で見える。遭遇したとき、不意打ちを受けない。\n初期品：懐中電灯、電池2",
+        "description": "体力が半分以下の時、判定+1。遭遇したとき、不意打ちを受けない。\n初期品：懐中電灯、電池2",
         "effects": [
           {
-            "type": "showNoiseNumber"
+            "type": "lowHpBonus",
+            "value": 1
           },
           {
             "type": "dangerSense"

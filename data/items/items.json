@@ -1,25 +1,22 @@
 [
   {
     "id": "w_sturdy_tool",
-    "name": "頑丈な工具",
+    "name": "ロックハンマー",
     "category": "weapon",
-    "description": "柄の長いバール。静かで、扱いやすい。装備中は筋力+1。",
+    "description": "岩に金具を打つための、短いハンマー。片手ですばやく振れるが、打つと音がひびく。",
     "stackLimit": 1,
     "value": 50,
-    "durability": 21,
+    "durability": 20,
     "weapon": {
-      "weight": "normal",
+      "weight": "light",
       "damage": {
         "n": 1,
         "s": 6,
         "plus": 2
       },
       "accuracy": 0,
-      "pushBonus": 1,
+      "pushBonus": 0,
       "noise": 1
-    },
-    "statBonus": {
-      "STR": 1
     }
   },
   {

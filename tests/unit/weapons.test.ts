@@ -48,11 +48,19 @@ describe('武器の重さでAPが変わる（P4）', () => {
     expect(ap('w_kitchen_knife')).toEqual([3, 5]);
     expect(ap('w_wrench')).toEqual([3, 5]);
     expect(ap('w_nail_bat')).toEqual([4, 6]);
-    expect(ap('w_sturdy_tool')).toEqual([4, 6]);
+    expect(ap('w_crowbar')).toEqual([4, 6]);
+    expect(ap('w_sturdy_tool')).toEqual([3, 5]); // ロックハンマー
     expect(ap('w_pipe_spear')).toEqual([4, 6]);
     expect(ap('w_shovel')).toEqual([5, 7]);
     expect(ap('w_iron_pipe')).toEqual([5, 7]);
     expect(ap(null)).toEqual([3, 5]);
+  });
+
+  it('葵の最初の武器「ロックハンマー」：ダメージ3〜8・耐久20、能力値は上げない（GDD C158）', () => {
+    const d = c.items.find((x) => x.id === 'w_sturdy_tool')!;
+    const w = d.weapon!;
+    expect([d.name, w.damage.n + w.damage.plus, w.damage.n * w.damage.s + w.damage.plus, d.durability, d.statBonus]).toEqual(['ロックハンマー', 3, 8, 20, undefined]);
+    expect(c.characters.find((x) => x.id === 'aoi')!.traitSets[0]!.startingItems[0]).toEqual({ itemId: 'w_sturdy_tool', qty: 1, equip: true });
   });
 
   it('ほかの行動のAPは武器で変わらない', () => {
