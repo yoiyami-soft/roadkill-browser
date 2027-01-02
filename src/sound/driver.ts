@@ -422,7 +422,8 @@ export class Driver {
         }
       }
       if (out?.on) this.reclaim.delete(ch);
-      this.apu.gains[i] = owner === 'sfx' ? p.sfxGain : p.bgmGain;
+      // 使い手がいないあいだは、前の倍率のまま（鳴り残った録音の余韻の大きさを、途中で変えない）
+      if (owner && !(ch === 'dpcm' && this.apu.dmc.playing() && !out?.dmcStart)) this.apu.setGain(i as 0 | 1 | 2 | 3 | 4, owner === 'sfx' ? p.sfxGain : p.bgmGain);
       this.write(ch, out ?? silent());
       const meter = this.meters[i];
       if (meter) {

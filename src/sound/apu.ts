@@ -134,15 +134,24 @@ class PulseCh {
 }
 
 class TriangleCh {
-  phase = 0;
+  /** 段の真ん中（7と8のあいだ）から始める */
+  phase = 0.25;
+  private centered = true;
   period = 0;
   on = false;
   sample(sr: number): number {
-    // 止めると今の段のまま止まる（実機と同じ。直流はあとのフィルタで消える）
-    if (this.on && this.period >= 2) {
+    // 止める指示のあと、波が段の真ん中を通るところまで進めてから止まる（半周期以内）。
+    // 実機は今の段ですぐ止まるが、山や谷で止まると「プツッ」と鳴るので、ここだけ変えている
+    if (this.period >= 2 && (this.on || !this.centered)) {
+      const before = this.phase;
       this.phase += triangleFreq(this.period) / sr;
+      this.centered = !this.on && ((before < 0.25 && this.phase >= 0.25) || (before < 0.75 && this.phase >= 0.75));
+      if (this.centered) this.phase = this.phase >= 0.75 ? 0.75 : 0.25;
       if (this.phase >= 1) this.phase -= Math.floor(this.phase);
     }
+    return this.level();
+  }
+  level(): number {
     return TRI_SEQ[Math.floor(this.phase * 32) & 31] ?? 0;
   }
 }
@@ -235,7 +244,10 @@ export class Apu {
   readonly noise = new NoiseCh();
   readonly dmc = new DmcCh();
   /** パルス1・パルス2・三角波・ノイズ・DPCM の倍率（0〜1） */
-  gains: ChannelGains = [1, 1, 1, 1, 1];
+  private gains: ChannelGains = [1, 1, 1, 1, 1];
+  /** 直前のパルス波・ノイズの出力（倍率を変えるときの段差の計算に使う） */
+  private lastP = 0;
+  private lastN = 0;
   private readonly cyclesPerSample: number;
   // フィルタ（ファミコン本体の出口：低域を37Hzあたりから、高域を14kHzあたりから削る）
   private hpPrevIn = 0;
@@ -255,6 +267,21 @@ export class Apu {
     this.hpPrevIn = mix(0, this.tri.sample(sampleRate), 0, 64);
   }
 
+  /**
+   * チャンネルの倍率を変える。三角波とDPCMは、鳴っていないときも止まった高さ（直流）を出しているので、
+   * そのまま倍率だけ変えると段差ができて「プツッ」と鳴る。段差のぶんをフィルタの側でもずらして、なかったことにする。
+   */
+  setGain(i: 0 | 1 | 2 | 3 | 4, gain: number): void {
+    if (this.gains[i] === gain) return;
+    const before = this.resting();
+    this.gains[i] = gain;
+    this.hpPrevIn += this.resting() - before;
+  }
+
+  private resting(): number {
+    return mix(this.lastP, this.tri.level() * this.gains[2], this.lastN, this.dmc.level * this.gains[4]);
+  }
+
   /** 半フレーム（1/120秒）ごとに呼ぶ：スイープを進める */
   halfFrame(): void {
     this.pulse[0].halfFrame();
@@ -271,6 +298,8 @@ export class Apu {
       const n = this.noise.sample(this.cyclesPerSample, gn);
       const d = this.dmc.out(this.cyclesPerSample) * gd;
       const x = mix(p, t, n, d);
+      this.lastP = p;
+      this.lastN = n;
       const hp = this.hpA * (this.hpPrevOut + x - this.hpPrevIn);
       this.hpPrevIn = x;
       this.hpPrevOut = hp;

@@ -220,6 +220,22 @@ describe('効果音の新しい案（試聴待ち。ゲームではまだ鳴ら�
   });
 });
 
+describe('音の終わりの「プツッ」', () => {
+  it('曲と効果音の音量がちがっても、効果音が終わるところに段差ができない', () => {
+    const f = SR / 60.0988;
+    for (const s of [...Object.values(SFX), ...Object.values(SFX_NEXT)]) {
+      const st = new Stream(SR);
+      st.setParams({ chip: GAME_CHIP, bgmGain: 1.3, sfxGain: 0.7 });
+      st.driver.playSfx(compile(s));
+      const w = new Float32Array(SR * 2);
+      st.fill(w, w.length);
+      const rows = compile(s).rows;
+      const peak = (from: number, to: number): number => w.slice(Math.round(from * f), Math.round(to * f)).reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+      expect(peak(rows, rows + 30), `${s.id}「${s.title}」`).toBeLessThan(Math.max(0.03, peak(rows - 4, rows) * 1.1));
+    }
+  });
+});
+
 describe('書き出し', () => {
   it('同じ曲・同じパラメータなら、毎回まったく同じ波形', () => {
     const a = renderSong(BGM['battle']!, SR);
