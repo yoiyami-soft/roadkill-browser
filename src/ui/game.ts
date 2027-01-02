@@ -3368,7 +3368,7 @@ export function mountGame(
       gauge.className = 'eq-box';
       gauge.innerHTML = `<h3 class="eq-bar">街の崩壊<small>${falls}</small></h3><div class="rec-gauge" aria-hidden="true">${Array.from({ length: fall.max }, (_, i) => `<i${i < fall.now ? ' class="on"' : ''}></i>`).join('')}</div>`;
       infoEl.appendChild(gauge);
-      const calm = s.worldChanges.length ? '' : '<div class="pv-row dim">まだ何も壊れていない。絶望が深まると、街は少しずつ崩れていく。</div>';
+      const calm = s.worldChanges.length ? '' : '<div class="pv-row dim">まだ何も壊れていない。部品を1つ手に入れるたびに、街のどこかが壊れる。</div>';
       infoEl.appendChild(pane('いまの街', calm + cityRows(s, c).map((r) => `<div class="pv-row"><span class="pv-tag${r.tag === '崩壊' ? ' full' : ''}">${r.tag}</span><b>${esc(r.name)}</b><div>${br(r.text)}</div></div>`).join('')));
     } else if (recordTab === 'log') {
       const rows = logRows(s);

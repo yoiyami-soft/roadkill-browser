@@ -133,7 +133,7 @@ describe('事件「さがしています」（GDD C145）', () => {
     const mate = structuredClone(s);
     recruit(ctxOf(mate), 'kato');
     const kato = pick(mate, { type: 'choose', choiceId: 'smile', mateId: 'kato' } as Command, true, (r) => !!r.flags['posters_done']);
-    expect(kato.lastResult?.text ?? kato.event?.result?.text).toContain('だれが撮った');
+    expect(kato.lastResult?.text ?? kato.event?.result?.text).toContain('誰が撮った');
     for (const r of [pick(s, choose('smile'), true), kato]) {
       const on = step(r, { type: 'continue' }, c);
       expect([on.flags['posters_done'], on.event?.nodeId]).toEqual([true, 'after']);

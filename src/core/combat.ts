@@ -266,7 +266,7 @@ export function apMax(s: RunState, c: Content): number {
   return ap;
 }
 
-/** 行動のAP。攻撃・強攻撃は武器の重さで変わる（P4）。［トリアージ］などの特性で減る。最低1 */
+/** 行動のAP。攻撃・強攻撃は武器の重さで変わる（P4）。［急ぎの手当て］などの特性で減る。最低1 */
 export function actionAp(s: RunState, c: Content, id: CombatActionId): number {
   let ap = ACTION_DEFS[id].ap;
   if (id === 'attack' || id === 'strong') {

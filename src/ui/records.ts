@@ -49,7 +49,7 @@ export function mountRecords(root: HTMLElement, opts: { meta: MetaState; onBack:
       if (!met(e.id)) return `<div class="info-card unknown"><div class="info-name">？？？</div><div class="dim">まだ出会っていない</div></div>`;
       return `<div class="info-card"><div class="info-name">${esc(titleOf(e))}${e.isBoss ? '（活路をふさぐ者）' : ''}</div>${e.epithet ? `<div class="dim small">${esc(e.name)}</div>` : ''}
         <div>「${esc(e.echo.speech.meet[0] ?? '')}」</div>
-        ${decoded ? `<div>${esc(e.echo.revealText)}</div><div class="dim">暮らしの記録：${esc(e.echo.lifeRecord)}</div><div class="dim">応え方の最初の手：${esc(e.echo.answer.options[e.echo.answer.fixed[0] ?? 0] ?? '')}</div>` : '<div class="dim">正体はまだ分からない（解読すると、次のランから最初の手が分かる）</div>'}</div>`;
+        ${decoded ? `<div>${esc(e.echo.revealText)}</div><div class="dim">暮らしの記録：${esc(e.echo.lifeRecord)}</div><div class="dim">応え方の最初の手：${esc(e.echo.answer.options[e.echo.answer.fixed[0] ?? 0] ?? '')}</div>` : '<div class="dim">正体はまだ分からない（解読すると、次の周から最初の手が分かる）</div>'}</div>`;
     });
     const friends = c.companions.map((cp) => {
       if (!m.friends.includes(cp.id)) return m.companions.includes(cp.id) ? `<div class="info-card"><div class="info-name">${esc(cp.fullName)}</div><div class="dim">（まだ記録はない）</div></div>` : '';
@@ -59,7 +59,7 @@ export function mountRecords(root: HTMLElement, opts: { meta: MetaState; onBack:
     const seenN = echoes.filter((e) => met(e.id)).length;
     const decN = echoes.filter((e) => m.decoded.includes(e.id)).length;
     return `<h3>エコーズ（出会った ${seenN}・解読 ${decN} / ${echoes.length}）</h3>${rows.join('')}
-      <h3>知人（出会った仲間 ${m.companions.length} / ${c.companions.length}）</h3>${friends.join('') || '<p class="dim">まだだれにも会っていない</p>'}`;
+      <h3>知人（出会った仲間 ${m.companions.length} / ${c.companions.length}）</h3>${friends.join('') || '<p class="dim">まだ誰にも会っていない</p>'}`;
   };
 
   const truth = (): string => {
@@ -69,7 +69,7 @@ export function mountRecords(root: HTMLElement, opts: { meta: MetaState; onBack:
         : `<div class="info-card unknown"><div class="info-name">${i + 1}. ？？？</div><div class="dim">手がかり：${esc(f.hint)}</div></div>`,
     );
     return `<h3>真相の断片（${m.fragments.length} / ${c.fragments.length}）</h3>
-      <p class="dim small">見つけた断片は、ランが終わっても残る。すべて集めて脱出すると……</p>${rows.join('')}`;
+      <p class="dim small">見つけた断片は、周が終わっても残る。すべて集めて脱出すると……</p>${rows.join('')}`;
   };
 
   const endings = (): string => {
@@ -106,7 +106,7 @@ export function mountRecords(root: HTMLElement, opts: { meta: MetaState; onBack:
       return `<div class="info-card${done ? '' : ' unknown'}"><div class="info-name">${done ? `${esc(item.name)}（解放ずみ）` : '？？？'}</div>${done ? `<div>${esc(item.description)}</div><div>${esc(t.rewardText)}</div>` : ''}
         <div${done ? ' class="dim"' : ''}>${done ? `${esc(who.name)}の話「${esc(t.title)}」` : `条件：${isUnlocked(m, who) ? `${esc(who.name)}で遊び、専用の話を最後まで見る` : 'まだ会っていない主人公の話'}`}</div></div>`;
     });
-    return `<h3>解放</h3><p class="dim small">解放しなくても、だれでも脱出できる。</p>${rows.join('')}<h3>話のごほうび（${m.tales.length} / ${c.tales.length}）</h3>${tales.join('')}`;
+    return `<h3>解放</h3><p class="dim small">解放しなくても、誰でも脱出できる。</p>${rows.join('')}<h3>話のごほうび（${m.tales.length} / ${c.tales.length}）</h3>${tales.join('')}`;
   };
 
   const render = (): void => {

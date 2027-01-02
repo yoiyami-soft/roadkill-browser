@@ -169,7 +169,7 @@ describe('特性の効き目', () => {
     expect(s.player.hp).toBe(Math.min(24, hp + 4));
   });
 
-  it('戦闘：［トリアージ］で応急処置が3AP、［工具さばき］はレンチのときだけ命中+1', () => {
+  it('戦闘：［急ぎの手当て］で応急処置が3AP、［工具さばき］はレンチのときだけ命中+1', () => {
     const s = inHub(1, 'nanami', 'nanami_a');
     expect(actionAp(s, c, 'heal')).toBe(5);
     s.player.perks = ['lt_nanami_triage'];

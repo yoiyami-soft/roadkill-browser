@@ -28,7 +28,7 @@ export function mountSelect(
 
   root.innerHTML = `
     <main class="screen select-screen pick-screen">
-      <h2 class="pk-title">だれで逃げる？<small>能力値は1〜10。ふつうの大人は5</small></h2>
+      <h2 class="pk-title">誰で逃げる？<small>能力値は1〜10。ふつうの大人は5</small></h2>
       <div class="pk-faces" role="tablist" style="--n: ${chars.length}"></div>
       <section class="window pk-card"></section>
       <section class="pk-stats"></section>
