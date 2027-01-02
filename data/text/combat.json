@@ -83,7 +83,7 @@
     ],
     "blunt": [
       "{me}は全身の力で、{who}に{weapon}を叩きつけた。",
-      "{me}の{weapon}が、{who}の頭の上から落ちた。"
+      "{me}の{weapon}が、{who}の頭へまっすぐ落ちた。"
     ],
     "heavy": [
       "{me}は息を止めて、{who}に{weapon}を叩きつけた。",
