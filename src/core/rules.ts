@@ -611,6 +611,9 @@ export interface ModPart {
 }
 export const sumParts = (parts: readonly ModPart[]): number => parts.reduce((n, p) => n + p.value, 0);
 
+/** ［サバイバーの勘］：体力が半分以下（画面に出ている最大値の半分）の時だけ、どの判定にも足す（GDD C159） */
+export const lowHpBonus = (s: RunState, c: Content): number => (s.player.hp * 2 <= maxHp(s, c) ? traitSum(s, c, 'lowHpBonus') : 0);
+
 /** 判定に足す値の内訳：能力値、装備・特性・仲間の上乗せ、状態・疲労・夜・動揺・感染の補正 */
 export function checkParts(s: RunState, c: Content, stat: Stat): ModPart[] {
   const base = s.player.stats[stat] ?? 5;
@@ -621,6 +624,7 @@ export function checkParts(s: RunState, c: Content, stat: Stat): ModPart[] {
     { label: '装備', value: effectiveStat(s, c, stat) - base - up },
     { label: '特性', value: up + sum('checkBonus') },
     { label: '仲間', value: companionCheckBonus(s, c, stat) },
+    { label: '勘', value: lowHpBonus(s, c) },
     { label: '状態', value: conditionCheckMod(s, c, stat) },
     { label: '疲労', value: -s.player.fatigue },
     { label: '夜', value: -nightPenalty(s, c) },

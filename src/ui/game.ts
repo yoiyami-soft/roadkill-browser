@@ -42,13 +42,13 @@ import {
   infectionStage,
   growthOf,
   gunOf,
-  hasTrait,
   individualKnown,
   maxHp,
   periodOf,
   neededForQuest,
   shaken,
   traitSum,
+  lowHpBonus,
 } from '../core/rules';
 import {
   Content,
@@ -853,9 +853,8 @@ export function mountGame(
     `<div class="bar-row"><span>${label}</span><span>${value}</span></div><div class="bar${accent ? ' accent' : ''}${hot ? ' hot' : ''}"><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
 
   /** 体力・精神・絶望（現在値／最大値）。通常のHUDと戦闘の上の欄で使う */
-  /** 気配（騒音の残り）の出し方：目盛り。［数字で分かる］特性があれば数字 */
+  /** 気配（騒音の残り）の出し方：目盛り */
   const noiseText = (noise: number): string => {
-    if (hasTrait(state, c, 'showNoiseNumber')) return `${noise}/10`;
     const n = Math.min(5, Math.ceil(noise / 2));
     return '■'.repeat(n) + '□'.repeat(5 - n);
   };
@@ -883,7 +882,8 @@ export function mountGame(
     if (p.fatigue > 0) chips.push(`<button type="button" class="chip alert cond">疲労${p.fatigue}</button>`);
     if (shaken(s, c)) chips.push('<button type="button" class="chip alert cond">動揺</button>');
     for (const x of p.conditions) chips.push(`<button type="button" class="chip alert cond" data-cond="${x.id}">${esc(byId(c.conditions, x.id).name)}</button>`);
-    // 効いている料理（良いことなので、反転させない）
+    // ［サバイバーの勘］と、効いている料理（良いことなので、反転させない）
+    if (lowHpBonus(s, c)) chips.push(`<button type="button" class="chip cond meal">勘+${lowHpBonus(s, c)}</button>`);
     const meal = activeMeal(s, c);
     if (meal) chips.push(`<button type="button" class="chip cond meal" aria-label="${mealText(meal)}">${short ? esc(meal.label) : mealText(meal)}</button>`);
     return chips.join('');
