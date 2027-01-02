@@ -1,6 +1,6 @@
 import { CONTENT } from '../core/content';
 import type { RunState } from '../core/types';
-import { GAME_VERSION, PHASE } from '../core/version';
+import { GAME_VERSION } from '../core/version';
 import { LEVEL_MAX } from './audio/output';
 import { setRain } from './audio/ambience';
 import { playMusic } from './audio/music';
@@ -62,7 +62,7 @@ export function mountTitle(
       </div>
       </div>
       <footer class="title-footer">
-        <span>v${GAME_VERSION} ${PHASE}</span>
+        <span>v${GAME_VERSION}</span>
         <span>© 2026 ROADKILL PROJECT</span>
       </footer>
     </main>

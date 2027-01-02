@@ -5,7 +5,7 @@ import { byId } from '../core/content';
 import { knownFragments } from '../core/engine';
 import { titleOf } from '../core/narrate';
 import { calamityEffects, collapseCount, echoText, GROWTH, growthOf } from '../core/rules';
-import type { Content, RunState } from '../core/types';
+import type { Content, EnemyDef, RunState } from '../core/types';
 
 export interface CityRow {
   tag: '崩壊' | '感染者' | '災厄' | '天気';
@@ -63,6 +63,10 @@ export function truthRows(s: RunState, c: Content): { found: TruthRow[]; missing
 
 /** 図鑑の並び：出会った相手を先に。どちらの中も、もとの順番のまま */
 export const metFirst = <T extends { id: string }>(list: readonly T[], met: (id: string) => boolean): T[] => [...list.filter((x) => met(x.id)), ...list.filter((x) => !met(x.id))];
+
+/** 図鑑にのせるエコーズ。去った仲間（呼ぶ者）は別の欄。もう出てこない敵は、前に会った人にだけ見せる（図鑑が埋まらなくなるため） */
+export const codexEnemies = (c: Content, met: (id: string) => boolean): (EnemyDef & { echo: NonNullable<EnemyDef['echo']> })[] =>
+  c.enemies.flatMap((e) => (e.echo && (!e.retired || met(e.id)) && !c.companions.some((cp) => cp.callerEnemyId === e.id) ? [{ ...e, echo: e.echo }] : []));
 
 export interface EchoRow {
   id: string;
