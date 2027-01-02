@@ -38,8 +38,8 @@ describe('表記をそろえる（docs/read-through.md）', () => {
   const files = import.meta.glob<string>('../../data/**/*.json', { query: '?raw', import: 'default', eager: true });
   // 子どもの台詞・子どもの字・貼り紙の字は、ひらがなのまま
   const KEEP = /だれか、いるの？|だれかが答えると|だれにも　いわないで|だれか　いますか/g;
-  const NG = /(?<![なよ])だれ(?![るたてりらろ])|[一二三四五六七八九十][つ軒人枚歩度回本列]め|まっ[赤黒白暗青]|真ん中|寝間着|ラウンド|ひとりで(?!に)/g;
-  it('だれ→誰、○つめ→○つ目、まっ赤・まっ黒など→真っ赤・真っ黒、真ん中→まん中、寝間着→寝巻き、ラウンド→ターン、ひとりで→一人で', () => {
+  const NG = /(?<![なよ])だれ(?![るたてりらろ])|[一二三四五六七八九十][つ軒人枚歩度回本列]め|まっ[赤黒白暗青]|真ん中|寝間着|ラウンド|ひとりで(?!に)|前かけ/g;
+  it('だれ→誰、○つめ→○つ目、まっ赤・まっ黒など→真っ赤・真っ黒、真ん中→まん中、寝間着→寝巻き、ラウンド→ターン、ひとりで→一人で、前かけ→前掛け', () => {
     expect(Object.keys(files).length).toBeGreaterThan(50);
     for (const [f, text] of Object.entries(files)) expect(text.replace(KEEP, '').match(NG) ?? [], f).toEqual([]);
   });
