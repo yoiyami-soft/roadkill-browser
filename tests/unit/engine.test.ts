@@ -205,8 +205,12 @@ describe('戦闘（T03・T04）', () => {
   it('APを超える予約は拒否する', () => {
     const s = inCombat(['EN01']);
     const t = s.combat!.enemies[0]!.uid;
-    expect(canReserve(s, c, [{ action: 'attack', target: t }, { action: 'attack', target: t }], { action: 'attack', target: t }).ok).toBe(false);
-    expect(() => step(s, { type: 'combatExecute', actions: [{ action: 'strong', target: t }, { action: 'strong', target: t }] }, c)).toThrow();
+    // 葵［山で鍛えた体］は11AP。軽い武器の攻撃（3AP）は3回まで、強攻撃（5AP）は2回まで
+    const hit = { action: 'attack' as const, target: t };
+    const strong = { action: 'strong' as const, target: t };
+    expect(canReserve(s, c, [hit, hit], hit).ok).toBe(true);
+    expect(canReserve(s, c, [hit, hit, hit], hit).ok).toBe(false);
+    expect(() => step(s, { type: 'combatExecute', actions: [strong, strong, hit] }, c)).toThrow();
   });
 
   it('先制：最初のターン、敵は動かない', () => {
@@ -605,7 +609,7 @@ describe('判定（GDD v0.7 5.1：10面サイコロ＋能力値）', () => {
   it('装備で能力値が上限10を超えられる', () => {
     const s = inHub();
     s.player.stats.STR = 10;
-    expect(s.equipment.weapon?.itemId).toBe('w_sturdy_tool');
+    s.equipment.accessory = { itemId: 'x_grip', qty: 1 };
     expect(effectiveStat(s, c, 'STR')).toBe(11);
   });
 });

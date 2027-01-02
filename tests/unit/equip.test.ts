@@ -24,9 +24,12 @@ describe('いまの装備の力', () => {
     expect(row(gearSummary(s, c), '攻撃(強)')?.value).toBe(`${actionAp(s, c, 'attack')}(${actionAp(s, c, 'strong')})AP`);
   });
   it('装備の上乗せは足して出し、増えていない物は出さない', () => {
-    const rows = gearSummary(run({ weapon: item('w_sturdy_tool', 16), accessory: item('x_grip') }), c);
-    expect(row(rows, '筋力')?.value).toBe('+2');
+    const rows = gearSummary(run({ weapon: item('w_sturdy_tool', 16), armor: item('a_kendo', 5), accessory: item('x_shoes') }), c);
+    // 剣道の防具（−1）と運動靴（+1）を足すと0。0になった物も出さない
     expect(row(rows, '敏捷')).toBeUndefined();
+    expect(row(gearSummary(run({ armor: item('a_kendo', 5) }), c), '敏捷')?.value).toBe('−1');
+    expect(row(gearSummary(run({ accessory: item('x_grip') }), c), '筋力')?.value).toBe('+1');
+    expect(row(rows, '筋力')).toBeUndefined();
     expect(gearSummary(run(), c).map((r) => r.label)).toEqual(['ダメージ', '攻撃(強)', '受ける傷']);
   });
   it('装備中の物だけの力には、ほかの装備の分を混ぜない', () => {
@@ -40,10 +43,10 @@ describe('いまの装備の力', () => {
 
 describe('着けかえのくらべ', () => {
   it('良くなる所と悪くなる所を分ける。騒音とAPは、小さいほうが良い', () => {
-    const rows = gearCompare(run({ weapon: item('w_sturdy_tool', 16) }), c, item('w_nail_bat', 12));
+    const rows = gearCompare(run({ weapon: item('w_crowbar', 16) }), c, item('w_nail_bat', 12));
     expect(row(rows, 'ダメージ')?.trend).toBe('up');
     expect(row(rows, '騒音')).toEqual({ label: '騒音', from: '+1', value: '0', trend: 'up' });
-    expect(row(rows, '筋力')).toEqual({ label: '筋力', from: '+1', value: '0', trend: 'down' });
+    expect(row(gearCompare(run({ accessory: item('x_grip') }), c, item('x_shoes')), '筋力')).toEqual({ label: '筋力', from: '+1', value: '0', trend: 'down' });
     expect(row(rows, '耐久')).toEqual({ label: '耐久', from: '16', value: '12', trend: 'down' });
     expect(row(rows, '攻撃(強)')).toEqual({ label: '攻撃(強)', value: '4(6)AP' });
     expect(row(gearCompare(run({ weapon: item('w_wrench', 21) }), c, item('w_fire_axe', 15)), '攻撃(強)')).toEqual({ label: '攻撃(強)', from: '3(5)', value: '5(7)AP', trend: 'down' });

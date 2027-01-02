@@ -35,9 +35,9 @@ describe('能力値', () => {
     }
   });
   it('何もなければ、増減は出さない。装備の分は能力値に入れて、分けても出す', () => {
-    const sheet = statSheet(run(), c);
+    const sheet = statSheet(run((s) => void (s.equipment.accessory = { itemId: 'x_grip', qty: 1 })), c);
     expect([sheet.common, sheet.why.length]).toEqual([0, 0]);
-    expect(sheet.rows.find((r) => r.stat === 'STR')?.gear).toBe(1); // 頑丈な工具
+    expect(sheet.rows.find((r) => r.stat === 'STR')?.gear).toBe(1); // 滑り止めの軍手
   });
 });
 

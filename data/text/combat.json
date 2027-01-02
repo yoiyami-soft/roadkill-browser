@@ -1,7 +1,7 @@
 {
   "styles": {
     "w_wrench": "light",
-    "w_sturdy_tool": "blunt",
+    "w_sturdy_tool": "light",
     "w_crowbar": "blunt",
     "w_golf_club": "blunt",
     "w_shovel": "heavy",
