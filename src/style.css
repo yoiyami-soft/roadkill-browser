@@ -1433,7 +1433,7 @@ button.chip.meal:focus-visible {
 }
 .cb-turn small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   -webkit-text-stroke-width: var(--fat);
 }
@@ -2268,7 +2268,7 @@ button.chip.meal:focus-visible {
   margin: 0 -2px;
   border-bottom: 1px solid var(--ink);
   background: var(--g1);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 14px;
 }
 /* 名前が2行の時は、絵のほうが縮む */
@@ -2305,7 +2305,7 @@ button.chip.meal:focus-visible {
   padding: 0 4px;
   background: var(--ink);
   color: var(--card);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 15px;
 }
 .eq-slot .slot-num {
@@ -2367,7 +2367,7 @@ button.chip.meal:focus-visible {
 .mat-slot .slot-name {
   grid-column: 1 / -1;
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 .mat-slot.zero {
@@ -2501,7 +2501,7 @@ button.chip.meal:focus-visible {
   color: var(--dim);
 }
 .gear-head small {
-  font-size: 11px;
+  font-size: 12px;
 }
 .gear-rows {
   display: grid;
@@ -2873,7 +2873,7 @@ button.chip.meal:focus-visible {
 }
 .pv-stat small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   -webkit-text-stroke-width: var(--fat);
   color: var(--dim);
@@ -2929,7 +2929,7 @@ button.chip.meal:focus-visible {
   margin-right: 6px;
   padding: 0 4px;
   border: 1px solid currentcolor;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
 }
 b + .pv-tag {
@@ -2985,7 +2985,7 @@ b + .pv-tag {
   height: 48px;
 }
 .pv-mate small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--dim);
 }
 .pv-mate .danger {
@@ -3394,7 +3394,7 @@ b + .pv-tag {
   padding: 0 6px;
   background: var(--ink);
   color: var(--card);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
   pointer-events: none;
 }
@@ -3877,7 +3877,7 @@ b + .pv-tag {
   }
 }
 /* とても背の低い画面：予約の帯を1行にする（残りの数と札だけ） */
-@media (max-height: 600px) {
+@media (max-height: 600px), (min-width: 760px) and (max-height: 700px) {
   .game-screen[data-view='combat'] {
     padding-bottom: calc(156px + env(safe-area-inset-bottom));
   }
@@ -4168,10 +4168,10 @@ b + .pv-tag {
 .title-screen .scene {
   object-fit: cover;
 }
-/* 画面が低い時は、絵を小さくして、メニューまで1画面に収める（310px＝「つづきから」が出た時のメニューと余白の高さ） */
+/* 画面が低い時は、絵を小さくして、メニューまで1画面に収める（345px＝「つづきから」が出た時のメニュー・余白・版の番号の高さ） */
 @media (min-width: 600px) {
   .title-screen:not(.in-options) {
-    max-width: clamp(380px, calc((100dvh - 310px) * 4 / 3), 768px);
+    max-width: clamp(380px, calc((100dvh - 345px) * 4 / 3), 768px);
   }
 }
 
@@ -4819,7 +4819,8 @@ b + .pv-tag {
 .hud-more::after {
   content: '';
   position: absolute;
-  inset: -20px -24px -8px;
+  /* 上の状態の札とぶつからないように、場面の絵のほうへ広げる */
+  inset: -8px -24px -26px;
 }
 .hud:hover .hud-more,
 .hud-more:focus-visible,
@@ -6285,7 +6286,7 @@ b + .pv-tag {
   white-space: nowrap;
 }
 .pk-title small {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   -webkit-text-stroke-width: var(--fat);
 }
@@ -6475,7 +6476,7 @@ b + .pv-tag {
   margin-right: 6px;
   padding: 0 3px;
   border: 1px solid currentcolor;
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
 }
 .pk-past {
@@ -6778,4 +6779,218 @@ b + .pv-tag {
     grid-template-columns: minmax(0, 1fr);
     padding: 0;
   }
+}
+
+/* =================================================================
+   画面の確認（段階6の順番4。2027-01-02）：低い画面でも、ボタンが下にかくれないようにする。
+   調べる道具は scripts/dev/screen-walk.mjs
+   ================================================================= */
+/* 絵の上の帯の「◆活路を追う」と状態の札：押せる広さが、下の絵にかくれないように */
+.scene-head {
+  position: relative;
+  z-index: 1;
+}
+button.chip.alert,
+button.chip.meal {
+  z-index: 4;
+}
+/* 上の欄の「？」とドア：下のはしが、体力の欄にかくれないように */
+.hud .menu-btn {
+  position: relative;
+  z-index: 2;
+}
+/* オプション：背の低い窓でも、全部の項目を1画面に */
+@media (max-height: 660px) {
+  .in-options .menu-window {
+    padding-block: 2px;
+  }
+}
+/* 戦闘の結果・リザルト・コマンドの専用の画面：文と表が入るように、高さが足りない分だけ絵の上下を切る */
+.game-screen:is([data-view='after'], [data-view='result'], [data-view='act']):not(.in-craft, .in-trade) > .scene-card .scene-frame {
+  max-height: max(96px, calc(100vh - var(--below)));
+  max-height: max(96px, calc(100dvh - var(--below)));
+}
+.game-screen:is([data-view='after'], [data-view='result'], [data-view='act']) > .scene-card .scene {
+  object-fit: cover;
+}
+.game-screen[data-view='after'] {
+  --below: 500px;
+}
+.game-screen[data-view='result'] {
+  --below: 470px;
+}
+.game-screen[data-view='act'] {
+  --below: 416px;
+}
+/* 地図：下のボタンまで入るように、地図の絵が先に縮む（横に広くて背の低い窓は、左右に並べるので別） */
+@media (max-width: 759px), (min-height: 801px) {
+  .game-screen[data-view='map'] {
+    height: 100vh;
+    height: 100dvh;
+    padding-bottom: 0;
+  }
+  .game-screen[data-view='map'] .cmd-window {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .game-screen[data-view='map'] .cmd-window::after {
+    content: '';
+    flex: none;
+    height: calc(64px + env(safe-area-inset-bottom));
+  }
+  .game-screen[data-view='map'] .cmd-info {
+    display: contents;
+  }
+  .game-screen[data-view='map'] .cmd-window > *,
+  .game-screen[data-view='map'] .cmd-info > * {
+    flex: none;
+  }
+  .game-screen[data-view='map'] .cmd-info > .citymap {
+    flex: 0 1 calc(min(100vw - 42px, 600px) * 0.8 + 16px);
+    min-height: 236px;
+    container-type: size;
+    display: grid;
+    place-items: center;
+  }
+  .game-screen[data-view='map'] .cm-grid {
+    width: min(100cqw, 125cqh);
+  }
+}
+@media (max-width: 759px) and (max-height: 700px) {
+  /* 戦闘：札が2段になる時・行動が4段になる時（掴まれた時など）・残響に応える時は、予約の帯を1行にして、絵を低くする */
+  .game-screen[data-view='combat']:is(.answering, :has(.cb-status > :nth-child(4)), :has(.cmds > .cmd:nth-child(10))) {
+    padding-bottom: calc(160px + env(safe-area-inset-bottom));
+  }
+  .game-screen[data-view='combat']:is(.answering, :has(.cb-status > :nth-child(4)), :has(.cmds > .cmd:nth-child(10))) .queue.card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 8px;
+  }
+  .game-screen[data-view='combat']:is(.answering, :has(.cb-status > :nth-child(4)), :has(.cmds > .cmd:nth-child(10))) .queue .ap-bar {
+    display: none;
+  }
+  .game-screen[data-view='combat']:is(.answering, :has(.cb-status > :nth-child(4)), :has(.cmds > .cmd:nth-child(10))) .queue .q-list {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+  .game-screen[data-view='combat']:has(.cb-status > :nth-child(4)) .cb-foe {
+    grid-template-rows: minmax(44px, 1fr) auto;
+  }
+  /* 地図：通る場所の名前は出さない（通る場所は、地図の上で太い枠になる）。活路のボタンを広くして、折り返しを減らす */
+  .sel-via {
+    display: none;
+  }
+  .game-screen[data-view='map'] .cmds {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  /* 選ぶ物が5つ以上の出来事：絵と本文を少し縮める（本文は欄の中で送れる） */
+  .game-screen.fit.in-story[data-view='explore']:has(.cmds > .tile:nth-child(5)) > .scene-card {
+    min-height: 60px;
+  }
+  .game-screen.fit.in-story[data-view='explore']:has(.cmds > .tile:nth-child(5)) > .text-window {
+    flex: 1 1 122px;
+    min-height: 96px;
+  }
+}
+/* 装備の素材の名前：細い画面では「釘・ネジ」が欄に入る大きさに */
+@media (max-width: 389px) {
+  .mat-slot .slot-name {
+    font-size: 11px;
+  }
+}
+/* 横に広くて背の低い窓は、下の帯のボタンが高いので、その分だけ余白を足す */
+@media (min-width: 760px) and (max-height: 700px) {
+  .game-screen[data-view='combat'] {
+    padding-bottom: 176px;
+  }
+}
+/* 高さ700まで：敵の欄をつめる */
+@media (max-height: 700px) {
+  /* 敵の欄：二つ名と短い名前、しぐさと次の動きを、入る時は1行に並べる */
+  .cb-panel .cbp-info {
+    flex-flow: row wrap;
+    align-content: flex-start;
+    align-items: baseline;
+    gap: 2px 8px;
+    padding-top: 4px;
+  }
+  .cb-panel .cbp-info > * {
+    flex: 1 0 100%;
+  }
+  .cb-panel .cbp-info > .cbp-name {
+    flex: 0 0 auto;
+  }
+  .cb-panel .cbp-info > .cbp-who {
+    flex: 1 0 auto;
+  }
+  .cb-panel .cbp-intent {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+  }
+  .cb-panel .cbp-line.voice {
+    min-height: 0;
+  }
+  .game-screen[data-view='combat'] .cb-panel.card {
+    min-height: 132px;
+  }
+}
+/* いちばん低いスマホ（iPhone SE など。高さ600まで） */
+@media (max-width: 759px) and (max-height: 600px) {
+  :is(.game-screen[data-view='equip'], .game-screen[data-view='person'], .game-screen[data-view='record'], .game-screen[data-view='notebook']) {
+    min-height: 540px;
+  }
+  /* 拠点：状態の札や部品の一覧がある時は、絵と本文をもう少し縮める（本文は欄の中で送れる） */
+  .game-screen.tiled.fit[data-view='explore']:has(> .room-tabs:not(:empty)):has(.card.garage, .hud-alerts:not(:empty)):has(.cmds .tile) > .scene-card {
+    min-height: 56px;
+  }
+  .game-screen.tiled.fit[data-view='explore']:has(> .room-tabs:not(:empty)):has(.card.garage, .hud-alerts:not(:empty)):has(.cmds .tile) > .text-window {
+    min-height: 76px;
+  }
+  /* ガレージ：3つの操作が下のメニューにかくれないように、アイコンを出さない */
+  .game-screen.tiled.fit[data-view='explore']:has(.card.garage) .cmds .tile .px-icon {
+    display: none;
+  }
+  /* タイトル：絵の上下を少し切って、版の番号まで入れる */
+  .title-screen:not(.in-options) .scene-frame {
+    max-height: max(160px, calc(100vh - 336px));
+    max-height: max(160px, calc(100dvh - 336px));
+  }
+  .game-screen[data-view='combat'] .cmds.grid3 {
+    min-height: calc(var(--rows, 3) * 49px - 5px);
+    gap: 5px;
+  }
+  .game-screen[data-view='combat'] .cmds.grid3 .cmd {
+    min-height: 44px;
+    padding-top: 1px;
+    padding-bottom: 1px;
+  }
+  .game-screen[data-view='after'] .af-row {
+    padding: 1px 0;
+  }
+  .fit > .scene-card,
+  .game-screen.tiled.fit[data-view='explore']:has(> .room-tabs:not(:empty)) > .scene-card {
+    min-height: 60px;
+  }
+  .game-screen.fit[data-view='explore'] > .text-window {
+    flex: 1 1 122px;
+    min-height: 96px;
+  }
+  .cmds.tiles .tile {
+    min-height: 48px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+}
+/* タイトルの「記録」：長い一覧なので、「もどる」はいつも下に出しておく */
+.records-screen .select-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+  background: var(--bg);
 }

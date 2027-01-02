@@ -119,8 +119,7 @@ export function mountRecords(root: HTMLElement, opts: { meta: MetaState; onBack:
       b.textContent = t.label;
       b.addEventListener('click', () => {
         sfx.move();
-        tab = t.id;
-        render();
+        show(t.id);
       });
       tabsEl.appendChild(b);
     }
@@ -135,6 +134,13 @@ export function mountRecords(root: HTMLElement, opts: { meta: MetaState; onBack:
       opts.onBack();
     });
     actionsEl.appendChild(back);
+    // 「もどる」を選んでおく（一覧は、いちばん上から見せる）
+    back.focus({ preventScroll: true });
+  };
+  const show = (id: typeof tab): void => {
+    tab = id;
+    render();
+    window.scrollTo(0, 0);
   };
 
   window.addEventListener(
@@ -143,13 +149,16 @@ export function mountRecords(root: HTMLElement, opts: { meta: MetaState; onBack:
       if (e.key === 'Escape' || e.key === 'x' || e.key === 'X') opts.onBack();
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         const i = TABS.findIndex((t) => t.id === tab);
-        tab = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length]?.id ?? 'codex';
         sfx.move();
-        render();
+        show(TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length]?.id ?? 'codex');
       }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        window.scrollBy(0, e.key === 'ArrowDown' ? 120 : -120);
+      }
+      if ((e.key === 'z' || e.key === 'Z') && document.activeElement instanceof HTMLButtonElement) document.activeElement.click();
     },
     { signal },
   );
   render();
-  actionsEl.querySelector('button')?.focus();
 }
