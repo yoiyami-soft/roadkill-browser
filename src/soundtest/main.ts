@@ -124,10 +124,14 @@ root.innerHTML = `
           <button class="btn" id="set-earlier" aria-pressed="false">最初の音</button>
         </div>
         <p class="note">組を切りかえると、最後に押した音をその組で鳴らす（聴き比べ用）。</p>
-        <div class="sfxgroup"><h3>戦闘の流れで聴く</h3>
-          <p class="note" style="margin-bottom:8px">1回の攻撃で鳴る音を、ゲームと同じ順番で続けて鳴らす。「BGM」で通常戦闘の曲を流したまま押すと、ゲームに近い聞こえ方になる。</p>
-          <div class="sfxgrid">${FLOWS.map((f, i) => `<button class="btn" data-flow="${i}">${esc(f.name)}</button>`).join('')}</div>
-        </div>
+        <p class="note" style="margin-top:10px">「流れで聴く」は、1回の操作で鳴る音を、ゲームと同じ順番で続けて鳴らす。「BGM」で曲を流したまま押すと、ゲームに近い聞こえ方になる。</p>
+        ${(['戦闘', '探索・出来事'] as const)
+          .map(
+            (group) => `<div class="sfxgroup"><h3>${group}の流れで聴く</h3>
+          <div class="sfxgrid">${FLOWS.map((f, i) => (f.group === group ? `<button class="btn" data-flow="${i}">${esc(f.name)}</button>` : '')).join('')}</div>
+        </div>`,
+          )
+          .join('')}
         ${SFX_PLAN.map(
           (g) => `<div class="sfxgroup"><h3>${esc(g.group)}</h3><div class="sfxgrid">
             ${g.items

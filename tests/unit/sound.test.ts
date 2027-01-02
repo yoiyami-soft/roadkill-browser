@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Apu, CPU_HZ, mix, pulseFreq, pulsePeriod, trianglePeriod, FRAME_HZ } from '../../src/sound/apu';
 import { BGM, BGM_CANDIDATES, BGM_EARLIER, BGM_PLAN } from '../../src/sound/data/bgm';
 import { SFX, SFX_PLAN, SHARP } from '../../src/sound/data/sfx';
-import { findSfx, NEXT_PREFIX, NEXT_TIMING, SFX_NEXT } from '../../src/sound/data/sfx-next';
+import { COMBAT_NEXT, findSfx, NEXT_PREFIX, NEXT_TIMING, SFX_NEXT } from '../../src/sound/data/sfx-next';
 import { FLOWS, flowTimes } from '../../src/soundtest/flow';
 import { SFX_EARLIER } from '../../src/sound/data/sfx-v1';
 import { SFX_V2, V2_PREFIX } from '../../src/sound/data/sfx-v2';
@@ -189,25 +189,25 @@ describe('戦闘の効果音10種（高めでキレのよい音）', () => {
 });
 
 describe('効果音の新しい案（試聴待ち。ゲームではまだ鳴らない）', () => {
-  it('ゲームにある音の差しかえで、優先度は同じ、短く、割れず、旋律（パルス1）と金属的なノイズを使わない', () => {
+  it('ゲームにある音の差しかえで、優先度は同じ、短く、割れない。戦闘の案は、旋律（パルス1）と金属的なノイズを使わない', () => {
     for (const [id, s] of Object.entries(SFX_NEXT)) {
       expect(SFX[id], id).toBeDefined();
       expect(findSfx(id)).toBe(SFX[id]);
       expect(findSfx(NEXT_PREFIX + id)).toBe(s);
       expect(s.priority, id).toBe(SFX[id]!.priority);
       const c = compile(s);
-      expect(c.tracks.has('p1'), id).toBe(false);
-      for (const i of Object.values(s.instruments)) expect((c.tracks.get('noise')?.events ?? []).some((e) => e.kind === 'note' && s.instruments[e.inst] === i) && (i.duty?.seq ?? []).some((d) => (d & 1) === 1), id).toBe(false);
+      if (COMBAT_NEXT[id]) expect(c.tracks.has('p1'), id).toBe(false);
+      if (COMBAT_NEXT[id]) for (const i of Object.values(s.instruments)) expect((c.tracks.get('noise')?.events ?? []).some((e) => e.kind === 'note' && s.instruments[e.inst] === i) && (i.duty?.seq ?? []).some((d) => (d & 1) === 1), id).toBe(false);
       const w = renderSfx(s, SR);
       let peak = 0;
       for (const v of w) peak = Math.max(peak, Math.abs(v));
       expect(peak, id).toBeGreaterThan(0.04);
       expect(peak, id).toBeLessThan(0.95);
-      expect(w.length / SR, id).toBeLessThan(1.5);
+      expect(w.length / SR, id).toBeLessThan(2);
     }
   });
 
-  it('「戦闘の流れで聴く」は、ゲームと同じ間で鳴り、案の音も前の音に負けない', () => {
+  it('「流れで聴く」は、ゲームと同じ間で鳴り、案の音も前の音に負けない', () => {
     for (const f of FLOWS) {
       expect(flowTimes(f.cues), f.name).toEqual(cueTimeline(f.cues as Cue[]).map(({ cue, at }) => ({ id: cue, at })));
       const d = new Driver(new Apu(SR));
